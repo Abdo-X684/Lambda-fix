@@ -1,28 +1,46 @@
 import unittest
 
-from tools.package_release import SOURCE_COMMIT, licenses_text, readme, source_code_text
+from tools.package_release import (
+    SOURCE_COMMIT,
+    install_text,
+    licenses_text,
+    readme,
+    source_code_text,
+)
 
 
 class ReleasePackageTextTests(unittest.TestCase):
-    def test_readme_covers_both_platforms_and_is_honest_about_runtime(self):
-        text = readme()
+    def test_windows_readme_and_install_are_windows_only(self):
+        text = readme("windows") + install_text("windows")
         for expected in (
-            "cl_dlls/client.dll", "cl_dlls/client.so", "dlls/opfor.dll",
-            "dlls/hl.so", "not tested inside", "libSDL2-2.0.so.0",
-            "sv_cheats", "gearbox_addon/",
+            "cl_dlls/client.dll", "dlls/opfor.dll", "hl.exe -game lambda-fix",
+            "setup_op4_media.bat", "gearbox_addon/", "not tested inside",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
-        self.assertNotIn("`gearbox/`", text)
+        self.assertNotIn("cl_dlls/client.so", text)
+        self.assertNotIn("dlls/hl.so", text)
 
-    def test_license_summary_discloses_all_relevant_restrictions(self):
-        text = licenses_text()
+    def test_linux_readme_and_install_are_linux_only(self):
+        text = readme("linux") + install_text("linux")
         for expected in (
-            "GPL-3.0", "Half-Life 1 SDK license", "Source 1 SDK",
-            "non-commercial", "not included", "corresponding source",
+            "cl_dlls/client.so", "dlls/hl.so", "hl_linux -game lambda-fix",
+            "libSDL2-2.0.so.0", "gearbox_addon/", "not tested inside",
         ):
             with self.subTest(expected=expected):
-                self.assertIn(expected.lower(), text.lower())
+                self.assertIn(expected, text)
+        self.assertNotIn("cl_dlls/client.dll", text)
+        self.assertNotIn("dlls/opfor.dll", text)
+        self.assertNotIn("setup_op4_media.bat", text)
+
+    def test_each_package_has_its_own_license_notice(self):
+        for platform in ("windows", "linux"):
+            with self.subTest(platform=platform):
+                text = licenses_text(platform)
+                self.assertIn(f"{platform.title()} archive only", text)
+                for expected in ("GPL-3.0", "Half-Life 1 SDK license", "Source 1 SDK",
+                                 "non-commercial", "not included", "corresponding source"):
+                    self.assertIn(expected.lower(), text.lower())
 
     def test_source_offer_is_pinned_to_binary_source_commit(self):
         self.assertIn(SOURCE_COMMIT, source_code_text())
