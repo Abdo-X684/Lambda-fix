@@ -1618,7 +1618,36 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         detail = (result.stderr or result.stdout).strip()
         raise SystemExit(f"failed applying BHL source-fix patch: {detail}")
 
+    # The Models VGUI resource references NoViewModel (capital M), while the
+    # client code/upstream dictionaries spell NoViewmodel. Keep the original
+    # key and add the capitalized alias used by the .res resource so the menu
+    # never displays the unresolved #BHL token.
+    for lang in ("english", "russian"):
+        rel = f"gamedir/ui/resource/language/bugfixedhl_{lang}.utf8.txt"
+        path = tree / rel
+        data = path.read_bytes()
+        alias_key = b'"BHL_AdvOptions_Models_NoViewModel"'
+        if alias_key not in data:
+            lines = data.splitlines(keepends=True)
+            matches = [i for i, line in enumerate(lines)
+                       if b'"BHL_AdvOptions_Models_NoViewmodel"' in line]
+            if len(matches) != 1:
+                raise RuntimeError(f"expected exactly one NoViewmodel token in {rel}")
+            i = matches[0]
+            original = lines[i]
+            eol = b"\r\n" if original.endswith(b"\r\n") else b"\n" if original.endswith(b"\n") else b""
+            body = original[:-len(eol)] if eol else original
+            alias = body.replace(b"NoViewmodel", b"NoViewModel", 1)
+            lines.insert(i + 1, alias + b"\n")
+            path.write_bytes(b"".join(lines))
+
     edited = {
+        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": (
+            "localization-viewmodel-token-alias",
+            "Add the case-matched #BHL alias used by ModelSubOptions.res."),
+        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": (
+            "localization-viewmodel-token-alias",
+            "Add the case-matched #BHL alias used by ModelSubOptions.res."),
         "CMakeLists.txt": ("version-0.1.8-beta", "Align CMake/PE version resources with 0.1.8-beta."),
         "src/common/appversion.h.in": ("appversion-0.1.8-beta", "Set the application version to 0.1.8-beta."),
         "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD."),

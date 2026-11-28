@@ -131,6 +131,28 @@ def write_utf16le(src: Path, dst: Path) -> None:
             f.write(line.encode("utf-16-le"))
 
 
+def fix_viewmodel_localization(lang_dir: Path) -> None:
+    """Alias the exact key used by ModelSubOptions.res in both shipped locales."""
+    for language in ("english", "russian"):
+        path = lang_dir / f"bugfixedhl_{language}.utf8.txt"
+        data = path.read_bytes()
+        alias_key = b'"BHL_AdvOptions_Models_NoViewModel"'
+        if alias_key in data:
+            continue
+        lines = data.splitlines(keepends=True)
+        matches = [i for i, line in enumerate(lines)
+                   if b'"BHL_AdvOptions_Models_NoViewmodel"' in line]
+        if len(matches) != 1:
+            raise SystemExit(f"expected one NoViewmodel localization token in {path}")
+        i = matches[0]
+        original = lines[i]
+        eol = b"\r\n" if original.endswith(b"\r\n") else b"\n" if original.endswith(b"\n") else b""
+        body = original[:-len(eol)] if eol else original
+        alias = body.replace(b"NoViewmodel", b"NoViewModel", 1)
+        lines.insert(i + 1, alias + b"\n")
+        path.write_bytes(b"".join(lines))
+
+
 def build() -> None:
     if not GAMEDIR.is_dir():
         raise SystemExit("clean BugfixedHL gamedir missing (run make fetch)")
@@ -164,6 +186,10 @@ def build() -> None:
             if not clean.endswith("\n"):
                 clean += "\n"
             dst.write_text(clean, encoding="utf-8", errors="surrogateescape")
+
+    # A resource file uses the capitalized spelling; upstream code also uses
+    # the original lowercase-m token. Ship both aliases to avoid raw #BHL text.
+    fix_viewmodel_localization(OUT / "ui/resource/language")
 
     # 2. BHL VGUI2 client DLLs + full OP4 server DLL. No scattered DLLs and
     #    no BugfixedHL Half-Life server DLL in this package.

@@ -1,26 +1,33 @@
 # Required GoldSrc test table
 
 > **There is no GoldSrc engine in this environment.** No in-game test was run here.
-> No row is marked as passing until someone tests it and documents the result.
-> The game works, the OP4 music plays, and the weapons work. The per-aspect columns (reload, fire, animation, and so on) were not checked one by one and stay not tested.
+> The last column records prior maintainer reports only; it is not an independently verified test result.
+> Per-aspect behavior (reload, fire, animation, and so on) remains not tested unless explicitly documented.
 
-| Item | Server logic | Client prediction | HUD/ammo | Reload | Fire | Animation | Sound | Effects | Model | In-game result |
+| Item | Server logic | Client prediction | HUD/ammo | Reload | Fire | Animation | Sound | Effects | Model | Historical report (unverified) |
 |---|---|---|---|---|---|---|---|---|---|---|
-| Desert Eagle | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Pipe Wrench | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| M249 | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Displacer | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Shock Rifle / weapon_shockroach alias | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Spore Launcher | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Sniper Rifle | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Knife | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Penguin | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Grapple | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |
-| Original intro music | — | — | — | — | — | — | copied from `gearbox/media` only | — | — | works: OP4 music plays |
-| Map music `trigger_cdaudio` | external OP4 maps | — | — | — | — | — | copied from `gearbox/media` only | — | — | works: OP4 music plays |
-| `of0a0` / `ofboot0` campaign | OP4 server | — | — | — | — | — | — | — | external maps | works |
-| BHL VGUI2 menus | — | BHL client | — | — | — | — | — | — | — | works |
-| `impulse 101` for the ten weapons | OP4 server source | — | — | — | — | — | — | — | — | works |
+| Desert Eagle | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Pipe Wrench | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| M249 | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Displacer | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Shock Rifle / weapon_shockroach alias | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Spore Launcher | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Sniper Rifle | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Knife | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Penguin | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Grapple | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |
+| Original intro music | — | — | — | — | — | — | copied from `gearbox/media` only | — | — | OP4 music previously reported; not independently verified |
+| Map music `trigger_cdaudio` | external OP4 maps | — | — | — | — | — | copied from `gearbox/media` only | — | — | OP4 music previously reported; not independently verified |
+| `of0a0` / `ofboot0` campaign | OP4 server | — | — | — | — | — | — | — | external maps | previously reported working; not independently verified |
+| BHL VGUI2 menus | — | BHL client | — | — | — | — | — | — | — | previously reported working; not independently verified |
+| `impulse 101` for the ten weapons | OP4 server source | — | — | — | — | — | — | — | — | source-level reference match; runtime unverified |
+| `env_spritetrain` | OP4 SpriteTrain source ported | — | — | — | — | — | not tested | not tested | external sprite/model | not tested |
+| `trigger_geneworm_hit` | OP4 trigger source ported | — | — | — | — | — | not tested | not tested | — | not tested |
+| `trigger_playerfreeze` | OP4 trigger source ported | — | — | — | — | — | — | — | — | not tested |
+| `trigger_ctfgeneric` | OP4 CTF trigger source ported | — | — | — | — | — | — | — | — | not tested |
+| `info_player_coop` | registered as BHL CPointEntity | — | — | — | — | — | — | — | — | not tested |
+| `item_vest` | alias to OP4/HL `item_suit` source | — | — | — | — | — | — | external suit model | not tested |
+| `trigger_kill_nogib` | OP4 trigger ported; active SOLID_TRIGGER | — | — | — | — | — | not tested | not tested | — | not tested |
 
 ## Test protocol for the user
 

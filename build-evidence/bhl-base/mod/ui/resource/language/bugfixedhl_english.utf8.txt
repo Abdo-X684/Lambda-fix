@@ -225,5 +225,6 @@
 "BHL_AdvOptions_Models_AngledBob"	"Angle weapon when moving"
 "BHL_AdvOptions_Models_NoShells"	"Disable weapon shells"
 "BHL_AdvOptions_Models_NoViewmodel"	"Hide weapon view model"
+"BHL_AdvOptions_Models_NoViewModel"	"Hide weapon view model"
 }
 }

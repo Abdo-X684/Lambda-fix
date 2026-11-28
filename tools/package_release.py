@@ -5,6 +5,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -27,23 +28,23 @@ def readme(platform: str) -> str:
         binaries = "| Windows Win32 | `cl_dlls/client.dll` | `dlls/opfor.dll` | MSVC Release build; PE32/i386 |"
         install = """## Install on Windows
 
-1. Extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and `gearbox/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
-2. If you want the Opposing Force soundtrack, run `tools/setup_op4_media.bat`. It copies media from your own `gearbox/media/`; no music is included.
-3. Start the Windows game with `hl.exe -game gearbox_addon -console`.
+1. Extract the ZIP contents into your Half-Life installation so `gearbox/` sits beside `valve/` and `gearbox_addon/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
+2. If you want the Opposing Force soundtrack, run `tools/setup_op4_media.bat`. It copies media from your own `gearbox_addon/media/`; no music is included.
+3. Start the Windows game with `hl.exe -game gearbox -console`.
 
 This archive contains only Windows DLLs. It does not include Linux `.so` files.
 """
         requirements = "Windows GoldSrc / Half-Life with a legitimate Opposing Force installation."
         platform_notes = f"Windows DLLs were built with MSVC in [GitHub Actions run {WINDOWS_RUN}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{WINDOWS_RUN})."
-        music_note = "From the Half-Life root, the Windows-only `tools/setup_op4_media.bat` helper can copy music from your own `gearbox/media/`."
+        music_note = "From the Half-Life root, the Windows-only `tools/setup_op4_media.bat` helper can copy music from your own `gearbox_addon/media/`."
     elif platform == "linux":
         binaries = "| Linux i386 | `cl_dlls/client.so` | `dlls/hl.so` | Zig cross-build; ELF32/i386 |"
         install = """## Install on Linux
 
-1. Extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and `gearbox/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
+1. Extract the ZIP contents into your Half-Life installation so `gearbox/` sits beside `valve/` and `gearbox_addon/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
 2. Ensure the game's 32-bit runtime is installed, including `libSDL2-2.0.so.0`.
-3. Start the game with `hl_linux -game gearbox_addon -console`.
-4. To use the original Opposing Force soundtrack, manually copy your own MP3 files from `gearbox/media/` into `gearbox_addon/media/`.
+3. Start the game with `hl_linux -game gearbox -console`.
+4. To use the original Opposing Force soundtrack, manually copy your own MP3 files from `gearbox_addon/media/` into `gearbox/media/`.
 
 This archive contains only Linux `.so` files. It does not include Windows DLLs.
 """
@@ -53,9 +54,9 @@ This archive contains only Linux `.so` files. It does not include Windows DLLs.
     else:
         raise ValueError(f"unknown platform: {platform}")
 
-    return f"""# `gearbox_addon/` — Lambda-fix {VERSION} ({platform.title()})
+    return f"""# `gearbox/` — Lambda-fix {VERSION} ({platform.title()})
 
-A standalone Half-Life mod using the Opposing Force campaign and your own legally installed `gearbox/` assets. This archive is **only for {platform.title()}**.
+A standalone Half-Life mod using the Opposing Force campaign and your own legally installed `gearbox_addon/` assets. This archive is **only for {platform.title()}**.
 
 > **Release status:** release candidate; built and statically checked, but **not tested inside GoldSrc/Opposing Force**. It is not claimed to be runtime-verified or stable. See `RUNTIME_TESTS.md`.
 
@@ -75,7 +76,7 @@ A standalone Half-Life mod using the Opposing Force campaign and your own legall
 
 ## Contents, omissions, and licensing
 
-All license notices, complete license texts, source audit, runtime checklist, README, and installation instructions are kept under `docs/`, outside the clean in-game `gearbox_addon/` folder. Review `docs/LICENSES.md` before redistribution. Valve SDK-derived material is subject to its included license terms, including free/non-commercial distribution restrictions; this is not legal advice.
+All license notices, complete license texts, source audit, runtime checklist, README, and installation instructions are kept under `docs/`, outside the clean in-game `gearbox/` folder. Review `docs/LICENSES.md` before redistribution. Valve SDK-derived material is subject to its included license terms, including free/non-commercial distribution restrictions; this is not legal advice.
 
 No Half-Life/Opposing Force retail assets, maps, models, sounds, music, `vgui.so`, or other commercial game files are included. Adrenaline Gamer CTF sprites are also omitted because their redistribution license is unconfirmed. Supply game assets from your own legitimate installation. {music_note}
 
@@ -87,18 +88,18 @@ def install_text(platform: str) -> str:
     if platform == "windows":
         return """# Windows installation
 
-1. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/`, `valve/`, and `gearbox/` are siblings. `docs/` and `tools/` stay outside the mod folder.
-2. Optionally run `tools/setup_op4_media.bat` to copy music from your own `gearbox/media/`.
-3. Launch `hl.exe -game gearbox_addon -console`.
+1. Extract the ZIP contents into the Half-Life folder so `gearbox/`, `valve/`, and `gearbox_addon/` are siblings. `docs/` and `tools/` stay outside the mod folder.
+2. Optionally run `tools/setup_op4_media.bat` to copy music from your own `gearbox_addon/media/`.
+3. Launch `hl.exe -game gearbox -console`.
 
 Use only the Windows ZIP. It includes `client.dll` and `opfor.dll`, not Linux binaries. Read `LICENSES.md` before redistribution. In-game behavior has not been tested.
 """
     return """# Linux installation
 
-1. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/`, `valve/`, and `gearbox/` are siblings. `docs/` stays outside the mod folder.
+1. Extract the ZIP contents into the Half-Life folder so `gearbox/`, `valve/`, and `gearbox_addon/` are siblings. `docs/` stays outside the mod folder.
 2. Ensure the 32-bit i386 runtime and `libSDL2-2.0.so.0` are available.
-3. Launch `hl_linux -game gearbox_addon -console`.
-4. Optionally copy your own soundtrack files from `gearbox/media/` to `gearbox_addon/media/`.
+3. Launch `hl_linux -game gearbox -console`.
+4. Optionally copy your own soundtrack files from `gearbox_addon/media/` to `gearbox/media/`.
 
 Use only the Linux ZIP. It includes `client.so` and `hl.so`, not Windows binaries. Read `LICENSES.md` before redistribution. In-game behavior has not been tested.
 """
@@ -148,7 +149,7 @@ Linux build instructions are in `docs/BHL_BASE_BUILD.md`. Windows build instruct
 
 
 def runtime_tests_text(platform: str) -> str:
-    launch = "`hl.exe -game gearbox_addon -console`" if platform == "windows" else "`hl_linux -game gearbox_addon -console`"
+    launch = "`hl.exe -game gearbox -console`" if platform == "windows" else "`hl_linux -game gearbox -console`"
     return f"""# {platform.title()} runtime test status
 
 **Not tested inside GoldSrc/Opposing Force.** Static format and package-integrity checks are not gameplay tests.
@@ -167,19 +168,19 @@ Do not treat this release candidate as stable or runtime-verified. Report any re
 def setup_music_script() -> str:
     return r"""@echo off
 setlocal EnableExtensions EnableDelayedExpansion
-title Opposing Force music setup for gearbox_addon
+title Opposing Force music setup for gearbox
 
 REM Run after extracting this package into the Half-Life installation folder.
 for %%I in ("%~dp0..") do set "HLROOT=%%~fI"
-set "MODDIR=%HLROOT%\gearbox_addon"
+set "MODDIR=%HLROOT%\gearbox"
 set "DEST=%MODDIR%\media"
 if not exist "%MODDIR%\liblist.gam" (
-  echo ERROR: gearbox_addon was not found beside the tools folder.
+  echo ERROR: gearbox was not found beside the tools folder.
   exit /b 1
 )
 if not exist "%DEST%" mkdir "%DEST%"
 set "COUNT=0"
-for %%S in ("%HLROOT%\gearbox\media" "%HLROOT%\gearbox_downloads\media" "%HLROOT%\gearbox_hd\media") do (
+for %%S in ("%HLROOT%\gearbox_addon\media" "%HLROOT%\gearbox_downloads\media" "%HLROOT%\gearbox_hd\media") do (
   if exist "%%~S\*.mp3" (
     echo Copying original OP4 MP3 files from %%~S ...
     for %%F in ("%%~S\*.mp3") do (
@@ -189,12 +190,12 @@ for %%S in ("%HLROOT%\gearbox\media" "%HLROOT%\gearbox_downloads\media" "%HLROOT
   )
 )
 if "!COUNT!"=="0" (
-  echo ERROR: no original Opposing Force MP3 files found under gearbox/media.
+  echo ERROR: no original Opposing Force MP3 files found under gearbox_addon/media.
   echo No music was downloaded or fabricated.
   exit /b 1
 )
-echo Done. Original OP4 music is in gearbox_addon\media.
-echo Launch with: hl.exe -game gearbox_addon -console
+echo Done. Original OP4 music is in gearbox\media.
+echo Launch with: hl.exe -game gearbox -console
 exit /b 0
 """
 
@@ -209,11 +210,11 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
     if not mod_dir.is_dir():
         raise FileNotFoundError(f"mod resource directory is not a directory: {mod_dir}")
 
-    stage = out_dir / f"gearbox_addon-{VERSION}-{platform}"
+    stage = out_dir / f"gearbox-{VERSION}-{platform}"
     if stage.exists():
         shutil.rmtree(stage)
     stage.mkdir(parents=True)
-    mod_stage = stage / "gearbox_addon"
+    mod_stage = stage / "gearbox"
     mod_stage.mkdir()
     docs_stage = stage / "docs"
     docs_stage.mkdir()
@@ -253,10 +254,10 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
 
     if platform == "windows":
         liblist = ('gamedll "dlls\\opfor.dll"\n'
-                   'fallback_dir "gearbox"\n')
+                   'fallback_dir "gearbox_addon"\n')
     else:
         liblist = ('gamedll_linux "dlls/hl.so"\n'
-                   'fallback_dir "gearbox"\n')
+                   'fallback_dir "gearbox_addon"\n')
     (mod_stage / "liblist.gam").write_text(
         'game "BugfixedHL + Opposing Force"\n'
         'type "singleplayer_only"\n'
@@ -284,8 +285,19 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
     source_audit = mod_dir / "SOURCE_AUDIT.md"
     if source_audit.is_file():
         text = source_audit.read_text(encoding="utf-8")
-        text = text.replace("lambda-fix/", "gearbox_addon/")
+        text = re.sub(r"\bgearbox\b", "gearbox_addon", text)
+        text = text.replace("lambda-fix", "gearbox")
         text = text.replace("setup_op4_media.bat", "tools/setup_op4_media.bat")
+        text = text.replace("tools/packaging/tools/setup_op4_media.bat", "tools/setup_op4_media.bat")
+        text = text.replace(
+            "Later, the music worked and was the OP4 soundtrack.",
+            "A historical maintainer report said later music played the OP4 soundtrack; this was not verified in this package.")
+        text = text.replace(
+            "* In-game result: **works on my machine (OP4 music plays); not run in this environment**.",
+            "* In-game result: **not tested in this environment; the older maintainer report is unverified here**.")
+        text = text.replace(
+            "* `SOURCE_AUDIT.md`, `RUNTIME_TESTS.md`, and `INSTALL.md` are included in the ZIP. `tools/setup_op4_media.bat` is a Windows helper in `tools/packaging/` and is **not** in the Linux ZIP, so the Linux package has no `media/` folder.",
+            "* Audit, runtime, and install documents are in `docs/`, outside the game directory. The optional Windows-only music helper is `tools/setup_op4_media.bat`; it is not present in the Linux ZIP.")
         text = text.replace(
             "The only third-party sprites are `sprites/ag_*.spr` (Adrenaline Gamer, license unconfirmed).",
             "The Adrenaline Gamer sprites `sprites/ag_ctf.spr` and `sprites/ag_ctf_score.spr` are omitted because their redistribution license is unconfirmed.")
@@ -298,17 +310,17 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
             files[path.relative_to(stage).as_posix()] = {
                 "bytes": len(data), "sha256": hashlib.sha256(data).hexdigest()}
     if platform == "windows":
-        platform_info = {"architecture": "Win32 / PE32 i386", "client": "gearbox_addon/cl_dlls/client.dll", "server": "gearbox_addon/dlls/opfor.dll"}
+        platform_info = {"architecture": "Win32 / PE32 i386", "client": "gearbox/cl_dlls/client.dll", "server": "gearbox/dlls/opfor.dll"}
     else:
-        platform_info = {"architecture": "ELF32 i386", "client": "gearbox_addon/cl_dlls/client.so", "server": "gearbox_addon/dlls/hl.so",
+        platform_info = {"architecture": "ELF32 i386", "client": "gearbox/cl_dlls/client.so", "server": "gearbox/dlls/hl.so",
                          "glibc_max_client": "2.17", "glibc_max_server": "2.16",
                          "runtime_dependency": "libSDL2-2.0.so.0"}
     manifest = {
         "kind": f"goldsrc-{platform}-mod-release-candidate",
         "version": VERSION,
         "platform": platform,
-        "mod_directory": "gearbox_addon",
-        "asset_fallback_directory": "gearbox",
+        "mod_directory": "gearbox",
+        "asset_fallback_directory": "gearbox_addon",
         "source_commit": SOURCE_COMMIT,
         "windows_workflow_run": WINDOWS_RUN,
         "platform_info": platform_info,
@@ -319,7 +331,7 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
     }
     (stage / "MANIFEST.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 
-    archive = out_dir / f"gearbox_addon-{VERSION}-{platform}.zip"
+    archive = out_dir / f"gearbox-{VERSION}-{platform}.zip"
     with zipfile.ZipFile(archive, "w", zipfile.ZIP_DEFLATED, compresslevel=9) as zf:
         for path in sorted(stage.rglob("*")):
             if not path.is_file():

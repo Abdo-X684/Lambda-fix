@@ -1,44 +1,48 @@
+import re
 import unittest
+from pathlib import Path
 
 from tools.package_release import (
     SOURCE_COMMIT,
     install_text,
     licenses_text,
     readme,
-    source_code_text,
     setup_music_script,
+    source_code_text,
 )
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class ReleasePackageTextTests(unittest.TestCase):
     def test_windows_readme_and_install_are_windows_only(self):
         text = readme("windows") + install_text("windows")
         for expected in (
-            "cl_dlls/client.dll", "dlls/opfor.dll", "hl.exe -game gearbox_addon",
-            "setup_op4_media.bat", "gearbox/", "gearbox_addon/", "not tested inside",
+            "cl_dlls/client.dll", "dlls/opfor.dll", "hl.exe -game gearbox",
+            "tools/setup_op4_media.bat", "gearbox/", "gearbox_addon/",
+            "not tested inside", "ZIP contents into your Half-Life installation",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
         self.assertNotIn("cl_dlls/client.so", text)
         self.assertNotIn("dlls/hl.so", text)
-        self.assertNotIn("Extract the `lambda-fix/`", text)
-        self.assertIn("ZIP contents into your Half-Life installation", text)
-        self.assertNotIn("gearbox_addon/media/", text)
+        self.assertNotIn("lambda-fix/", text)
+        self.assertIn("gearbox_addon/media/", text)
 
     def test_linux_readme_and_install_are_linux_only(self):
         text = readme("linux") + install_text("linux")
         for expected in (
-            "cl_dlls/client.so", "dlls/hl.so", "hl_linux -game gearbox_addon",
-            "libSDL2-2.0.so.0", "gearbox/", "gearbox_addon/", "not tested inside",
+            "cl_dlls/client.so", "dlls/hl.so", "hl_linux -game gearbox",
+            "libSDL2-2.0.so.0", "gearbox/", "gearbox_addon/",
+            "not tested inside", "ZIP contents into your Half-Life installation",
+            "from `gearbox_addon/media/` to `gearbox/media/`",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
         self.assertNotIn("cl_dlls/client.dll", text)
         self.assertNotIn("dlls/opfor.dll", text)
         self.assertNotIn("setup_op4_media.bat", text)
-        self.assertNotIn("Extract `lambda-fix/`", text)
-        self.assertIn("ZIP contents into your Half-Life installation", text)
-        self.assertIn("from `gearbox/media/` to `gearbox_addon/media/`", text)
+        self.assertNotIn("lambda-fix/", text)
 
     def test_each_package_has_its_own_license_notice(self):
         for platform in ("windows", "linux"):
@@ -49,12 +53,24 @@ class ReleasePackageTextTests(unittest.TestCase):
                                  "non-commercial", "not included", "corresponding source"):
                     self.assertIn(expected.lower(), text.lower())
 
-    def test_windows_music_helper_targets_sibling_game_folders(self):
+    def test_windows_music_helper_targets_the_mod_and_separate_assets(self):
         script = setup_music_script()
-        self.assertIn('set "MODDIR=%HLROOT%\\gearbox_addon"', script)
-        self.assertIn('%HLROOT%\\gearbox\\media', script)
-        self.assertIn('-game gearbox_addon', script)
-        self.assertNotIn('set "MODDIR=%~dp0"', script)
+        self.assertIn(r'set "MODDIR=%HLROOT%\gearbox"', script)
+        self.assertIn(r'%HLROOT%\gearbox_addon\media', script)
+        self.assertIn("-game gearbox", script)
+        self.assertNotIn(r'set "MODDIR=%~dp0"', script)
+
+    def test_english_translation_covers_every_bhl_resource_token(self):
+        mod = ROOT / "build-evidence/bhl-base/mod"
+        references = set()
+        for path in mod.rglob("*.res"):
+            references.update(re.findall(
+                r"#(BHL_[A-Za-z0-9_]+)", path.read_text(encoding="utf-8", errors="ignore")))
+        lang = (mod / "ui/resource/language/bugfixedhl_english.txt").read_bytes()
+        text = lang.decode("utf-16" if lang.startswith(b"\xff\xfe") else "utf-8-sig")
+        translations = set(re.findall(r'"(BHL_[A-Za-z0-9_]+)"\s*"', text))
+        self.assertFalse(references - translations, sorted(references - translations))
+        self.assertIn("BHL_AdvOptions_Models_NoViewModel", translations)
 
     def test_source_offer_is_pinned_to_binary_source_commit(self):
         self.assertIn(SOURCE_COMMIT, source_code_text())

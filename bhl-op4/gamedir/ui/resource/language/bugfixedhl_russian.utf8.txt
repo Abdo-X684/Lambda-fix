@@ -218,5 +218,6 @@
 "BHL_AdvOptions_Models_AngledBob"	"Наклонять оружие при движении"
 "BHL_AdvOptions_Models_NoShells"	"Отключить гильзы"
 "BHL_AdvOptions_Models_NoViewmodel"		"Спрятать модели оружия"
+"BHL_AdvOptions_Models_NoViewModel"		"Спрятать модели оружия"
 }
 }

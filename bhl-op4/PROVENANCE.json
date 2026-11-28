@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 23,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "544aff92873b5b154804f9cd2a884f7dacf59ab5d209061691fbe57fd309f355",
+    "tree_sha256": "d3b31f8cfbc8f41bd001c76756ab0db249aab59de56d8a91ec42df2cd97f465b",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 671
   },
@@ -947,16 +947,30 @@
       "sha256": "83110e5dba6b8cade754dd577d29e918937669a35fb316111634aa0c60347403"
     },
     "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
       "origin": "bugfixhl",
-      "sha256": "6a28b2e3d57eb001b91c94704313e99a38f4da185955f9b3e6359857def8a439"
+      "patch_rules": [
+        {
+          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
+          "rule": "localization-viewmodel-token-alias"
+        }
+      ],
+      "sha256": "c92a58d5e9e625d66fa648163cdee8483d69d1b7a41e162903448cabe13700d0"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
       "origin": "bugfixhl",
-      "sha256": "03ad32fe6a3f218f9182c0801e8854b57ade0fa95ae9e309e6926b404420b4af"
+      "patch_rules": [
+        {
+          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
+          "rule": "localization-viewmodel-token-alias"
+        }
+      ],
+      "sha256": "1b5bce504a161c71a2c20dbc308e833d9b91523a1d22654e79a1a86791758dab"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",

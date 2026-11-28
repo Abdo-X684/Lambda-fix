@@ -2,8 +2,8 @@
 
 > **File and source audit only.** The GoldSrc engine was not run in this environment,
 > and compilation, CI, file presence, or event logging is not proof that any weapon works.
-> The game runs, the music is OP4 music, and the weapons work (tested on my machine). This was not re-tested here,
-> so no untested row is marked as passing.
+> Earlier maintainer reports say the game, OP4 music, and weapons worked; those reports were not re-tested here,
+> and are recorded as unverified reports rather than test passes.
 
 ## 1. Pinned repositories and commits
 
@@ -42,6 +42,9 @@ are kept as reference only; the package server is built from the full OP4 source
 
 ### BHL files edited by named rules
 
+* `CMakeLists.txt` — `verbatim+edit`
+* `src/common/appversion.h.in` — `verbatim+edit`
+* `src/game/client/gameui/options/options_about.cpp` — `verbatim`
 * `src/game/client/hud.cpp` — `bhl+op4-merge`
 * `src/game/client/hud_msg.cpp` — `bhl+op4-merge`
 * `src/game/client/hud_update.cpp` — `bhl+op4-merge`
@@ -56,6 +59,20 @@ are kept as reference only; the package server is built from the full OP4 source
 * `src/game/server/player.h` — `bhl+op4-merge`
 * `src/common/entity_state.h` — `bhl+op4-merge`
 * `src/game/server/CMakeLists.txt` — `bhl+op4-merge`
+* `src/game/server/func_break.cpp` — `verbatim`
+* `src/game/server/game.cpp` — `bhl+op4-merge`
+* `src/game/server/gamerules.cpp` — `bhl+op4-merge`
+* `src/game/server/items.cpp` — `verbatim+edit`
+* `src/game/server/plats.cpp` — `verbatim+edit`
+* `src/game/server/player.cpp` — `verbatim`
+* `src/game/server/singleplay_gamerules.cpp` — `verbatim+edit`
+* `src/game/server/subs.cpp` — `verbatim+edit`
+* `src/game/server/triggers.cpp` — `verbatim+edit`
+* `src/game/server/world.cpp` — `verbatim+edit`
+* `src/game/client/hud/ag/ag_ctf.cpp` — `verbatim+edit`
+* `src/game/client/hud/ag/ag_ctf.h` — `verbatim+edit`
+* `src/game/client/player_info.cpp` — `verbatim+edit`
+* `src/game/client/player_info.h` — `verbatim+edit`
 
 ### Files written by this project (not from OP4 or BHL)
 
@@ -110,6 +127,10 @@ This is only a wiring, prediction, event-hook, and music-setup layer; it does no
 | `oldweapon_message_glue` | `True` |
 | `hudcolor_message_glue` | `True` |
 | `event_hooks` | `9/9 events wired` |
+| `ported_map_entity_registrations` | `7/7 events wired` |
+| `op4_ctf_client_messages` | `4/5 events wired` |
+| `op4_ctf_score_display` | `True` |
+| `op4_ctf_flag_off_byte_guard` | `True` |
 
 Main source fixes: moving `iuser4 → m_iItems` and `vuser2.y/z → ammo_spores/ammo_762`
 into BHL client prediction; expanding the prediction arrays/loops to `MAX_WEAPONS=64`; filling
@@ -117,7 +138,11 @@ into BHL client prediction; expanding the prediction arrays/loops to `MAX_WEAPON
 and a real `GetAmmoIndex` in the client; linking `OldWeapon`/`HudColor` with `Weapons`;
 clearing network state on `InitHUD`/`ResetHUD`; generating a merged `delta.lst` that keeps
 BHL's health/eflags and adds a 6-bit `m_iId` and OP4's `iuser4`.
-These were the candidate causes for the earlier weapon bug. Later, the weapons worked on my machine; this was not re-tested here.
+The later map-entity pass ports OP4 `env_spritetrain`, `trigger_geneworm_hit`,
+`trigger_playerfreeze`, and `trigger_ctfgeneric`; registers `info_player_coop` and the
+documented `item_vest` alias; and restores `trigger_kill_nogib` as an actual trigger.
+CTF team-score handling is guarded against invalid team indices. These are source changes, not runtime test passes.
+Earlier maintainer reports say some weapons worked; this was not re-tested here.
 
 ## 5. Music: cause, path, and fix
 
