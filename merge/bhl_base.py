@@ -171,9 +171,14 @@ PATCH_RULES = [
          r"const char\* TeamWithFewestPlayers\(\)|bool TeamsBalanced\(\)|"
          r"void GoToIntermission\(\))\s*override", r"\1"),
         # BHL CGameRules::ChangePlayerTeam uses BOOL, OP4-updated uses bool.
-        ("bhl-ctf-changeplayerteam-bools",
-         r"\bbool\s+bKill\s*,\s*bool\s+bGib\b", "BOOL bKill, BOOL bGib"),
-          # OP4's UserMessages.h defines every gmsg* id as a C++17 inline
+    ("bhl-ctf-changeplayerteam-bools",
+     r"\bbool\s+bKill\s*,\s*bool\s+bGib\b", "BOOL bKill, BOOL bGib"),
+    # BHL defines g_fGameOver as DLL_GLOBAL BOOL (MSVC decorates the type in
+    # external variable symbols; Linux's Itanium ABI masked this mismatch).
+    ("bhl-gameover-extern-bool-to-bool",
+     r"extern DLL_GLOBAL bool g_fGameOver;",
+     "extern DLL_GLOBAL BOOL g_fGameOver;"),
+      # OP4's UserMessages.h defines every gmsg* id as a C++17 inline
           # variable. BHL's player.cpp already owns strong definitions for the
           # shared ids, and the labelled glue owns the OP4-only ids. Turning
           # them all into extern declarations gives exactly one strong symbol

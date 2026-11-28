@@ -4453,6 +4453,10 @@
       "origin": "op4",
       "patch_rules": [
         {
+          "count": 1,
+          "rule": "bhl-gameover-extern-bool-to-bool"
+        },
+        {
           "count": 3,
           "rule": "bhl-bool-returns-from-bhl-virtuals"
         },
@@ -4465,7 +4469,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "fca1b6744c1ec7bde9d23f1c0867b92b0361b881d98f5e770a0ae76cf5bac7b9",
+      "sha256": "b32ed357fe59a250263910c2b64ac2f67ce672c8c4482440f0b5062c87ce8bef",
       "upstream_path": "dlls/coopplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/coopplay_gamerules.h": {
@@ -4986,6 +4990,10 @@
           "rule": "bhl-ctf-changeplayerteam-bools"
         },
         {
+          "count": 1,
+          "rule": "bhl-gameover-extern-bool-to-bool"
+        },
+        {
           "count": 2,
           "rule": "bhl-instance-template"
         },
@@ -5002,7 +5010,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "70d5e2b2a6f8d7cc2168ab0992641b128eca5992cfe1d45da3ac61c58cbc39d8",
+      "sha256": "cb2c3e3530597d86c609b5b6f83707aba150e7550c418bfe8668a6bb3015d75a",
       "upstream_path": "dlls/ctf/ctfplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.h": {

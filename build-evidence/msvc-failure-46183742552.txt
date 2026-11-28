@@ -1,6 +1,6 @@
 
   msvc-build.log:1261:            Creating library D:/a/Lambda-fix/Lambda-fix/build-msvc/src/game/server/Release/hl.lib and object D:/a/Lambda-fix/Lambda-fix/build-msvc/src/game/server/Release/hl.exp
-> msvc-build.log:1262:     1>coopplay_gamerules.obj : error LNK2019: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) referenced in function "public: virtual void __thiscall CHalfLifeCoopplay::Think(void)" (?Think@CHalfLifeCoopplay@@UAEXXZ) 
+> msvc-build.log:1262:     1>coopplay_gamerules.obj : error LNK2019: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) referenced in function "public: virtual void __thiscall CHalfLifeCoopplay::Think(void)" (?Think@CHalfLifeCoopplay@@UAEXXZ)
 [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
 > msvc-build.log:1263:     1>ctfplay_gamerules.obj : error LNK2001: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
   msvc-build.log:1264:           Hint on symbols that are defined and could potentially match:
@@ -8,8 +8,8 @@
 > msvc-build.log:1266:     1>D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\Release\hl.dll : fatal error LNK1120: 1 unresolved externals [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
   msvc-build.log:1267:     1>Done Building Project "D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj" (default targets) -- FAILED.
   msvc-build.log:1268:
-  msvc-build.log:1272:       (Link target) -> 
-> msvc-build.log:1273:         coopplay_gamerules.obj : error LNK2019: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) referenced in function "public: virtual void __thiscall CHalfLifeCoopplay::Think(void)" (?Think@CHalfLifeCoopplay@@UAEXXZ) 
+  msvc-build.log:1272:       (Link target) ->
+> msvc-build.log:1273:         coopplay_gamerules.obj : error LNK2019: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) referenced in function "public: virtual void __thiscall CHalfLifeCoopplay::Think(void)" (?Think@CHalfLifeCoopplay@@UAEXXZ)
 [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
 > msvc-build.log:1274:         ctfplay_gamerules.obj : error LNK2001: unresolved external symbol "bool g_fGameOver" (?g_fGameOver@@3_NA) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
 > msvc-build.log:1275:         D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\Release\hl.dll : fatal error LNK1120: 1 unresolved externals [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]

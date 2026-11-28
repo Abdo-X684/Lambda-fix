@@ -41,7 +41,7 @@
 #include "pm_shared.h"
 #include "op4_compat_late.h"
 
-extern DLL_GLOBAL bool g_fGameOver;
+extern DLL_GLOBAL BOOL g_fGameOver;
 
 const int MaxTeamNameLength = 16;
 const int MaxTeamCharacters = 12;

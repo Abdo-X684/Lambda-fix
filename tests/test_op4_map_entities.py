@@ -65,6 +65,16 @@ class Op4MapEntityCoverageTests(unittest.TestCase):
             with self.subTest(classname=classname):
                 self.assertIn(classname, patch)
 
+    def test_msvc_gameover_extern_matches_bhl_global_type(self):
+        for source in (
+            SERVER / "op4/dlls/coopplay_gamerules.cpp",
+            SERVER / "op4/dlls/ctf/ctfplay_gamerules.cpp",
+        ):
+            with self.subTest(source=source.name):
+                text = source.read_text()
+                self.assertIn("extern DLL_GLOBAL BOOL g_fGameOver;", text)
+                self.assertNotIn("extern DLL_GLOBAL bool g_fGameOver;", text)
+
     def test_server_cmake_exposes_op4_compatibility_headers(self):
         cmake = (ROOT / "bhl-op4/src/game/server/CMakeLists.txt").read_text()
         for include_dir in (
