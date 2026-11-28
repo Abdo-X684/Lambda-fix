@@ -28,7 +28,7 @@
 #include "UserMessages.h"
 #include "op4_compat_late.h"
 
-extern DLL_GLOBAL BOOL g_fGameOver;  /* BHL defines it as BOOL (int); bool mismatches under MSVC name mangling */
+extern DLL_GLOBAL bool g_fGameOver;
 
 CHalfLifeCoopplay::CHalfLifeCoopplay()
 	: CHalfLifeMultiplay()
@@ -57,7 +57,11 @@ void CHalfLifeCoopplay::MonsterKilled(CBaseMonster* pVictim, entvars_t* pKiller,
 
 		killerPlayer->pev->frags += points;
 
-		killerPlayer->SendScoreInfo();
+		g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgScoreInfo, nullptr, nullptr);
+		g_engfuncs.pfnWriteByte(killerPlayer->entindex());
+		g_engfuncs.pfnWriteShort(killerPlayer->pev->frags);
+		g_engfuncs.pfnWriteShort(killerPlayer->m_iDeaths);
+		g_engfuncs.pfnMessageEnd();
 	}
 }
 

@@ -56,11 +56,8 @@
 
 #define CSUITNOREPEAT 32
 
-/* OP4 dlls/player.h:63-64 uses flashlight1 for on and flashlight2 for off.
- * Both were pointing at flashlight1 here, so turning the night-vision light
- * off played the "on" click a second time and the light felt broken. */
 #define SOUND_FLASHLIGHT_ON  "items/flashlight1.wav"
-#define SOUND_FLASHLIGHT_OFF "items/flashlight2.wav"
+#define SOUND_FLASHLIGHT_OFF "items/flashlight1.wav"
 
 typedef enum
 {
@@ -119,12 +116,6 @@ public:
 	int m_afButtonLast;
 	int m_afButtonPressed;
 	int m_afButtonReleased;
-
-	/* LF-BOOST: peak velocity a func_pushable reached while the player held
-	 * +use on it. Applied to the player the frame +use is released, which is
-	 * when the launch belongs. Zero when nothing is stored. */
-	Vector m_vecPushBoost;
-	bool m_bPushBoostArmed;
 
 	edict_t *m_pentSndLast; // last sound entity to modify player room type
 	float m_flSndRoomtype; // last roomtype set by sound entity

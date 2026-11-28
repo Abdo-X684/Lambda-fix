@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 23,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "99840946f5f20e173de7df64a5bddc1a3e6079ffaf730a040c64a8519b6f6f19",
+    "tree_sha256": "de208d701c077815048fab90c1f7e3a83e4781321cb6a95666c2a4532db92233",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 671
   },
@@ -66,6 +66,7 @@
       "op4/dlls/op4mortar.cpp",
       "op4/dlls/otis.cpp",
       "op4/dlls/penguin_grenade.cpp",
+      "op4/dlls/pitdrone.cpp",
       "op4/dlls/pitworm_up.cpp",
       "op4/dlls/rope/CElectrifiedWire.cpp",
       "op4/dlls/rope/CRope.cpp",
@@ -73,6 +74,7 @@
       "op4/dlls/rope/CRopeSegment.cpp",
       "op4/dlls/shockroach.cpp",
       "op4/dlls/shocktrooper.cpp",
+      "op4/dlls/squeakgrenade.cpp",
       "op4/dlls/voltigore.cpp",
       "op4/dlls/weapons/CDisplacer.cpp",
       "op4/dlls/weapons/CDisplacerBall.cpp",
@@ -148,9 +150,15 @@
     "CMakeLists.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "OP4 version set to 1.0.1 (fallback used when no git: BHL_REPO_VERSION_MINOR 14->0, PATCH 0->1, TAG dev->empty)",
+      "edited_after_import": "Align CMake/PE version resources with 0.1.8-beta.",
       "origin": "bugfixhl",
-      "sha256": "de0c959f4ecdd652e780f1154cd4e8851abb95f717d9a31c5b69f61871daaf5f"
+      "patch_rules": [
+        {
+          "description": "Align CMake/PE version resources with 0.1.8-beta.",
+          "rule": "version-0.1.8-beta"
+        }
+      ],
+      "sha256": "3b61bf0edc4955113fa2aa6bddd880681d8a5edb27c7057f3a2919d659b3ab1f"
     },
     "CMakePresets.json": {
       "action": "verbatim",
@@ -873,18 +881,16 @@
       "sha256": "906a6701d7da5840ef8822fefa57fb6e468ed45f643b8ab192dc85c715a2c2d8"
     },
     "gamedir/ui/resource/HudAmmo.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Default HUD color changed to OP4 green (0 160 0)",
       "origin": "bugfixhl",
-      "sha256": "50f82562bbfb6de216242a8c9bca1ea1f66272840f8ec938c7791167c3d98175"
+      "sha256": "0c1a89415356caf7715943e3ca2c8f9ac032be8034e9319b8b0c616643f274dc"
     },
     "gamedir/ui/resource/HudAmmoSecondary.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Default HUD color changed to OP4 green (0 160 0)",
       "origin": "bugfixhl",
-      "sha256": "86ca6a049734076392c4f4973090257d2ca844e37ae1e6c3dd0d398ef8923d06"
+      "sha256": "2fed8187d7fd1d7f41c810d5c48e8df9890630ab4b72709320f9180e1c2b3551"
     },
     "gamedir/ui/resource/HudBattery.res": {
       "action": "verbatim",
@@ -893,11 +899,10 @@
       "sha256": "22d13bf95197faa93725d3f5102d1d14cdcaaef6ad5abd40da634455fb20b670"
     },
     "gamedir/ui/resource/HudHealth.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Default HUD color changed to OP4 green (0 160 0)",
       "origin": "bugfixhl",
-      "sha256": "47ccbeb5f8a13b37ca3ed6277ff38b7771ca23725b07f8429fde69839565e207"
+      "sha256": "642e7633d02289c58d1500b2bf3fec1b8661c951b49c94babe52b419e320a70a"
     },
     "gamedir/ui/resource/MOTD.res": {
       "action": "verbatim",
@@ -942,18 +947,16 @@
       "sha256": "83110e5dba6b8cade754dd577d29e918937669a35fb316111634aa0c60347403"
     },
     "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "added BHL_AdvOptions_Multiplayer key (user-requested tab); added BHL_AdvOptions_More key (More options page under Multiplayer); BHL_Update_* strings reworded to Lambda wording to match the packaged text (user-requested)",
       "origin": "bugfixhl",
-      "sha256": "bccb6e324230e11b971b591dff9a051633be95e90f740c1b0f253635463d68b3"
+      "sha256": "6a28b2e3d57eb001b91c94704313e99a38f4da185955f9b3e6359857def8a439"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "c60c465db7df342dd4ee8be13226c44e7f38a3b01feb87b72b716662655ef76e",
-      "edited_after_import": "added BHL_AdvOptions_Multiplayer key (user-requested tab); added BHL_AdvOptions_More key (More options page under Multiplayer)"
+      "sha256": "03ad32fe6a3f218f9182c0801e8854b57ade0fa95ae9e309e6926b404420b4af"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1016,11 +1019,10 @@
       "sha256": "8c0c399301aabb35ba9c38d4476d61d9bcab521a8625c6ff3cc79db9f5c888da"
     },
     "gamedir/ui/resource/options/AboutSubOptions.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Advanced > About: version labelText no longer hardcodes 1.0.0; the client writes the build version over it at run time",
       "origin": "bugfixhl",
-      "sha256": "ee181f532a431bf2adb5d4eb565b5f173ea5dcf939697dfa5db06c1c3b4ce54c"
+      "sha256": "8b8505b4c530e3b9b158b74b714b7aca20447999628679c9062ef2e675788503"
     },
     "gamedir/ui/resource/options/ChatSubOptions.res": {
       "action": "verbatim",
@@ -1041,11 +1043,10 @@
       "sha256": "7b24988724f6e36028115411deb9747f71f83a92897399c3d41e36255c8716c5"
     },
     "gamedir/ui/resource/options/GeneralSubOptions.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "aea012a16204d7ccc1dda8da56dd1356d94a083ae89dd74d216a2ea8f824b43d",
-      "edited_after_import": "Moved HTML MOTD, chat logging, and demo recording options from General to the new More options page under Multiplayer (user-requested)"
+      "sha256": "0321f150f26b5bb5b63e4ee8e3b5c08973fdcddf73362f46fb1bebd9fba5f498"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "verbatim",
@@ -1054,11 +1055,10 @@
       "sha256": "e3893421859817ab108982d4aca7ae6a67d43fc14ddb6e1bdda94c9bd60faee5"
     },
     "gamedir/ui/resource/options/HudSubOptionsColors.res": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Armor and speedometer color options (hud_armor_color, hud_speedometer_color)",
       "origin": "bugfixhl",
-      "sha256": "4441793fb4e438e69b8603c1c0adbea67d50bf2138807ea5820e35a9621025d7"
+      "sha256": "ae242dc070f6447c2e547ba06697ad269f6d7cd49d9c18d4590387b5fa7f373d"
     },
     "gamedir/ui/resource/options/ModelSubOptions.res": {
       "action": "verbatim",
@@ -1241,10 +1241,17 @@
       "sha256": "27205f60d69141d66c860e9634344d7d97fa89c1948e2b7aecbf8e19c4b6156c"
     },
     "src/common/appversion.h.in": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Set the application version to 0.1.8-beta.",
       "origin": "bugfixhl",
-      "sha256": "83dd1126cb74e02239b71d199448122cf51c12901b0ff79f558852613436756b"
+      "patch_rules": [
+        {
+          "description": "Set the application version to 0.1.8-beta.",
+          "rule": "appversion-0.1.8-beta"
+        }
+      ],
+      "sha256": "e5a015c53f974cec9e99bee82c70eb3356e9ad57b24e363eb01fe2406f09f1e6"
     },
     "src/common/beamdef.h": {
       "action": "verbatim",
@@ -1597,7 +1604,6 @@
     "src/game/client/CMakeLists.txt": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "client include dirs for op4_compat.h (server/op4, weapons, rope)",
       "merge_rules": [
         "windows-winsock-by-name",
         "windows-disable-threadsafe-statics",
@@ -1605,7 +1611,7 @@
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
-      "sha256": "6aa427a6b871c9d23b179037cbd3f779975310be42bb33b33b53ec2b3da9fd38"
+      "sha256": "af10bfde715d32ecff1d6e46f68ff614c99a7f062ae4659105fa63cc4d0d2ac4"
     },
     "src/game/client/Exports.h": {
       "action": "verbatim",
@@ -1650,11 +1656,10 @@
       "sha256": "da4aaa672f9bb20657c89108276a72e15ac795a0c461164fab71073fb75ccc32"
     },
     "src/game/client/bhlcfg.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "one-time OP4 color defaults (lambda_apply_defaults) and sv_cheats 0 at start",
       "origin": "bugfixhl",
-      "sha256": "c7ecdcefd7b01b0b982f14f9ca723f8b2e6e82690637498ce480f41043a06bc4"
+      "sha256": "822b80c7acb7d1fbcf1684430cad51993df35e9bcbbd3ad8b53ecc345900149b"
     },
     "src/game/client/bhlcfg.h": {
       "action": "verbatim",
@@ -1889,11 +1894,10 @@
       "sha256": "b92e58c7201509c2d60af5c1b91c63648d71f041b6fdf5e65b752f664291097c"
     },
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "6c96e3d93931fbd04121f3c7e5f24350c3765475a94cd5281013667f9325ddd0",
-      "edited_after_import": "Multiplayer tab: Chat, Scoreboard and Models moved under one tab (user-requested)"
+      "sha256": "e976b320e700e787922ef63c1a7a6e57df0e324ca60e87a41e771f3a9a585388"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim",
@@ -2022,18 +2026,16 @@
       "sha256": "ff19f32180042d7f01dac99169c1d16469e6b8e4958648dbf0b59a15ad3754a0"
     },
     "src/game/client/gameui/options/options_about.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Advanced > About: auto-update entry removed; ApplySchemeSettings defined (fixes undefined symbol in client.so); version label shows only x.y.z; \" stable\" suffix added for the 1.0.0 stable release",
       "origin": "bugfixhl",
-      "sha256": "03a2348dbbdd4c91afa6f98755d2776cd0cbd2b58468b2a158add40c1e4c35f6"
+      "sha256": "1dc3dc33eac23e52293259b196714e9d150127a6b6aa9e71cbf3cb50c45a987b"
     },
     "src/game/client/gameui/options/options_about.h": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Advanced > About: auto-update entry removed",
       "origin": "bugfixhl",
-      "sha256": "b97d9bf2b5eb8e10ac23b87eceb02101b3dfe0d040368f4979c0f3ab1c8241c0"
+      "sha256": "11cc3204e28f59889f1c5d8021ec0d3f88c4e5d08ad1d4b12f28f3c6bf5efd9f"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
       "action": "verbatim",
@@ -2060,18 +2062,16 @@
       "sha256": "8ecc0c0ee5a880e5feed38330523cb41ec9ba77eb671545c647b03cc0c46ece9"
     },
     "src/game/client/gameui/options/options_general.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "9c067cbd7bc867eb8b6656e97fff1dfab0befc864f60044ceb750a5329fecbcf",
-      "edited_after_import": "Moved HTML MOTD, chat logging, and demo recording options from General to the new More options page under Multiplayer (user-requested)"
+      "sha256": "9e8b7158b02fd505273b237891d6adf7d85e3a82640fa296e6f5c05f9a2b57e3"
     },
     "src/game/client/gameui/options/options_general.h": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "4d30cc1fbb61377f46bd00e217399cee3743c65b58f5b274f4b2526d71b99185",
-      "edited_after_import": "Moved HTML MOTD, chat logging, and demo recording options from General to the new More options page under Multiplayer (user-requested)"
+      "sha256": "5d1807e5e8101e17fe6f852385943ac366fcc1f08ab34c721f09017c6f8700f8"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "verbatim",
@@ -2086,18 +2086,16 @@
       "sha256": "d2f79bf36097900c04eaf1bdeec1abd94027921af99d0f62d150d3d4ccfb1956"
     },
     "src/game/client/gameui/options/options_hud_colors.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Armor and speedometer color options (hud_armor_color, hud_speedometer_color)",
       "origin": "bugfixhl",
-      "sha256": "cfe9db5319506d3f54270646744da0e4acb2b2084caecbb5fe3c14586e9edc70"
+      "sha256": "de9c5b0b8ba81719aa29686adfee2d24877cb81d8f84f160e47be8fce538e300"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Armor and speedometer color options (hud_armor_color, hud_speedometer_color)",
       "origin": "bugfixhl",
-      "sha256": "a428240fcf01398492d09da3e394fb211313c64f2d1d664b3aa8f2086bbb0535"
+      "sha256": "21238894be89e65441939f7e4fde02792462f12aaf4aa28dcb4d199c1a5de2f9"
     },
     "src/game/client/gameui/options/options_hud_root.cpp": {
       "action": "verbatim",
@@ -2112,18 +2110,16 @@
       "sha256": "c3153626aa3cc2e8e22f5c9651154cdc259e3e97d60e51c5182a32f4a57b5152"
     },
     "src/game/client/gameui/options/options_models.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "889652dd40d3a6d869e59c71fa54319144832e6ca26415728193a441057bd92f",
-      "edited_after_import": "Scrollbar added to the Models page (PerformLayout, OnMouseWheeled, ScrollChild list); page is taller than the sheet area (user-requested)"
+      "sha256": "38352ee97d67436f4fcfffb3320b787fc2b33c2250945af3d0290166399dae67"
     },
     "src/game/client/gameui/options/options_models.h": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "092d618f276a9b6f0e207044a2a9f6c9ae1ab8c72e0067b3a824417d304346cd",
-      "edited_after_import": "Scrollbar added to the Models page (PerformLayout, OnMouseWheeled, ScrollChild list); page is taller than the sheet area (user-requested)"
+      "sha256": "dec1763ea37d14f9f428769fb7eaa89862e327dfcac0f6db3291dc34639783a5"
     },
     "src/game/client/gameui/options/options_scoreboard.cpp": {
       "action": "verbatim",
@@ -2171,7 +2167,6 @@
     "src/game/client/hl/hl_weapons.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "per-weapon ammo sync limited to the active weapon (read and write)",
       "merge_rules": [
         "op4-client-setlocalbody",
         "op4-client-weapon-headers",
@@ -2189,17 +2184,16 @@
         "op4-client-ammo-reset"
       ],
       "origin": "bugfixhl",
-      "sha256": "572a2799ff144f15b262949d6ece3cacd7909a3ccbba9f6f6a5c70c81d43b630"
+      "sha256": "1661787fb2e079629f0e93248b720ebd208f02963d4e874abc27332600bbfb82"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Default HUD color changed to OP4 green (0 160 0); Armor and speedometer color options (hud_armor_color, hud_speedometer_color); hud_color_override default 1 (main OP4 green used for all HUD numbers)",
       "merge_rules": [
         "op4-weapons-message-hook"
       ],
       "origin": "bugfixhl",
-      "sha256": "c5e2b716929067596a0b36f34155027fc1c0e1732afd8bd51e96a5de544ff5d0"
+      "sha256": "4ec765a8b4671536938561e07605c779164f6d914cb2de5f83c1cf3c61915837"
     },
     "src/game/client/hud.h": {
       "action": "verbatim",
@@ -2220,16 +2214,30 @@
       "sha256": "6270991ea0bbf923e08b0a6c6907baa16d9b047782f3f64dfd93746321a32358"
     },
     "src/game/client/hud/ag/ag_ctf.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD.",
       "origin": "bugfixhl",
-      "sha256": "b4bad70c668307bc0844320f1e296667ff8aa2cc3951c2a3044e12090e2615b4"
+      "patch_rules": [
+        {
+          "description": "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD.",
+          "rule": "op4-ctf-client-messages"
+        }
+      ],
+      "sha256": "c2a050cd0b0e638e9a945053de8e1983f1500b5fd30d0516bbd9a5336ba59522"
     },
     "src/game/client/hud/ag/ag_ctf.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Track OP4 CTF client HUD state in the BHL HUD element.",
       "origin": "bugfixhl",
-      "sha256": "4ae183af47e050442c70dfb6f397c0802dd1e84c88f6e30442621bae4e6d1024"
+      "patch_rules": [
+        {
+          "description": "Track OP4 CTF client HUD state in the BHL HUD element.",
+          "rule": "op4-ctf-client-hud-state"
+        }
+      ],
+      "sha256": "cb2ac145bcf2653d8c4aa235c98bd081ca122c2bd84e2b7de4772d43a5bfda76"
     },
     "src/game/client/hud/ag/ag_global.cpp": {
       "action": "verbatim",
@@ -2412,11 +2420,10 @@
       "sha256": "eeedcc4ff0f42413b54d0395eda8c7913f6e8bd60d65c4d3d6d6265bbac45fe5"
     },
     "src/game/client/hud/crosshair.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "default crosshair color OP4 green (0 160 0)",
       "origin": "bugfixhl",
-      "sha256": "61163d35721d82135b63069ca4c325151af0a21a8888625609f0d09a66233217"
+      "sha256": "7d0352d0e3d3b6ad7c32fdb5db8b796a46fecdaff948a2f7bfc24bc4d660eb48"
     },
     "src/game/client/hud/crosshair.h": {
       "action": "verbatim",
@@ -2545,11 +2552,10 @@
       "sha256": "7595e68493e89666e965ba1dd00c777f8161e888a5ad200b6116a64e0eddf1bf"
     },
     "src/game/client/hud/speedometer.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Armor and speedometer color options (hud_armor_color, hud_speedometer_color)",
       "origin": "bugfixhl",
-      "sha256": "57e4ec85762404e99e4204122bf3f9a80f6a010b38a6c5a1f664cddcf53884bf"
+      "sha256": "c19689b728acd7a9966d1d4a4be74bf53d64221dd78ebe34ced25635d852d7a7"
     },
     "src/game/client/hud/speedometer.h": {
       "action": "verbatim",
@@ -3032,16 +3038,30 @@
       "sha256": "69a3be835d26c5b669036e224b2ea4c64e6b853431f64df595d77af343461f63"
     },
     "src/game/client/player_info.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Include separately networked OP4 CTF points in displayed player frags.",
       "origin": "bugfixhl",
-      "sha256": "b04318ab4f7ba23a8f9bf053077b2bfad7f1f1ab230f23c10fa21aa968d479fd"
+      "patch_rules": [
+        {
+          "description": "Include separately networked OP4 CTF points in displayed player frags.",
+          "rule": "op4-ctf-player-score-display"
+        }
+      ],
+      "sha256": "27e5f8117e2127066d919db9ef1dd8aa36242a7c5be7618523e629d907a46a12"
     },
     "src/game/client/player_info.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Store OP4 CTF points and allow team-score updates from flag messages.",
       "origin": "bugfixhl",
-      "sha256": "d66319aa3bff6f061822dd42619fedfab57840d2a9e3dba4a40e2b57f43644b4"
+      "patch_rules": [
+        {
+          "description": "Store OP4 CTF points and allow team-score updates from flag messages.",
+          "rule": "op4-ctf-player-score-state"
+        }
+      ],
+      "sha256": "a10647c0c7668dcd83f6ba4cafa792e0889b4171c6d32fb6ecea44370da599f3"
     },
     "src/game/client/rainbow.cpp": {
       "action": "verbatim",
@@ -3140,11 +3160,10 @@
       "sha256": "c05753b6c8c5ee800da8e5b9bd8edeadb642b007782d067628c230f4e720a525"
     },
     "src/game/client/updater/update_checker.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "update checks disabled in Lambda fix (CheckForUpdates no-op, cl_check_for_updates default 0); update_check and update_changelog console commands removed",
       "origin": "bugfixhl",
-      "sha256": "f6adfa156e1593afdc0161b077034a1c176c9f70147de645ebe13d72ebc58b64"
+      "sha256": "73b3be325ef10a37be80f99fcb0c066e7bb7c6d2e0ea122b80e7192702a197a9"
     },
     "src/game/client/updater/update_checker.h": {
       "action": "verbatim",
@@ -3165,11 +3184,10 @@
       "sha256": "a44d91641341a403171c0b099c3f603bc631efba8024788bad4a064249daef97"
     },
     "src/game/client/updater/update_installer.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "lambda_validate_files: console command renamed from bhl_validate_files",
       "origin": "bugfixhl",
-      "sha256": "15658dc5b8f0baf9ed926a1a1374b46720795326ff4d1f74709f01fbc71b7bba"
+      "sha256": "a88ac353244925174db99be5fb5d6acc58538f14d149018252ec1f749effa6a0"
     },
     "src/game/client/updater/update_installer.h": {
       "action": "verbatim",
@@ -3414,12 +3432,12 @@
     "src/game/server/CMakeLists.txt": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "server include dirs for op4_compat.h and ctf headers (MSVC)",
       "merge_rules": [
+        "op4-replace-bhl-squeakgrenade",
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
-      "sha256": "f39a49b1fb73713b041c88495a3d7ce880062700277d68815440746e9f6b1e4b"
+      "sha256": "f292a17cf7324b777c2eeed73629d0243ae09dcdc57c0981ab4632e0ef9ccf2c"
     },
     "src/game/server/activity.h": {
       "action": "verbatim",
@@ -3494,8 +3512,7 @@
         "op4-monster-shock-state"
       ],
       "origin": "bugfixhl",
-      "sha256": "938507a4a310c792db5ba9578d75b23beb243cc5edf4e568a4265e4974f5d813",
-      "edited_after_import": "speedrun: removed m_flLastYawTime (343bbb2)"
+      "sha256": "e6d126aab4a26f7e01944387ecf437bf5cd44ab8a9eb62fb61cbc1159789fc58"
     },
     "src/game/server/bigmomma.cpp": {
       "action": "verbatim",
@@ -3556,14 +3573,13 @@
         "op4-max-weapons-64"
       ],
       "origin": "bugfixhl",
-      "sha256": "68240a3ce4ec9521aa5ebe4199469ded5042df42dd24019020b672f12c4e8355"
+      "sha256": "e0fd3d1505f8730a141ae7e9096c5bab1ec6fc006b1304487944d4ca67a312a1"
     },
     "src/game/server/client.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "edited_after_import": "clientdata: send ammo_spores, ammo_762 and m_iItems for client prediction (OP4 client.cpp:1967,1985-1986)",
       "origin": "bugfixhl",
-      "sha256": "6bb98c8b523f5b4c0d680165a1efd1add41131b5a2ad46d52c386cb942f75369"
+      "sha256": "1c1b45fe444f55bb360d5b5b92187504f13a3949bc8240d8c21518c892a11f91"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -3584,11 +3600,10 @@
       "sha256": "071e34b4994f00f59c668c3caff3f21ef52b8b41c813c0f77321fb3d56eff7f4"
     },
     "src/game/server/combat.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "6acd07842aedc580186b16774bfe4e760a3ceefdaef506df1238f96fc0ade5cb",
-      "edited_after_import": "OP4 FireBulletsPlayer cases BULLET_PLAYER_556/762/EAGLE added (were falling to the 9mm default)"
+      "sha256": "0dc42b6f2090bbbe0bef5c4efcd35d38edb61bb648e6340dc08d7dc23a605454"
     },
     "src/game/server/controller.cpp": {
       "action": "verbatim",
@@ -3681,25 +3696,22 @@
       "sha256": "df0e7bfb958b0c050703d5a02f5eaeb5598da1c8d09e8ea5df32800be95e439c"
     },
     "src/game/server/flyingmonster.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "8e8fc0def9f34047d79e2ff6dca62b97c6db70919ce3e340bd8cec238ea6b18a",
-      "edited_after_import": "speedrun: reverted framerate-independent yaw (343bbb2, 95fdebe) in CFlyingMonster::ChangeYaw"
+      "sha256": "da1d25bdedbd77ead8d311e44ee4729865b809ef834b5af44c47fe4467d00b63"
     },
     "src/game/server/flyingmonster.h": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "ae156bd7795f5f0dc33460e58cf641e822b08ccf227911dbbd66315ade979624",
-      "edited_after_import": "speedrun: removed m_flLastZYawTime (343bbb2, 95fdebe)"
+      "sha256": "b1c309a4d72a63dac28cef5a44470914b513cc5d1146ea0db363358ef962bb69"
     },
     "src/game/server/func_break.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "64ddf1a628716378252ec4710eb4eb8f18ec680869b0e5f9d604bd35e85bbbb6",
-      "edited_after_import": "speedrun: removed fixed-tick fudge framerate scaling of pushable velocity (4f0d502)"
+      "sha256": "4f1730a164a0f0cab724e2f319aa555c64abbb6ec23a8e17e15c90ea53fdf01d"
     },
     "src/game/server/func_break.h": {
       "action": "verbatim",
@@ -3721,8 +3733,7 @@
         "op4-gamedllinit-call"
       ],
       "origin": "bugfixhl",
-      "sha256": "860774a838c945ee216a8f6c17b874bb5b4e88601394cd5d571af0eeea88ad71",
-      "edited_after_import": "speedrun: removed sv_pushable_fixed_tick_fudge cvar (4f0d502)"
+      "sha256": "33fdf90b16306e62bdd72bf03f9eeb9d6afb93a975294ffd08afbf09e9473c72"
     },
     "src/game/server/game.h": {
       "action": "verbatim",
@@ -3738,8 +3749,7 @@
         "op4-install-gamerules-branch"
       ],
       "origin": "bugfixhl",
-      "sha256": "9d73b0c9791e02bf0e800bab6a1e1393e07f535898f98981ed3e89880d173b71",
-      "edited_after_import": "OP4 weapon damage fields assigned from sk_* cvars with official defaults (GetSkillCvarOr)"
+      "sha256": "c0581b8351ee8d00684b0f1f3ebd7ed48cf61b21cb22b93ec2f913c504297d37"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -3886,11 +3896,10 @@
       "sha256": "f6015587d4f4aaf3e9471117cacf29a476fb43f286e4af8395822657fcc901e3"
     },
     "src/game/server/ichthyosaur.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "5bde8dfbf25c02f2feecabfff343ff0cd07709268574e250da69fb533491806c",
-      "edited_after_import": "speedrun: reverted framerate-independent pitch/yaw (343bbb2, 95fdebe); removed m_flLastPitchTime/m_flLastZYawTime"
+      "sha256": "1c778799d12862902fdacd3e2600e63a7a7bcee06aded9f1820ad98474b155a5"
     },
     "src/game/server/islave.cpp": {
       "action": "verbatim",
@@ -3899,10 +3908,17 @@
       "sha256": "e5d93e9da0925372610e72b15a3452ac73875acdb6cb1c1cc38640dccef898e0"
     },
     "src/game/server/items.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Register the documented item_vest alias to CItemSuit.",
       "origin": "bugfixhl",
-      "sha256": "5a8a8c7b98744d35344b9d0b5e44e4379f9d2c8699ce5fd796927623a6b54547"
+      "patch_rules": [
+        {
+          "description": "Register the documented item_vest alias to CItemSuit.",
+          "rule": "op4-item-vest-alias"
+        }
+      ],
+      "sha256": "f261221f9ffbb2a8a48e1509b8fa85ad00a32cd461e9e9a6449197a942f4f901"
     },
     "src/game/server/items.h": {
       "action": "verbatim",
@@ -3947,11 +3963,10 @@
       "sha256": "a485d82fe34b1bacf812522a5d10b9afeb8a38435e6c1811acbce5a988c28fd7"
     },
     "src/game/server/monsters.cpp": {
-      "action": "verbatim+edit",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "626ee733b1f503b51043f002010f8c5a1dc5905cc9f23005a25795d2bd9c8b47",
-      "edited_after_import": "speedrun: reverted framerate-independent yaw (343bbb2, 95fdebe) in CBaseMonster::ChangeYaw"
+      "sha256": "3b972558f65793f9d1a28f497673bcfbdcdb24ab00d74239516b7923fc4bcfe3"
     },
     "src/game/server/monsters.h": {
       "action": "bhl+op4-merge",
@@ -4434,7 +4449,6 @@
     "src/game/server/op4/dlls/coopplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "edited_after_import": "ScoreInfo writes replaced by SendScoreInfo() so the message is 9 bytes like the registered BHL format (user-reported 'expected 9' error); deviation from OP4 upstream 5-byte format, user-requested fix",
       "origin": "op4",
       "patch_rules": [
         {
@@ -4450,7 +4464,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "a4455c11f1701fe8b90fdb56cff5383ec7fd9e0d0082801ab87ddf824df0c7eb",
+      "sha256": "fca1b6744c1ec7bde9d23f1c0867b92b0361b881d98f5e770a0ae76cf5bac7b9",
       "upstream_path": "dlls/coopplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/coopplay_gamerules.h": {
@@ -4897,9 +4911,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "6040692e1b34c82ec7dc6eea254adc6b7d64cdfe1bc7f57417f460dd4effc856",
-      "upstream_path": "dlls/ctf/CTFGoalFlag.cpp",
-      "edited_after_import": "ScoreInfo writes replaced by SendScoreInfo() so the message is 9 bytes like the registered BHL format (user-reported 'expected 9' error); deviation from OP4 upstream 5-byte format, user-requested fix"
+      "sha256": "6f6d322da6885a6e045a2ba70186decd5422b7e95bf47d0676d28f6abe1aa41e",
+      "upstream_path": "dlls/ctf/CTFGoalFlag.cpp"
     },
     "src/game/server/op4/dlls/ctf/CTFGoalFlag.h": {
       "action": "verbatim",
@@ -4957,7 +4970,6 @@
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "edited_after_import": "ScoreInfo writes replaced by SendScoreInfo() so the message is 9 bytes like the registered BHL format (user-reported 'expected 9' error); deviation from OP4 upstream 5-byte format, user-requested fix",
       "origin": "op4",
       "patch_rules": [
         {
@@ -4989,7 +5001,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "9f0be23954ee5ebc88ab1f50d4af77791af0f746d126504a83198f5a331e7a35",
+      "sha256": "70d5e2b2a6f8d7cc2168ab0992641b128eca5992cfe1d45da3ac61c58cbc39d8",
       "upstream_path": "dlls/ctf/ctfplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.h": {
@@ -5540,6 +5552,47 @@
       "sha256": "ce55c653282dd21462e979530b21603fd18d544da741645fc8dcbde6977e5692",
       "upstream_path": "dlls/penguin_grenade.cpp"
     },
+    "src/game/server/op4/dlls/pitdrone.cpp": {
+      "action": "op4+compat-patch",
+      "commit": "5368be7f8eba",
+      "origin": "op4",
+      "patch_rules": [
+        {
+          "count": 2,
+          "rule": "bhl-bool-to-int-save"
+        },
+        {
+          "count": 2,
+          "rule": "bhl-bool-to-int-restore"
+        },
+        {
+          "count": 2,
+          "rule": "bhl-bool-to-void-keyvalue"
+        },
+        {
+          "count": 1,
+          "rule": "bhl-vector-normalize"
+        },
+        {
+          "count": 8,
+          "rule": "bhl-bool-returns-from-bhl-virtuals"
+        },
+        {
+          "count": 1,
+          "rule": "bhl-keyvalue-void-returns"
+        },
+        {
+          "count": 1,
+          "rule": "op4-compat-include"
+        },
+        {
+          "count": 1,
+          "rule": "op4-compat-late-include"
+        }
+      ],
+      "sha256": "5a48cce1d77dd03f9219e132a45052f3d978eb178485674cf0192a0ab03dc5d6",
+      "upstream_path": "dlls/pitdrone.cpp"
+    },
     "src/game/server/op4/dlls/pitworm_up.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
@@ -5665,9 +5718,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "441d688bd765097d9e2b81263ced3b8b248313481c93e2bdf55a4b1a582383e1",
-      "upstream_path": "dlls/rope/CRope.cpp",
-      "edited_after_import": "speedrun: reverted OP4 Updated fix 'ropes breaking at high framerates' (bccba90)"
+      "sha256": "9a635a1d711c08ae862209626d866b2e1289c3302ef3bac09a5e8abe73067d22",
+      "upstream_path": "dlls/rope/CRope.cpp"
     },
     "src/game/server/op4/dlls/rope/CRope.h": {
       "action": "op4+compat-patch",
@@ -5738,9 +5790,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "94d7f055ae6986fd559d12838b2f6f13d57ffc30760a6008ec33dfb9229e4191",
-      "upstream_path": "dlls/rope/CRopeSegment.cpp",
-      "edited_after_import": "speedrun: reverted OP4 Updated fix 'electrified wire frametime-dependent damage' (f6917f2)"
+      "sha256": "6a9ffad593641190d43d15621411ab799c61924fd0a7ec1fef2c37db0b220fa0",
+      "upstream_path": "dlls/rope/CRopeSegment.cpp"
     },
     "src/game/server/op4/dlls/rope/CRopeSegment.h": {
       "action": "op4+compat-patch",
@@ -5756,9 +5807,8 @@
           "rule": "bhl-bool-to-int-restore"
         }
       ],
-      "sha256": "cf466b8fe488c55dc0cfc2b4b0a69d16f79162c683a5939354c2c67098d4e159",
-      "upstream_path": "dlls/rope/CRopeSegment.h",
-      "edited_after_import": "speedrun: reverted OP4 Updated fix 'electrified wire frametime-dependent damage' (f6917f2)"
+      "sha256": "2d61be94bbf36fe9287d29bcafe1a925c3fec7861891409fc97feca63baef0ba",
+      "upstream_path": "dlls/rope/CRopeSegment.h"
     },
     "src/game/server/op4/dlls/shockroach.cpp": {
       "action": "op4+compat-patch",
@@ -5865,6 +5915,10 @@
         },
         {
           "count": 1,
+          "rule": "bhl-squeak-animation-enum"
+        },
+        {
+          "count": 1,
           "rule": "op4-compat-include"
         },
         {
@@ -5872,7 +5926,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "7396479bdb0e4a1aeea3aaf290087ffb759f16e12bbea47ed97925ce0785027f",
+      "sha256": "8887ee0b2c409bbbcf185ee0c16eb238e514e6795d47408b6b7bf5c4e348d2c9",
       "upstream_path": "dlls/squeakgrenade.cpp"
     },
     "src/game/server/op4/dlls/voltigore.cpp": {
@@ -6224,9 +6278,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "0e58c41d8b4f0b8168bbc324d42c57cef95e46e456282921eb68b1677e297dda",
-      "upstream_path": "dlls/weapons/CKnife.cpp",
-      "edited_after_import": "speedrun: reverted OP4 Updated knife/wrench time-base fixes 2dd789b, 83c1aef"
+      "sha256": "784451daf1e89b4d2e6ee2e9d75e059039bdef524691141691b7d6bd3e546c9e",
+      "upstream_path": "dlls/weapons/CKnife.cpp"
     },
     "src/game/server/op4/dlls/weapons/CKnife.h": {
       "action": "op4+compat-patch",
@@ -6287,9 +6340,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "0dd7e7d25eb6d91e67f66c58c2a9e34164f55cfc97e5dbc0a46250404c0e5803",
-      "upstream_path": "dlls/weapons/CM249.cpp",
-      "edited_after_import": "speedrun: reverted OP4 Updated fix 'M249 wrong spread standing/ducking' (a34affd)"
+      "sha256": "f199164e9427d8953aa16c45cacc055763e087ea9f58982745f73afe1ef3f3cf",
+      "upstream_path": "dlls/weapons/CM249.cpp"
     },
     "src/game/server/op4/dlls/weapons/CM249.h": {
       "action": "op4+compat-patch",
@@ -6424,9 +6476,8 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "cb2cd6da78f62347f4c1b55a7ce5b868316d3c0d455ebceda5a2744b04a00b9a",
-      "upstream_path": "dlls/weapons/CPipewrench.cpp",
-      "edited_after_import": "user-requested deviations: fire2 hold keeps pull-back, strike on release, charge 25+20t clamped 1..6.25 s, hold-loop fix; normal strike first-swing miss delay kept at OP4 original 0.75 s (user chose original)"
+      "sha256": "0bd468537b7d6239a2be2ac9475ebd42023a7bc67620c6d875db02a91239afd5",
+      "upstream_path": "dlls/weapons/CPipewrench.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.h": {
       "action": "op4+compat-patch",
@@ -6721,13 +6772,9 @@
         {
           "count": 1,
           "rule": "op4-compat-late-include"
-        },
-        {
-          "count": 1,
-          "rule": "bhl-spore-classname"
         }
       ],
-      "sha256": "9f00046059befce1266b6df69ef0918c343eba8d614286deb2737b64c049cedf",
+      "sha256": "fdfe8be1cda35196deb9cc06e7196ae26be89ce263cbe1c007d553cae5f9afb8",
       "upstream_path": "dlls/weapons/CSporeLauncher.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSporeLauncher.h": {
@@ -7084,17 +7131,23 @@
       "sha256": "e455cc3678bc760e0d7084eb3ad624cb9a011ea00bb200f6a60313c6cb945175"
     },
     "src/game/server/plats.cpp": {
+      "action": "verbatim+edit",
+      "commit": "4d32095e3c33",
+      "edited_after_import": "Port OP4 CSpriteTrain as env_spritetrain.",
+      "origin": "bugfixhl",
+      "patch_rules": [
+        {
+          "description": "Port OP4 CSpriteTrain as env_spritetrain.",
+          "rule": "op4-env-spritetrain-port"
+        }
+      ],
+      "sha256": "9007e5214e04a77cdd1bd088512b56e37ef5774d89c41e3aff68c4978c3c36d8"
+    },
+    "src/game/server/player.cpp": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "c9cb8925043b80f041be797d07932951eb8b5d535420f94b9d0865b46c3c0bcf"
-    },
-    "src/game/server/player.cpp": {
-      "action": "verbatim+edit",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "e1ca75c639fe3e42799b98cedbc91f6a60bba15625569455d093f6db58e8956d",
-      "edited_after_import": "impulse 101 gives the OP4 weapons as in OP4 Updated (reference/dlls/player.cpp), no penguin/extra ammo"
+      "sha256": "ddfc37fef31390468501bd0522cc8498e6673b4b1acf2c29403fe4daf900d89c"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -7198,10 +7251,17 @@
       "sha256": "759eaafd39fe72cdf69eba6275cd1b4a75cd4f01830b76cb57a7816256738a61"
     },
     "src/game/server/singleplay_gamerules.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use the established HL best-weapon fallback for empty weapons.",
       "origin": "bugfixhl",
-      "sha256": "9d1612974db75c2f847377592de4d2b4f5ee4991dc95d36f78c36e2880721f70"
+      "patch_rules": [
+        {
+          "description": "Use the established HL best-weapon fallback for empty weapons.",
+          "rule": "singleplayer-empty-weapon-switch"
+        }
+      ],
+      "sha256": "fd0d2d3711c745efcfdb476ba23a2d052e0cadbe5d379a791bc4f48a103f2ebd"
     },
     "src/game/server/skill.cpp": {
       "action": "verbatim",
@@ -7279,10 +7339,17 @@
       "sha256": "6a8e6dbd87b893e01831fb3e77017358f68febca18c44c98c55672ca6fce8f8e"
     },
     "src/game/server/subs.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Register info_player_coop for co-op spawn selection.",
       "origin": "bugfixhl",
-      "sha256": "307dec272263ba2095b751452dc82411ec9a75c06f1091b2183693208c92de3e"
+      "patch_rules": [
+        {
+          "description": "Register info_player_coop for co-op spawn selection.",
+          "rule": "coop-player-start-registration"
+        }
+      ],
+      "sha256": "cbc11f5f4f4adb1e677dcd8faf43be7b1533cc3faed2ed0d791aa25cf691dada"
     },
     "src/game/server/talkmonster.cpp": {
       "action": "verbatim",
@@ -7327,10 +7394,17 @@
       "sha256": "ee1dc8eff4032b2148d3051ad00d745f9f779d451290c1b75e7bb85dd654c47e"
     },
     "src/game/server/triggers.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing.",
       "origin": "bugfixhl",
-      "sha256": "02103d91a8cf200ac1fedc86264fba2e515a5f5d220d520f4c432a55b11dd9f7"
+      "patch_rules": [
+        {
+          "description": "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing.",
+          "rule": "op4-map-trigger-ports"
+        }
+      ],
+      "sha256": "75c00685dcb46b7ae286d3b75622d8ee28d45f26bd5e2aeb27ce5c96f9e7cf4e"
     },
     "src/game/server/tripmine.cpp": {
       "action": "verbatim",
@@ -7408,10 +7482,17 @@
       "sha256": "268725bcfda9426d94b09e9c48bb41dd7be23a2584f536677174eabed3a2142b"
     },
     "src/game/server/world.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Print the matching Lambda-fix 0.1.8-beta build banner.",
       "origin": "bugfixhl",
-      "sha256": "431a46efeb9b664d92fbb95915c9df0087346daea3e74a1335ef6d4e71a2a0e3"
+      "patch_rules": [
+        {
+          "description": "Print the matching Lambda-fix 0.1.8-beta build banner.",
+          "rule": "world-build-version-banner"
+        }
+      ],
+      "sha256": "0813e207e69e5c855a035cdbf6fc66b9bf5c9f09e60322f9125fd2b6517817cb"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",
@@ -7697,27 +7778,6 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "a8246b9b7344a69613bea2561b29e6d23ee1cd1060cba6df772550af9cf3ae35"
-    },
-    "src/game/client/gameui/options/options_more.cpp": {
-      "action": "new-in-this-repo",
-      "commit": "c9a11d9",
-      "origin": "this-repo",
-      "sha256": "9ec084018109505c9dd2f671541e2f20aed3c725e8dd1a3039fdaaa745060d66",
-      "note": "New file: More options page (CMoreSubOptions) with the moved General controls"
-    },
-    "src/game/client/gameui/options/options_more.h": {
-      "action": "new-in-this-repo",
-      "commit": "c9a11d9",
-      "origin": "this-repo",
-      "sha256": "e095c730cecbfbe5f039e8bf8b119f3b9ff9201cad71feb21d6ca31575bf2c72",
-      "note": "New file: header for CMoreSubOptions"
-    },
-    "gamedir/ui/resource/options/MoreSubOptions.res": {
-      "action": "new-in-this-repo",
-      "commit": "c9a11d9",
-      "origin": "this-repo",
-      "sha256": "4022cee913c96455a05eda27520179b3977e68b3fc4d6d162a3d7cb2c08542e0",
-      "note": "New file: layout for the More options page"
     }
   },
   "glue_files": [
@@ -7735,11 +7795,11 @@
   ],
   "op4": {
     "commit": "5368be7f8eba",
-    "files": 154,
+    "files": 155,
     "repo": "twhl-community/halflife-op4-updated"
   },
   "port_pending": {
-    "count": 25,
+    "count": 24,
     "files": [
       "src/game/client/op4/com_weapons.cpp",
       "src/game/client/op4/death.cpp",
@@ -7764,7 +7824,6 @@
       "src/game/client/op4/util.cpp",
       "src/game/server/op4/dlls/UserMessages.cpp",
       "src/game/server/op4/dlls/Wxdebug.cpp",
-      "src/game/server/op4/dlls/squeakgrenade.cpp",
       "src/game/server/op4/dlls/world.cpp"
     ],
     "note": "Ported OP4 sources present in the tree but not yet compile-wired; see PORT_STATUS.json for each file's exact remaining API gaps."

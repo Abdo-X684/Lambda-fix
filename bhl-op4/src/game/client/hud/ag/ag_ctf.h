@@ -18,10 +18,15 @@ public:
 	void VidInit() override;
 	void Draw(float flTime) override;
 	void Reset() override;
+	void InitHudData() override;
 
 	int MsgFunc_CTF(const char *pszName, int iSize, void *pbuf);
 	int MsgFunc_CTFSound(const char *pszName, int iSize, void *pbuf);
 	int MsgFunc_CTFFlag(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_FlagIcon(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_FlagTimer(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_PlyrBrowse(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf);
 
 private:
 	enum enumFlagStatus
@@ -40,8 +45,29 @@ private:
 	} icon_flagstatus_t;
 
 	icon_flagstatus_t m_IconFlagStatus[4];
+	struct server_flag_icon_t
+	{
+		HSPRITE spr = 0;
+		wrect_t rc{};
+		int r = 255;
+		int g = 255;
+		int b = 255;
+		int score = 0;
+		bool active = false;
+	} m_ServerFlags[2];
 	int m_iFlagStatus1;
 	int m_iFlagStatus2;
+	bool m_bTimerActive = false;
+	bool m_bTimerReset = false;
+	float m_flTimerStart = 0;
+	int m_iTimerSeconds = 0;
+	char m_szPlayerBrowse[192]{};
+	bool m_bBrowseFriendly = false;
+	int m_iBrowseTeam = 0;
+	int m_iBrowseHealth = 0;
+	int m_iBrowseArmor = 0;
+	unsigned int m_iBrowseItems = 0;
+	float m_flBrowseFade = 0;
 
 	cvar_t *m_pCvarClCtfVolume;
 };

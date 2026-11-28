@@ -51,7 +51,7 @@ CLIENT_DEFINES = [
     "-DMATHLIB_VECTOR_NONTRIVIAL", "-DHAS_STD_FILESYSTEM=1", "-DUSE_UPDATER=0",
     "-D_stricmp=strcasecmp", "-D_strnicmp=strncasecmp",
     "-D_snprintf=snprintf", "-D_alloca=alloca", "-D_vsnprintf=vsnprintf",
-    "-D_snwprintf=swprintf", '-DSOURCE_SDK_GFX_PATH=\\"ui/gfx/vgui\\"',
+    "-D_snwprintf=swprintf", '-DSOURCE_SDK_GFX_PATH="ui/gfx/vgui"',
     "-DSOURCE_SDK_VGUI_NS_ALIAS", "-DVERSION_SAFE_STEAM_API_INTERFACES",
     "-DCLIENT_DLL",
 ]
@@ -149,8 +149,18 @@ def client_include_args(tree: Path) -> list[str]:
         # OP4 headers after BHL headers so BHL always wins.
         tree / "src/game/server/op4", tree / "src/game/server/op4/dlls",
         tree / "src/game/server/op4/dlls/weapons",
+        tree / "src/game/server/op4/dlls/ctf",
     ]
     return [a for p in dirs for a in ("-I", str(p))]
+
+
+def modified_client_sources(tree: Path) -> list[Path]:
+    """BHL client TUs changed by the OP4 HUD/client integration."""
+    rels = (
+        "src/game/client/hud/ag/ag_ctf.cpp",
+        "src/game/client/player_info.cpp",
+    )
+    return [tree / rel for rel in rels if (tree / rel).is_file()]
 
 
 def client_glue_sources(tree: Path) -> list[Path]:
@@ -232,12 +242,15 @@ def compile_all(tree: Path, fetch_sdk: bool = True) -> dict:
         results = compile_set(sources(tree))
         bhl_results = compile_set(bhl_sources(tree))
         glue_results = compile_set(client_glue_sources(tree), client_args)
+        client_bhl_results = compile_set(modified_client_sources(tree), client_args)
 
     clean = sum(1 for v in results.values() if v["ok"])
     bhl_clean = sum(1 for v in bhl_results.values() if v["ok"])
     glue_clean = sum(1 for v in glue_results.values() if v["ok"])
+    client_bhl_clean = sum(1 for v in client_bhl_results.values() if v["ok"])
     all_files = dict(results)
     all_files.update(glue_results)
+    all_files.update(client_bhl_results)
     return {
         "status": "compiled",
         "compiler": " ".join(compiler),
@@ -252,6 +265,12 @@ def compile_all(tree: Path, fetch_sdk: bool = True) -> dict:
             "total": len(glue_results), "clean": glue_clean,
             "pending": len(glue_results) - glue_clean,
             "files": glue_results,
+        },
+        "client_bhl": {
+            "note": "BHL client translation units modified for OP4 HUD/user-message integration.",
+            "total": len(client_bhl_results), "clean": client_bhl_clean,
+            "pending": len(client_bhl_results) - client_bhl_clean,
+            "files": client_bhl_results,
         },
         "bhl_base": {
             "note": "Verbatim BugfixedHL-Rebased server sources compiled "
@@ -295,6 +314,11 @@ def check(tree: Path) -> int:
                 print(f"  client glue:   {gl['clean']}/{gl['total']} client weapon-event TUs compile")
                 if gl["clean"] != gl["total"]:
                     errors.append("client weapon-event glue did not compile")
+            client_bhl = st.get("client_bhl")
+            if client_bhl:
+                print(f"  BHL client:    {client_bhl['clean']}/{client_bhl['total']} modified client TUs compile")
+                if client_bhl["clean"] != client_bhl["total"]:
+                    errors.append("modified BHL client TUs did not compile")
             bb = st.get("bhl_base")
             if bb:
                 print(f"  BHL sources:   {bb['clean']}/{bb['total']} verbatim BHL server .cpp compile")
@@ -338,6 +362,9 @@ def main() -> int:
             gl = st.get("client_glue", {})
             if gl:
                 print(f"  {gl['clean']}/{gl['total']} client weapon-event glue TUs compile into ELF32 objects")
+            cb = st.get("client_bhl", {})
+            if cb:
+                print(f"  {cb['clean']}/{cb['total']} modified BHL client TUs compile into ELF32 objects")
         (tree / "PROVENANCE.json")  # noqa: B018 - ensure tree exists
     if a.check or not a.compile:
         return check(tree)

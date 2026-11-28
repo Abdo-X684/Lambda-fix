@@ -79,7 +79,12 @@ DEPS = {
 # ---------------------------------------------------------------------------
 # Toolchain (see docs/BHL_BASE_BUILD.md for the venv/pip commands)
 # ---------------------------------------------------------------------------
-ZIG = pathlib.Path("/tmp/zenv/lib/python3.11/site-packages/ziglang/zig")
+ZIG = pathlib.Path(os.environ.get(
+    "ZIG", "/tmp/zenv/lib/python3.11/site-packages/ziglang/zig"))
+if not ZIG.is_file():
+    local_zig = ROOT / ".cache/zig17/ziglang/zig"
+    if local_zig.is_file():
+        ZIG = local_zig
 ZIG_CXX = [str(ZIG), "c++", "-target", "x86-linux-gnu"]
 ZIG_CC = [str(ZIG), "cc", "-target", "x86-linux-gnu"]
 # The object files are target-independent i386 System V; linking them with a

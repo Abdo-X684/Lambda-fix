@@ -37,10 +37,10 @@
 "BHL_Update_HashingTitle"			"Validating files"
 "BHL_Update_InstallingTitle"		"Installing the update"
 "BHL_Update_UserCancel"				"Installation was aborted."
-"BHL_Update_MetadataNotFound"		"Your Lambda installation is corrupted.\n\nFailed to locate metadata file.\n\nYou have to manually update the mod."
-"BHL_Update_InvalidModDir"			"Your Lambda installation is corrupted.\n\nMod directory in which BHL is installed doesn't match with the one loaded by the engine.\n\nCheck the console for details."
+"BHL_Update_MetadataNotFound"		"Your BugfixedHL installation is corrupted.\n\nFailed to locate metadata file.\n\nYou have to manually update the mod."
+"BHL_Update_InvalidModDir"			"Your BugfixedHL installation is corrupted.\n\nMod directory in which BHL is installed doesn't match with the one loaded by the engine.\n\nCheck the console for details."
 "BHL_Update_InternalError"			"An internal error has occured.\n\nCheck the console for details."
-"BHL_Update_MetadataCorrupted"		"Your Lambda installation is corrupted.\n\nYou have to manually update the mod."
+"BHL_Update_MetadataCorrupted"		"Your BugfixedHL installation is corrupted.\n\nYou have to manually update the mod."
 "BHL_Update_TempDirFailed"			"Failed to create temporary directory."
 "BHL_Update_NoAsset"				"Failed to find a compatible asset on GitHub.\n\nPlease, contact the maintainers."
 "BHL_Update_DLWriteOpenFailed"		"Failed to open temporary download file for writing.\n\nCheck the console for details."
@@ -57,8 +57,8 @@
 "BHL_Update_ReplaceAll"				"Replace All"
 "BHL_Update_Keep"					"Keep"
 "BHL_Update_KeepAll"				"Keep All"
-"BHL_Update_InternalError2"			"An internal error has occured while installing updated files.\n\nThe game may be left in an inconsistent state, Lambda may require manual reinstallation.\nCheck the console for details."
-"BHL_Update_UpdaterDisabled"		"This version of Lambda requires manual installation."
+"BHL_Update_InternalError2"			"An internal error has occured while installing updated files.\n\nThe game may be left in an inconsistent state, BugfixedHL may require manual reinstallation.\nCheck the console for details."
+"BHL_Update_UpdaterDisabled"		"This version of BugfixedHL requires manual installation."
 
 // Advanced options
 "BHL_PickColor"						"Pick"
@@ -87,11 +87,6 @@
 "BHL_AdvOptions_HUD_Color4_Title"	"HUD HP/AP/Ammo (Very low) color"
 
 "BHL_AdvOptions_HUD_ColorOverride"	"Color HUD numbers by amount (HP/AP/Ammo)"
-"BHL_AdvOptions_HUD_SpeedColor"	"Speedometer"
-"BHL_AdvOptions_HUD_SpeedColor_Title"	"Speedometer color"
-"BHL_AdvOptions_HUD_ArmorColor"	"Armor"
-"BHL_AdvOptions_HUD_ArmorColor_Title"	"Armor color"
-"BHL_AdvOptions_HUD_ArmorCustom"	"Use one color for armor (instead of by amount)"
 
 "BHL_AdvOptions_HUD_Render"			"Enhanced sprite rendering *"
 "BHL_AdvOptions_HUD_Dim"			"Dim HUD when inactive"
@@ -199,7 +194,6 @@
 
 
 // Adv options: About
-"BHL_AdvOptions_Multiplayer"				"Multiplayer"
 "BHL_AdvOptions_About"				"About"
 "BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
 "BHL_AdvOptions_About_Version"		"Version: "
@@ -218,7 +212,6 @@
 
 // Adv options: Models
 "BHL_AdvOptions_Models"				"Models"
-"BHL_AdvOptions_More"				"More options"
 "BHL_AdvOptions_Models_EnemyModels"	"Allowed enemy models:"
 "BHL_AdvOptions_Models_ModelName"	"Model"
 "BHL_AdvOptions_Models_Add"			"+"

@@ -187,7 +187,6 @@
 
 
 // Adv options: About
-"BHL_AdvOptions_Multiplayer"				"Мультиплеер"
 "BHL_AdvOptions_About"				"О моде"
 "BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
 "BHL_AdvOptions_About_Version"		"Версия: "
@@ -206,7 +205,6 @@
 
 // Adv options: Models
 "BHL_AdvOptions_Models"				"Модели"
-"BHL_AdvOptions_More"				"Дополнительно"
 "BHL_AdvOptions_Models_EnemyModels"	"Разрешенные модели врагов:"
 "BHL_AdvOptions_Models_ModelName"	"Модель"
 "BHL_AdvOptions_Models_Add"			"+"

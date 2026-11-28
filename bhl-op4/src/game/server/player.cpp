@@ -139,15 +139,6 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_iHideHUD, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_iFOV, FIELD_INTEGER),
 
-	/* OP4 dlls/player.cpp:134-135. These carry the displacer's return point and
-	 * the room type the player had on Earth. trigger_xen_return reads them to
-	 * put the player back where the displacer picked him up. They were missing
-	 * from this table, so a savegame loaded after using the displacer had
-	 * m_DisplacerReturn at zero, and returning from Xen dropped the player at
-	 * the world origin instead of the displacement spot. */
-	DEFINE_FIELD(CBasePlayer, m_DisplacerReturn, FIELD_POSITION_VECTOR),
-	DEFINE_FIELD(CBasePlayer, m_DisplacerSndRoomtype, FIELD_INTEGER),
-
 	//DEFINE_FIELD( CBasePlayer, m_fDeadTime, FIELD_FLOAT ), // only used in multiplayer games
 	//DEFINE_FIELD( CBasePlayer, m_fGameHUDInitialized, FIELD_INTEGER ), // only used in multiplayer games
 	//DEFINE_FIELD( CBasePlayer, m_flStopExtraSoundTime, FIELD_TIME ),
@@ -1460,7 +1451,7 @@ void CBasePlayer::PlayerDeathThink(void)
 	StopAnimation();
 
 	pev->effects |= EF_NOINTERP;
-	pev->effects &= ~EF_BRIGHTLIGHT; /* OP4: the suit light is EF_BRIGHTLIGHT */
+	pev->effects &= ~EF_DIMLIGHT;
 
 	BOOL fAnyButtonDown = (m_afButtonPressed & ~IN_SCORE);
 	m_afButtonLast = pev->button;
@@ -2048,26 +2039,6 @@ void CBasePlayer::PreThink(void)
 	// UNDONE: Do we need auto-repeat?
 	m_afButtonPressed = buttonsChanged & pev->button; // The changed ones still down are "pressed"
 	m_afButtonReleased = buttonsChanged & (~pev->button); // The ones not down are "released"
-
-	/* LF-BOOST: launch on the release of +use, not while it is held.
-	 *
-	 * func_pushable's Move() records the peak speed the box reached while this
-	 * player held +use (m_vecPushBoost / m_bPushBoostArmed). This is the frame
-	 * the key comes up, so hand that speed to the player now.
-	 *
-	 * Clearing on release matters: the stored value is only ever the peak of
-	 * the push that just ended, never something that survives and fires later. */
-	if (m_bPushBoostArmed)
-	{
-		if (m_afButtonReleased & IN_USE)
-		{
-			pev->velocity.x = m_vecPushBoost.x;
-			pev->velocity.y = m_vecPushBoost.y;
-		}
-
-		m_bPushBoostArmed = false;
-		m_vecPushBoost = g_vecZero;
-	}
 
 	g_pGameRules->PlayerThink(this);
 
@@ -3405,10 +3376,6 @@ void CBasePlayer::Spawn(void)
 	m_flStartCharge = gpGlobals->time;
 	m_bConnected = TRUE;
 
-	// LF-BOOST: never let a stored pushboost survive a respawn.
-	m_vecPushBoost = g_vecZero;
-	m_bPushBoostArmed = false;
-
 	pev->classname = MAKE_STRING("player");
 	pev->health = 100;
 	pev->armorvalue = 0;
@@ -3929,7 +3896,7 @@ CBaseEntity *FindEntityForward(CBaseEntity *pMe)
 
 BOOL CBasePlayer ::FlashlightIsOn(void)
 {
-	return FBitSet(pev->effects, EF_BRIGHTLIGHT); /* OP4 dlls/player.cpp:3647 */
+	return FBitSet(pev->effects, EF_DIMLIGHT);
 }
 
 void CBasePlayer ::FlashlightTurnOn(void)
@@ -3942,10 +3909,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 	if ((pev->weapons & (1 << WEAPON_SUIT)))
 	{
 		EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_ON, 1.0, ATTN_NORM, 0, PITCH_NORM);
-		/* OP4 dlls/player.cpp:3661 uses EF_BRIGHTLIGHT, not EF_DIMLIGHT.
-		 * EF_DIMLIGHT is the Half-Life cone flashlight; EF_BRIGHTLIGHT is
-		 * the Opposing Force omni light the player sees as night vision. */
-		SetBits(pev->effects, EF_BRIGHTLIGHT);
+		SetBits(pev->effects, EF_DIMLIGHT);
 		MESSAGE_BEGIN(MSG_ONE, gmsgFlashlight, NULL, pev);
 		WRITE_BYTE(1);
 		WRITE_BYTE(m_iFlashBattery);
@@ -3958,7 +3922,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 void CBasePlayer ::FlashlightTurnOff(void)
 {
 	EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_OFF, 1.0, ATTN_NORM, 0, PITCH_NORM);
-	ClearBits(pev->effects, EF_BRIGHTLIGHT);
+	ClearBits(pev->effects, EF_DIMLIGHT);
 	MESSAGE_BEGIN(MSG_ONE, gmsgFlashlight, NULL, pev);
 	WRITE_BYTE(0);
 	WRITE_BYTE(m_iFlashBattery);
@@ -4139,20 +4103,6 @@ void CBasePlayer::CheatImpulseCommands(int iImpulse)
 		GiveNamedItem("weapon_snark");
 		GiveNamedItem("weapon_hornetgun");
 #endif
-		/* OP4 weapons. These are what the stock Opposing Force server hands out
-		 * on impulse 101 (op4/reference/dlls/player.cpp) and they were missing
-		 * here, so impulse 101 gave a Half-Life loadout in an OP4 game. */
-		GiveNamedItem("weapon_eagle");
-		GiveNamedItem("weapon_sporelauncher");
-		GiveNamedItem("weapon_shockrifle");
-		GiveNamedItem("weapon_knife");
-		GiveNamedItem("weapon_m249");
-		GiveNamedItem("weapon_pipewrench");
-		GiveNamedItem("weapon_grapple");
-		GiveNamedItem("weapon_sniperrifle");
-		GiveNamedItem("weapon_displacer");
-		//TODO: not given in OP4 either
-		//GiveNamedItem("ammo_762");
 		gEvilImpulse101 = FALSE;
 		break;
 

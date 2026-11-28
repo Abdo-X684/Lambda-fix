@@ -1,0 +1,1377 @@
+diff --git a/CMakeLists.txt b/CMakeLists.txt
+--- a/CMakeLists.txt
++++ b/CMakeLists.txt
+@@ -27,10 +27,14 @@
+ #-----------------------------------------------------------------
+ # Version
+ #-----------------------------------------------------------------
+-set( BHL_REPO_VERSION_MAJOR 1 )
+-set( BHL_REPO_VERSION_MINOR 14 )
+-set( BHL_REPO_VERSION_PATCH 0 )
+-set( BHL_REPO_VERSION_TAG "dev" )
++# Kept in step with LF_VERSION in src/common/appversion.h.in. These are only
++# used when git describe finds no tag (this repository has none), but they are
++# what ends up in the PE FileVersion/ProductVersion resource, so a mismatch
++# here means Windows Explorer shows a different version from the About page.
++set( BHL_REPO_VERSION_MAJOR 0 )
++set( BHL_REPO_VERSION_MINOR 1 )
++set( BHL_REPO_VERSION_PATCH 8 )
++set( BHL_REPO_VERSION_TAG "beta" )
+ 
+ if( GIT_SUCCESS )
+ 	message( "Version: ${GIT_SEM_VERSION} (from Git)" )
+@@ -288,7 +292,13 @@
+ 		message(FATAL_ERROR "Target ${target_name} is neither EXE nor DLL, it's ${target_type}")
+ 	endif()
+ 
++	# A build is a prerelease if it carries a semver tag (-beta, -rc, ...) or
++	# if git reports it as N commits past a tag. Lambda-fix is pre-release
++	# software on the 0.x line, so every package it ships should carry the
++	# VS_FF_PRERELEASE flag instead of looking like a finished 1.x release.
+ 	if(GIT_SKIP GREATER 0)
++		set(is_prerelease 1)
++	elseif(GIT_SEM_VERSION MATCHES "-[0-9A-Za-z]")
+ 		set(is_prerelease 1)
+ 	else()
+ 		set(is_prerelease 0)
+diff --git a/src/common/appversion.h.in b/src/common/appversion.h.in
+--- a/src/common/appversion.h.in
++++ b/src/common/appversion.h.in
+@@ -1,7 +1,22 @@
+ #ifndef __APPVERSION_H__
+ #define __APPVERSION_H__
+ 
+-#define APP_VERSION "@GIT_SEM_VERSION@"
++/* Lambda Fix release version. Pinned here on purpose: GitVersionSemverfier
++ * derives the version from `git describe --tags`, and this repository has no
++ * tags, so the generated value was stale no matter what the package version
++ * was.
++ *
++ * THIS MUST MATCH THE PACKAGE VERSION. The About page prints exactly these
++ * the whole string, so if this line is not bumped the About page lies about
++ * which build is running - which is how releases 1.0.6 through 1.1.2 all
++ * shipped showing "1.0.5". Bump it in the same commit as the package.
++ *
++ * Numbering: this is pre-release software, so it is 0.x with a beta tag, not
++ * 1.x. The old 1.0.2..1.1.8 packages were renumbered onto this line and the
++ * 1.x numbers are retired; do not go back to them. The tag is part of the
++ * string the About page prints, so it has to match exactly. */
++#define LF_VERSION "0.1.8-beta"
++#define APP_VERSION LF_VERSION
+ 
+ // For client.rc
+ #define APP_VERSION_C @GIT_MAJOR@,@GIT_MINOR@,@GIT_PATCH@,@GIT_SKIP@
+diff --git a/src/game/client/hud/ag/ag_ctf.cpp b/src/game/client/hud/ag/ag_ctf.cpp
+--- a/src/game/client/hud/ag/ag_ctf.cpp
++++ b/src/game/client/hud/ag/ag_ctf.cpp
+@@ -6,6 +6,10 @@
+ #include "ag_ctf.h"
+ #include "ag_global.h"
+ #include "vgui/client_viewport.h"
++#include "ctf/CTFDefs.h"
++#include <algorithm>
++#include <cstdio>
++#include <cstring>
+ 
+ int g_iPlayerFlag1 = 0;
+ int g_iPlayerFlag2 = 0;
+@@ -25,7 +29,7 @@
+ 	"ctf/redleads",
+ 	"ctf/teamstied",
+ 	"ctf/suddendeath",
+-	"ctf/stolen"
++	"ctf/stolen",
+ 	"ctf/capture"
+ };
+ 
+@@ -36,10 +40,15 @@
+ 	HookMessage<&AgHudCTF::MsgFunc_CTF>("CTF");
+ 	HookMessage<&AgHudCTF::MsgFunc_CTFSound>("CTFSound");
+ 	HookMessage<&AgHudCTF::MsgFunc_CTFFlag>("CTFFlag");
++	HookMessage<&AgHudCTF::MsgFunc_FlagIcon>("FlagIcon");
++	HookMessage<&AgHudCTF::MsgFunc_FlagTimer>("FlagTimer");
++	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlayerBrowse");
++	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlyrBrowse"); // legacy OP4 name
++	HookMessage<&AgHudCTF::MsgFunc_CTFScore>("CTFScore");
+ 
+ 	m_iFlags = 0;
+-	m_iFlagStatus1 = 0;
+-	m_iFlagStatus2 = 0;
++	m_iFlagStatus1 = Off;
++	m_iFlagStatus2 = Off;
++	InitHudData();
+ 
+ 	g_iPlayerFlag1 = 0;
+ 	g_iPlayerFlag2 = 0;
+@@ -74,6 +83,29 @@
+ 	g_iPlayerFlag2 = 0;
+ }
+ 
++void AgHudCTF::InitHudData()
++{
++	for (int player = 1; player <= MAX_PLAYERS; ++player)
++		GetPlayerInfo(player)->SetCTFScore(0);
++
++	for (auto& flag : m_ServerFlags)
++		flag = server_flag_icon_t{};
++
++	m_bTimerActive = false;
++	m_bTimerReset = false;
++	m_flTimerStart = 0;
++	m_iTimerSeconds = 0;
++	m_szPlayerBrowse[0] = '\0';
++	m_bBrowseFriendly = false;
++	m_iBrowseTeam = 0;
++	m_iBrowseHealth = 0;
++	m_iBrowseArmor = 0;
++	m_iBrowseItems = 0;
++	m_flBrowseFade = 0;
++	m_iFlagStatus1 = Off;
++	m_iFlagStatus2 = Off;
++}
++
+ void AgHudCTF::Reset(void)
+ {
+ 	if (AgGametype() != GT_CTF || gHUD.m_iIntermission)
+@@ -82,43 +114,89 @@
+ 
+ void AgHudCTF::Draw(float fTime)
+ {
+-	if (m_iFlagStatus1 == Off || m_iFlagStatus2 == Off || gHUD.m_iIntermission)
+-	{
+-		Reset();
++	if (gHUD.m_iIntermission)
++	{
++		m_iFlags &= ~HUD_ACTIVE;
+ 		return;
+ 	}
+ 
+-	int x = 30;
+-	int y = ScreenHeight / 2;
+-
+-	// Draw Blue
+-	if (m_IconFlagStatus[m_iFlagStatus1].spr)
+-	{
+-		Color teamColor = g_pViewport->GetTeamColor(1);
+-		int yBlue = y - ((m_IconFlagStatus[m_iFlagStatus2].rc.bottom - m_IconFlagStatus[m_iFlagStatus2].rc.top) + 5);
+-		SPR_Set(m_IconFlagStatus[m_iFlagStatus1].spr, teamColor[0], teamColor[1], teamColor[2]);
+-		SPR_DrawAdditive(0, x, yBlue, &m_IconFlagStatus[m_iFlagStatus1].rc);
+-	}
+-	// Draw Red
+-	if (m_IconFlagStatus[m_iFlagStatus2].spr)
+-	{
+-		Color teamColor = g_pViewport->GetTeamColor(2);
+-		//y += (m_IconFlagStatus[m_iFlagStatus2].rc.bottom - m_IconFlagStatus[m_iFlagStatus2].rc.top) + 5;
+-		SPR_Set(m_IconFlagStatus[m_iFlagStatus2].spr, teamColor[0], teamColor[1], teamColor[2]);
+-		SPR_DrawAdditive(0, x, y, &m_IconFlagStatus[m_iFlagStatus2].rc);
+-	}
++	bool hasContent = false;
++	const int statuses[] = {m_iFlagStatus1, m_iFlagStatus2};
++	for (int i = 0; i < 2; ++i)
++	{
++		const int status = statuses[i];
++		if (status < Home || status > Carry || !m_IconFlagStatus[status].spr)
++			continue;
++
++		Color teamColor = g_pViewport->GetTeamColor(i + 1);
++		const int y = ScreenHeight / 2 + (i == 0 ? -24 : 0);
++		SPR_Set(m_IconFlagStatus[status].spr, teamColor[0], teamColor[1], teamColor[2]);
++		SPR_DrawAdditive(0, 30, y, &m_IconFlagStatus[status].rc);
++		hasContent = true;
++	}
++
++	int flagY = ScreenHeight - 64;
++	for (int i = 0; i < 2; ++i)
++	{
++		const auto& flag = m_ServerFlags[i];
++		if (!flag.active || !flag.spr)
++			continue;
++
++		const int height = flag.rc.bottom - flag.rc.top;
++		flagY -= height + 5;
++		SPR_Set(flag.spr, flag.r, flag.g, flag.b);
++		SPR_DrawAdditive(0, 5, flagY, &flag.rc);
++		gHUD.DrawHudNumber(flag.rc.right - flag.rc.left + 10, flagY + height / 2 - 5,
++			DHN_DRAWZERO | DHN_2DIGITS, flag.score, flag.r, flag.g, flag.b);
++		hasContent = true;
++	}
++
++	if (m_bTimerActive)
++	{
++		if (m_bTimerReset)
++		{
++			m_flTimerStart = gHUD.m_flTime;
++			m_bTimerReset = false;
++		}
++		const int secondsLeft = std::max(0, m_iTimerSeconds - static_cast<int>(gHUD.m_flTime - m_flTimerStart));
++		char timerText[48];
++		std::snprintf(timerText, sizeof(timerText), "CTF time %d:%02d", secondsLeft / 60, secondsLeft % 60);
++		gHUD.DrawHudString(5, ScreenHeight - 60, 220, timerText, 255, 160, 0);
++		hasContent = true;
++	}
++
++	if (m_szPlayerBrowse[0] && m_flBrowseFade > 0)
++	{
++		int r = m_bBrowseFriendly ? 255 : 255;
++		int g = m_bBrowseFriendly ? 190 : 96;
++		int b = m_bBrowseFriendly ? 64 : 96;
++		const int alpha = static_cast<int>(255.0f * std::min(1.0f, m_flBrowseFade));
++		ScaleColors(r, g, b, alpha);
++		gHUD.DrawHudString(ScreenWidth / 2 - 100, static_cast<int>(ScreenHeight * 0.75),
++			ScreenWidth - 5, m_szPlayerBrowse, r, g, b);
++		m_flBrowseFade -= static_cast<float>(gHUD.m_flTimeDelta);
++		if (m_flBrowseFade <= 0)
++			m_szPlayerBrowse[0] = '\0';
++		hasContent = true;
++	}
++
++	if (!hasContent)
++		m_iFlags &= ~HUD_ACTIVE;
+ }
+ 
+ int AgHudCTF::MsgFunc_CTF(const char *pszName, int iSize, void *pbuf)
+ {
+ 	BEGIN_READ(pbuf, iSize);
+-	m_iFlagStatus1 = READ_BYTE();
+-	m_iFlagStatus2 = READ_BYTE();
+-
+-	if (m_iFlagStatus1 != Off && m_iFlagStatus2 != Off)
++	auto readStatus = []() {
++		const int status = READ_BYTE();
++		return status == 255 ? Off : status;
++	};
++	m_iFlagStatus1 = readStatus();
++	m_iFlagStatus2 = readStatus();
++
++	if ((m_iFlagStatus1 >= Home && m_iFlagStatus1 <= Carry)
++		|| (m_iFlagStatus2 >= Home && m_iFlagStatus2 <= Carry))
+ 		m_iFlags |= HUD_ACTIVE;
+-	else
+-		m_iFlags &= ~HUD_ACTIVE;
+ 
+ 	return 1;
+ }
+@@ -143,3 +221,102 @@
+ 
+ 	return 1;
+ }
++
++int AgHudCTF::MsgFunc_FlagIcon(const char *pszName, int iSize, void *pbuf)
++{
++	BEGIN_READ(pbuf, iSize);
++	const bool active = READ_BYTE() != 0;
++	const char *spriteName = READ_STRING();
++	const int teamIndex = READ_BYTE();
++	if (teamIndex < 0 || teamIndex >= 2)
++		return 1;
++
++	auto &flag = m_ServerFlags[teamIndex];
++	flag.active = active;
++	if (!active)
++	{
++		flag.spr = 0;
++		return 1;
++	}
++
++	const int spriteIndex = gHUD.GetSpriteIndex(spriteName);
++	flag.spr = spriteIndex >= 0 ? gHUD.GetSprite(spriteIndex) : 0;
++	flag.rc = spriteIndex >= 0 ? gHUD.GetSpriteRect(spriteIndex) : wrect_t{};
++	flag.r = READ_BYTE();
++	flag.g = READ_BYTE();
++	flag.b = READ_BYTE();
++	flag.score = READ_BYTE();
++	GetTeamInfo(teamIndex + 1)->SetScoreOverride(flag.score, 0);
++	m_iFlags |= HUD_ACTIVE;
++	return 1;
++}
++
++int AgHudCTF::MsgFunc_FlagTimer(const char *pszName, int iSize, void *pbuf)
++{
++	BEGIN_READ(pbuf, iSize);
++	m_bTimerActive = READ_BYTE() != 0;
++	if (m_bTimerActive)
++	{
++		m_iTimerSeconds = iSize >= 3 ? READ_SHORT() : 0;
++		m_bTimerReset = true;
++		m_iFlags |= HUD_ACTIVE;
++	}
++	else
++	{
++		m_bTimerReset = false;
++	}
++	return 1;
++}
++
++int AgHudCTF::MsgFunc_PlyrBrowse(const char *pszName, int iSize, void *pbuf)
++{
++	BEGIN_READ(pbuf, iSize);
++	m_bBrowseFriendly = READ_BYTE() != 0;
++	m_iBrowseTeam = READ_BYTE();
++	const char *playerName = READ_STRING();
++	if (!playerName || !playerName[0])
++	{
++		m_szPlayerBrowse[0] = '\0';
++		m_flBrowseFade = 0;
++		return 1;
++	}
++
++	m_iBrowseItems = static_cast<unsigned int>(READ_BYTE());
++	m_iBrowseHealth = READ_BYTE();
++	m_iBrowseArmor = READ_BYTE();
++	char powerups[64] = "";
++	auto appendPowerup = [&powerups](const char *label) {
++		const size_t used = std::strlen(powerups);
++		if (used < sizeof(powerups) - 1)
++			std::snprintf(powerups + used, sizeof(powerups) - used, "%s%s", used ? " " : " | ", label);
++	};
++	if (m_iBrowseItems & CTFItem::LongJump) appendPowerup("LJ");
++	if (m_iBrowseItems & CTFItem::PortableHEV) appendPowerup("HEV");
++	if (m_iBrowseItems & CTFItem::Backpack) appendPowerup("Pack");
++	if (m_iBrowseItems & CTFItem::Acceleration) appendPowerup("Speed");
++	if (m_iBrowseItems & CTFItem::Regeneration) appendPowerup("Regen");
++	std::snprintf(m_szPlayerBrowse, sizeof(m_szPlayerBrowse), "%s: %.64s  HP %d  AP %d%s",
++		m_bBrowseFriendly ? "Friendly" : "Enemy", playerName,
++		m_iBrowseHealth, m_iBrowseArmor, powerups);
++	m_flBrowseFade = 2.0f;
++	m_iFlags |= HUD_ACTIVE;
++	return 1;
++}
++
++int AgHudCTF::MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf)
++{
++	if (iSize < 2)
++		return 1;
++	BEGIN_READ(pbuf, iSize);
++	const int playerIndex = READ_BYTE();
++	const int score = READ_BYTE();
++	if (playerIndex >= 1 && playerIndex <= MAX_PLAYERS)
++	{
++		CPlayerInfo *player = GetPlayerInfoSafe(playerIndex);
++		if (player)
++		{
++			player->SetCTFScore(score);
++		}
++	}
++	return 1;
++}
+diff --git a/src/game/client/hud/ag/ag_ctf.h b/src/game/client/hud/ag/ag_ctf.h
+--- a/src/game/client/hud/ag/ag_ctf.h
++++ b/src/game/client/hud/ag/ag_ctf.h
+@@ -18,10 +18,15 @@
+ 	void VidInit() override;
+ 	void Draw(float flTime) override;
+ 	void Reset() override;
++	void InitHudData() override;
+ 
+ 	int MsgFunc_CTF(const char *pszName, int iSize, void *pbuf);
+ 	int MsgFunc_CTFSound(const char *pszName, int iSize, void *pbuf);
+ 	int MsgFunc_CTFFlag(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_FlagIcon(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_FlagTimer(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_PlyrBrowse(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf);
+ 
+ private:
+ 	enum enumFlagStatus
+@@ -40,8 +45,29 @@
+ 	} icon_flagstatus_t;
+ 
+ 	icon_flagstatus_t m_IconFlagStatus[4];
++	struct server_flag_icon_t
++	{
++		HSPRITE spr = 0;
++		wrect_t rc{};
++		int r = 255;
++		int g = 255;
++		int b = 255;
++		int score = 0;
++		bool active = false;
++	} m_ServerFlags[2];
+ 	int m_iFlagStatus1;
+ 	int m_iFlagStatus2;
++	bool m_bTimerActive = false;
++	bool m_bTimerReset = false;
++	float m_flTimerStart = 0;
++	int m_iTimerSeconds = 0;
++	char m_szPlayerBrowse[192]{};
++	bool m_bBrowseFriendly = false;
++	int m_iBrowseTeam = 0;
++	int m_iBrowseHealth = 0;
++	int m_iBrowseArmor = 0;
++	unsigned int m_iBrowseItems = 0;
++	float m_flBrowseFade = 0;
+ 
+ 	cvar_t *m_pCvarClCtfVolume;
+ };
+diff --git a/src/game/client/player_info.cpp b/src/game/client/player_info.cpp
+--- a/src/game/client/player_info.cpp
++++ b/src/game/client/player_info.cpp
+@@ -300,7 +300,12 @@
+ int CPlayerInfo::GetFrags()
+ {
+ 	Assert(m_bIsConnected);
+-	return m_ExtraInfo.frags;
++	return m_ExtraInfo.frags + m_ExtraInfo.ctfscore;
++}
++
++void CPlayerInfo::SetCTFScore(int score)
++{
++	m_ExtraInfo.ctfscore = static_cast<short>(score < 0 ? 0 : score > 32767 ? 32767 : score);
+ }
+ 
+ int CPlayerInfo::GetDeaths()
+@@ -487,6 +492,13 @@
+ 	return m_iDeaths;
+ }
+ 
++void CTeamInfo::SetScoreOverride(int frags, int deaths)
++{
++	m_bScoreOverriden = true;
++	m_iFrags = frags;
++	m_iDeaths = deaths;
++}
++
+ void CTeamInfo::Reset(int number)
+ {
+ 	m_iNumber = number;
+diff --git a/src/game/client/player_info.h b/src/game/client/player_info.h
+--- a/src/game/client/player_info.h
++++ b/src/game/client/player_info.h
+@@ -23,6 +23,7 @@
+ 	short frags;
+ 	short deaths;
+ 	short playerclass;
++	short ctfscore = 0; // OP4 CTF points, sent separately from ScoreInfo.
+ 	short health; // UNUSED currently, spectator UI would like this
+ 	bool dead; // UNUSED currently, spectator UI would like this
+ 	short teamnumber;
+@@ -60,6 +61,7 @@
+ 
+ 	// Extra info (from HUD messages)
+ 	int GetFrags();
++	void SetCTFScore(int score);
+ 	int GetDeaths();
+ 	int GetPlayerClass();
+ 	int GetTeamNumber();
+@@ -171,6 +173,7 @@
+ 	 * Only valid if IsScoreOverriden() == true.
+ 	 */
+ 	int GetDeaths();
++	void SetScoreOverride(int frags, int deaths = 0);
+ 
+ private:
+ 	int m_iNumber = -1;
+diff --git a/src/game/server/items.cpp b/src/game/server/items.cpp
+--- a/src/game/server/items.cpp
++++ b/src/game/server/items.cpp
+@@ -222,6 +222,8 @@
+ };
+ 
+ LINK_ENTITY_TO_CLASS(item_suit, CItemSuit);
++// OP4's FGD alias for the HEV suit (documented upstream as unused).
++LINK_ENTITY_TO_CLASS(item_vest, CItemSuit);
+ 
+ class CItemBattery : public CItem
+ {
+diff --git a/src/game/server/plats.cpp b/src/game/server/plats.cpp
+--- a/src/game/server/plats.cpp
++++ b/src/game/server/plats.cpp
+@@ -902,6 +902,414 @@
+ 
+ // ---------------------------------------------------------------------
+ //
++/* OP4 CSpriteTrain port: source from halflife-op4-updated plats.cpp. */
++class CSpriteTrain : public CBasePlatTrain
++{
++public:
++	void Spawn() override;
++	void Precache() override;
++	void Activate() override;
++	void OverrideReset() override;
++
++	void Blocked(CBaseEntity* pOther) override;
++	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
++
++
++	void EXPORT Wait();
++	void EXPORT Next();
++
++	void Think() override;
++
++	void Animate(float frames);
++
++	void LinearMove(const Vector& vecDest, float flSpeed);
++
++	int Save(CSave& save) override;
++	int Restore(CRestore& restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
++
++	entvars_t* m_pevCurrentTarget;
++	int m_sounds;
++	bool m_activated;
++
++	float m_maxFrame;
++	float m_lastTime;
++	bool m_waiting;
++	bool m_nexting;
++	float m_nextTime;
++	float m_waitTime;
++	bool m_stopSprite;
++};
++
++LINK_ENTITY_TO_CLASS(env_spritetrain, CSpriteTrain);
++TYPEDESCRIPTION CSpriteTrain::m_SaveData[] =
++	{
++		DEFINE_FIELD(CSpriteTrain, m_sounds, FIELD_INTEGER),
++		DEFINE_FIELD(CSpriteTrain, m_pevCurrentTarget, FIELD_EVARS),
++		DEFINE_FIELD(CSpriteTrain, m_activated, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpriteTrain, m_maxFrame, FIELD_FLOAT),
++		DEFINE_FIELD(CSpriteTrain, m_lastTime, FIELD_TIME),
++		DEFINE_FIELD(CSpriteTrain, m_waiting, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpriteTrain, m_nexting, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpriteTrain, m_nextTime, FIELD_FLOAT),
++		DEFINE_FIELD(CSpriteTrain, m_waitTime, FIELD_FLOAT),
++};
++
++IMPLEMENT_SAVERESTORE(CSpriteTrain, CBasePlatTrain);
++
++void CSpriteTrain::Animate(float frames)
++{
++	if (m_maxFrame > 1)
++	{
++		if (pev->framerate == 0)
++		{
++			pev->framerate = 10;
++		}
++
++		pev->frame = fmod(pev->frame + frames, m_maxFrame);
++	}
++}
++
++void CSpriteTrain::LinearMove(const Vector& vecDest, float flSpeed)
++{
++	m_vecFinalDest = vecDest;
++
++	if (vecDest == pev->origin)
++	{
++		Wait();
++		return;
++	}
++
++	// set destdelta to the vector needed to move
++	Vector vecDestDelta = vecDest - pev->origin;
++
++	// divide vector length by speed to get time to reach dest
++	float flTravelTime = vecDestDelta.Length() / flSpeed;
++
++	// set nextthink to trigger a call to LinearMoveDone when dest is reached
++	m_waiting = true;
++	m_stopSprite = true;
++	m_waitTime = pev->ltime + flTravelTime;
++
++	// scale the destdelta vector by the time spent traveling to get velocity
++	pev->velocity = vecDestDelta / flTravelTime;
++}
++
++
++void CSpriteTrain::Blocked(CBaseEntity* pOther)
++
++{
++	if (pev->ltime < m_flActivateFinished)
++		return;
++
++	m_flActivateFinished = pev->ltime + 0.5;
++
++	pOther->TakeDamage(pev, pev, pev->dmg, DMG_CRUSH);
++}
++
++
++void CSpriteTrain::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
++{
++	if ((pev->spawnflags & SF_TRAIN_WAIT_RETRIGGER) != 0)
++	{
++		// Move toward my target
++		pev->spawnflags &= ~SF_TRAIN_WAIT_RETRIGGER;
++		Next();
++	}
++	else
++	{
++		pev->spawnflags |= SF_TRAIN_WAIT_RETRIGGER;
++		// Pop back to last target if it's available
++		if (pev->enemy)
++			pev->target = pev->enemy->v.targetname;
++
++		pev->velocity = g_vecZero;
++		if (!FStringNull(pev->noiseStopMoving))
++			EMIT_SOUND(ENT(pev), CHAN_VOICE, (char*)STRING(pev->noiseStopMoving), m_volume, ATTN_NORM);
++
++		m_nexting = true;
++		m_nextTime = pev->ltime + m_flWait;
++	}
++}
++
++
++void CSpriteTrain::Wait()
++{
++	// Fire the pass target if there is one
++	if (!FStringNull(m_pevCurrentTarget->message))
++	{
++		FireTargets(STRING(m_pevCurrentTarget->message), this, this, USE_TOGGLE, 0);
++		if (FBitSet(m_pevCurrentTarget->spawnflags, SF_CORNER_FIREONCE))
++			m_pevCurrentTarget->message = 0;
++	}
++
++	// need pointer to LAST target.
++	if (FBitSet(m_pevCurrentTarget->spawnflags, SF_TRAIN_WAIT_RETRIGGER) || (pev->spawnflags & SF_TRAIN_WAIT_RETRIGGER) != 0)
++	{
++		pev->spawnflags |= SF_TRAIN_WAIT_RETRIGGER;
++		// clear the sound channel.
++		if (!FStringNull(pev->noiseMovement))
++			STOP_SOUND(edict(), CHAN_STATIC, (char*)STRING(pev->noiseMovement));
++		if (!FStringNull(pev->noiseStopMoving))
++			EMIT_SOUND(ENT(pev), CHAN_VOICE, (char*)STRING(pev->noiseStopMoving), m_volume, ATTN_NORM);
++		return;
++	}
++
++	// ALERT ( at_console, "%f\n", m_flWait );
++
++	if (m_flWait != 0)
++	{ // -1 wait will wait forever!
++		pev->nextthink = pev->ltime + m_flWait;
++		if (!FStringNull(pev->noiseMovement))
++			STOP_SOUND(edict(), CHAN_STATIC, (char*)STRING(pev->noiseMovement));
++		if (!FStringNull(pev->noiseStopMoving))
++			EMIT_SOUND(ENT(pev), CHAN_VOICE, (char*)STRING(pev->noiseStopMoving), m_volume, ATTN_NORM);
++
++		m_nexting = true;
++		m_nextTime = pev->ltime + m_flWait;
++	}
++	else
++	{
++		Next(); // do it RIGHT now!
++	}
++}
++
++
++//
++// Train next - path corner needs to change to next target
++//
++void CSpriteTrain::Next()
++{
++	CBaseEntity* pTarg;
++
++
++	// now find our next target
++	pTarg = GetNextTarget();
++
++	if (!pTarg)
++	{
++		if (!FStringNull(pev->noiseMovement))
++			STOP_SOUND(edict(), CHAN_STATIC, (char*)STRING(pev->noiseMovement));
++		// Play stop sound
++		if (!FStringNull(pev->noiseStopMoving))
++			EMIT_SOUND(ENT(pev), CHAN_VOICE, (char*)STRING(pev->noiseStopMoving), m_volume, ATTN_NORM);
++		return;
++	}
++
++	// Save last target in case we need to find it again
++	pev->message = pev->target;
++
++	pev->target = pTarg->pev->target;
++	m_flWait = pTarg->GetDelay();
++
++	if (m_pevCurrentTarget && m_pevCurrentTarget->speed != 0)
++	{ // don't copy speed from target if it is 0 (uninitialized)
++		pev->speed = m_pevCurrentTarget->speed;
++		ALERT(at_aiconsole, "Train %s speed to %4.2f\n", STRING(pev->targetname), pev->speed);
++	}
++	m_pevCurrentTarget = pTarg->pev; // keep track of this since path corners change our target for us.
++
++	pev->enemy = pTarg->edict(); //hack
++
++	if (FBitSet(m_pevCurrentTarget->spawnflags, SF_CORNER_TELEPORT))
++	{
++		// Path corner has indicated a teleport to the next corner.
++		SetBits(pev->effects, EF_NOINTERP);
++		UTIL_SetOrigin(pev, pTarg->pev->origin - (pev->mins + pev->maxs) * 0.5);
++		Wait(); // Get on with doing the next path corner.
++	}
++	else
++	{
++		// Normal linear move.
++
++		// CHANGED this from CHAN_VOICE to CHAN_STATIC around OEM beta time because trains should
++		// use CHAN_STATIC for their movement sounds to prevent sound field problems.
++		// this is not a hack or temporary fix, this is how things should be. (sjb).
++		if (!FStringNull(pev->noiseMovement))
++			STOP_SOUND(edict(), CHAN_STATIC, (char*)STRING(pev->noiseMovement));
++		if (!FStringNull(pev->noiseMovement))
++			EMIT_SOUND(ENT(pev), CHAN_STATIC, (char*)STRING(pev->noiseMovement), m_volume, ATTN_NORM);
++		ClearBits(pev->effects, EF_NOINTERP);
++
++		LinearMove(pTarg->pev->origin - (pev->mins + pev->maxs) * 0.5, pev->speed);
++	}
++}
++
++
++void CSpriteTrain::Activate()
++{
++	// Not yet active, so teleport to first target
++	if (!m_activated)
++	{
++		m_activated = true;
++		entvars_t* pevTarg = VARS(FIND_ENTITY_BY_TARGETNAME(NULL, STRING(pev->target)));
++
++		pev->target = pevTarg->target;
++		m_pevCurrentTarget = pevTarg; // keep track of this since path corners change our target for us.
++
++		UTIL_SetOrigin(pev, pevTarg->origin - (pev->mins + pev->maxs) * 0.5);
++
++		if (FStringNull(pev->targetname))
++		{ // not triggered, so start immediately
++			m_nexting = true;
++			pev->nextthink = pev->ltime + 0.1;
++			g_engfuncs.pfnAlertMessage(at_console, "time=%f, nexttime=%f\n", pev->ltime, m_nextTime);
++		}
++		else
++			pev->spawnflags |= SF_TRAIN_WAIT_RETRIGGER;
++	}
++}
++
++/*QUAKED func_train (0 .5 .8) ?
++Trains are moving platforms that players can ride.
++The targets origin specifies the min point of the train at each corner.
++The train spawns at the first target it is pointing at.
++If the train is the target of a button or trigger, it will not begin moving until activated.
++speed	default 100
++dmg		default	2
++sounds
++1) ratchet metal
++*/
++
++void CSpriteTrain::Spawn()
++{
++	Precache();
++	if (pev->speed == 0)
++		pev->speed = 100;
++
++	pev->rendermode = kRenderTransAdd;
++	pev->renderamt = 255;
++
++	if (FStringNull(pev->target))
++		ALERT(at_console, "FuncTrain with no target");
++
++	if (pev->dmg == 0)
++		pev->dmg = 2;
++
++	pev->movetype = MOVETYPE_PUSH;
++
++	pev->solid = SOLID_NOT;
++
++	SET_MODEL(ENT(pev), STRING(pev->model));
++	UTIL_SetSize(pev, pev->mins, pev->maxs);
++	UTIL_SetOrigin(pev, pev->origin);
++
++	m_activated = false;
++
++	if (m_volume == 0)
++		m_volume = 0.85;
++
++	m_maxFrame = MODEL_FRAMES(pev->modelindex) - 1;
++	m_lastTime = pev->ltime;
++	pev->nextthink = pev->ltime + 0.1;
++	m_waiting = false;
++	m_nexting = false;
++	m_waitTime = pev->ltime;
++	m_nextTime = pev->ltime;
++	m_stopSprite = false;
++}
++
++
++void CSpriteTrain::Precache()
++{
++	PRECACHE_MODEL(const_cast<char*>(STRING(pev->model)));
++
++	CBasePlatTrain::Precache();
++
++#if 0 // obsolete
++	// otherwise use preset sound
++	switch( m_sounds )
++	{
++	case 0:
++		pev->noise = 0;
++		pev->noise1 = 0;
++		break;
++
++	case 1:
++		PRECACHE_SOUND( "plats/train2.wav" );
++		PRECACHE_SOUND( "plats/train1.wav" );
++		pev->noise = MAKE_STRING( "plats/train2.wav" );
++		pev->noise1 = MAKE_STRING( "plats/train1.wav" );
++		break;
++
++	case 2:
++		PRECACHE_SOUND( "plats/platmove1.wav" );
++		PRECACHE_SOUND( "plats/platstop1.wav" );
++		pev->noise = MAKE_STRING( "plats/platstop1.wav" );
++		pev->noise1 = MAKE_STRING( "plats/platmove1.wav" );
++		break;
++	}
++#endif
++}
++
++
++void CSpriteTrain::OverrideReset()
++{
++	CBaseEntity* pTarg;
++
++	// Are we moving?
++	if (pev->velocity != g_vecZero && pev->nextthink != 0)
++	{
++		pev->target = pev->message;
++		// now find our next target
++		pTarg = GetNextTarget();
++		if (!pTarg)
++		{
++			pev->nextthink = 0.1;
++			pev->velocity = g_vecZero;
++		}
++		else // Keep moving for 0.1 secs, then find path_corner again and restart
++		{
++			m_nextTime = pev->ltime + 0.1;
++			m_nexting = true;
++		}
++	}
++}
++
++void CSpriteTrain::Think()
++{
++	Animate(pev->framerate * (pev->ltime - m_lastTime));
++
++	if (m_flWait != -1)
++	{
++		if (m_waiting && pev->ltime >= m_waitTime)
++		{
++			if (m_stopSprite)
++			{
++				pev->velocity = g_vecZero;
++				m_stopSprite = false;
++			}
++
++			m_waiting = false;
++
++			Wait();
++		}
++	}
++
++	if (m_flWait != -1)
++	{
++		if (m_nexting && pev->ltime >= m_nextTime)
++		{
++			if (m_stopSprite)
++			{
++				pev->velocity = g_vecZero;
++				m_stopSprite = false;
++			}
++
++			m_nexting = false;
++
++			Next();
++		}
++	}
++
++	pev->nextthink = pev->ltime + 0.1;
++	m_lastTime = pev->ltime;
++}
++
++
++// ---------------------------------------------------------------------
++//
++
+ // Track Train
+ //
+ // ---------------------------------------------------------------------
+diff --git a/src/game/server/singleplay_gamerules.cpp b/src/game/server/singleplay_gamerules.cpp
+--- a/src/game/server/singleplay_gamerules.cpp
++++ b/src/game/server/singleplay_gamerules.cpp
+@@ -164,7 +164,10 @@
+ //=========================================================
+ BOOL CHalfLifeRules ::GetNextBestWeapon(CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeapon)
+ {
+-	return FALSE;
++	// Single-player weapons should auto-switch when the active weapon is empty.
++	// Use the same weight-based selection as multiplayer, while respecting
++	// ITEM_FLAG_NOAUTOSWITCHTO on candidate weapons.
++	return HLGetNextBestWeapon(pPlayer, pCurrentWeapon);
+ }
+ 
+ //=========================================================
+diff --git a/src/game/server/subs.cpp b/src/game/server/subs.cpp
+--- a/src/game/server/subs.cpp
++++ b/src/game/server/subs.cpp
+@@ -65,6 +65,7 @@
+ // These are the new entry points to entities.
+ LINK_ENTITY_TO_CLASS(info_player_deathmatch, CBaseDMStart);
+ LINK_ENTITY_TO_CLASS(info_player_start, CPointEntity);
++LINK_ENTITY_TO_CLASS(info_player_coop, CPointEntity);
+ LINK_ENTITY_TO_CLASS(info_landmark, CPointEntity);
+ 
+ void CBaseDMStart::KeyValue(KeyValueData *pkvd)
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -28,6 +28,10 @@
+ #include "trains.h" // trigger_camera has train functionality
+ #include "effects.h" // fog
+ #include "gamerules.h"
++#include "UserMessages.h"
++#include "ctf/ctfplay_gamerules.h"
++#include "skill.h"
++#include "op4_compat.h"
+ 
+ #define SF_TRIGGER_PUSH_START_OFF       2 //spawnflag that makes trigger_push spawn turned OFF
+ #define SF_TRIGGER_HURT_TARGETONCE      1 // Only fire hurt target once
+@@ -2387,4 +2391,427 @@
+ 	pev->solid = SOLID_NOT; // Remove model & collisions
+ 	pev->renderamt = 0; // The engine won't draw this model if this is set to 0 and blending is on
+ 	pev->rendermode = kRenderTransTexture;
+-}
+\ No newline at end of file
++}
++/* ==========================================================================
++ * OP4 dlls/triggers.cpp:2523-2598 -- trigger_xen_return, plus the two
++ * info_displacer_* point entities it and CDisplacer look up by classname.
++ *
++ * of4a2.bsp contains one trigger_xen_return, one info_displacer_xen_target
++ * and six info_displacer_earth_target entities. Without these the displacer
++ * cannot send the player to Xen and back, which is a required part of
++ * "Vicarious Reality". Bodies are copied from the OP4 source, with the
++ * modernised API mapped onto this tree's HLSDK (bool -> BOOL, override->
++ * plain virtual, nullptr -> NULL).
++ * ========================================================================== */
++LINK_ENTITY_TO_CLASS(info_displacer_earth_target, CPointEntity);
++LINK_ENTITY_TO_CLASS(info_displacer_xen_target, CPointEntity);
++
++class CTriggerXenReturn : public CBaseTrigger
++{
++public:
++	void Spawn(void);
++	void EXPORT ReturnTouch(CBaseEntity *pOther);
++};
++
++LINK_ENTITY_TO_CLASS(trigger_xen_return, CTriggerXenReturn);
++
++void CTriggerXenReturn::Spawn(void)
++{
++	InitTrigger();
++
++	SetTouch(&CTriggerXenReturn::ReturnTouch);
++	SetUse(NULL);
++}
++
++void CTriggerXenReturn::ReturnTouch(CBaseEntity *pOther)
++{
++	if (!pOther->IsPlayer())
++		return;
++
++	CBasePlayer *pPlayer = (CBasePlayer *)pOther;
++
++	float flDist = 8192;
++	CBaseEntity *pTarget = NULL;
++
++	// Find the earth target nearest to the player's original location.
++	CBaseEntity *pDestination = NULL;
++	while ((pDestination = UTIL_FindEntityByClassname(pDestination, "info_displacer_earth_target")) != NULL)
++	{
++		const float flThisDist = (pPlayer->m_DisplacerReturn - pDestination->pev->origin).Length();
++
++		if (flDist > flThisDist)
++		{
++			pTarget = pDestination;
++			flDist = flThisDist;
++		}
++	}
++
++	if (pTarget && !FNullEnt(pTarget->pev))
++	{
++		pPlayer->pev->flags &= ~FL_SKIPLOCALHOST;
++
++		Vector vecDest = pTarget->pev->origin;
++		vecDest.z -= pPlayer->pev->mins.z;
++		vecDest.z += 1;
++
++		UTIL_SetOrigin(pPlayer->pev, vecDest);
++
++		pPlayer->pev->angles = pTarget->pev->angles;
++		pPlayer->pev->v_angle = pTarget->pev->angles;
++		pPlayer->pev->fixangle = 1;
++
++		pPlayer->pev->basevelocity = g_vecZero;
++		pPlayer->pev->velocity = g_vecZero;
++
++		pPlayer->pev->gravity = 1.0;
++
++		pPlayer->m_SndRoomtype = pPlayer->m_DisplacerSndRoomtype;
++
++		EMIT_SOUND(pPlayer->edict(), CHAN_WEAPON, "weapons/displacer_self.wav", RANDOM_FLOAT(0.8, 0.9), ATTN_NORM);
++	}
++}
++
++
++/* OP4 map entities ported from the pinned halflife-op4-updated source. */
++class CTriggerPlayerFreeze : public CBaseDelay
++{
++public:
++	void Spawn() override;
++
++	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
++
++public:
++	bool m_bUnFrozen;
++};
++
++LINK_ENTITY_TO_CLASS(trigger_playerfreeze, CTriggerPlayerFreeze);
++
++void CTriggerPlayerFreeze::Spawn()
++{
++	if (g_pGameRules->IsDeathmatch())
++		REMOVE_ENTITY(edict());
++	else
++		m_bUnFrozen = true;
++}
++
++void CTriggerPlayerFreeze::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
++{
++	m_bUnFrozen = !m_bUnFrozen;
++
++	//TODO: not made for multiplayer
++	auto pPlayer = static_cast<CBasePlayer*>(UTIL_GetLocalPlayer());
++
++	if (!pPlayer)
++	{
++		return;
++	}
++
++	pPlayer->EnableControl(m_bUnFrozen);
++}
++
++
++/**
++*	@brief Kills anything that touches it without gibbing it
++*/
++class CTriggerKillNoGib : public CBaseTrigger
++{
++public:
++	void Spawn() override;
++
++	void EXPORT KillTouch(CBaseEntity* pOther);
++};
++
++LINK_ENTITY_TO_CLASS(trigger_kill_nogib, CTriggerKillNoGib);
++
++void CTriggerKillNoGib::Spawn()
++{
++	InitTrigger();
++
++	SetTouch(&CTriggerKillNoGib::KillTouch);
++	SetUse(nullptr);
++
++	// Keep InitTrigger()'s SOLID_TRIGGER so KillTouch can run.
++}
++
++void CTriggerKillNoGib::KillTouch(CBaseEntity* pOther)
++{
++	if (pOther->pev->takedamage != DAMAGE_NO)
++		pOther->TakeDamage(pev, pOther->pev, 500000, DMG_NEVERGIB);
++}
++
++
++const auto SF_GENEWORM_HIT_TARGET_ONCE = 1 << 0;
++const auto SF_GENEWORM_HIT_START_OFF = 1 << 1;
++const auto SF_GENEWORM_HIT_NO_CLIENTS = 1 << 3;
++const auto SF_GENEWORM_HIT_FIRE_CLIENT_ONLY = 1 << 4;
++const auto SF_GENEWORM_HIT_TOUCH_CLIENT_ONLY = 1 << 5;
++
++class COFTriggerGeneWormHit : public CBaseTrigger
++{
++public:
++	int Save(CSave& save) override;
++	int Restore(CRestore& restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
++
++	void Precache() override;
++	void Spawn() override;
++
++	void EXPORT GeneWormHitTouch(CBaseEntity* pOther);
++
++	static const char* pAttackSounds[];
++
++	float m_flLastDamageTime;
++};
++
++TYPEDESCRIPTION COFTriggerGeneWormHit::m_SaveData[] =
++	{
++		DEFINE_FIELD(COFTriggerGeneWormHit, m_flLastDamageTime, FIELD_TIME),
++};
++
++IMPLEMENT_SAVERESTORE(COFTriggerGeneWormHit, CBaseTrigger);
++
++const char* COFTriggerGeneWormHit::pAttackSounds[] =
++	{
++		"zombie/claw_strike1.wav",
++		"zombie/claw_strike2.wav",
++		"zombie/claw_strike3.wav"};
++
++LINK_ENTITY_TO_CLASS(trigger_geneworm_hit, COFTriggerGeneWormHit);
++
++void COFTriggerGeneWormHit::Precache()
++{
++	PRECACHE_SOUND_ARRAY(pAttackSounds);
++}
++
++void COFTriggerGeneWormHit::Spawn()
++{
++	Precache();
++
++	InitTrigger();
++
++	SetTouch(&COFTriggerGeneWormHit::GeneWormHitTouch);
++
++	if (!FStringNull(pev->targetname))
++	{
++		SetUse(&COFTriggerGeneWormHit::ToggleUse);
++	}
++	else
++	{
++		SetUse(nullptr);
++	}
++
++	if ((pev->spawnflags & SF_GENEWORM_HIT_START_OFF) != 0)
++	{
++		pev->solid = SOLID_NOT;
++	}
++
++	UTIL_SetOrigin(pev, pev->origin);
++
++	pev->dmg = gSkillData.geneWormDmgHit;
++	m_flLastDamageTime = gpGlobals->time;
++}
++
++void COFTriggerGeneWormHit::GeneWormHitTouch(CBaseEntity* pOther)
++{
++	if (gpGlobals->time - m_flLastDamageTime >= 2 && pOther->pev->takedamage != DAMAGE_NO)
++	{
++		if ((pev->spawnflags & SF_GENEWORM_HIT_TOUCH_CLIENT_ONLY) != 0)
++		{
++			if (!pOther->IsPlayer())
++				return;
++		}
++
++		if ((pev->spawnflags & SF_GENEWORM_HIT_NO_CLIENTS) == 0 || !pOther->IsPlayer())
++		{
++			if (!g_pGameRules->IsMultiplayer())
++			{
++				if (pev->dmgtime > gpGlobals->time && gpGlobals->time != pev->pain_finished)
++					return;
++			}
++			else if (pev->dmgtime <= gpGlobals->time)
++			{
++				pev->impulse = 0;
++				if (pOther->IsPlayer())
++					pev->impulse |= 1 << (pOther->entindex() - 1);
++			}
++			else if (gpGlobals->time != pev->pain_finished)
++			{
++				if (!pOther->IsPlayer())
++					return;
++
++				const auto playerBit = 1 << (pOther->entindex() - 1);
++
++				if ((pev->impulse & playerBit) != 0)
++					return;
++
++				pev->impulse |= playerBit;
++			}
++
++			pOther->TakeDamage(pev, pev, pev->dmg, DMG_CRUSH);
++
++			EMIT_SOUND_DYN(pOther->edict(), CHAN_BODY, pAttackSounds[RANDOM_LONG(0, ARRAYSIZE(pAttackSounds) - 1)], VOL_NORM, 0.1, 0, RANDOM_LONG(-5, 5) + 100);
++
++			pev->pain_finished = gpGlobals->time;
++			m_flLastDamageTime = gpGlobals->time;
++
++			if (!FStringNull(pev->target) &&
++				((pev->spawnflags & SF_GENEWORM_HIT_FIRE_CLIENT_ONLY) == 0 || pOther->IsPlayer()))
++			{
++				SUB_UseTargets(pOther, USE_TOGGLE, 0);
++
++				if ((pev->spawnflags & SF_GENEWORM_HIT_TARGET_ONCE) != 0)
++					pev->target = iStringNull;
++			}
++		}
++	}
++}
++
++
++class CTriggerCTFGeneric : public CBaseTrigger
++{
++public:
++	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
++
++	void Spawn() override;
++
++	void Touch(CBaseEntity* pOther) override;
++
++	void KeyValue(KeyValueData* pkvd) override;
++
++	USE_TYPE triggerType;
++	CTFTeam team_no;
++	float trigger_delay;
++	float m_flTriggerDelayTime;
++	int score;
++	int team_score;
++};
++
++LINK_ENTITY_TO_CLASS(trigger_ctfgeneric, CTriggerCTFGeneric);
++
++void CTriggerCTFGeneric::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
++{
++	Touch(nullptr);
++}
++
++void CTriggerCTFGeneric::Spawn()
++{
++	InitTrigger();
++
++	m_flTriggerDelayTime = 0;
++}
++
++void CTriggerCTFGeneric::Touch(CBaseEntity* pOther)
++{
++	if (m_flTriggerDelayTime <= gpGlobals->time)
++	{
++		CBasePlayer* pOtherPlayer = nullptr;
++
++		if (pOther)
++		{
++			if (0 != score || !pOther->IsPlayer())
++			{
++				return;
++			}
++
++			pOtherPlayer = static_cast<CBasePlayer*>(pOther);
++
++			if (team_no != CTFTeam::None && team_no != pOtherPlayer->m_iTeamNum)
++			{
++				return;
++			}
++		}
++
++		SUB_UseTargets(this, triggerType, 0);
++
++		if (0 != team_score)
++		{
++			if (team_no == CTFTeam::None)
++			{
++				// FGD's team 0 means both teams; never index teamscores[-1].
++				teamscores[0] += team_score;
++				teamscores[1] += team_score;
++			}
++			else if (team_no == CTFTeam::BlackMesa || team_no == CTFTeam::OpposingForce)
++			{
++				teamscores[static_cast<int>(team_no) - 1] += team_score;
++			}
++		}
++
++		if (pOtherPlayer && score != 0)
++		{
++			pOtherPlayer->m_iCTFScore += score;
++			pOtherPlayer->m_iOffense += score;
++			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
++			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
++			g_engfuncs.pfnWriteByte(pOtherPlayer->m_iCTFScore);
++			g_engfuncs.pfnMessageEnd();
++
++			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgScoreInfo, 0, 0);
++			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
++			g_engfuncs.pfnWriteShort(pev->frags);
++			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
++			g_engfuncs.pfnMessageEnd();
++
++			UTIL_LogPrintf(
++				"\"%s<%i><%u><%s>\" triggered \"%s\"\n",
++				STRING(pOtherPlayer->pev->targetname),
++				g_engfuncs.pfnGetPlayerUserId(pOtherPlayer->edict()),
++				g_engfuncs.pfnGetPlayerWONId(pOtherPlayer->edict()),
++				GetTeamName(pOtherPlayer->edict()),
++				STRING(pev->targetname));
++		}
++
++		if (0 != team_score)
++		{
++			//TOOD: not sure why this check is here since pev must be valid if the entity exists
++			if (!pOther && 0 == score && pev)
++			{
++				UTIL_LogPrintf((char*)"World triggered \"%s\"\n", STRING(pev->targetname));
++			}
++
++			DisplayTeamFlags(nullptr);
++		}
++
++		m_flTriggerDelayTime = gpGlobals->time + trigger_delay;
++	}
++}
++
++void CTriggerCTFGeneric::KeyValue(KeyValueData *pkvd)
++{
++	if (FStrEq(pkvd->szKeyName, "team_no"))
++	{
++		team_no = static_cast<CTFTeam>(atoi(pkvd->szValue));
++		pkvd->fHandled = TRUE;
++	}
++	else if (FStrEq(pkvd->szKeyName, "trigger_delay"))
++	{
++		trigger_delay = atof(pkvd->szValue);
++		if (trigger_delay == 0)
++			trigger_delay = 5;
++		pkvd->fHandled = TRUE;
++	}
++	else if (FStrEq(pkvd->szKeyName, "score"))
++	{
++		score = static_cast<int>(atof(pkvd->szValue));
++		pkvd->fHandled = TRUE;
++	}
++	else if (FStrEq(pkvd->szKeyName, "team_score"))
++	{
++		team_score = static_cast<int>(atof(pkvd->szValue));
++		pkvd->fHandled = TRUE;
++	}
++	else if (FStrEq(pkvd->szKeyName, "triggerstate"))
++	{
++		switch (atoi(pkvd->szValue))
++		{
++		case 1: triggerType = USE_ON; break;
++		case 2: triggerType = USE_TOGGLE; break;
++		default: triggerType = USE_OFF; break;
++		}
++		pkvd->fHandled = TRUE;
++	}
++	else
++	{
++		CBaseTrigger::KeyValue(pkvd);
++	}
++}
+diff --git a/src/game/server/world.cpp b/src/game/server/world.cpp
+--- a/src/game/server/world.cpp
++++ b/src/game/server/world.cpp
+@@ -457,6 +457,10 @@
+ 
+ void CWorld ::Spawn(void)
+ {
++	/* LF-BANNER: identify the DLL that is actually running. If this line does
++	 * not appear in the server console, the game is not loading our opfor.dll. */
++	ALERT(at_console, "\n=== Lambda-fix server build 0.1.8-beta (map entities + ammo autoswitch) loaded ===\n");
++
+ 	g_fGameOver = FALSE;
+ 	Precache();
+ 	g_flWeaponCheat = CVAR_GET_FLOAT("sv_cheats"); // Is the impulse 101 command allowed?

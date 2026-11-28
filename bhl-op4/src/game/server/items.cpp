@@ -222,6 +222,8 @@ class CItemSuit : public CItem
 };
 
 LINK_ENTITY_TO_CLASS(item_suit, CItemSuit);
+// OP4's FGD alias for the HEV suit (documented upstream as unused).
+LINK_ENTITY_TO_CLASS(item_vest, CItemSuit);
 
 class CItemBattery : public CItem
 {

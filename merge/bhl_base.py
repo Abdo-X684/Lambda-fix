@@ -30,6 +30,7 @@ import json
 import posixpath
 import re
 import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -96,7 +97,7 @@ ADD_OP4_ENTITIES = [
     "COFSquadTalkMonster", "CRecruit", "func_tank_of", "geneworm",
     "gonome", "hfgrunt", "hgrunt_ally", "hgrunt_medic", "hgrunt_torch",
     "item_generic", "loader", "male_assassin", "nuclearbomb", "op4mortar",
-    "otis", "penguin_grenade", "pitworm", "pitworm_up", "shockroach",
+    "otis", "penguin_grenade", "pitdrone", "pitworm", "pitworm_up", "shockroach",
     "shocktrooper", "squeakgrenade", "voltigore", "zombie_barney",
     "zombie_soldier", "Wxdebug", "world", "geneworm",
 ]
@@ -1469,7 +1470,9 @@ BUILD_SOURCE_FILES = (
       "src/game/server/op4/dlls/op4mortar.cpp",
       "src/game/server/op4/dlls/otis.cpp",
       "src/game/server/op4/dlls/penguin_grenade.cpp",
+      "src/game/server/op4/dlls/pitdrone.cpp",
       "src/game/server/op4/dlls/shockroach.cpp",
+      "src/game/server/op4/dlls/squeakgrenade.cpp",
         "src/game/server/op4/dlls/zombie_barney.cpp",
         "src/game/server/op4/dlls/zombie_soldier.cpp",
         # Seven more real OP4 subsystem files made wireable by the declared
@@ -1486,7 +1489,6 @@ BUILD_SOURCE_FILES = (
         # Deliberately NOT wired (all documented, none silently dropped):
         #   dlls/ehandle.cpp          duplicates BHL EHANDLE::Get/Set/operator->
         #   dlls/UserMessages.cpp     duplicates BHL's LinkUserMessages()
-        #   dlls/squeakgrenade.cpp    duplicates BHL's CSqueak/CSqueakGrenade
         #   dlls/world.cpp            duplicates BHL's CWorld (glue carries the
         #                             OP4 CWorld singleton ctor/dtor instead)
         #   dlls/ctf/ctfplay_gamerules.cpp needs BHL menu/team/score state
@@ -1515,6 +1517,15 @@ def apply_cmake(tree: Path, provenance: dict) -> None:
         p = tree / rel
         s = p.read_text(errors="surrogateescape")
         srcs = build_sources(tree, side)
+        if side == "server" and "op4/dlls/squeakgrenade.cpp" in srcs:
+            # OP4's Snark source replaces BHL's same TU; compiling both would
+            # duplicate CSqueak/CSqueakGrenade and lose OP4's gameplay fixes.
+            bhl_squeak = re.compile(r"^\s*squeakgrenade\.cpp\s*$", re.MULTILINE)
+            s, removed = bhl_squeak.subn("", s, count=1)
+            if not removed:
+                raise RuntimeError("BHL squeakgrenade.cpp replacement anchor missing")
+            provenance[rel].setdefault("merge_rules", []).append(
+                "op4-replace-bhl-squeakgrenade")
         if side == "client":
             # OP4's weapon bodies are shared with the client DLL, exactly like
             # BHL's own ../server/glock.cpp etc. All ten are compiled with
@@ -1561,6 +1572,54 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
+    """Apply named local fixes to BHL-origin files before OP4 integration.
+
+    These edits used to live only in the generated bhl-op4 tree and would be
+    lost on regeneration. The checked-in unified patch is based on the pinned
+    BugfixedHL tree; git apply --no-index lets the output live anywhere.
+    """
+    patch = ROOT / "merge/patches/bhl-op4-map-entities.patch"
+    resolved_tree = tree.resolve()
+    try:
+        output_prefix = resolved_tree.relative_to(ROOT).as_posix()
+    except ValueError:
+        output_prefix = None
+    if output_prefix:
+        command = ["git", "apply", "--no-index", "--recount",
+                   f"--directory={output_prefix}", str(patch)]
+        cwd = ROOT
+    else:
+        command = ["git", "apply", "--no-index", "--recount", str(patch)]
+        cwd = resolved_tree
+    result = subprocess.run(command, cwd=cwd, text=True, capture_output=True)
+    if result.returncode:
+        detail = (result.stderr or result.stdout).strip()
+        raise SystemExit(f"failed applying BHL source-fix patch: {detail}")
+
+    edited = {
+        "CMakeLists.txt": ("version-0.1.8-beta", "Align CMake/PE version resources with 0.1.8-beta."),
+        "src/common/appversion.h.in": ("appversion-0.1.8-beta", "Set the application version to 0.1.8-beta."),
+        "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD."),
+        "src/game/client/hud/ag/ag_ctf.h": ("op4-ctf-client-hud-state", "Track OP4 CTF client HUD state in the BHL HUD element."),
+        "src/game/client/player_info.cpp": ("op4-ctf-player-score-display", "Include separately networked OP4 CTF points in displayed player frags."),
+        "src/game/client/player_info.h": ("op4-ctf-player-score-state", "Store OP4 CTF points and allow team-score updates from flag messages."),
+        "src/game/server/items.cpp":  ("op4-item-vest-alias", "Register the documented item_vest alias to CItemSuit."),
+        "src/game/server/plats.cpp": ("op4-env-spritetrain-port", "Port OP4 CSpriteTrain as env_spritetrain."),
+        "src/game/server/singleplay_gamerules.cpp": ("singleplayer-empty-weapon-switch", "Use the established HL best-weapon fallback for empty weapons."),
+        "src/game/server/subs.cpp": ("coop-player-start-registration", "Register info_player_coop for co-op spawn selection."),
+        "src/game/server/triggers.cpp": ("op4-map-trigger-ports", "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing."),
+        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.8-beta build banner."),
+    }
+    for rel, (rule, description) in edited.items():
+        path = tree / rel
+        rec = provenance[rel]
+        rec["action"] = "verbatim+edit"
+        rec["sha256"] = sha256(path)
+        rec["edited_after_import"] = description
+        rec["patch_rules"] = [{"rule": rule, "description": description}]
+
+
 def build(out: Path) -> dict:
     if not BHL.is_dir() or not OP4.is_dir():
         raise SystemExit("missing pinned upstreams: run `make fetch` first")
@@ -1574,6 +1633,9 @@ def build(out: Path) -> dict:
             rel = str(p.relative_to(out))
             prov[rel] = {"origin": "bugfixhl", "commit": BHL_COMMIT,
                          "action": "verbatim", "sha256": sha256(p)}
+
+    # --- Named local BHL-source fixes (kept across regenerated trees) ------
+    apply_bhl_source_fixes(out, prov)
 
     # --- ADD verbatim OP4 subsystem files ---------------------------------
     for src_rel, dst_rel in ADD_DIRS.items():
@@ -1668,6 +1730,14 @@ def build(out: Path) -> dict:
         s, n = fix_keyvalue_returns(s)
         if n:
             applied.append({"rule": "bhl-keyvalue-void-returns", "count": n})
+        if p.name == "squeakgrenade.cpp" and "enum squeak_e" not in s:
+            anchor = '#include "weapons.h"'
+            enum_block = (anchor + "\n\nenum squeak_e { SQUEAK_IDLE1 = 0, SQUEAK_FIDGETFIT, "
+                          "SQUEAK_FIDGETNIP, SQUEAK_DOWN, SQUEAK_UP, SQUEAK_THROW };\n")
+            if anchor not in s:
+                raise RuntimeError("OP4 squeak source missing weapons.h include")
+            s = s.replace(anchor, enum_block, 1)
+            applied.append({"rule": "bhl-squeak-animation-enum", "count": 1})
         if p.suffix == ".cpp" and 'op4_compat.h' not in s:
             s = s.replace('#include "extdll.h"',
                           '#include "extdll.h"\n#include "op4_compat.h"', 1)
@@ -1716,7 +1786,7 @@ def build(out: Path) -> dict:
         "base": {"repo": "tmp64/BugfixedHL-Rebased", "commit": BHL_COMMIT,
                  "license": "GPL-3.0", "files": len(bhl_files),
                  "verbatim_files": sum(1 for v in bhl_files.values()
-                                       if v["action"] == "verbatim"),
+                                       if v["action"] in ("verbatim", "verbatim+edit")),
                  "merged_files": sum(1 for v in bhl_files.values()
                                      if v["action"] == "bhl+op4-merge"),
                  "tree_sha256": base_fingerprint,

@@ -23,6 +23,7 @@ struct extra_player_info_t
 	short frags;
 	short deaths;
 	short playerclass;
+	short ctfscore = 0; // OP4 CTF points, sent separately from ScoreInfo.
 	short health; // UNUSED currently, spectator UI would like this
 	bool dead; // UNUSED currently, spectator UI would like this
 	short teamnumber;
@@ -60,6 +61,7 @@ public:
 
 	// Extra info (from HUD messages)
 	int GetFrags();
+	void SetCTFScore(int score);
 	int GetDeaths();
 	int GetPlayerClass();
 	int GetTeamNumber();
@@ -171,6 +173,7 @@ public:
 	 * Only valid if IsScoreOverriden() == true.
 	 */
 	int GetDeaths();
+	void SetScoreOverride(int frags, int deaths = 0);
 
 private:
 	int m_iNumber = -1;

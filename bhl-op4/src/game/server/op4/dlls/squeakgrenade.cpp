@@ -19,6 +19,9 @@
 #include "cbase.h"
 #include "monsters.h"
 #include "weapons.h"
+
+enum squeak_e { SQUEAK_IDLE1 = 0, SQUEAK_FIDGETFIT, SQUEAK_FIDGETNIP, SQUEAK_DOWN, SQUEAK_UP, SQUEAK_THROW };
+
 #include "player.h"
 #include "soundent.h"
 #include "gamerules.h"

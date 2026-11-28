@@ -41,7 +41,7 @@
 #include "pm_shared.h"
 #include "op4_compat_late.h"
 
-extern DLL_GLOBAL BOOL g_fGameOver;  /* BHL defines it as BOOL (int); bool mismatches under MSVC name mangling */
+extern DLL_GLOBAL bool g_fGameOver;
 
 const int MaxTeamNameLength = 16;
 const int MaxTeamCharacters = 12;
@@ -1317,7 +1317,11 @@ void CHalfLifeCTFplay::ChangePlayerTeam(CBasePlayer* pPlayer, const char* pCharN
 		g_engfuncs.pfnSetClientKeyValue(v5, g_engfuncs.pfnGetInfoKeyBuffer(pPlayer->edict()), "team", pPlayer->m_szTeamName);
 
 		//Send a ScoreInfo message so all clients have all of this client's info.
-		pPlayer->SendScoreInfo();
+		MESSAGE_BEGIN(MSG_ALL, gmsgScoreInfo);
+		g_engfuncs.pfnWriteByte(v5);
+		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
+		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+		g_engfuncs.pfnMessageEnd();
 
 		MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo);
 		g_engfuncs.pfnWriteByte(v5);
@@ -1428,7 +1432,11 @@ void CHalfLifeCTFplay::ChangePlayerTeam(CBasePlayer* pPlayer, const char* pCharN
 		pPlayer->m_iFlagCaptures = 0;
 		pPlayer->pev->frags = 0;
 
-		pPlayer->SendScoreInfo();
+		MESSAGE_BEGIN(MSG_ALL, gmsgScoreInfo);
+		g_engfuncs.pfnWriteByte(pPlayer->entindex());
+		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
+		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+		g_engfuncs.pfnMessageEnd();
 
 		pPlayer->m_szTeamName[0] = 0;
 

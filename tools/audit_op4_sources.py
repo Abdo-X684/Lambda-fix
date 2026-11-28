@@ -121,6 +121,8 @@ AUTHORED_FILES = [
 ]
 
 MODIFIED_BHL_FILES = [
+    "bhl-op4/CMakeLists.txt", "src/common/appversion.h.in",
+    "src/game/client/gameui/options/options_about.cpp",
     "src/game/client/hud.cpp", "src/game/client/hud_msg.cpp",
     "src/game/client/hud_update.cpp", "src/game/client/entity.cpp",
     "src/game/client/hl/hl_events.cpp", "src/game/client/hl/hl_weapons.cpp",
@@ -128,7 +130,14 @@ MODIFIED_BHL_FILES = [
     "src/game/client/CMakeLists.txt", "src/game/server/weapons.cpp",
     "src/game/server/weapons.h", "src/game/server/cdll_dll.h",
     "src/game/server/player.h", "src/common/entity_state.h",
-    "src/game/server/CMakeLists.txt",
+    "src/game/server/CMakeLists.txt", "src/game/server/func_break.cpp",
+    "src/game/server/game.cpp", "src/game/server/gamerules.cpp",
+    "src/game/server/items.cpp", "src/game/server/plats.cpp",
+    "src/game/server/player.cpp", "src/game/server/singleplay_gamerules.cpp",
+    "src/game/server/subs.cpp", "src/game/server/triggers.cpp",
+    "src/game/server/world.cpp", "src/game/client/hud/ag/ag_ctf.cpp",
+    "src/game/client/hud/ag/ag_ctf.h", "src/game/client/player_info.cpp",
+    "src/game/client/player_info.h",
 ]
 
 
@@ -145,10 +154,15 @@ def gen_path(upstream_path: str) -> str:
 
 
 def source_entry(provenance_files: dict, rel: str) -> dict:
-    p = ROOT / "bhl-op4" / rel if rel.startswith("src/") else ROOT / rel
-    entry = provenance_files.get(rel, {})
+    if rel.startswith("bhl-op4/"):
+        provenance_rel = rel[len("bhl-op4/"):]
+        p = ROOT / rel
+    else:
+        provenance_rel = rel
+        p = ROOT / "bhl-op4" / rel if rel.startswith("src/") else ROOT / rel
+    entry = provenance_files.get(provenance_rel, {})
     return {
-        "path": rel,
+        "path": provenance_rel,
         "exists": p.is_file(),
         "sha256": sha256(p) if p.is_file() else None,
         "origin": entry.get("origin"),
@@ -178,6 +192,17 @@ def static_wiring() -> dict:
     hud = text("src/game/client/hud.cpp")
     hud_msg = text("src/game/client/hud_msg.cpp")
     baseentity = text("src/game/client/hl/hl_baseentity.cpp")
+    ctf_hud = text("src/game/client/hud/ag/ag_ctf.cpp")
+    ctf_player_info = text("src/game/client/player_info.cpp")
+    entity_files = {
+        "env_spritetrain": "src/game/server/plats.cpp",
+        "trigger_playerfreeze": "src/game/server/triggers.cpp",
+        "trigger_kill_nogib": "src/game/server/triggers.cpp",
+        "trigger_geneworm_hit": "src/game/server/triggers.cpp",
+        "trigger_ctfgeneric": "src/game/server/triggers.cpp",
+        "info_player_coop": "src/game/server/subs.cpp",
+        "item_vest": "src/game/server/items.cpp",
+    }
     return {
         "all_ten_prediction_objects": all(f"g_{w['cxx'][1:]}" in weapons for w in WEAPONS),
         "all_ten_prediction_cases": all(f"case {w['id']}:" in weapons for w in WEAPONS),
@@ -202,6 +227,16 @@ def static_wiring() -> dict:
         "oldweapon_message_glue": "OP4_MsgFunc_OldWeapon" in prediction,
         "hudcolor_message_glue": "OP4_MsgFunc_HudColor" in prediction,
         "event_hooks": {w["classname"]: w["event"] in events for w in WEAPONS if w["event"]},
+        "ported_map_entity_registrations": {
+            name: f"LINK_ENTITY_TO_CLASS({name}," in text(path)
+            for name, path in entity_files.items()
+        },
+        "op4_ctf_client_messages": {
+            name: f'HookMessage<&AgHudCTF::MsgFunc_{name}>("{name}")' in ctf_hud
+            for name in ("FlagIcon", "FlagTimer", "PlayerBrowse", "PlyrBrowse", "CTFScore")
+        },
+        "op4_ctf_score_display": "m_ExtraInfo.frags + m_ExtraInfo.ctfscore" in ctf_player_info,
+        "op4_ctf_flag_off_byte_guard": "status == 255 ? Off : status" in ctf_hud,
     }
 
 
@@ -307,8 +342,8 @@ def markdown(audit: dict) -> str:
         "# Opposing Force source and asset audit", "",
         "> **File and source audit only.** The GoldSrc engine was not run in this environment,",
         "> and compilation, CI, file presence, or event logging is not proof that any weapon works.",
-        "> The game runs, the music is OP4 music, and the weapons work (tested on my machine). This was not re-tested here,",
-        "> so no untested row is marked as passing.", "",
+        "> Earlier maintainer reports say the game, OP4 music, and weapons worked; those reports were not re-tested here,",
+        "> and are recorded as unverified reports rather than test passes.", "",
         "## 1. Pinned repositories and commits", "",
         "| Role | Repository | Commit | Tarball hash |", "|---|---|---|---|",
         f"| OP4 weapons/server source | [{op4['repo']}](https://github.com/{op4['repo']}) | [`{op4['ref']}`](https://github.com/{op4['repo']}/commit/{op4['ref']}) | `{op4['tarball']['sha256']}` |",
@@ -365,7 +400,11 @@ def markdown(audit: dict) -> str:
         "and a real `GetAmmoIndex` in the client; linking `OldWeapon`/`HudColor` with `Weapons`;",
         "clearing network state on `InitHUD`/`ResetHUD`; generating a merged `delta.lst` that keeps",
         "BHL's health/eflags and adds a 6-bit `m_iId` and OP4's `iuser4`.",
-        "These were the candidate causes for the earlier weapon bug. Later, the weapons worked on my machine; this was not re-tested here.", "",
+        "The later map-entity pass ports OP4 `env_spritetrain`, `trigger_geneworm_hit`,",
+        "`trigger_playerfreeze`, and `trigger_ctfgeneric`; registers `info_player_coop` and the",
+        "documented `item_vest` alias; and restores `trigger_kill_nogib` as an actual trigger.",
+        "CTF team-score handling is guarded against invalid team indices. These are source changes, not runtime test passes.",
+        "Earlier maintainer reports say some weapons worked; this was not re-tested here.", "",
         "## 5. Music: cause, path, and fix", "",
         f"* Code path: {audit['music']['code_path']}",
         f"* Diagnosis: {audit['music']['diagnosis']}",
@@ -390,21 +429,28 @@ def tests_markdown(audit: dict) -> str:
     rows = [
         "# Required GoldSrc test table", "",
         "> **There is no GoldSrc engine in this environment.** No in-game test was run here.",
-        "> No row is marked as passing until someone tests it and documents the result.",
-        "> The game works, the OP4 music plays, and the weapons work. The per-aspect columns (reload, fire, animation, and so on) were not checked one by one and stay not tested.", "",
-        "| Item | Server logic | Client prediction | HUD/ammo | Reload | Fire | Animation | Sound | Effects | Model | In-game result |",
+        "> The last column records prior maintainer reports only; it is not an independently verified test result.",
+        "> Per-aspect behavior (reload, fire, animation, and so on) remains not tested unless explicitly documented.", "",
+        "| Item | Server logic | Client prediction | HUD/ammo | Reload | Fire | Animation | Sound | Effects | Model | Historical report (unverified) |",
         "|---|---|---|---|---|---|---|---|---|---|---|",
     ]
     for w in audit["weapons"]:
         rows.append(
-            f"| {w['name']} | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | works |"
+            f"| {w['name']} | OP4 source present | OP4 source present | source wiring only | not tested | not tested | not tested | not tested | not tested | from installed `gearbox` | previously reported working; not independently verified |"
         )
     rows += [
-        "| Original intro music | — | — | — | — | — | — | copied from `gearbox/media` only | — | — | works: OP4 music plays |",
-        "| Map music `trigger_cdaudio` | external OP4 maps | — | — | — | — | — | copied from `gearbox/media` only | — | — | works: OP4 music plays |",
-        "| `of0a0` / `ofboot0` campaign | OP4 server | — | — | — | — | — | — | — | external maps | works |",
-        "| BHL VGUI2 menus | — | BHL client | — | — | — | — | — | — | — | works |",
-        "| `impulse 101` for the ten weapons | OP4 server source | — | — | — | — | — | — | — | — | works |",
+        "| Original intro music | — | — | — | — | — | — | copied from `gearbox/media` only | — | — | OP4 music previously reported; not independently verified |",
+        "| Map music `trigger_cdaudio` | external OP4 maps | — | — | — | — | — | copied from `gearbox/media` only | — | — | OP4 music previously reported; not independently verified |",
+        "| `of0a0` / `ofboot0` campaign | OP4 server | — | — | — | — | — | — | — | external maps | previously reported working; not independently verified |",
+        "| BHL VGUI2 menus | — | BHL client | — | — | — | — | — | — | — | previously reported working; not independently verified |",
+        "| `impulse 101` for the ten weapons | OP4 server source | — | — | — | — | — | — | — | — | source-level reference match; runtime unverified |",
+        "| `env_spritetrain` | OP4 SpriteTrain source ported | — | — | — | — | — | not tested | not tested | external sprite/model | not tested |",
+        "| `trigger_geneworm_hit` | OP4 trigger source ported | — | — | — | — | — | not tested | not tested | — | not tested |",
+        "| `trigger_playerfreeze` | OP4 trigger source ported | — | — | — | — | — | — | — | — | not tested |",
+        "| `trigger_ctfgeneric` | OP4 CTF trigger source ported | — | — | — | — | — | — | — | — | not tested |",
+        "| `info_player_coop` | registered as BHL CPointEntity | — | — | — | — | — | — | — | — | not tested |",
+        "| `item_vest` | alias to OP4/HL `item_suit` source | — | — | — | — | — | — | external suit model | not tested |",
+        "| `trigger_kill_nogib` | OP4 trigger ported; active SOLID_TRIGGER | — | — | — | — | — | not tested | not tested | — | not tested |",
         "", "## Test protocol for the user", "",
         "1. Unzip into `Half-Life/lambda-fix/` next to `valve/` and `gearbox/`, then run `setup_op4_media.bat` once.",
         "2. Run `hl.exe -game lambda-fix -console`; record the start of `of0a0`, the intro music, and the music of the first `trigger_cdaudio`.",

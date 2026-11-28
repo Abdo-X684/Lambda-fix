@@ -26,9 +26,6 @@
 #include "func_break.h"
 #include "decals.h"
 #include "explode.h"
-/* LF-BOOST: Move() writes to CBasePlayer::m_vecPushBoost, and cbase.h only
- * forward-declares CBasePlayer. The full definition comes from player.h. */
-#include "player.h"
 
 extern DLL_GLOBAL Vector g_vecAttackDir;
 
@@ -60,7 +57,6 @@ const char *CBreakable::pSpawnObjects[] = {
 	"weapon_satchel", // 19
 	"weapon_snark", // 20
 	"weapon_hornetgun", // 21
-	"weapon_penguin",
 };
 
 void CBreakable::KeyValue(KeyValueData *pkvd)
@@ -781,7 +777,6 @@ public:
 	void KeyValue(KeyValueData *pkvd);
 	void Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE useType, float value);
 	void EXPORT StopSound(void);
-
 	//	virtual void	SetActivator( CBaseEntity *pActivator ) { m_pPusher = pActivator; }
 
 	virtual int ObjectCaps(void) { return (CBaseEntity ::ObjectCaps() & ~FCAP_ACROSS_TRANSITION) | FCAP_CONTINUOUS_USE; }
@@ -792,8 +787,6 @@ public:
 
 	// breakables use an overridden takedamage
 	virtual int TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType);
-
-	int DamageDecal(int bitsDamageType);
 
 	static TYPEDESCRIPTION m_SaveData[];
 
@@ -907,22 +900,10 @@ void CPushable ::Touch(CBaseEntity *pOther)
 	Move(pOther, 1);
 }
 
-/* CPushable::Move -- verbatim from the OP4 server the user confirmed works
- * (halflife-op4-updated before commit 4f0d502e4, "[HL25] Backport fixes to
- * pushable"). Differences from the upstream code that used to sit here:
- *
- *   - no sv_pushable_fixed_tick_fudge and no frametime scaling: velocity is
- *     accumulated as-is, which is what the working server does;
- *   - a push needs IN_FORWARD or IN_USE held, as in the working server;
- *   - the speed clamp applies to a push only.
- *
- * This is intentionally not frame-rate independent. It is a copy of the code
- * that works. */
 void CPushable ::Move(CBaseEntity *pOther, int push)
 {
 	entvars_t *pevToucher = pOther->pev;
 	int playerTouch = 0;
-
 
 	// Is entity standing on this pushable ?
 	if (FBitSet(pevToucher->flags, FL_ONGROUND) && pevToucher->groundentity && VARS(pevToucher->groundentity) == pev)
@@ -936,7 +917,11 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 
 	if (pOther->IsPlayer())
 	{
-		if (push && (pevToucher->button & (IN_FORWARD | IN_USE)) == 0) // Don't push unless the player is pushing forward and NOT use (pull)
+		// JoshA: Used to check for FORWARD too and logic was inverted
+		// from comment which seems wrong.
+		// Fixed to just check for USE being not set for PUSH.
+		// Should have the right effect.
+		if (push && !!(pevToucher->button & IN_USE)) // Don't push unless the player is not useing (pull)
 			return;
 		playerTouch = 1;
 	}
@@ -958,55 +943,39 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 	else
 		factor = 0.25;
 
-	pev->velocity.x += pevToucher->velocity.x * factor;
-	pev->velocity.y += pevToucher->velocity.y * factor;
+	// This used to be added every 'frame', but to be consistent at high fps,
+	// now act as if it's added at a constant rate with a fudge factor.
+	extern cvar_t sv_pushable_fixed_tick_fudge;
 
-	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
-
-	/* LF-BOOST: the launch belongs on the RELEASE of +use, not while it is held.
-	 *
-	 * Upstream copies the box velocity onto the player on EVERY contact:
-	 *     pevToucher->velocity = pev->velocity;
-	 * While +use is down, Use() calls Move() every frame, so that copy runs
-	 * every frame and drags the player along with the box while the key is
-	 * still held. When the key comes up the copy stops and there is no launch.
-	 *
-	 * Instead of copying, record the peak speed the box reaches while the key
-	 * is held. CBasePlayer::PreThink applies it on the frame +use is released.
-	 *
-	 * The copy on a non-+use contact is kept, so an ordinary walk-into-box
-	 * push still moves the player exactly as before. Only the held-key case
-	 * changes, and only to defer the speed to the release. */
-	if (playerTouch)
+	if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
 	{
-		if (pevToucher->button & IN_USE)
-		{
-			// Holding +use: remember the peak, but do not drag the player.
-			CBasePlayer *pPlayer = (CBasePlayer *)GET_PRIVATE(ENT(pevToucher));
-			if (pPlayer)
-			{
-				const Vector vecBoxVel(pev->velocity.x, pev->velocity.y, 0);
-
-				if (!pPlayer->m_bPushBoostArmed || vecBoxVel.Length() > pPlayer->m_vecPushBoost.Length())
-					pPlayer->m_vecPushBoost = vecBoxVel;
-
-				pPlayer->m_bPushBoostArmed = true;
-			}
-		}
-		else
-		{
-			pevToucher->velocity.x = pev->velocity.x;
-			pevToucher->velocity.y = pev->velocity.y;
-		}
+		factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
 	}
 
-	if (push && (length > MaxSpeed()))
+	// JoshA: Always apply this if pushing, or if under the player's velocity.
+	if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
+		pev->velocity.x += pevToucher->velocity.x * factor;
+	if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
+		pev->velocity.y += pevToucher->velocity.y * factor;
+
+	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+	if (length > MaxSpeed())
 	{
 		pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
 		pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
 	}
 	if (playerTouch)
 	{
+		// JoshA: Match the player to our pushable's velocity.
+		// Previously this always happened, but it should only
+		// happen if the player is pushing (or rather, being pushed.)
+		// This either stops the player in their tracks or nudges them along.
+		if (push)
+		{
+			pevToucher->velocity.x = pev->velocity.x;
+			pevToucher->velocity.y = pev->velocity.y;
+		}
+
 		if ((gpGlobals->time - m_soundTime) > 0.7)
 		{
 			m_soundTime = gpGlobals->time;
@@ -1014,6 +983,8 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 			{
 				m_lastSound = RANDOM_LONG(0, 2);
 				EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				//			SetThink( StopSound );
+				//			pev->nextthink = pev->ltime + 0.1;
 			}
 			else
 				STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
@@ -1021,20 +992,14 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 	}
 }
 
-void CPushable ::StopSound(void)
+#if 0
+void CPushable::StopSound( void )
 {
 	Vector dist = pev->oldorigin - pev->origin;
-	if (dist.Length() <= 0)
-		STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+	if ( dist.Length() <= 0 )
+		STOP_SOUND( ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound] );
 }
-
-int CPushable ::DamageDecal(int bitsDamageType)
-{
-	if (FBitSet(pev->spawnflags, SF_PUSH_BREAKABLE))
-		return CBreakable::DamageDecal(bitsDamageType);
-
-	return CBaseEntity::DamageDecal(bitsDamageType);
-}
+#endif
 
 int CPushable::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, float flDamage, int bitsDamageType)
 {

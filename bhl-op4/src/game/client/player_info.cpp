@@ -300,7 +300,12 @@ uint64 CPlayerInfo::GetStatusSteamID64()
 int CPlayerInfo::GetFrags()
 {
 	Assert(m_bIsConnected);
-	return m_ExtraInfo.frags;
+	return m_ExtraInfo.frags + m_ExtraInfo.ctfscore;
+}
+
+void CPlayerInfo::SetCTFScore(int score)
+{
+	m_ExtraInfo.ctfscore = static_cast<short>(score < 0 ? 0 : score > 32767 ? 32767 : score);
 }
 
 int CPlayerInfo::GetDeaths()
@@ -485,6 +490,13 @@ int CTeamInfo::GetDeaths()
 {
 	Assert(m_bScoreOverriden);
 	return m_iDeaths;
+}
+
+void CTeamInfo::SetScoreOverride(int frags, int deaths)
+{
+	m_bScoreOverriden = true;
+	m_iFrags = frags;
+	m_iDeaths = deaths;
 }
 
 void CTeamInfo::Reset(int number)

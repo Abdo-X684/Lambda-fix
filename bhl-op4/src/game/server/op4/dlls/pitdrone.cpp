@@ -27,7 +27,6 @@
 #include "decals.h"
 #include "soundent.h"
 #include "game.h"
-#include "player.h"
 #include "op4_compat_late.h"
 
 #define SQUID_SPRINT_DIST 256 // how close the squid has to get before starting to sprint and refusing to swerve
@@ -156,7 +155,7 @@ void CPitdroneSpike::SpikeTouch(CBaseEntity* pOther)
 	//TODO: maybe stick it on any entity that reports FL_WORLDBRUSH too?
 	if (0 == strcmp("worldspawn", STRING(pOther->pev->classname)))
 	{
-		const auto vecDir = pev->velocity.Normalize();
+		const auto vecDir = OP4_Normalized(pev->velocity);
 
 		const auto vecOrigin = pev->origin - vecDir * 6;
 
@@ -315,7 +314,7 @@ BOOL CPitdrone::CheckRangeAttack1(float flDot, float flDist)
 	if (m_iInitialAmmo == -1 || GetBodygroup(PitdroneBodygroup::Weapons) == PitdroneWeapon::Empty || (IsMoving() && flDist >= 512))
 	{
 		// squid will far too far behind if he stops running to spit at this distance from the enemy.
-		return FALSE;
+		return false;
 	}
 
 	if (flDist > 128 && flDist <= 784 && flDot >= 0.5 && gpGlobals->time >= m_flNextSpikeTime)
@@ -325,7 +324,7 @@ BOOL CPitdrone::CheckRangeAttack1(float flDot, float flDist)
 			if (fabs(pev->origin.z - m_hEnemy->pev->origin.z) > 256)
 			{
 				// don't try to spit at someone up really high or down really low.
-				return FALSE;
+				return false;
 			}
 		}
 
@@ -340,10 +339,10 @@ BOOL CPitdrone::CheckRangeAttack1(float flDot, float flDist)
 			m_flNextSpikeTime = gpGlobals->time + 0.5;
 		}
 
-		return TRUE;
+		return true;
 	}
 
-	return FALSE;
+	return false;
 }
 
 BOOL CPitdrone::CheckMeleeAttack1(float flDot, float flDist)
@@ -352,16 +351,16 @@ BOOL CPitdrone::CheckMeleeAttack1(float flDot, float flDist)
 	{
 		return RANDOM_LONG(0, 3) == 0;
 	}
-	return FALSE;
+	return false;
 }
 
 BOOL CPitdrone::CheckMeleeAttack2(float flDot, float flDist)
 {
 	if (flDist <= 64 && flDot >= 0.7 && !HasConditions(bits_COND_CAN_MELEE_ATTACK1))
 	{
-		return TRUE;
+		return true;
 	}
-	return FALSE;
+	return false;
 }
 
 //=========================================================
@@ -380,12 +379,12 @@ BOOL CPitdrone::FValidateHintType(short sHint)
 	{
 		if (sSquidHints[i] == sHint)
 		{
-			return TRUE;
+			return true;
 		}
 	}
 
 	ALERT(at_aiconsole, "Couldn't validate hint type");
-	return FALSE;
+	return false;
 }
 
 //=========================================================
@@ -1218,9 +1217,8 @@ void CPitdrone::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("initammo", pkvd->szKeyName))
 	{
 		m_iInitialAmmo = atoi(pkvd->szValue);
-		pkvd->fHandled = TRUE;
 		return;
 	}
 
-	CBaseMonster::KeyValue(pkvd);
+	return CBaseMonster::KeyValue(pkvd);
 }

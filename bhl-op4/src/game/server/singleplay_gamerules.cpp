@@ -164,7 +164,10 @@ BOOL HLGetNextBestWeapon(CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeapon)
 //=========================================================
 BOOL CHalfLifeRules ::GetNextBestWeapon(CBasePlayer *pPlayer, CBasePlayerItem *pCurrentWeapon)
 {
-	return FALSE;
+	// Single-player weapons should auto-switch when the active weapon is empty.
+	// Use the same weight-based selection as multiplayer, while respecting
+	// ITEM_FLAG_NOAUTOSWITCHTO on candidate weapons.
+	return HLGetNextBestWeapon(pPlayer, pCurrentWeapon);
 }
 
 //=========================================================

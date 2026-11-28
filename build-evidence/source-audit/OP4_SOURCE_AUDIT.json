@@ -145,6 +145,43 @@
   "in_game_tested_here": false,
   "modified_bhl_files": [
     {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "version-0.1.8-beta"
+      ],
+      "path": "CMakeLists.txt",
+      "sha256": "3b61bf0edc4955113fa2aa6bddd880681d8a5edb27c7057f3a2919d659b3ab1f",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "appversion-0.1.8-beta"
+      ],
+      "path": "src/common/appversion.h.in",
+      "sha256": "e5a015c53f974cec9e99bee82c70eb3356e9ad57b24e363eb01fe2406f09f1e6",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [],
+      "path": "src/game/client/gameui/options/options_about.cpp",
+      "sha256": "1dc3dc33eac23e52293259b196714e9d150127a6b6aa9e71cbf3cb50c45a987b",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
       "action": "bhl+op4-merge",
       "exists": true,
       "merge_rules": [
@@ -153,7 +190,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/client/hud.cpp",
-      "sha256": "c5e2b716929067596a0b36f34155027fc1c0e1732afd8bd51e96a5de544ff5d0",
+      "sha256": "4ec765a8b4671536938561e07605c779164f6d914cb2de5f83c1cf3c61915837",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -236,7 +273,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/client/hl/hl_weapons.cpp",
-      "sha256": "572a2799ff144f15b262949d6ece3cacd7909a3ccbba9f6f6a5c70c81d43b630",
+      "sha256": "1661787fb2e079629f0e93248b720ebd208f02963d4e874abc27332600bbfb82",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -265,7 +302,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/client/CMakeLists.txt",
-      "sha256": "6aa427a6b871c9d23b179037cbd3f779975310be42bb33b33b53ec2b3da9fd38",
+      "sha256": "af10bfde715d32ecff1d6e46f68ff614c99a7f062ae4659105fa63cc4d0d2ac4",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -278,7 +315,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/weapons.cpp",
-      "sha256": "1c9ce3df16fc2c9ba4158d6d924cf3701f5143c2cc6c2914ae4dd1bcde967b6f",
+      "sha256": "7e5d25211f15c65857e08e84ef7c68e63f4499ac201400c66fa2b810d1561170",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -315,7 +352,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/cdll_dll.h",
-      "sha256": "68240a3ce4ec9521aa5ebe4199469ded5042df42dd24019020b672f12c4e8355",
+      "sha256": "e0fd3d1505f8730a141ae7e9096c5bab1ec6fc006b1304487944d4ca67a312a1",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -330,7 +367,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/player.h",
-      "sha256": "69c06cef937965f6d2447a232c9314f32d2fc113f6cd3b571a827f96ac46e1d7",
+      "sha256": "75d846b6940e6840155d43505e7c706f02e420570570d69c9a62633e9eb55da3",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -351,12 +388,193 @@
       "action": "bhl+op4-merge",
       "exists": true,
       "merge_rules": [
+        "op4-replace-bhl-squeakgrenade",
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/CMakeLists.txt",
-      "sha256": "41be192a1a45a0558dfa3d228d3f560463d703ac200efcbdc4f43f6dc2e768ae",
+      "sha256": "f292a17cf7324b777c2eeed73629d0243ae09dcdc57c0981ab4632e0ef9ccf2c",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [],
+      "path": "src/game/server/func_break.cpp",
+      "sha256": "4f1730a164a0f0cab724e2f319aa555c64abbb6ec23a8e17e15c90ea53fdf01d",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "bhl+op4-merge",
+      "exists": true,
+      "merge_rules": [
+        "op4-gamedllinit-decls",
+        "op4-gamedllinit-call"
+      ],
+      "origin": "bugfixhl",
+      "patch_rules": [],
+      "path": "src/game/server/game.cpp",
+      "sha256": "33fdf90b16306e62bdd72bf03f9eeb9d6afb93a975294ffd08afbf09e9473c72",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "bhl+op4-merge",
+      "exists": true,
+      "merge_rules": [
+        "op4-install-gamerules-decls",
+        "op4-install-gamerules-branch"
+      ],
+      "origin": "bugfixhl",
+      "patch_rules": [],
+      "path": "src/game/server/gamerules.cpp",
+      "sha256": "c0581b8351ee8d00684b0f1f3ebd7ed48cf61b21cb22b93ec2f913c504297d37",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-item-vest-alias"
+      ],
+      "path": "src/game/server/items.cpp",
+      "sha256": "f261221f9ffbb2a8a48e1509b8fa85ad00a32cd461e9e9a6449197a942f4f901",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-env-spritetrain-port"
+      ],
+      "path": "src/game/server/plats.cpp",
+      "sha256": "9007e5214e04a77cdd1bd088512b56e37ef5774d89c41e3aff68c4978c3c36d8",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [],
+      "path": "src/game/server/player.cpp",
+      "sha256": "ddfc37fef31390468501bd0522cc8498e6673b4b1acf2c29403fe4daf900d89c",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "singleplayer-empty-weapon-switch"
+      ],
+      "path": "src/game/server/singleplay_gamerules.cpp",
+      "sha256": "fd0d2d3711c745efcfdb476ba23a2d052e0cadbe5d379a791bc4f48a103f2ebd",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "coop-player-start-registration"
+      ],
+      "path": "src/game/server/subs.cpp",
+      "sha256": "cbc11f5f4f4adb1e677dcd8faf43be7b1533cc3faed2ed0d791aa25cf691dada",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-map-trigger-ports"
+      ],
+      "path": "src/game/server/triggers.cpp",
+      "sha256": "75c00685dcb46b7ae286d3b75622d8ee28d45f26bd5e2aeb27ce5c96f9e7cf4e",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "world-build-version-banner"
+      ],
+      "path": "src/game/server/world.cpp",
+      "sha256": "0813e207e69e5c855a035cdbf6fc66b9bf5c9f09e60322f9125fd2b6517817cb",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-ctf-client-messages"
+      ],
+      "path": "src/game/client/hud/ag/ag_ctf.cpp",
+      "sha256": "c2a050cd0b0e638e9a945053de8e1983f1500b5fd30d0516bbd9a5336ba59522",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-ctf-client-hud-state"
+      ],
+      "path": "src/game/client/hud/ag/ag_ctf.h",
+      "sha256": "cb2ac145bcf2653d8c4aa235c98bd081ca122c2bd84e2b7de4772d43a5bfda76",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-ctf-player-score-display"
+      ],
+      "path": "src/game/client/player_info.cpp",
+      "sha256": "27e5f8117e2127066d919db9ef1dd8aa36242a7c5be7618523e629d907a46a12",
+      "upstream_commit": "4d32095e3c33",
+      "upstream_path": null
+    },
+    {
+      "action": "verbatim+edit",
+      "exists": true,
+      "merge_rules": [],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        "op4-ctf-player-score-state"
+      ],
+      "path": "src/game/client/player_info.h",
+      "sha256": "a10647c0c7668dcd83f6ba4cafa792e0889b4171c6d32fb6ecea44370da599f3",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     }
@@ -477,6 +695,24 @@
     "oldweapon_hook": true,
     "oldweapon_message_glue": true,
     "op4_ammo_state_transfer": true,
+    "op4_ctf_client_messages": {
+      "CTFScore": true,
+      "FlagIcon": true,
+      "FlagTimer": true,
+      "PlayerBrowse": false,
+      "PlyrBrowse": true
+    },
+    "op4_ctf_flag_off_byte_guard": true,
+    "op4_ctf_score_display": true,
+    "ported_map_entity_registrations": {
+      "env_spritetrain": true,
+      "info_player_coop": true,
+      "item_vest": true,
+      "trigger_ctfgeneric": true,
+      "trigger_geneworm_hit": true,
+      "trigger_kill_nogib": true,
+      "trigger_playerfreeze": true
+    },
     "prediction_loops_max_weapons": true,
     "reset_on_init_and_reset_hud": true,
     "slot7": true,
@@ -649,7 +885,7 @@
             "op4-compat-late-include"
           ],
           "path": "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-          "sha256": "cb2cd6da78f62347f4c1b55a7ce5b868316d3c0d455ebceda5a2744b04a00b9a",
+          "sha256": "0bd468537b7d6239a2be2ac9475ebd42023a7bc67620c6d875db02a91239afd5",
           "upstream_commit": "5368be7f8eba",
           "upstream_path": "dlls/weapons/CPipewrench.cpp"
         },
@@ -714,7 +950,7 @@
             "op4-compat-late-include"
           ],
           "path": "src/game/server/op4/dlls/weapons/CM249.cpp",
-          "sha256": "0dd7e7d25eb6d91e67f66c58c2a9e34164f55cfc97e5dbc0a46250404c0e5803",
+          "sha256": "f199164e9427d8953aa16c45cacc055763e087ea9f58982745f73afe1ef3f3cf",
           "upstream_commit": "5368be7f8eba",
           "upstream_path": "dlls/weapons/CM249.cpp"
         },
@@ -978,11 +1214,10 @@
             "bhl-bool-to-int-takedamage",
             "bhl-holster-skiplocal-def",
             "op4-compat-include",
-            "op4-compat-late-include",
-            "bhl-spore-classname"
+            "op4-compat-late-include"
           ],
           "path": "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
-          "sha256": "9f00046059befce1266b6df69ef0918c343eba8d614286deb2737b64c049cedf",
+          "sha256": "fdfe8be1cda35196deb9cc06e7196ae26be89ce263cbe1c007d553cae5f9afb8",
           "upstream_commit": "5368be7f8eba",
           "upstream_path": "dlls/weapons/CSporeLauncher.cpp"
         },
@@ -1132,7 +1367,7 @@
             "op4-compat-late-include"
           ],
           "path": "src/game/server/op4/dlls/weapons/CKnife.cpp",
-          "sha256": "0e58c41d8b4f0b8168bbc324d42c57cef95e46e456282921eb68b1677e297dda",
+          "sha256": "784451daf1e89b4d2e6ee2e9d75e059039bdef524691141691b7d6bd3e546c9e",
           "upstream_commit": "5368be7f8eba",
           "upstream_path": "dlls/weapons/CKnife.cpp"
         },

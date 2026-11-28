@@ -549,7 +549,25 @@
     "pending": 5,
     "total": 106
   },
-  "clean": 68,
+  "clean": 70,
+  "client_bhl": {
+    "clean": 2,
+    "files": {
+      "src/game/client/hud/ag/ag_ctf.cpp": {
+        "errors": 0,
+        "gaps": [],
+        "ok": true
+      },
+      "src/game/client/player_info.cpp": {
+        "errors": 0,
+        "gaps": [],
+        "ok": true
+      }
+    },
+    "note": "BHL client translation units modified for OP4 HUD/user-message integration.",
+    "pending": 0,
+    "total": 2
+  },
   "client_glue": {
     "clean": 14,
     "files": {
@@ -628,14 +646,24 @@
     "pending": 0,
     "total": 14
   },
-  "compiler": "/home/user/Bugfixhl-speedrun-op4/build/bin/zig c++ -target x86-linux-gnu",
+  "compiler": "/home/user/Lambda-fix/.cache/zig32-wrapper",
   "files": {
+    "src/game/client/hud/ag/ag_ctf.cpp": {
+      "errors": 0,
+      "gaps": [],
+      "ok": true
+    },
     "src/game/client/op4/op4_client_prediction.cpp": {
       "errors": 0,
       "gaps": [],
       "ok": true
     },
     "src/game/client/op4/op4_weapon_events.cpp": {
+      "errors": 0,
+      "gaps": [],
+      "ok": true
+    },
+    "src/game/client/player_info.cpp": {
       "errors": 0,
       "gaps": [],
       "ok": true
@@ -666,9 +694,11 @@
       "ok": true
     },
     "src/game/server/op4/dlls/Wxdebug.cpp": {
-      "errors": 1,
+      "errors": 11,
       "gaps": [
-        "'tchar.h' file not found"
+        "'tchar.h' file not found",
+        "expected ';' after top level declarator",
+        "variable has incomplete type 'void'"
       ],
       "ok": false
     },
@@ -847,6 +877,11 @@
       "gaps": [],
       "ok": true
     },
+    "src/game/server/op4/dlls/pitdrone.cpp": {
+      "errors": 0,
+      "gaps": [],
+      "ok": true
+    },
     "src/game/server/op4/dlls/pitworm_up.cpp": {
       "errors": 0,
       "gaps": [],
@@ -883,15 +918,9 @@
       "ok": true
     },
     "src/game/server/op4/dlls/squeakgrenade.cpp": {
-      "errors": 6,
-      "gaps": [
-        "use of undeclared identifier 'SQUEAK_DOWN'",
-        "use of undeclared identifier 'SQUEAK_FIDGETFIT'",
-        "use of undeclared identifier 'SQUEAK_FIDGETNIP'",
-        "use of undeclared identifier 'SQUEAK_IDLE1'",
-        "use of undeclared identifier 'SQUEAK_UP'"
-      ],
-      "ok": false
+      "errors": 0,
+      "gaps": [],
+      "ok": true
     },
     "src/game/server/op4/dlls/voltigore.cpp": {
       "errors": 0,
@@ -1013,9 +1042,9 @@
       "ok": true
     }
   },
-  "pending": 3,
+  "pending": 2,
   "source_sdk": ".cache/upstreams/hl1_source_sdk",
   "status": "compiled",
   "target": "x86-linux-gnu (ELF32 relocatable objects)",
-  "total": 71
+  "total": 72
 }

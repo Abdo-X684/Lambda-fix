@@ -209,6 +209,13 @@ class BhlBaseTreeTests(unittest.TestCase):
             for marker in markers:
                 self.assertIn(marker, text, f"{rel} missing {marker}")
 
+    def test_16_modified_bhl_client_sources_compile(self):
+        client = self.status.get("client_bhl", {})
+        self.assertEqual(client.get("total"), 2)
+        self.assertEqual(client.get("clean"), 2)
+        self.assertTrue(client["files"]["src/game/client/hud/ag/ag_ctf.cpp"]["ok"])
+        self.assertTrue(client["files"]["src/game/client/player_info.cpp"]["ok"])
+
     def test_15_merged_delta_and_audit_assets(self):
         delta = (ROOT / "data/delta.lst").read_text()
         for marker in ("DEFINE_DELTA( iuser4, DT_INTEGER, 8, 1.0 )",
