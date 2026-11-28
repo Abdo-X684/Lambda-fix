@@ -82,8 +82,8 @@ a real game installation.
 - Neither package has been launched in-game. Menu startup, campaign maps,
   CTF/HUD behavior, music, and weapon gameplay still require runtime testing.
 - Linux `client.so` depends on the 32-bit SDL2 runtime; Windows DLLs were built
-  with the static x86 runtime. No Windows DLL is bundled into the Linux
-  installation path and vice versa.
+  with the static x86 runtime. Both platform sets coexist in the archive under
+  distinct extensions; GoldSrc selects the matching pair for the current OS.
 
 ## Source and licensing
 
