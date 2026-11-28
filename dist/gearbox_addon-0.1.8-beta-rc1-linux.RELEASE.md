@@ -1,8 +1,8 @@
 # Lambda-fix 0.1.8-beta-rc1 — Linux release candidate
 
-Archive: `lambda-fix-0.1.8-beta-rc1-linux.zip`
+Archive: `gearbox_addon-0.1.8-beta-rc1-linux.zip`
 
-SHA-256: `a03bbb8467a62a2ed01f7e54ceee87acfc4ba6c8c07535e21e89bd4bf729862f`
+SHA-256: `945caff825f1c46fa053ee77438ef57689e620edfbd4d34431f0cfcc46f12175`
 
 Platform: ELF32 i386
 
