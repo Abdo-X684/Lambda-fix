@@ -389,12 +389,13 @@
       "exists": true,
       "merge_rules": [
         "op4-replace-bhl-squeakgrenade",
+        "op4-server-include-dirs",
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/CMakeLists.txt",
-      "sha256": "f292a17cf7324b777c2eeed73629d0243ae09dcdc57c0981ab4632e0ef9ccf2c",
+      "sha256": "28ea361929a2a0f546f5cf9b8cbc5d9e190fe14072ad873e32de534dda8f494e",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },

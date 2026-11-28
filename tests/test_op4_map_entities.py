@@ -65,6 +65,15 @@ class Op4MapEntityCoverageTests(unittest.TestCase):
             with self.subTest(classname=classname):
                 self.assertIn(classname, patch)
 
+    def test_server_cmake_exposes_op4_compatibility_headers(self):
+        cmake = (ROOT / "bhl-op4/src/game/server/CMakeLists.txt").read_text()
+        for include_dir in (
+            "op4", "op4/dlls", "op4/dlls/weapons",
+            "op4/dlls/ctf", "op4/dlls/rope",
+        ):
+            with self.subTest(include_dir=include_dir):
+                self.assertIn(f"${{CMAKE_CURRENT_SOURCE_DIR}}/{include_dir}", cmake)
+
     def test_op4_ctf_user_messages_have_bhl_handlers(self):
         ctf = (ROOT / "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp").read_text()
         header = (ROOT / "bhl-op4/src/game/client/hud/ag/ag_ctf.h").read_text()

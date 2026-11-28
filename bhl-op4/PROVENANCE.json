@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 23,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "de208d701c077815048fab90c1f7e3a83e4781321cb6a95666c2a4532db92233",
+    "tree_sha256": "544aff92873b5b154804f9cd2a884f7dacf59ab5d209061691fbe57fd309f355",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 671
   },
@@ -3434,10 +3434,11 @@
       "commit": "4d32095e3c33",
       "merge_rules": [
         "op4-replace-bhl-squeakgrenade",
+        "op4-server-include-dirs",
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
-      "sha256": "f292a17cf7324b777c2eeed73629d0243ae09dcdc57c0981ab4632e0ef9ccf2c"
+      "sha256": "28ea361929a2a0f546f5cf9b8cbc5d9e190fe14072ad873e32de534dda8f494e"
     },
     "src/game/server/activity.h": {
       "action": "verbatim",

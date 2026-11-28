@@ -1548,6 +1548,22 @@ def apply_cmake(tree: Path, provenance: dict) -> None:
                     1)
                 provenance[rel].setdefault("merge_rules", []).append(
                     "op4-client-include-dirs")
+        if side == "server":
+            # The MSVC CMake target compiles sources from the OP4 subtrees, so
+            # headers referenced by basename (op4_compat.h, UserMessages.h,
+            # ctf/ctfplay_gamerules.h, rope headers) must be visible too.
+            inc_anchor = "target_include_directories( ${TARGET_NAME} PRIVATE\n\t.\n"
+            if inc_anchor in s and "${CMAKE_CURRENT_SOURCE_DIR}/op4/dlls" not in s:
+                s = s.replace(
+                    inc_anchor,
+                    inc_anchor + "\t${CMAKE_CURRENT_SOURCE_DIR}/op4\n"
+                    "\t${CMAKE_CURRENT_SOURCE_DIR}/op4/dlls\n"
+                    "\t${CMAKE_CURRENT_SOURCE_DIR}/op4/dlls/weapons\n"
+                    "\t${CMAKE_CURRENT_SOURCE_DIR}/op4/dlls/ctf\n"
+                    "\t${CMAKE_CURRENT_SOURCE_DIR}/op4/dlls/rope\n",
+                    1)
+                provenance[rel].setdefault("merge_rules", []).append(
+                    "op4-server-include-dirs")
         block = ("\n# OP4-MERGE: OP4 subsystem sources proven to compile against BHL headers\n"
                  + ("list( APPEND SOURCE_FILES\n\t" + "\n\t".join(srcs) + "\n)\n"
                     if srcs else
