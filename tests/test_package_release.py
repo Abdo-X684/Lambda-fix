@@ -18,8 +18,8 @@ class ReleasePackageTextTests(unittest.TestCase):
     def test_windows_readme_and_install_are_windows_only(self):
         text = readme("windows") + install_text("windows")
         for expected in (
-            "cl_dlls/client.dll", "dlls/opfor.dll", "hl.exe -game gearbox",
-            "tools/setup_op4_media.bat", "gearbox/", "gearbox_addon/",
+            "cl_dlls/client.dll", "dlls/opfor.dll", "hl.exe -game gearbox_addon",
+            "tools/setup_op4_media.bat", "gearbox_addon/", "gearbox/",
             "not tested inside", "ZIP contents into your Half-Life installation",
         ):
             with self.subTest(expected=expected):
@@ -27,15 +27,15 @@ class ReleasePackageTextTests(unittest.TestCase):
         self.assertNotIn("cl_dlls/client.so", text)
         self.assertNotIn("dlls/hl.so", text)
         self.assertNotIn("lambda-fix/", text)
-        self.assertIn("gearbox_addon/media/", text)
+        self.assertIn("gearbox/media/", text)
 
     def test_linux_readme_and_install_are_linux_only(self):
         text = readme("linux") + install_text("linux")
         for expected in (
-            "cl_dlls/client.so", "dlls/hl.so", "hl_linux -game gearbox",
-            "libSDL2-2.0.so.0", "gearbox/", "gearbox_addon/",
+            "cl_dlls/client.so", "dlls/hl.so", "hl_linux -game gearbox_addon",
+            "libSDL2-2.0.so.0", "gearbox_addon/", "gearbox/",
             "not tested inside", "ZIP contents into your Half-Life installation",
-            "from `gearbox_addon/media/` to `gearbox/media/`",
+            "from `gearbox/media/` to `gearbox_addon/media/`",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
@@ -55,9 +55,9 @@ class ReleasePackageTextTests(unittest.TestCase):
 
     def test_windows_music_helper_targets_the_mod_and_separate_assets(self):
         script = setup_music_script()
-        self.assertIn(r'set "MODDIR=%HLROOT%\gearbox"', script)
-        self.assertIn(r'%HLROOT%\gearbox_addon\media', script)
-        self.assertIn("-game gearbox", script)
+        self.assertIn(r'set "MODDIR=%HLROOT%\gearbox_addon"', script)
+        self.assertIn(r'%HLROOT%\gearbox\media', script)
+        self.assertIn("-game gearbox_addon", script)
         self.assertNotIn(r'set "MODDIR=%~dp0"', script)
 
     def test_english_translation_covers_every_bhl_resource_token(self):
