@@ -11,6 +11,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import re
 import shutil
 import zipfile
 from pathlib import Path
@@ -33,7 +34,7 @@ def readme() -> str:
 
 A combined Windows and Linux release candidate for a standalone Half-Life mod
 that runs the Opposing Force campaign using your own legally installed
-`gearbox/` assets. This archive does **not** include Half-Life/Opposing Force
+`gearbox_addon/` assets. This archive does **not** include Half-Life/Opposing Force
 maps, models, sounds, music, `vgui.so`, or other retail game assets. The in-game
 About page reports `0.1.8-beta`; `rc1` identifies this package build.
 
@@ -43,15 +44,15 @@ About page reports `0.1.8-beta`; `rc1` identifies this package build.
 
 ## Install
 
-1. Extract the `lambda-fix/` directory beside `valve/` and `gearbox/` in the
+1. Extract the `lambda-fix/` directory beside `valve/` and `gearbox_addon/` in the
    Half-Life installation. Do not extract over either game folder.
 2. Windows: run `setup_op4_media.bat` if you want the original OP4 soundtrack
-   copied from your own `gearbox/media/`; then launch
+   copied from your own `gearbox_addon/media/`; then launch
    `hl.exe -game lambda-fix -console`.
 3. Linux: launch `hl_linux -game lambda-fix -console`. The 32-bit client needs
    `libSDL2-2.0.so.0` available to the game's runtime, and the system must
    support 32-bit i386 game libraries. If desired, copy your own OP4 MP3 files
-   from `gearbox/media/` into `lambda-fix/media/` manually.
+   from `gearbox_addon/media/` into `lambda-fix/media/` manually.
 4. `liblist.gam` selects `opfor.dll` on Windows and `hl.so` on Linux. GoldSrc
    selects `client.dll` or `client.so` for the platform. Do not rename them.
 
@@ -74,7 +75,7 @@ a real game installation.
 ## Known omissions and limitations
 
 - No game assets are redistributed. The game reads campaign content from the
-  user's `gearbox/` installation.
+  user's `gearbox_addon/` installation.
 - The Adrenaline Gamer CTF sprites `ag_ctf.spr` and `ag_ctf_score.spr` are
   deliberately omitted because their redistribution license is unconfirmed.
   CTF icon art may therefore be absent unless the user has a separately
@@ -199,6 +200,19 @@ def build(out_dir: Path, mod_dir: Path, windows_client: Path,
         dest.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(source, dest)
 
+    # Use the user's requested asset-folder name consistently in the package.
+    setup_music = stage / "setup_op4_media.bat"
+    if setup_music.is_file():
+        raw = setup_music.read_bytes()
+        raw = raw.replace(b"\\gearbox\\", b"\\gearbox_addon\\")
+        raw = re.sub(rb"\bgearbox\b", b"gearbox_addon", raw)
+        setup_music.write_bytes(raw)
+    for doc_name in ("SOURCE_AUDIT.md", "RUNTIME_TESTS.md"):
+        doc = stage / doc_name
+        if doc.is_file():
+            text = doc.read_text(encoding="utf-8")
+            doc.write_text(re.sub(r"\bgearbox\b", "gearbox_addon", text), encoding="utf-8")
+
     # One liblist selects the matching server for each supported platform.
     (stage / "liblist.gam").write_text(
         'game "BugfixedHL + Opposing Force"\n'
@@ -211,7 +225,7 @@ def build(out_dir: Path, mod_dir: Path, windows_client: Path,
         'version "0.1.8-beta-rc1"\n'
         'gamedll "dlls\\opfor.dll"\n'
         'gamedll_linux "dlls/hl.so"\n'
-        'fallback_dir "gearbox"\n', encoding="utf-8")
+        'fallback_dir "gearbox_addon"\n', encoding="utf-8")
     (stage / "autoexec.cfg").write_text(
         "// Lambda-fix defaults. Cheats remain disabled unless explicitly enabled.\n"
         "sv_cheats 0\n"

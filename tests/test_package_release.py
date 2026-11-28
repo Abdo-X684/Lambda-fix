@@ -9,10 +9,11 @@ class ReleasePackageTextTests(unittest.TestCase):
         for expected in (
             "cl_dlls/client.dll", "cl_dlls/client.so", "dlls/opfor.dll",
             "dlls/hl.so", "not tested inside", "libSDL2-2.0.so.0",
-            "sv_cheats", "gearbox/",
+            "sv_cheats", "gearbox_addon/",
         ):
             with self.subTest(expected=expected):
                 self.assertIn(expected, text)
+        self.assertNotIn("`gearbox/`", text)
 
     def test_license_summary_discloses_all_relevant_restrictions(self):
         text = licenses_text()
