@@ -75,7 +75,7 @@
     "compiled_from": "bhl-op4/src/game/client/client_vgui.cpp",
     "object": "0009_client_vgui.o",
     "set": "client",
-    "sha256": "7642d22027d03726bfc2c4b8a11c0cb5af0c1ea91081f5851bdad761d2503595",
+    "sha256": "cff83f2ee2883804a2d6370b3832f5b29b807460e100852fab49b57523398e17",
     "source": "bhl-op4/src/game/client/client_vgui.cpp",
     "status": "ok"
   },
@@ -187,7 +187,7 @@
     "compiled_from": "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp",
     "object": "0023_adv_options_dialog.o",
     "set": "client",
-    "sha256": "e976b320e700e787922ef63c1a7a6e57df0e324ca60e87a41e771f3a9a585388",
+    "sha256": "6c96e3d93931fbd04121f3c7e5f24350c3765475a94cd5281013667f9325ddd0",
     "source": "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp",
     "status": "ok"
   },
@@ -299,7 +299,7 @@
     "compiled_from": "bhl-op4/src/game/client/gameui/options/options_general.cpp",
     "object": "0037_options_general.o",
     "set": "client",
-    "sha256": "9e8b7158b02fd505273b237891d6adf7d85e3a82640fa296e6f5c05f9a2b57e3",
+    "sha256": "5480f4489351d341b0374ff84ed3c6e3b9a9f785d9c6e7446267d100a0aa1b2a",
     "source": "bhl-op4/src/game/client/gameui/options/options_general.cpp",
     "status": "ok"
   },
@@ -315,7 +315,7 @@
     "compiled_from": "bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp",
     "object": "0039_options_hud_colors.o",
     "set": "client",
-    "sha256": "de9c5b0b8ba81719aa29686adfee2d24877cb81d8f84f160e47be8fce538e300",
+    "sha256": "cfe9db5319506d3f54270646744da0e4acb2b2084caecbb5fe3c14586e9edc70",
     "source": "bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp",
     "status": "ok"
   },
@@ -336,8 +336,24 @@
     "status": "ok"
   },
   {
+    "compiled_from": "bhl-op4/src/game/client/gameui/options/options_more.cpp",
+    "object": "0042_options_more.o",
+    "set": "client",
+    "sha256": "9ec084018109505c9dd2f671541e2f20aed3c725e8dd1a3039fdaaa745060d66",
+    "source": "bhl-op4/src/game/client/gameui/options/options_more.cpp",
+    "status": "ok"
+  },
+  {
+    "compiled_from": "bhl-op4/src/game/client/gameui/options/options_multiplayer_root.cpp",
+    "object": "0043_options_multiplayer_root.o",
+    "set": "client",
+    "sha256": "f1774103b0fede0a0421f7e3e0997ca3a6412a46fe0cdc76e56a85399149b286",
+    "source": "bhl-op4/src/game/client/gameui/options/options_multiplayer_root.cpp",
+    "status": "ok"
+  },
+  {
     "compiled_from": "bhl-op4/src/game/client/gameui/options/options_scoreboard.cpp",
-    "object": "0042_options_scoreboard.o",
+    "object": "0044_options_scoreboard.o",
     "set": "client",
     "sha256": "ab576d01804dca58999d578b51a11b1f5517a5d6ab2a46dcb5d3f8e3cb93fd26",
     "source": "bhl-op4/src/game/client/gameui/options/options_scoreboard.cpp",
@@ -345,7 +361,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hl/hl_baseentity.cpp",
-    "object": "0043_hl_baseentity.o",
+    "object": "0045_hl_baseentity.o",
     "set": "client",
     "sha256": "33983073a30e73fde6d2131b7ee5f9f4f9eab131a83babf06f1aecd09e8e2287",
     "source": "bhl-op4/src/game/client/hl/hl_baseentity.cpp",
@@ -353,7 +369,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hl/hl_events.cpp",
-    "object": "0044_hl_events.o",
+    "object": "0046_hl_events.o",
     "set": "client",
     "sha256": "61b49bdf1e824e287b69f8b694f289130f1e5f94444dc38d6a9eb66786824a24",
     "source": "bhl-op4/src/game/client/hl/hl_events.cpp",
@@ -361,7 +377,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hl/hl_objects.cpp",
-    "object": "0045_hl_objects.o",
+    "object": "0047_hl_objects.o",
     "set": "client",
     "sha256": "f49691908f6c6c8621a4d5e191c54d86c7568e672576fb4dc680d2561b3cce6a",
     "source": "bhl-op4/src/game/client/hl/hl_objects.cpp",
@@ -369,7 +385,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hl/hl_weapons.cpp",
-    "object": "0046_hl_weapons.o",
+    "object": "0048_hl_weapons.o",
     "set": "client",
     "sha256": "1661787fb2e079629f0e93248b720ebd208f02963d4e874abc27332600bbfb82",
     "source": "bhl-op4/src/game/client/hl/hl_weapons.cpp",
@@ -377,7 +393,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_countdown.cpp",
-    "object": "0047_ag_countdown.o",
+    "object": "0049_ag_countdown.o",
     "set": "client",
     "sha256": "9f9c9a7da76a6e38bfcb05dc3fff59d5fe4d91ef5e0adf2f0cff1b887e935764",
     "source": "bhl-op4/src/game/client/hud/ag/ag_countdown.cpp",
@@ -385,15 +401,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp",
-    "object": "0048_ag_ctf.o",
+    "object": "0050_ag_ctf.o",
     "set": "client",
-    "sha256": "b4bad70c668307bc0844320f1e296667ff8aa2cc3951c2a3044e12090e2615b4",
+    "sha256": "c2a050cd0b0e638e9a945053de8e1983f1500b5fd30d0516bbd9a5336ba59522",
     "source": "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_global.cpp",
-    "object": "0049_ag_global.o",
+    "object": "0051_ag_global.o",
     "set": "client",
     "sha256": "62d348a6fcae4d08c8297ca12ad4478f97b356f43e91fdb9a490ccd7b1a9e5b1",
     "source": "bhl-op4/src/game/client/hud/ag/ag_global.cpp",
@@ -401,7 +417,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_location.cpp",
-    "object": "0050_ag_location.o",
+    "object": "0052_ag_location.o",
     "set": "client",
     "sha256": "769e27408f827b452f6fa50a22fbefb3ec3bdb6889da1fec6eba75f03b29feda",
     "source": "bhl-op4/src/game/client/hud/ag/ag_location.cpp",
@@ -409,7 +425,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_longjump.cpp",
-    "object": "0051_ag_longjump.o",
+    "object": "0053_ag_longjump.o",
     "set": "client",
     "sha256": "296dfcd0716053ca01dd435d465f7b0520e7d22f4ecbd03bcaca025bbd3650c7",
     "source": "bhl-op4/src/game/client/hud/ag/ag_longjump.cpp",
@@ -417,7 +433,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_nextmap.cpp",
-    "object": "0052_ag_nextmap.o",
+    "object": "0054_ag_nextmap.o",
     "set": "client",
     "sha256": "1c73ee39d42203e7555b42c21daea36b1c73cd52564c237131d635f4e8a730dd",
     "source": "bhl-op4/src/game/client/hud/ag/ag_nextmap.cpp",
@@ -425,7 +441,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_playerid.cpp",
-    "object": "0053_ag_playerid.o",
+    "object": "0055_ag_playerid.o",
     "set": "client",
     "sha256": "e77d10dffd24709ea2e0451383aef96d2e4326aff70bc760bed3b99cbf16cbc9",
     "source": "bhl-op4/src/game/client/hud/ag/ag_playerid.cpp",
@@ -433,7 +449,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_settings.cpp",
-    "object": "0054_ag_settings.o",
+    "object": "0056_ag_settings.o",
     "set": "client",
     "sha256": "e384a376bb2979392220e044d222f34341a3f7a7b99cbfe7f0a0554bf069e4fa",
     "source": "bhl-op4/src/game/client/hud/ag/ag_settings.cpp",
@@ -441,7 +457,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_sudden_death.cpp",
-    "object": "0055_ag_sudden_death.o",
+    "object": "0057_ag_sudden_death.o",
     "set": "client",
     "sha256": "59db02f186e1022baf5a38b5f0ed5182a14c02e7c8f8c8f2f1d3330950ce97e2",
     "source": "bhl-op4/src/game/client/hud/ag/ag_sudden_death.cpp",
@@ -449,7 +465,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_timeout.cpp",
-    "object": "0056_ag_timeout.o",
+    "object": "0058_ag_timeout.o",
     "set": "client",
     "sha256": "5b179736e3ae579bb762c7ab1c5abaeb8294c0d20a4dd67aa55be0f8f814a5ab",
     "source": "bhl-op4/src/game/client/hud/ag/ag_timeout.cpp",
@@ -457,7 +473,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ag/ag_vote.cpp",
-    "object": "0057_ag_vote.o",
+    "object": "0059_ag_vote.o",
     "set": "client",
     "sha256": "f2de7e05e980acadf52313d71f91bb9eea49da1fc22b923fd19e384b2256328f",
     "source": "bhl-op4/src/game/client/hud/ag/ag_vote.cpp",
@@ -465,7 +481,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ammo.cpp",
-    "object": "0058_ammo.o",
+    "object": "0060_ammo.o",
     "set": "client",
     "sha256": "c57b76128b7317b84469b9cdec056e9eadb8eaff96af11cde50f7a1fe8188ce8",
     "source": "bhl-op4/src/game/client/hud/ammo.cpp",
@@ -473,7 +489,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ammo_secondary.cpp",
-    "object": "0059_ammo_secondary.o",
+    "object": "0061_ammo_secondary.o",
     "set": "client",
     "sha256": "75457bb753e0e098ae74ca607bc267327f5cd0d47768dcea68bc456d0501c8b6",
     "source": "bhl-op4/src/game/client/hud/ammo_secondary.cpp",
@@ -481,7 +497,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/ammohistory.cpp",
-    "object": "0060_ammohistory.o",
+    "object": "0062_ammohistory.o",
     "set": "client",
     "sha256": "093db8b466cc49a87b81d9f595c3df8980f17ba67aebdd7116d548fa502fe93b",
     "source": "bhl-op4/src/game/client/hud/ammohistory.cpp",
@@ -489,7 +505,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/base.cpp",
-    "object": "0061_base.o",
+    "object": "0063_base.o",
     "set": "client",
     "sha256": "3a8f263303d89655ba509c222e317c006604c06f4f32a0965f85e1f5dbbf7401",
     "source": "bhl-op4/src/game/client/hud/base.cpp",
@@ -497,7 +513,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/battery.cpp",
-    "object": "0062_battery.o",
+    "object": "0064_battery.o",
     "set": "client",
     "sha256": "ca1fcb8689978da588dea2762ccff9ada176880f273abf886b8393af0c09689c",
     "source": "bhl-op4/src/game/client/hud/battery.cpp",
@@ -505,7 +521,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/chat.cpp",
-    "object": "0063_chat.o",
+    "object": "0065_chat.o",
     "set": "client",
     "sha256": "9a5ab75207f1341637e16fd423f4f708d897613db423af0679bd8659ce2cabe3",
     "source": "bhl-op4/src/game/client/hud/chat.cpp",
@@ -513,7 +529,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/crosshair.cpp",
-    "object": "0064_crosshair.o",
+    "object": "0066_crosshair.o",
     "set": "client",
     "sha256": "7d0352d0e3d3b6ad7c32fdb5db8b796a46fecdaff948a2f7bfc24bc4d660eb48",
     "source": "bhl-op4/src/game/client/hud/crosshair.cpp",
@@ -521,7 +537,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/death_notice.cpp",
-    "object": "0065_death_notice.o",
+    "object": "0067_death_notice.o",
     "set": "client",
     "sha256": "6201aac22dd79b4e41704f8d6357651577d87e037acafcb20ca513d97e989476",
     "source": "bhl-op4/src/game/client/hud/death_notice.cpp",
@@ -529,7 +545,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/death_notice_panel.cpp",
-    "object": "0066_death_notice_panel.o",
+    "object": "0068_death_notice_panel.o",
     "set": "client",
     "sha256": "a8e72de8332ebfb34a76e2f34ed64c3be7b20f454bd0161d13b33bd893be6c7d",
     "source": "bhl-op4/src/game/client/hud/death_notice_panel.cpp",
@@ -537,7 +553,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/flashlight.cpp",
-    "object": "0067_flashlight.o",
+    "object": "0069_flashlight.o",
     "set": "client",
     "sha256": "8970602217fd0886baa0bf2cc1cb087f5780e9f266687016e503d2c56bd073eb",
     "source": "bhl-op4/src/game/client/hud/flashlight.cpp",
@@ -545,7 +561,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/geiger.cpp",
-    "object": "0068_geiger.o",
+    "object": "0070_geiger.o",
     "set": "client",
     "sha256": "197cbe9eb01d62e5034046294b0aa003638c9a0243767de2f8ce6b3cb49e1109",
     "source": "bhl-op4/src/game/client/hud/geiger.cpp",
@@ -553,7 +569,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/health.cpp",
-    "object": "0069_health.o",
+    "object": "0071_health.o",
     "set": "client",
     "sha256": "c8b1d202c74003121ed2517e7190867a57dce4b6f92775eb95a0f4cfca8e48c5",
     "source": "bhl-op4/src/game/client/hud/health.cpp",
@@ -561,7 +577,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/jumpspeed.cpp",
-    "object": "0070_jumpspeed.o",
+    "object": "0072_jumpspeed.o",
     "set": "client",
     "sha256": "cde8754851c62cc1300724710afb99598b75d11686be5b4809d5f2cc33754525",
     "source": "bhl-op4/src/game/client/hud/jumpspeed.cpp",
@@ -569,7 +585,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/menu.cpp",
-    "object": "0071_menu.o",
+    "object": "0073_menu.o",
     "set": "client",
     "sha256": "7f81a708671bc69c463b62958b51460c2f781257f0c55868e40d0a3fd0dcbb9a",
     "source": "bhl-op4/src/game/client/hud/menu.cpp",
@@ -577,7 +593,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/message.cpp",
-    "object": "0072_message.o",
+    "object": "0074_message.o",
     "set": "client",
     "sha256": "6a0eafe66e9b802d240218088f74612392110d993edf5224f39ed53dfd436d79",
     "source": "bhl-op4/src/game/client/hud/message.cpp",
@@ -585,7 +601,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/scores.cpp",
-    "object": "0073_scores.o",
+    "object": "0075_scores.o",
     "set": "client",
     "sha256": "f289b4ca4c7cfc6c45c7a9184d9e395c4d5ed6a9651442fb2a6420cfd342338c",
     "source": "bhl-op4/src/game/client/hud/scores.cpp",
@@ -593,7 +609,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/spectator.cpp",
-    "object": "0074_spectator.o",
+    "object": "0076_spectator.o",
     "set": "client",
     "sha256": "650ce44c3d02ee8a1fc8a6e9d68a261e8bde99d231b0abf9d4a58a4cbdbd4d91",
     "source": "bhl-op4/src/game/client/hud/spectator.cpp",
@@ -601,7 +617,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/speedometer.cpp",
-    "object": "0075_speedometer.o",
+    "object": "0077_speedometer.o",
     "set": "client",
     "sha256": "c19689b728acd7a9966d1d4a4be74bf53d64221dd78ebe34ced25635d852d7a7",
     "source": "bhl-op4/src/game/client/hud/speedometer.cpp",
@@ -609,7 +625,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/status_icons.cpp",
-    "object": "0076_status_icons.o",
+    "object": "0078_status_icons.o",
     "set": "client",
     "sha256": "f934f914a558dcce1e7d87a22683184d03df44c5a8b36d45c27d86e5a4393c6a",
     "source": "bhl-op4/src/game/client/hud/status_icons.cpp",
@@ -617,7 +633,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/statusbar.cpp",
-    "object": "0077_statusbar.o",
+    "object": "0079_statusbar.o",
     "set": "client",
     "sha256": "da024c3d0b73b4a3b770a7bc178999fcf7e5535f3bd8045bf4083bb8198456e8",
     "source": "bhl-op4/src/game/client/hud/statusbar.cpp",
@@ -625,7 +641,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/strafeguide.cpp",
-    "object": "0078_strafeguide.o",
+    "object": "0080_strafeguide.o",
     "set": "client",
     "sha256": "ba317c0183410703506cc8963d59b2892d18d99b08b5a3e38cbe6eba1d24bcb3",
     "source": "bhl-op4/src/game/client/hud/strafeguide.cpp",
@@ -633,7 +649,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/text_message.cpp",
-    "object": "0079_text_message.o",
+    "object": "0081_text_message.o",
     "set": "client",
     "sha256": "9a4547f4a45b812fbe73e46d5df24f168992a160721ec0d54e4599851b663851",
     "source": "bhl-op4/src/game/client/hud/text_message.cpp",
@@ -641,7 +657,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/timer.cpp",
-    "object": "0080_timer.o",
+    "object": "0082_timer.o",
     "set": "client",
     "sha256": "524893abf1a14acf0b0e32ffa76ae702de855aae51dddb452471aaf754541478",
     "source": "bhl-op4/src/game/client/hud/timer.cpp",
@@ -649,7 +665,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/train.cpp",
-    "object": "0081_train.o",
+    "object": "0083_train.o",
     "set": "client",
     "sha256": "b52341ed7b4cafa9d2a623ba816f3004f104acc926060b4f42792c38c89595dd",
     "source": "bhl-op4/src/game/client/hud/train.cpp",
@@ -657,7 +673,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/voice_status.cpp",
-    "object": "0082_voice_status.o",
+    "object": "0084_voice_status.o",
     "set": "client",
     "sha256": "e2adc95d499ff01c70977f266ccd182ae623656ad502af8499f2e11be230dc24",
     "source": "bhl-op4/src/game/client/hud/voice_status.cpp",
@@ -665,7 +681,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud/voice_status_self.cpp",
-    "object": "0083_voice_status_self.o",
+    "object": "0085_voice_status_self.o",
     "set": "client",
     "sha256": "d57a01bfc4b92c28555b7c336a3f9de1727cd360b6479c91415c9a0b212114cb",
     "source": "bhl-op4/src/game/client/hud/voice_status_self.cpp",
@@ -673,7 +689,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud.cpp",
-    "object": "0084_hud.o",
+    "object": "0086_hud.o",
     "set": "client",
     "sha256": "4ec765a8b4671536938561e07605c779164f6d914cb2de5f83c1cf3c61915837",
     "source": "bhl-op4/src/game/client/hud.cpp",
@@ -681,7 +697,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud_msg.cpp",
-    "object": "0085_hud_msg.o",
+    "object": "0087_hud_msg.o",
     "set": "client",
     "sha256": "b700fc50e54c596f0efefe447644db8f6adcd10225debfa911f109c4cd6cd882",
     "source": "bhl-op4/src/game/client/hud_msg.cpp",
@@ -689,7 +705,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud_redraw.cpp",
-    "object": "0086_hud_redraw.o",
+    "object": "0088_hud_redraw.o",
     "set": "client",
     "sha256": "1cd4ad92b90e572357e282188010ee09370873b3d503e95d1cf2f19f4a9f4986",
     "source": "bhl-op4/src/game/client/hud_redraw.cpp",
@@ -697,7 +713,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud_renderer.cpp",
-    "object": "0087_hud_renderer.o",
+    "object": "0089_hud_renderer.o",
     "set": "client",
     "sha256": "dc7d16c0d44c25df13f1ad6b735647df3503820eed69b0ac56b6bab87d83c9df",
     "source": "bhl-op4/src/game/client/hud_renderer.cpp",
@@ -705,7 +721,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/hud_update.cpp",
-    "object": "0088_hud_update.o",
+    "object": "0090_hud_update.o",
     "set": "client",
     "sha256": "2bd97c002b6cf4ec1dd29e0383b1aa5c06b13b03d1d04ec0b12602953d994a24",
     "source": "bhl-op4/src/game/client/hud_update.cpp",
@@ -713,7 +729,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/in_camera.cpp",
-    "object": "0089_in_camera.o",
+    "object": "0091_in_camera.o",
     "set": "client",
     "sha256": "58bcfdfc82332bba435f4a9a1a496dd8954d101c10f67d7226ad407623f9d319",
     "source": "bhl-op4/src/game/client/in_camera.cpp",
@@ -721,7 +737,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/input.cpp",
-    "object": "0090_input.o",
+    "object": "0092_input.o",
     "set": "client",
     "sha256": "f9d1d7cbee446f598e605f9b3f76600f2991d6f99699766debbfa573ab735191",
     "source": "bhl-op4/src/game/client/input.cpp",
@@ -729,7 +745,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/inputw32.cpp",
-    "object": "0091_inputw32.o",
+    "object": "0093_inputw32.o",
     "set": "client",
     "sha256": "923ee8a1ecd9abe99206793d2d6958c5e124f8cb836715366d72288939cc4120",
     "source": "bhl-op4/src/game/client/inputw32.cpp",
@@ -737,7 +753,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/interpolation.cpp",
-    "object": "0092_interpolation.o",
+    "object": "0094_interpolation.o",
     "set": "client",
     "sha256": "d60e9f5a6e32cc6792976253c5559a9fa621e57451f5366b37b31c8c321d925c",
     "source": "bhl-op4/src/game/client/interpolation.cpp",
@@ -745,7 +761,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/net_linux.cpp",
-    "object": "0093_net_linux.o",
+    "object": "0095_net_linux.o",
     "set": "client",
     "sha256": "d423a9ca1c6f72f4500803369879e0841f36ccaa03fcba8dcd015cdd43d51d98",
     "source": "bhl-op4/src/game/client/net_linux.cpp",
@@ -753,7 +769,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/op4/op4_client_prediction.cpp",
-    "object": "0094_op4_client_prediction.o",
+    "object": "0096_op4_client_prediction.o",
     "set": "client",
     "sha256": "f77bb72d8c36e65e42c97c8529e0b271e0687b8b5f8d36897fd5ad5a67542787",
     "source": "bhl-op4/src/game/client/op4/op4_client_prediction.cpp",
@@ -761,7 +777,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/op4/op4_weapon_events.cpp",
-    "object": "0095_op4_weapon_events.o",
+    "object": "0097_op4_weapon_events.o",
     "set": "client",
     "sha256": "b121a6441aa56b49a3c056f17729cf5579d10b814216de0b73acdadc6692cbee",
     "source": "bhl-op4/src/game/client/op4/op4_weapon_events.cpp",
@@ -769,7 +785,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/opengl.cpp",
-    "object": "0096_opengl.o",
+    "object": "0098_opengl.o",
     "set": "client",
     "sha256": "f1ae1a895d0b9b2b820aed5fc2e2b06073cad5e44c72d387df4e38052f86df0d",
     "source": "bhl-op4/src/game/client/opengl.cpp",
@@ -777,15 +793,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/player_info.cpp",
-    "object": "0097_player_info.o",
+    "object": "0099_player_info.o",
     "set": "client",
-    "sha256": "b04318ab4f7ba23a8f9bf053077b2bfad7f1f1ab230f23c10fa21aa968d479fd",
+    "sha256": "27e5f8117e2127066d919db9ef1dd8aa36242a7c5be7618523e629d907a46a12",
     "source": "bhl-op4/src/game/client/player_info.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/client/rainbow.cpp",
-    "object": "0098_rainbow.o",
+    "object": "0100_rainbow.o",
     "set": "client",
     "sha256": "6b32279d8e6aa4180db78b85c74ad72e6f0a82da1a7b6949b530a18e27003fc7",
     "source": "bhl-op4/src/game/client/rainbow.cpp",
@@ -793,7 +809,7 @@
   },
   {
     "compiled_from": "build-evidence/bhl-base/compat/src/game/client/results.cpp",
-    "object": "0099_results.o",
+    "object": "0101_results.o",
     "set": "client",
     "sha256": "ec11c2d1580c6edc56094bcc9a537f5b2ceb718936d7650acd09db18ddf521bd",
     "source": "bhl-op4/src/game/client/results.cpp",
@@ -801,7 +817,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/sdl_rt.cpp",
-    "object": "0100_sdl_rt.o",
+    "object": "0102_sdl_rt.o",
     "set": "client",
     "sha256": "4d021b8c6c03429843e26b4f8dc6f470caab63b9cb31e42ee75b7eecf343d852",
     "source": "bhl-op4/src/game/client/sdl_rt.cpp",
@@ -809,7 +825,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/studio_util.cpp",
-    "object": "0101_studio_util.o",
+    "object": "0103_studio_util.o",
     "set": "client",
     "sha256": "0df5c5d8066a2541b31100afc68ee5ad0953bd99aa2d6c3622c575fdfe503b8d",
     "source": "bhl-op4/src/game/client/studio_util.cpp",
@@ -817,7 +833,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/svc_messages.cpp",
-    "object": "0102_svc_messages.o",
+    "object": "0104_svc_messages.o",
     "set": "client",
     "sha256": "77d891b3d76b9f80e15cd5ca500ecd2ad6dc88960a84f88b88f045c7c61feb50",
     "source": "bhl-op4/src/game/client/svc_messages.cpp",
@@ -825,7 +841,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/tri.cpp",
-    "object": "0103_tri.o",
+    "object": "0105_tri.o",
     "set": "client",
     "sha256": "a5b8e72f4077f47c2c44ac4027563ef0daaf9d8b6abaa8690498aff21c5c2bd5",
     "source": "bhl-op4/src/game/client/tri.cpp",
@@ -833,7 +849,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/avatar_image.cpp",
-    "object": "0104_avatar_image.o",
+    "object": "0106_avatar_image.o",
     "set": "client",
     "sha256": "600add82d60b37c21cf5d9b22d61cb5f82c19ed6bbbb72a60294aa00ff226410",
     "source": "bhl-op4/src/game/client/vgui/avatar_image.cpp",
@@ -841,7 +857,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/client_motd.cpp",
-    "object": "0105_client_motd.o",
+    "object": "0107_client_motd.o",
     "set": "client",
     "sha256": "e48cc11a7ff75d5b24b438af3efce53cbfe3e15ded2c3437170118399aaa4f31",
     "source": "bhl-op4/src/game/client/vgui/client_motd.cpp",
@@ -849,7 +865,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/client_viewport.cpp",
-    "object": "0106_client_viewport.o",
+    "object": "0108_client_viewport.o",
     "set": "client",
     "sha256": "262fd63310a686b22eb2f8a8abd1c30026971eff5c626b3a03cc966f21cc0f19",
     "source": "bhl-op4/src/game/client/vgui/client_viewport.cpp",
@@ -857,7 +873,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/command_menu.cpp",
-    "object": "0107_command_menu.o",
+    "object": "0109_command_menu.o",
     "set": "client",
     "sha256": "2c5903a4f40e029dbc6e0a60dd0d7920e70527efa0702770cbc0ad6fce3ff90a",
     "source": "bhl-op4/src/game/client/vgui/command_menu.cpp",
@@ -865,7 +881,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/crosshair_image.cpp",
-    "object": "0108_crosshair_image.o",
+    "object": "0110_crosshair_image.o",
     "set": "client",
     "sha256": "aa6a0606544bdbe46d0fc295faaf15819e5e3707f352234128afc6697ce3e812",
     "source": "bhl-op4/src/game/client/vgui/crosshair_image.cpp",
@@ -873,7 +889,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/hud_ammo.cpp",
-    "object": "0109_hud_ammo.o",
+    "object": "0111_hud_ammo.o",
     "set": "client",
     "sha256": "1788fbccfc6ab01e9377433ade75c980e71142cf5701bbde035708cc3ccee730",
     "source": "bhl-op4/src/game/client/vgui/hud_ammo.cpp",
@@ -881,7 +897,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/hud_ammo_secondary.cpp",
-    "object": "0110_hud_ammo_secondary.o",
+    "object": "0112_hud_ammo_secondary.o",
     "set": "client",
     "sha256": "8cab46f4f6f8ca19011c497e8ff21566b1e66ed0c5d1df7a6e3d7638ebb9dc8c",
     "source": "bhl-op4/src/game/client/vgui/hud_ammo_secondary.cpp",
@@ -889,7 +905,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/hud_battery.cpp",
-    "object": "0111_hud_battery.o",
+    "object": "0113_hud_battery.o",
     "set": "client",
     "sha256": "c9305195f5f5761bb464344475836c6200c8270bc2e8560d73208b9d1a498d29",
     "source": "bhl-op4/src/game/client/vgui/hud_battery.cpp",
@@ -897,7 +913,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/hud_health.cpp",
-    "object": "0112_hud_health.o",
+    "object": "0114_hud_health.o",
     "set": "client",
     "sha256": "cf79b60be3a137753ccf0cefbca7ba46954c5f2544706bc370b32674b408898a",
     "source": "bhl-op4/src/game/client/vgui/hud_health.cpp",
@@ -905,7 +921,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/score_panel.cpp",
-    "object": "0113_score_panel.o",
+    "object": "0115_score_panel.o",
     "set": "client",
     "sha256": "a7b640765d33faa456bc218381dfef5a2df997004ad5e1a56daef380d134da96",
     "source": "bhl-op4/src/game/client/vgui/score_panel.cpp",
@@ -913,7 +929,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/spectator_panel.cpp",
-    "object": "0114_spectator_panel.o",
+    "object": "0116_spectator_panel.o",
     "set": "client",
     "sha256": "7b8862ccd024ec29b9c258e1195a429ba64cfed8ab91542e65499e5576b2df59",
     "source": "bhl-op4/src/game/client/vgui/spectator_panel.cpp",
@@ -921,7 +937,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/team_menu.cpp",
-    "object": "0115_team_menu.o",
+    "object": "0117_team_menu.o",
     "set": "client",
     "sha256": "936fd9994dc01577d300e111df658ab688700422ed2d4d617b1080611b26338f",
     "source": "bhl-op4/src/game/client/vgui/team_menu.cpp",
@@ -929,7 +945,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/vgui/tga_image.cpp",
-    "object": "0116_tga_image.o",
+    "object": "0118_tga_image.o",
     "set": "client",
     "sha256": "34030574c52622735fb48c7d311a3186f42fcdae670d974b96522ad79ab594be",
     "source": "bhl-op4/src/game/client/vgui/tga_image.cpp",
@@ -937,7 +953,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/view.cpp",
-    "object": "0117_view.o",
+    "object": "0119_view.o",
     "set": "client",
     "sha256": "79f6d1c659a1281c64379c9a1d8e3b55ce162d1851dfdf72ba907cc01f5f7190",
     "source": "bhl-op4/src/game/client/view.cpp",
@@ -945,7 +961,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/client/voice_banmgr.cpp",
-    "object": "0118_voice_banmgr.o",
+    "object": "0120_voice_banmgr.o",
     "set": "client",
     "sha256": "072c07d8f7cd3d152a9a0ccf0a73f6f961a3e73cc5b49c96f47f22120ceb1745",
     "source": "bhl-op4/src/game/client/voice_banmgr.cpp",
@@ -953,7 +969,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/crossbow.cpp",
-    "object": "0119_crossbow.o",
+    "object": "0121_crossbow.o",
     "set": "client",
     "sha256": "2807da976130b9b70b8dc5cb83cda56cc12b7e9a18c81298911612f1700e9bf2",
     "source": "bhl-op4/src/game/server/crossbow.cpp",
@@ -961,7 +977,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/crowbar.cpp",
-    "object": "0120_crowbar.o",
+    "object": "0122_crowbar.o",
     "set": "client",
     "sha256": "0ede0be568600a63f4d6dab9f1828ea660893f878350224e3857b63638295ba6",
     "source": "bhl-op4/src/game/server/crowbar.cpp",
@@ -969,7 +985,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/egon.cpp",
-    "object": "0121_egon.o",
+    "object": "0123_egon.o",
     "set": "client",
     "sha256": "88864f6e56131faee08817598505c3c533cd60e70efae42edc12eb7ed6e11d01",
     "source": "bhl-op4/src/game/server/egon.cpp",
@@ -977,7 +993,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/gauss.cpp",
-    "object": "0122_gauss.o",
+    "object": "0124_gauss.o",
     "set": "client",
     "sha256": "73afefc04faff5f01fce7b19ddcb4fdcceed30eca12f4336ae461acd0b18d94a",
     "source": "bhl-op4/src/game/server/gauss.cpp",
@@ -985,7 +1001,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/handgrenade.cpp",
-    "object": "0123_handgrenade.o",
+    "object": "0125_handgrenade.o",
     "set": "client",
     "sha256": "ac593572610640d6fd8d094e0f11e125d08a566816a1cb24681def81c5ba7c31",
     "source": "bhl-op4/src/game/server/handgrenade.cpp",
@@ -993,7 +1009,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/hornetgun.cpp",
-    "object": "0124_hornetgun.o",
+    "object": "0126_hornetgun.o",
     "set": "client",
     "sha256": "c8e047bdfede5b3a02d4c3262922f65717c0801f13df35fb8307ad8b7f196560",
     "source": "bhl-op4/src/game/server/hornetgun.cpp",
@@ -1001,7 +1017,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/mp5.cpp",
-    "object": "0125_mp5.o",
+    "object": "0127_mp5.o",
     "set": "client",
     "sha256": "f3b2b6491525045a017f7012638a2a1ae6c256b412adb2ee44d48666d74335b8",
     "source": "bhl-op4/src/game/server/mp5.cpp",
@@ -1009,7 +1025,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/ehandle.cpp",
-    "object": "0126_ehandle.o",
+    "object": "0128_ehandle.o",
     "set": "client",
     "sha256": "df5623c910ccb2142695e321f2772dd0a90315c96a771c739ae8451bab759c53",
     "source": "bhl-op4/src/game/server/op4/dlls/ehandle.cpp",
@@ -1017,7 +1033,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacer.cpp",
-    "object": "0127_CDisplacer.o",
+    "object": "0129_CDisplacer.o",
     "set": "client",
     "sha256": "141d6d6f80f633c9c039e9d260ee04b8944a01aca165b2a14d57d56917f3f16c",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacer.cpp",
@@ -1025,7 +1041,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CEagle.cpp",
-    "object": "0128_CEagle.o",
+    "object": "0130_CEagle.o",
     "set": "client",
     "sha256": "10b701b6afb04bde98e0208ead0b157fce91be1493c915cf8bfed445d06bead6",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CEagle.cpp",
@@ -1033,7 +1049,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CGrapple.cpp",
-    "object": "0129_CGrapple.o",
+    "object": "0131_CGrapple.o",
     "set": "client",
     "sha256": "280d2a52aa632002e69742c6004dabd5e1b5d4fef32a0ebf042353077b2acd9d",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CGrapple.cpp",
@@ -1041,7 +1057,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CGrappleTip.cpp",
-    "object": "0130_CGrappleTip.o",
+    "object": "0132_CGrappleTip.o",
     "set": "client",
     "sha256": "ca3745e0c7244faab9ee7b733335c106a8057a5c451d9b3b605471a5af8640c2",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CGrappleTip.cpp",
@@ -1049,7 +1065,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CKnife.cpp",
-    "object": "0131_CKnife.o",
+    "object": "0133_CKnife.o",
     "set": "client",
     "sha256": "784451daf1e89b4d2e6ee2e9d75e059039bdef524691141691b7d6bd3e546c9e",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CKnife.cpp",
@@ -1057,7 +1073,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CM249.cpp",
-    "object": "0132_CM249.o",
+    "object": "0134_CM249.o",
     "set": "client",
     "sha256": "f199164e9427d8953aa16c45cacc055763e087ea9f58982745f73afe1ef3f3cf",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CM249.cpp",
@@ -1065,7 +1081,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CPenguin.cpp",
-    "object": "0133_CPenguin.o",
+    "object": "0135_CPenguin.o",
     "set": "client",
     "sha256": "5b9f296fd2288fb17994200e777030e39c403c7c0d81cdcc5e2848e1ce3022bc",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CPenguin.cpp",
@@ -1073,7 +1089,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-    "object": "0134_CPipewrench.o",
+    "object": "0136_CPipewrench.o",
     "set": "client",
     "sha256": "0bd468537b7d6239a2be2ac9475ebd42023a7bc67620c6d875db02a91239afd5",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp",
@@ -1081,7 +1097,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp",
-    "object": "0135_CShockRifle.o",
+    "object": "0137_CShockRifle.o",
     "set": "client",
     "sha256": "63136b67f0e7730830dc1f5461720a719b058d0db6b009cac46b18067ff46e86",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp",
@@ -1089,7 +1105,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CSniperRifle.cpp",
-    "object": "0136_CSniperRifle.o",
+    "object": "0138_CSniperRifle.o",
     "set": "client",
     "sha256": "a4a8e89a59c12a11926446adff3465cb0331f93cfe766f743a22e48c3b12f9ea",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CSniperRifle.cpp",
@@ -1097,7 +1113,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
-    "object": "0137_CSporeLauncher.o",
+    "object": "0139_CSporeLauncher.o",
     "set": "client",
     "sha256": "fdfe8be1cda35196deb9cc06e7196ae26be89ce263cbe1c007d553cae5f9afb8",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
@@ -1105,7 +1121,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/python.cpp",
-    "object": "0138_python.o",
+    "object": "0140_python.o",
     "set": "client",
     "sha256": "f7e20d58c1271e616dc68107c54945b1549ef70a84c3a2d953d814b278023a77",
     "source": "bhl-op4/src/game/server/python.cpp",
@@ -1113,7 +1129,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/rpg.cpp",
-    "object": "0139_rpg.o",
+    "object": "0141_rpg.o",
     "set": "client",
     "sha256": "e8aee6dc223307e3a1990f8593e8035ba60e26ca946afa9a787b94cace5ffb6e",
     "source": "bhl-op4/src/game/server/rpg.cpp",
@@ -1121,7 +1137,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/satchel.cpp",
-    "object": "0140_satchel.o",
+    "object": "0142_satchel.o",
     "set": "client",
     "sha256": "1e4de4cbdb740a69f8d14fb7e5588a36f7dc483f4e3d055e2131cf89ab2a9009",
     "source": "bhl-op4/src/game/server/satchel.cpp",
@@ -1129,7 +1145,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/shotgun.cpp",
-    "object": "0141_shotgun.o",
+    "object": "0143_shotgun.o",
     "set": "client",
     "sha256": "759eaafd39fe72cdf69eba6275cd1b4a75cd4f01830b76cb57a7816256738a61",
     "source": "bhl-op4/src/game/server/shotgun.cpp",
@@ -1137,7 +1153,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/squeakgrenade.cpp",
-    "object": "0142_squeakgrenade.o",
+    "object": "0144_squeakgrenade.o",
     "set": "client",
     "sha256": "62bf6b8ecea44a98a935a1732bdea6e8f2f6510e60f9962bcbfae4e9afdf1e90",
     "source": "bhl-op4/src/game/server/squeakgrenade.cpp",
@@ -1145,7 +1161,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/tripmine.cpp",
-    "object": "0143_tripmine.o",
+    "object": "0145_tripmine.o",
     "set": "client",
     "sha256": "e2a679f8c951d6e71788510eceb0888e72004a14eca61073683acabe29bae667",
     "source": "bhl-op4/src/game/server/tripmine.cpp",
@@ -1153,7 +1169,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/util_shared.cpp",
-    "object": "0144_util_shared.o",
+    "object": "0146_util_shared.o",
     "set": "client",
     "sha256": "dfa3bf2001fdcd5134dad04a6c9f91425a5b444cae982b334950fe03c808cb74",
     "source": "bhl-op4/src/game/server/util_shared.cpp",
@@ -1161,7 +1177,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/wpn_shared/hl_wpn_glock.cpp",
-    "object": "0145_hl_wpn_glock.o",
+    "object": "0147_hl_wpn_glock.o",
     "set": "client",
     "sha256": "763709fb8f85bef3eb1a8876afdffcda4c409308ecad4a81f3d5d4b518f3a850",
     "source": "bhl-op4/src/game/server/wpn_shared/hl_wpn_glock.cpp",
@@ -1169,7 +1185,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/CGameVersion.cpp",
-    "object": "0146_CGameVersion.o",
+    "object": "0148_CGameVersion.o",
     "set": "client",
     "sha256": "4bd2f91a99a5ac666c9c7b937e06f1898a81944127dff09e2e3e88a73ea4cb0f",
     "source": "bhl-op4/src/game/shared/CGameVersion.cpp",
@@ -1177,7 +1193,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/mathlib.cpp",
-    "object": "0147_mathlib.o",
+    "object": "0149_mathlib.o",
     "set": "client",
     "sha256": "d047c64628dbee8045ae3cac8de8af593726d9318bfb856dfded1867cd657845",
     "source": "bhl-op4/src/game/shared/mathlib.cpp",
@@ -1185,7 +1201,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/op4_weapon_timing.cpp",
-    "object": "0148_op4_weapon_timing.o",
+    "object": "0150_op4_weapon_timing.o",
     "set": "client",
     "sha256": "5295e609b6eee1fbe023f2e533148c73bd7fecea930b4637dc4c84b94cc2120f",
     "source": "bhl-op4/src/game/shared/op4_weapon_timing.cpp",
@@ -1193,7 +1209,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_debug.cpp",
-    "object": "0149_pm_debug.o",
+    "object": "0151_pm_debug.o",
     "set": "client",
     "sha256": "d63d2826da56607a772f8fb974ca78526894a67f775afbc1608ab19ba7021865",
     "source": "bhl-op4/src/pm_shared/pm_debug.cpp",
@@ -1201,7 +1217,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_math.cpp",
-    "object": "0150_pm_math.o",
+    "object": "0152_pm_math.o",
     "set": "client",
     "sha256": "73496f2434add1f7799aa721adc45455f1b9303e7820144200ea9676dfaec9ed",
     "source": "bhl-op4/src/pm_shared/pm_math.cpp",
@@ -1209,7 +1225,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_shared.cpp",
-    "object": "0151_pm_shared.o",
+    "object": "0153_pm_shared.o",
     "set": "client",
     "sha256": "61eb91115ac18c0a022698b128a420943e5bc49bfb2a2f78d92168cc4a634d46",
     "source": "bhl-op4/src/pm_shared/pm_shared.cpp",
@@ -1651,7 +1667,7 @@
     "compiled_from": "bhl-op4/src/game/server/items.cpp",
     "object": "0054_items.o",
     "set": "server",
-    "sha256": "5a8a8c7b98744d35344b9d0b5e44e4379f9d2c8699ce5fd796927623a6b54547",
+    "sha256": "f261221f9ffbb2a8a48e1509b8fa85ad00a32cd461e9e9a6449197a942f4f901",
     "source": "bhl-op4/src/game/server/items.cpp",
     "status": "ok"
   },
@@ -1827,7 +1843,7 @@
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/coopplay_gamerules.cpp",
     "object": "0076_coopplay_gamerules.o",
     "set": "server",
-    "sha256": "fca1b6744c1ec7bde9d23f1c0867b92b0361b881d98f5e770a0ae76cf5bac7b9",
+    "sha256": "b32ed357fe59a250263910c2b64ac2f67ce672c8c4482440f0b5062c87ce8bef",
     "source": "bhl-op4/src/game/server/op4/dlls/coopplay_gamerules.cpp",
     "status": "ok"
   },
@@ -1939,7 +1955,7 @@
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp",
     "object": "0090_ctfplay_gamerules.o",
     "set": "server",
-    "sha256": "70d5e2b2a6f8d7cc2168ab0992641b128eca5992cfe1d45da3ac61c58cbc39d8",
+    "sha256": "cb2c3e3530597d86c609b5b6f83707aba150e7550c418bfe8668a6bb3015d75a",
     "source": "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp",
     "status": "ok"
   },
@@ -2056,8 +2072,16 @@
     "status": "ok"
   },
   {
+    "compiled_from": "bhl-op4/src/game/server/op4/dlls/pitdrone.cpp",
+    "object": "0105_pitdrone.o",
+    "set": "server",
+    "sha256": "5a48cce1d77dd03f9219e132a45052f3d978eb178485674cf0192a0ab03dc5d6",
+    "source": "bhl-op4/src/game/server/op4/dlls/pitdrone.cpp",
+    "status": "ok"
+  },
+  {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/pitworm_up.cpp",
-    "object": "0105_pitworm_up.o",
+    "object": "0106_pitworm_up.o",
     "set": "server",
     "sha256": "030c636fe1905dccd4009f0edb4d8649c72ab24340f09114218cf1918808f0f9",
     "source": "bhl-op4/src/game/server/op4/dlls/pitworm_up.cpp",
@@ -2065,7 +2089,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp",
-    "object": "0106_CElectrifiedWire.o",
+    "object": "0107_CElectrifiedWire.o",
     "set": "server",
     "sha256": "2aa44a0a558e577fd59d09551df66aa57ed8197dbb400bd4cd9a28232ac8b82e",
     "source": "bhl-op4/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp",
@@ -2073,7 +2097,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/rope/CRope.cpp",
-    "object": "0107_CRope.o",
+    "object": "0108_CRope.o",
     "set": "server",
     "sha256": "9a635a1d711c08ae862209626d866b2e1289c3302ef3bac09a5e8abe73067d22",
     "source": "bhl-op4/src/game/server/op4/dlls/rope/CRope.cpp",
@@ -2081,7 +2105,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/rope/CRopeSample.cpp",
-    "object": "0108_CRopeSample.o",
+    "object": "0109_CRopeSample.o",
     "set": "server",
     "sha256": "29e5f2022c1b59728cdfd67985bac251c8cfd36f9735a3bce5fa6b61d429c122",
     "source": "bhl-op4/src/game/server/op4/dlls/rope/CRopeSample.cpp",
@@ -2089,7 +2113,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/rope/CRopeSegment.cpp",
-    "object": "0109_CRopeSegment.o",
+    "object": "0110_CRopeSegment.o",
     "set": "server",
     "sha256": "6a9ffad593641190d43d15621411ab799c61924fd0a7ec1fef2c37db0b220fa0",
     "source": "bhl-op4/src/game/server/op4/dlls/rope/CRopeSegment.cpp",
@@ -2097,7 +2121,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/shockroach.cpp",
-    "object": "0110_shockroach.o",
+    "object": "0111_shockroach.o",
     "set": "server",
     "sha256": "b0f5a3535112cc7f9aa73dbe39fad675ec6036eb87b31add30aa99f75b84f007",
     "source": "bhl-op4/src/game/server/op4/dlls/shockroach.cpp",
@@ -2105,15 +2129,23 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/shocktrooper.cpp",
-    "object": "0111_shocktrooper.o",
+    "object": "0112_shocktrooper.o",
     "set": "server",
     "sha256": "455ba5dd7b68a1c3db048862aa85866187e7dec03048e98f219472d420a79e2d",
     "source": "bhl-op4/src/game/server/op4/dlls/shocktrooper.cpp",
     "status": "ok"
   },
   {
+    "compiled_from": "bhl-op4/src/game/server/op4/dlls/squeakgrenade.cpp",
+    "object": "0113_squeakgrenade.o",
+    "set": "server",
+    "sha256": "8887ee0b2c409bbbcf185ee0c16eb238e514e6795d47408b6b7bf5c4e348d2c9",
+    "source": "bhl-op4/src/game/server/op4/dlls/squeakgrenade.cpp",
+    "status": "ok"
+  },
+  {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/voltigore.cpp",
-    "object": "0112_voltigore.o",
+    "object": "0114_voltigore.o",
     "set": "server",
     "sha256": "f37e29ecbbae6563a44f48407a6f60813e689d212f0c3af5ec768999afe203b2",
     "source": "bhl-op4/src/game/server/op4/dlls/voltigore.cpp",
@@ -2121,7 +2153,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacer.cpp",
-    "object": "0113_CDisplacer.o",
+    "object": "0115_CDisplacer.o",
     "set": "server",
     "sha256": "141d6d6f80f633c9c039e9d260ee04b8944a01aca165b2a14d57d56917f3f16c",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacer.cpp",
@@ -2129,7 +2161,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp",
-    "object": "0114_CDisplacerBall.o",
+    "object": "0116_CDisplacerBall.o",
     "set": "server",
     "sha256": "a5b2b49ae9b6889a1d1aaacdb331432003d7b878d9211d69d625e5b2ab389809",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp",
@@ -2137,7 +2169,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CEagle.cpp",
-    "object": "0115_CEagle.o",
+    "object": "0117_CEagle.o",
     "set": "server",
     "sha256": "10b701b6afb04bde98e0208ead0b157fce91be1493c915cf8bfed445d06bead6",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CEagle.cpp",
@@ -2145,7 +2177,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CEagleLaser.cpp",
-    "object": "0116_CEagleLaser.o",
+    "object": "0118_CEagleLaser.o",
     "set": "server",
     "sha256": "0ffdbf108c96584534de956333abe1b0ea802370d11d53eb25f5b35bd2e1e04e",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CEagleLaser.cpp",
@@ -2153,7 +2185,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CGrapple.cpp",
-    "object": "0117_CGrapple.o",
+    "object": "0119_CGrapple.o",
     "set": "server",
     "sha256": "280d2a52aa632002e69742c6004dabd5e1b5d4fef32a0ebf042353077b2acd9d",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CGrapple.cpp",
@@ -2161,7 +2193,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CGrappleTip.cpp",
-    "object": "0118_CGrappleTip.o",
+    "object": "0120_CGrappleTip.o",
     "set": "server",
     "sha256": "ca3745e0c7244faab9ee7b733335c106a8057a5c451d9b3b605471a5af8640c2",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CGrappleTip.cpp",
@@ -2169,7 +2201,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CKnife.cpp",
-    "object": "0119_CKnife.o",
+    "object": "0121_CKnife.o",
     "set": "server",
     "sha256": "784451daf1e89b4d2e6ee2e9d75e059039bdef524691141691b7d6bd3e546c9e",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CKnife.cpp",
@@ -2177,7 +2209,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CM249.cpp",
-    "object": "0120_CM249.o",
+    "object": "0122_CM249.o",
     "set": "server",
     "sha256": "f199164e9427d8953aa16c45cacc055763e087ea9f58982745f73afe1ef3f3cf",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CM249.cpp",
@@ -2185,7 +2217,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CPenguin.cpp",
-    "object": "0121_CPenguin.o",
+    "object": "0123_CPenguin.o",
     "set": "server",
     "sha256": "5b9f296fd2288fb17994200e777030e39c403c7c0d81cdcc5e2848e1ce3022bc",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CPenguin.cpp",
@@ -2193,7 +2225,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-    "object": "0122_CPipewrench.o",
+    "object": "0124_CPipewrench.o",
     "set": "server",
     "sha256": "0bd468537b7d6239a2be2ac9475ebd42023a7bc67620c6d875db02a91239afd5",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp",
@@ -2201,7 +2233,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CShockBeam.cpp",
-    "object": "0123_CShockBeam.o",
+    "object": "0125_CShockBeam.o",
     "set": "server",
     "sha256": "b21d03525199e4b0855bdb05d2148dcdbc35357d66f7b6f4022b950db9d7aafc",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CShockBeam.cpp",
@@ -2209,7 +2241,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp",
-    "object": "0124_CShockRifle.o",
+    "object": "0126_CShockRifle.o",
     "set": "server",
     "sha256": "63136b67f0e7730830dc1f5461720a719b058d0db6b009cac46b18067ff46e86",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp",
@@ -2217,7 +2249,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CSniperRifle.cpp",
-    "object": "0125_CSniperRifle.o",
+    "object": "0127_CSniperRifle.o",
     "set": "server",
     "sha256": "a4a8e89a59c12a11926446adff3465cb0331f93cfe766f743a22e48c3b12f9ea",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CSniperRifle.cpp",
@@ -2225,7 +2257,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CSpore.cpp",
-    "object": "0126_CSpore.o",
+    "object": "0128_CSpore.o",
     "set": "server",
     "sha256": "65f5bd70daed2026cc7034e856d2f2bb2c47f451f75b3534c2bc2b3597ecbbe4",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CSpore.cpp",
@@ -2233,7 +2265,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
-    "object": "0127_CSporeLauncher.o",
+    "object": "0129_CSporeLauncher.o",
     "set": "server",
     "sha256": "fdfe8be1cda35196deb9cc06e7196ae26be89ce263cbe1c007d553cae5f9afb8",
     "source": "bhl-op4/src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
@@ -2241,7 +2273,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/zombie_barney.cpp",
-    "object": "0128_zombie_barney.o",
+    "object": "0130_zombie_barney.o",
     "set": "server",
     "sha256": "9451684285e32be282f7f5a9f2aeec337d029f8f9a97111e30a4e53328c8aba8",
     "source": "bhl-op4/src/game/server/op4/dlls/zombie_barney.cpp",
@@ -2249,7 +2281,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/dlls/zombie_soldier.cpp",
-    "object": "0129_zombie_soldier.o",
+    "object": "0131_zombie_soldier.o",
     "set": "server",
     "sha256": "fe54fbb0bc00edb81939378293648684002dfe934d0e9157426040002e6b3e4b",
     "source": "bhl-op4/src/game/server/op4/dlls/zombie_soldier.cpp",
@@ -2257,7 +2289,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/op4_compat.cpp",
-    "object": "0130_op4_compat.o",
+    "object": "0132_op4_compat.o",
     "set": "server",
     "sha256": "ee6f4fad01260282e42ffe8b9a4070bc9d813a800aae3984954a40815651da4d",
     "source": "bhl-op4/src/game/server/op4/op4_compat.cpp",
@@ -2265,7 +2297,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/op4_ctf_player.cpp",
-    "object": "0131_op4_ctf_player.o",
+    "object": "0133_op4_ctf_player.o",
     "set": "server",
     "sha256": "ccd459bf803218462bab72d50436f9a78341c4b5dacd43c59ab3f10d5c73cec7",
     "source": "bhl-op4/src/game/server/op4/op4_ctf_player.cpp",
@@ -2273,15 +2305,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/op4/op4_link_fixups.cpp",
-    "object": "0132_op4_link_fixups.o",
+    "object": "0134_op4_link_fixups.o",
     "set": "server",
-    "sha256": "a4639e763ba7b06e781acef2aa1d2e0913cca34056fc68b6eac4f94a0b037dee",
+    "sha256": "dae1ed24c27693c546f3e397a20a0af6eb4bf4c23603741ee42d36d5a47ee848",
     "source": "bhl-op4/src/game/server/op4/op4_link_fixups.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/osprey.cpp",
-    "object": "0133_osprey.o",
+    "object": "0135_osprey.o",
     "set": "server",
     "sha256": "897b1070cf1886dbacbf155e522164d4b681897efd046a51d8545c4e5d83aafe",
     "source": "bhl-op4/src/game/server/osprey.cpp",
@@ -2289,7 +2321,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/path.cpp",
-    "object": "0134_path.o",
+    "object": "0136_path.o",
     "set": "server",
     "sha256": "e6f2c03d3fe3e8983449c2bf3fa6005f7b6c6d3088533d2a89d368bfc01d7d08",
     "source": "bhl-op4/src/game/server/path.cpp",
@@ -2297,7 +2329,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/pathcorner.cpp",
-    "object": "0135_pathcorner.o",
+    "object": "0137_pathcorner.o",
     "set": "server",
     "sha256": "9a43bd7ad89958b366814d62756d3ff146e751be48aeb6b889fa45a3b09cda8c",
     "source": "bhl-op4/src/game/server/pathcorner.cpp",
@@ -2305,7 +2337,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/plane.cpp",
-    "object": "0136_plane.o",
+    "object": "0138_plane.o",
     "set": "server",
     "sha256": "d472e0e6823fb3c956637e6341e3746e3c4350bf980de6f226e813d1f4cf8aa7",
     "source": "bhl-op4/src/game/server/plane.cpp",
@@ -2313,15 +2345,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/plats.cpp",
-    "object": "0137_plats.o",
+    "object": "0139_plats.o",
     "set": "server",
-    "sha256": "c9cb8925043b80f041be797d07932951eb8b5d535420f94b9d0865b46c3c0bcf",
+    "sha256": "9007e5214e04a77cdd1bd088512b56e37ef5774d89c41e3aff68c4978c3c36d8",
     "source": "bhl-op4/src/game/server/plats.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/player.cpp",
-    "object": "0138_player.o",
+    "object": "0140_player.o",
     "set": "server",
     "sha256": "ddfc37fef31390468501bd0522cc8498e6673b4b1acf2c29403fe4daf900d89c",
     "source": "bhl-op4/src/game/server/player.cpp",
@@ -2329,7 +2361,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/python.cpp",
-    "object": "0139_python.o",
+    "object": "0141_python.o",
     "set": "server",
     "sha256": "f7e20d58c1271e616dc68107c54945b1549ef70a84c3a2d953d814b278023a77",
     "source": "bhl-op4/src/game/server/python.cpp",
@@ -2337,7 +2369,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/rat.cpp",
-    "object": "0140_rat.o",
+    "object": "0142_rat.o",
     "set": "server",
     "sha256": "a2c723e46c27e9fcd8148799b5dc6b181911988b14c3cf786b9d5dcd6f74ba92",
     "source": "bhl-op4/src/game/server/rat.cpp",
@@ -2345,7 +2377,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/roach.cpp",
-    "object": "0141_roach.o",
+    "object": "0143_roach.o",
     "set": "server",
     "sha256": "7e3b97d9e0571d3ed749ef2a807255c7020b4ed8777fef65b43b00df007f6552",
     "source": "bhl-op4/src/game/server/roach.cpp",
@@ -2353,7 +2385,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/rpg.cpp",
-    "object": "0142_rpg.o",
+    "object": "0144_rpg.o",
     "set": "server",
     "sha256": "e8aee6dc223307e3a1990f8593e8035ba60e26ca946afa9a787b94cace5ffb6e",
     "source": "bhl-op4/src/game/server/rpg.cpp",
@@ -2361,7 +2393,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/satchel.cpp",
-    "object": "0143_satchel.o",
+    "object": "0145_satchel.o",
     "set": "server",
     "sha256": "1e4de4cbdb740a69f8d14fb7e5588a36f7dc483f4e3d055e2131cf89ab2a9009",
     "source": "bhl-op4/src/game/server/satchel.cpp",
@@ -2369,7 +2401,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/schedule.cpp",
-    "object": "0144_schedule.o",
+    "object": "0146_schedule.o",
     "set": "server",
     "sha256": "7084a2180d2bd929cc0eeb3cc580b808248fe087ab267c328a7655592cffd87f",
     "source": "bhl-op4/src/game/server/schedule.cpp",
@@ -2377,7 +2409,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/scientist.cpp",
-    "object": "0145_scientist.o",
+    "object": "0147_scientist.o",
     "set": "server",
     "sha256": "caf5ec37b639828181b73b3e90c1acc558134b6e84eff1a735e7f953f9895b59",
     "source": "bhl-op4/src/game/server/scientist.cpp",
@@ -2385,7 +2417,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/scripted.cpp",
-    "object": "0146_scripted.o",
+    "object": "0148_scripted.o",
     "set": "server",
     "sha256": "3fe54801f45beb67d0dd8639585b2b9e845b3a87951814310b1e29fc29c2ed09",
     "source": "bhl-op4/src/game/server/scripted.cpp",
@@ -2393,7 +2425,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/shotgun.cpp",
-    "object": "0147_shotgun.o",
+    "object": "0149_shotgun.o",
     "set": "server",
     "sha256": "759eaafd39fe72cdf69eba6275cd1b4a75cd4f01830b76cb57a7816256738a61",
     "source": "bhl-op4/src/game/server/shotgun.cpp",
@@ -2401,15 +2433,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/singleplay_gamerules.cpp",
-    "object": "0148_singleplay_gamerules.o",
+    "object": "0150_singleplay_gamerules.o",
     "set": "server",
-    "sha256": "9d1612974db75c2f847377592de4d2b4f5ee4991dc95d36f78c36e2880721f70",
+    "sha256": "fd0d2d3711c745efcfdb476ba23a2d052e0cadbe5d379a791bc4f48a103f2ebd",
     "source": "bhl-op4/src/game/server/singleplay_gamerules.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/skill.cpp",
-    "object": "0149_skill.o",
+    "object": "0151_skill.o",
     "set": "server",
     "sha256": "bc0e8aaab16fe33c0713b1bef9814cd35d0aa6500d1714d24b018d9330100fa0",
     "source": "bhl-op4/src/game/server/skill.cpp",
@@ -2417,7 +2449,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/sound.cpp",
-    "object": "0150_sound.o",
+    "object": "0152_sound.o",
     "set": "server",
     "sha256": "172c8138953ade0db92fc4a6674e9ae84689fdbc1cc2373c324fe1bbc32b869a",
     "source": "bhl-op4/src/game/server/sound.cpp",
@@ -2425,7 +2457,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/soundent.cpp",
-    "object": "0151_soundent.o",
+    "object": "0153_soundent.o",
     "set": "server",
     "sha256": "9000b4343791a89d5f56fc68eaa653a8523a69ee80c6ec2d8fe00debb2ca2c1a",
     "source": "bhl-op4/src/game/server/soundent.cpp",
@@ -2433,7 +2465,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/spectator.cpp",
-    "object": "0152_spectator.o",
+    "object": "0154_spectator.o",
     "set": "server",
     "sha256": "d8e121feb787ceb6206d741a79ba967f6125aecce3f3f49a8c2e47fed136796f",
     "source": "bhl-op4/src/game/server/spectator.cpp",
@@ -2441,31 +2473,23 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/squadmonster.cpp",
-    "object": "0153_squadmonster.o",
+    "object": "0155_squadmonster.o",
     "set": "server",
     "sha256": "abc4398bcc024433b65196ae8481e0a0ed2ead11754afe042b31f3844b37b223",
     "source": "bhl-op4/src/game/server/squadmonster.cpp",
     "status": "ok"
   },
   {
-    "compiled_from": "bhl-op4/src/game/server/squeakgrenade.cpp",
-    "object": "0154_squeakgrenade.o",
-    "set": "server",
-    "sha256": "62bf6b8ecea44a98a935a1732bdea6e8f2f6510e60f9962bcbfae4e9afdf1e90",
-    "source": "bhl-op4/src/game/server/squeakgrenade.cpp",
-    "status": "ok"
-  },
-  {
     "compiled_from": "bhl-op4/src/game/server/subs.cpp",
-    "object": "0155_subs.o",
+    "object": "0156_subs.o",
     "set": "server",
-    "sha256": "307dec272263ba2095b751452dc82411ec9a75c06f1091b2183693208c92de3e",
+    "sha256": "cbc11f5f4f4adb1e677dcd8faf43be7b1533cc3faed2ed0d791aa25cf691dada",
     "source": "bhl-op4/src/game/server/subs.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/talkmonster.cpp",
-    "object": "0156_talkmonster.o",
+    "object": "0157_talkmonster.o",
     "set": "server",
     "sha256": "c7fa9c1cf69ff8afc9f4ac2857d02d7bf9ca1c452c8d7470ded27ea97022e874",
     "source": "bhl-op4/src/game/server/talkmonster.cpp",
@@ -2473,7 +2497,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/teamplay_gamerules.cpp",
-    "object": "0157_teamplay_gamerules.o",
+    "object": "0158_teamplay_gamerules.o",
     "set": "server",
     "sha256": "4da8a6e0f92eb5bf5e5e3c579160b759aaa347142c0353ef150115ab3b0d523e",
     "source": "bhl-op4/src/game/server/teamplay_gamerules.cpp",
@@ -2481,7 +2505,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/tempmonster.cpp",
-    "object": "0158_tempmonster.o",
+    "object": "0159_tempmonster.o",
     "set": "server",
     "sha256": "8942a5869bd8c0ffd63e3e3e5453b38b1bc91e75fbd47a2275e006966ebdb327",
     "source": "bhl-op4/src/game/server/tempmonster.cpp",
@@ -2489,7 +2513,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/tentacle.cpp",
-    "object": "0159_tentacle.o",
+    "object": "0160_tentacle.o",
     "set": "server",
     "sha256": "aa619325646c0064f35caf7b3b9707e10959019848913bd6d15309a2757cd52e",
     "source": "bhl-op4/src/game/server/tentacle.cpp",
@@ -2497,15 +2521,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/triggers.cpp",
-    "object": "0160_triggers.o",
+    "object": "0161_triggers.o",
     "set": "server",
-    "sha256": "02103d91a8cf200ac1fedc86264fba2e515a5f5d220d520f4c432a55b11dd9f7",
+    "sha256": "75c00685dcb46b7ae286d3b75622d8ee28d45f26bd5e2aeb27ce5c96f9e7cf4e",
     "source": "bhl-op4/src/game/server/triggers.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/tripmine.cpp",
-    "object": "0161_tripmine.o",
+    "object": "0162_tripmine.o",
     "set": "server",
     "sha256": "e2a679f8c951d6e71788510eceb0888e72004a14eca61073683acabe29bae667",
     "source": "bhl-op4/src/game/server/tripmine.cpp",
@@ -2513,7 +2537,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/turret.cpp",
-    "object": "0162_turret.o",
+    "object": "0163_turret.o",
     "set": "server",
     "sha256": "6ac6a5dcce6fb05c18f85b847e588959b32b8b55268b714166329ef139a886b9",
     "source": "bhl-op4/src/game/server/turret.cpp",
@@ -2521,7 +2545,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/util.cpp",
-    "object": "0163_util.o",
+    "object": "0164_util.o",
     "set": "server",
     "sha256": "7e892ccde537380fe091283df98144acbc0c06bb37e02177696c4348df825d33",
     "source": "bhl-op4/src/game/server/util.cpp",
@@ -2529,7 +2553,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/util_shared.cpp",
-    "object": "0164_util_shared.o",
+    "object": "0165_util_shared.o",
     "set": "server",
     "sha256": "dfa3bf2001fdcd5134dad04a6c9f91425a5b444cae982b334950fe03c808cb74",
     "source": "bhl-op4/src/game/server/util_shared.cpp",
@@ -2537,7 +2561,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/vehicle.cpp",
-    "object": "0165_vehicle.o",
+    "object": "0166_vehicle.o",
     "set": "server",
     "sha256": "4758a9edeaf965df4a6256fb5b072b5b0ae1c4d6dd84cb8158c253ecea9d25d0",
     "source": "bhl-op4/src/game/server/vehicle.cpp",
@@ -2545,7 +2569,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/voice_gamemgr.cpp",
-    "object": "0166_voice_gamemgr.o",
+    "object": "0167_voice_gamemgr.o",
     "set": "server",
     "sha256": "711f4cd9615e15883bb9be5519bee238f419def1a45462250a8fc6cfe7a244b1",
     "source": "bhl-op4/src/game/server/voice_gamemgr.cpp",
@@ -2553,7 +2577,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/weapons.cpp",
-    "object": "0167_weapons.o",
+    "object": "0168_weapons.o",
     "set": "server",
     "sha256": "7e5d25211f15c65857e08e84ef7c68e63f4499ac201400c66fa2b810d1561170",
     "source": "bhl-op4/src/game/server/weapons.cpp",
@@ -2561,15 +2585,15 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/world.cpp",
-    "object": "0168_world.o",
+    "object": "0169_world.o",
     "set": "server",
-    "sha256": "431a46efeb9b664d92fbb95915c9df0087346daea3e74a1335ef6d4e71a2a0e3",
+    "sha256": "0813e207e69e5c855a035cdbf6fc66b9bf5c9f09e60322f9125fd2b6517817cb",
     "source": "bhl-op4/src/game/server/world.cpp",
     "status": "ok"
   },
   {
     "compiled_from": "bhl-op4/src/game/server/wpn_shared/hl_wpn_glock.cpp",
-    "object": "0169_hl_wpn_glock.o",
+    "object": "0170_hl_wpn_glock.o",
     "set": "server",
     "sha256": "763709fb8f85bef3eb1a8876afdffcda4c409308ecad4a81f3d5d4b518f3a850",
     "source": "bhl-op4/src/game/server/wpn_shared/hl_wpn_glock.cpp",
@@ -2577,7 +2601,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/xen.cpp",
-    "object": "0170_xen.o",
+    "object": "0171_xen.o",
     "set": "server",
     "sha256": "d2e41cd7473401eb4f50dc5cf7105e00b2c7f9fd8b839c01cc9f952b7394f2da",
     "source": "bhl-op4/src/game/server/xen.cpp",
@@ -2585,7 +2609,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/server/zombie.cpp",
-    "object": "0171_zombie.o",
+    "object": "0172_zombie.o",
     "set": "server",
     "sha256": "d44d120de5730ece9f39e8242593bc93b9e5300cb5f6d0bf8125715c2524ca56",
     "source": "bhl-op4/src/game/server/zombie.cpp",
@@ -2593,7 +2617,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/CGameVersion.cpp",
-    "object": "0172_CGameVersion.o",
+    "object": "0173_CGameVersion.o",
     "set": "server",
     "sha256": "4bd2f91a99a5ac666c9c7b937e06f1898a81944127dff09e2e3e88a73ea4cb0f",
     "source": "bhl-op4/src/game/shared/CGameVersion.cpp",
@@ -2601,7 +2625,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/mathlib.cpp",
-    "object": "0173_mathlib.o",
+    "object": "0174_mathlib.o",
     "set": "server",
     "sha256": "d047c64628dbee8045ae3cac8de8af593726d9318bfb856dfded1867cd657845",
     "source": "bhl-op4/src/game/shared/mathlib.cpp",
@@ -2609,7 +2633,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/game/shared/op4_weapon_timing.cpp",
-    "object": "0174_op4_weapon_timing.o",
+    "object": "0175_op4_weapon_timing.o",
     "set": "server",
     "sha256": "5295e609b6eee1fbe023f2e533148c73bd7fecea930b4637dc4c84b94cc2120f",
     "source": "bhl-op4/src/game/shared/op4_weapon_timing.cpp",
@@ -2617,7 +2641,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_debug.cpp",
-    "object": "0175_pm_debug.o",
+    "object": "0176_pm_debug.o",
     "set": "server",
     "sha256": "d63d2826da56607a772f8fb974ca78526894a67f775afbc1608ab19ba7021865",
     "source": "bhl-op4/src/pm_shared/pm_debug.cpp",
@@ -2625,7 +2649,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_math.cpp",
-    "object": "0176_pm_math.o",
+    "object": "0177_pm_math.o",
     "set": "server",
     "sha256": "73496f2434add1f7799aa721adc45455f1b9303e7820144200ea9676dfaec9ed",
     "source": "bhl-op4/src/pm_shared/pm_math.cpp",
@@ -2633,7 +2657,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/pm_shared/pm_shared.cpp",
-    "object": "0177_pm_shared.o",
+    "object": "0178_pm_shared.o",
     "set": "server",
     "sha256": "61eb91115ac18c0a022698b128a420943e5bc49bfb2a2f78d92168cc4a634d46",
     "source": "bhl-op4/src/pm_shared/pm_shared.cpp",
@@ -2641,7 +2665,7 @@
   },
   {
     "compiled_from": "bhl-op4/src/public/vinterface/interface.cpp",
-    "object": "0178_interface.o",
+    "object": "0179_interface.o",
     "set": "server",
     "sha256": "c0ae9bf1999f83944c582818484710b1cb88efec3ab1c71b70e93c3d9da76ef6",
     "source": "bhl-op4/src/public/vinterface/interface.cpp",
@@ -3520,8 +3544,16 @@
     "status": "ok"
   },
   {
+    "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_chartables.c",
+    "object": "0001_pcre_chartables.o",
+    "set": "pcre",
+    "sha256": "3386fd60b4a4175a7baf474223522540abd6e006e8507a04d3485f84973424ae",
+    "source": ".cache/bhl-build/deps/src/pcre-master/pcre_chartables.c",
+    "status": "ok"
+  },
+  {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_compile.c",
-    "object": "0001_pcre_compile.o",
+    "object": "0002_pcre_compile.o",
     "set": "pcre",
     "sha256": "04c78c7fd669af30047e52743014edf287e5de30d5cd87457388c1aa986ef20d",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_compile.c",
@@ -3529,7 +3561,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_config.c",
-    "object": "0002_pcre_config.o",
+    "object": "0003_pcre_config.o",
     "set": "pcre",
     "sha256": "fb9e1e766291b2b4b3066ecfd0795db398762b9597fb2af23cc784617984609e",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_config.c",
@@ -3537,7 +3569,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_dfa_exec.c",
-    "object": "0003_pcre_dfa_exec.o",
+    "object": "0004_pcre_dfa_exec.o",
     "set": "pcre",
     "sha256": "1cbf3a680388110bddff833983d3653630eedf6e6e9d9e656a737e3b85de9dd0",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_dfa_exec.c",
@@ -3545,7 +3577,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_exec.c",
-    "object": "0004_pcre_exec.o",
+    "object": "0005_pcre_exec.o",
     "set": "pcre",
     "sha256": "2cc612c9d8020aae0339f292cf28a268838a9ab90658cdff06b5f3ee914e4fcf",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_exec.c",
@@ -3553,7 +3585,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_fullinfo.c",
-    "object": "0005_pcre_fullinfo.o",
+    "object": "0006_pcre_fullinfo.o",
     "set": "pcre",
     "sha256": "a84fc4cb4d22b2ddfcd4d0f0a0ff333cc9f623e1fbf2a7c90623a212e0bde54d",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_fullinfo.c",
@@ -3561,7 +3593,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_get.c",
-    "object": "0006_pcre_get.o",
+    "object": "0007_pcre_get.o",
     "set": "pcre",
     "sha256": "c93ded768f96cc392f911776e6d993b565114936e08247dfa79080b35dada4e7",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_get.c",
@@ -3569,7 +3601,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_globals.c",
-    "object": "0007_pcre_globals.o",
+    "object": "0008_pcre_globals.o",
     "set": "pcre",
     "sha256": "8b2fda23b42715eff2f01188c4911dd8453868ff77fccfe34b99126aa775fa5d",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_globals.c",
@@ -3577,7 +3609,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_jit_compile.c",
-    "object": "0008_pcre_jit_compile.o",
+    "object": "0009_pcre_jit_compile.o",
     "set": "pcre",
     "sha256": "76ed39027b25f2bdab581c0bb12b95fa3659baa53c81e10f8f17819d6255199b",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_jit_compile.c",
@@ -3585,7 +3617,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_maketables.c",
-    "object": "0009_pcre_maketables.o",
+    "object": "0010_pcre_maketables.o",
     "set": "pcre",
     "sha256": "8564fab861c7eb4037ffcd53fda789a747a30c4a462f460a5ef824f534fb06dc",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_maketables.c",
@@ -3593,7 +3625,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_newline.c",
-    "object": "0010_pcre_newline.o",
+    "object": "0011_pcre_newline.o",
     "set": "pcre",
     "sha256": "3163ed2193fa74d8cc9e1db2bba672bcebf8efe85c2465cc0aefda51966bd929",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_newline.c",
@@ -3601,7 +3633,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_ord2utf8.c",
-    "object": "0011_pcre_ord2utf8.o",
+    "object": "0012_pcre_ord2utf8.o",
     "set": "pcre",
     "sha256": "fa926e32ae8d6e5610c500e7b6971a5149765a1881f798b18904a0a88bf549de",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_ord2utf8.c",
@@ -3609,7 +3641,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_refcount.c",
-    "object": "0012_pcre_refcount.o",
+    "object": "0013_pcre_refcount.o",
     "set": "pcre",
     "sha256": "0dd8b7273243545fdafab585890fa12e210cf526030eb6b877325ce89250fa39",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_refcount.c",
@@ -3617,7 +3649,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_string_utils.c",
-    "object": "0013_pcre_string_utils.o",
+    "object": "0014_pcre_string_utils.o",
     "set": "pcre",
     "sha256": "b83225f9cf2658654d6a0af01199050f6fb36d903041b33cd4d0c06e762b66df",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_string_utils.c",
@@ -3625,7 +3657,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_study.c",
-    "object": "0014_pcre_study.o",
+    "object": "0015_pcre_study.o",
     "set": "pcre",
     "sha256": "f5285714b59af9503dacff268cb37ab4944fbdf74a78c5a7b9bc49043a00ba40",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_study.c",
@@ -3633,7 +3665,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_tables.c",
-    "object": "0015_pcre_tables.o",
+    "object": "0016_pcre_tables.o",
     "set": "pcre",
     "sha256": "fcdd9f705a7a1640ae5e5e5b7148761fc5e82896d84b1a287dd7e55b8b87eb15",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_tables.c",
@@ -3641,7 +3673,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_ucd.c",
-    "object": "0016_pcre_ucd.o",
+    "object": "0017_pcre_ucd.o",
     "set": "pcre",
     "sha256": "b35ad7e532f52c5fb1f4ab1d48f5d80618abff2a115099220d95cd13ac64c346",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_ucd.c",
@@ -3649,7 +3681,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_valid_utf8.c",
-    "object": "0017_pcre_valid_utf8.o",
+    "object": "0018_pcre_valid_utf8.o",
     "set": "pcre",
     "sha256": "4265abf04c03acba9ea90351da662eb89aaed79e7eef03329ccf030ef28ef907",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_valid_utf8.c",
@@ -3657,7 +3689,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_version.c",
-    "object": "0018_pcre_version.o",
+    "object": "0019_pcre_version.o",
     "set": "pcre",
     "sha256": "5bb67c3373a934a2d9263ba9f9fe3cd79e381e6aed8507e5319202330bc5275e",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_version.c",
@@ -3665,7 +3697,7 @@
   },
   {
     "compiled_from": ".cache/bhl-build/deps/src/pcre-master/pcre_xclass.c",
-    "object": "0019_pcre_xclass.o",
+    "object": "0020_pcre_xclass.o",
     "set": "pcre",
     "sha256": "b2c3b2c7600e18e562a333df017ee35c69233e9427b866726d944122a9560e28",
     "source": ".cache/bhl-build/deps/src/pcre-master/pcre_xclass.c",

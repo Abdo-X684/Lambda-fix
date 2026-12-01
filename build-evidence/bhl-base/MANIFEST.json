@@ -7,7 +7,7 @@
   ],
   "libraries": {
     "client.so": {
-      "bytes": 28303100,
+      "bytes": 10339516,
       "elf32": true,
       "exported_game_entry_points": [
         "HUD_Frame",
@@ -21,12 +21,10 @@
         "Initialize",
         "V_CalcRefdef"
       ],
-      "exported_symbol_count": 5111,
+      "exported_symbol_count": 5142,
       "glibc_max": "GLIBC_2.17",
       "needed": [
         "libSDL2-2.0.so.0",
-        "libtier0.so",
-        "libvstdlib.so",
         "libm.so.6",
         "libc.so.6",
         "ld-linux.so.2",
@@ -34,12 +32,12 @@
         "libdl.so.2"
       ],
       "path": "build-evidence/bhl-base/client.so",
-      "sha256": "57c26765f9a9219ba388fb8349b3f56fe3b3e6a1ce920fbdb2c023584eba3b95",
-      "undefined_symbol_count": 308,
+      "sha256": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
+      "undefined_symbol_count": 252,
       "unresolved_own_build_symbols": []
     },
     "hl.so": {
-      "bytes": 21252408,
+      "bytes": 4697460,
       "elf32": true,
       "exported_game_entry_points": [
         "GetEntityAPI",
@@ -47,8 +45,8 @@
         "GetNewDLLFunctions",
         "GiveFnptrsToDll"
       ],
-      "exported_symbol_count": 4467,
-      "glibc_max": "GLIBC_2.17",
+      "exported_symbol_count": 4539,
+      "glibc_max": "GLIBC_2.16",
       "needed": [
         "libm.so.6",
         "libc.so.6",
@@ -57,17 +55,17 @@
         "libdl.so.2"
       ],
       "path": "build-evidence/bhl-base/hl.so",
-      "sha256": "b0cfa0f17ebab3caebda9cf6a5be022dd538a58843b879ac582bd97c41eb1407",
-      "undefined_symbol_count": 154,
+      "sha256": "da2da5a7e5f7a40fb832a91def0a48fafebe3c9ecefe13845a7f3853cf4dbd19",
+      "undefined_symbol_count": 94,
       "unresolved_own_build_symbols": []
     }
   },
   "note": "Built and ELF-verified only. NOT tested inside Opposing Force: this sandbox has no HL engine, real vgui.so or legitimate OP4 assets. See docs/BHL_BASE_BUILD.md.",
   "purpose": "real 32-bit build from the BugfixedHL-root bhl-op4/ tree",
   "source_lists": {
-    "client": 152,
-    "pcre": 20,
-    "server": 179,
+    "client": 154,
+    "pcre": 21,
+    "server": 180,
     "tier1": 35,
     "tier2": 3,
     "vgui_controls": 68

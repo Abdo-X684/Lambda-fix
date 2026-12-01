@@ -87,6 +87,11 @@
 "BHL_AdvOptions_HUD_Color4_Title"	"HUD HP/AP/Ammo (Very low) color"
 
 "BHL_AdvOptions_HUD_ColorOverride"	"Color HUD numbers by amount (HP/AP/Ammo)"
+"BHL_AdvOptions_HUD_SpeedColor"	"Speedometer"
+"BHL_AdvOptions_HUD_SpeedColor_Title"	"Speedometer color"
+"BHL_AdvOptions_HUD_ArmorColor"	"Armor"
+"BHL_AdvOptions_HUD_ArmorColor_Title"	"Armor color"
+"BHL_AdvOptions_HUD_ArmorCustom"	"Use one color for armor (instead of by amount)"
 
 "BHL_AdvOptions_HUD_Render"			"Enhanced sprite rendering *"
 "BHL_AdvOptions_HUD_Dim"			"Dim HUD when inactive"
@@ -195,6 +200,7 @@
 
 // Adv options: About
 "BHL_AdvOptions_About"				"About"
+"BHL_AdvOptions_Multiplayer"				"Multiplayer"
 "BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
 "BHL_AdvOptions_About_Version"		"Version: "
 "BHL_AdvOptions_About_NewVersion"	"Latest version: "
@@ -212,6 +218,7 @@
 
 // Adv options: Models
 "BHL_AdvOptions_Models"				"Models"
+"BHL_AdvOptions_More"				"More options"
 "BHL_AdvOptions_Models_EnemyModels"	"Allowed enemy models:"
 "BHL_AdvOptions_Models_ModelName"	"Model"
 "BHL_AdvOptions_Models_Add"			"+"

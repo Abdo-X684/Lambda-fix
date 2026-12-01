@@ -1,12 +1,4 @@
 ===== client.so =====
-         U AssertValidStringPtr
-         U CommandLine
-         U DoNewAssertDialog
-         U Error
-         U GetSpewOutputFunc
-         U Msg
-         U Plat_FloatTime
-         U RandomFloat
          U SDL_GL_GetProcAddress
          U SDL_GameControllerClose
          U SDL_GameControllerGetAxis
@@ -19,51 +11,39 @@
          U SDL_NumJoysticks
          U SDL_SetRelativeMouseMode
          U SDL_ShowSimpleMessageBox
-         U ShouldUseNewAssertDialog
-         U SpewOutputFunc
-         U Warning
-         U _AssertValidReadPtr
-         U _AssertValidWritePtr
-         U _ExitOnFatalAssert
-         U _SpewInfo
-         U _SpewMessage
          U ___tls_get_addr
-         U __assert_fail
          U __ctype_b_loc
          U __ctype_get_mb_cur_max
          U __ctype_tolower_loc
          U __ctype_toupper_loc
          U __cxa_atexit
+         U __divdi3
          U __errno_location
          U __fxstat
          U __isoc99_sscanf
          U __isoc99_swscanf
          U __lxstat
+         U __udivdi3
          U __xstat
-         U _exit
-         U _pcre_default_tables
          U abort
          U acos
          U acosf
          U aligned_alloc
          U atan2
          U atan2f
-         U atof
-         U atoi
-         U bind
+         U bcmp
          U btowc
          U calloc
          U catclose
          U catgets
          U catopen
+         U ceilf
          U chdir
-         U chmod
-         U clock_getres
          U clock_gettime
-         U clock_nanosleep
          U close
          U closedir
-         U connect
+         U cos
+         U cosf
          U div
          U dl_iterate_phdr
          U dladdr
@@ -71,23 +51,19 @@
          U dlerror
          U dlopen
          U dlsym
-         U dup2
-         U execve
          U exit
-         U faccessat
-         U fchdir
          U fchmod
          U fchmodat
-         U fchown
          U fclose
-         U fcntl
          U fdopen
          U fdopendir
          U fflush
          U fgets
-         U flock
+         U floor
+         U floorf
+         U fmod
+         U fmodf
          U fopen
-         U fork
          U fprintf
          U fputc
          U fputs
@@ -96,17 +72,12 @@
          U freelocale
          U fseek
          U fseeko
-         U fsync
          U ftell
          U ftello
          U ftruncate
-         U ftruncate64
-         U futimens
          U fwrite
          U getcwd
          U getenv
-         U getpid
-         U htons
          U hypot
          U hypotf
          U iconv
@@ -114,12 +85,6 @@
          U iconv_open
          U inet_addr
          U ioctl
-         U isalnum
-         U isalpha
-         U isatty
-         U isdigit
-         U isspace
-         U isupper
          U iswalnum
          U iswalpha_l
          U iswblank_l
@@ -134,13 +99,11 @@
          U iswspace_l
          U iswupper_l
          U iswxdigit_l
-         U kill
          U link
-         U linkat
-         U listen
          U localeconv
          U localtime
-         U lseek64
+         U log
+         U log10
          U malloc
          U mbrtowc
          U mbsnrtowcs
@@ -148,32 +111,23 @@
          U mbstowcs
          U mbtowc
          U memchr
+         U memcmp
+         U memcpy
+         U memmove
+         U memset
          U mkdir
-         U mkdirat
          U mktime
          U mmap
-         U mmap64
          U mprotect
-         U mremap
          U munmap
          U nanosleep
          U newlocale
          U open
-         U open64
          U openat
-         U openat64
          U opendir
-         U pipe2
-         U poll
          U pow
          U powf
-         U pread64
-         U preadv64
          U printf
-         U pthread_attr_destroy
-         U pthread_attr_init
-         U pthread_attr_setguardsize
-         U pthread_attr_setstacksize
          U pthread_cond_broadcast
          U pthread_cond_destroy
          U pthread_cond_signal
@@ -184,7 +138,6 @@
          U pthread_getspecific
          U pthread_join
          U pthread_key_create
-         U pthread_kill
          U pthread_mutex_destroy
          U pthread_mutex_init
          U pthread_mutex_lock
@@ -198,38 +151,33 @@
          U pthread_rwlock_wrlock
          U pthread_self
          U pthread_setspecific
-         U pwrite64
-         U pwritev64
          U qsort
          U rand
-         U read
          U readdir
          U readlink
-         U readlinkat
-         U readv
          U realloc
          U realpath
          U recvfrom
-         U recvmsg
          U remove
          U rename
-         U renameat
+         U round
+         U roundf
          U select
          U sendfile
-         U sendfile64
          U sendto
          U setbuf
          U setlocale
-         U setpgid
-         U setregid
-         U setreuid
-         U sigaltstack
+         U sin
+         U sinf
          U snprintf
          U socket
          U sprintf
+         U sqrt
+         U sqrtf
          U srand
          U statvfs
          U stderr
+         U stdout
          U strcasecmp
          U strcat
          U strchr
@@ -241,6 +189,7 @@
          U strerror_r
          U strftime
          U strftime_l
+         U strlen
          U strncasecmp
          U strncat
          U strncmp
@@ -260,13 +209,11 @@
          U strxfrm_l
          U swprintf
          U symlink
-         U symlinkat
          U syscall
          U sysconf
+         U tan
          U time
-         U tolower
          U tolower_l
-         U toupper
          U toupper_l
          U towlower
          U towlower_l
@@ -281,7 +228,6 @@
          U vsnprintf
          U vsprintf
          U vswprintf
-         U wait4
          U wcrtomb
          U wcschr
          U wcscmp
@@ -305,96 +251,51 @@
          U wctob
          U wmemchr
          U wmemcmp
-         U write
-         U writev
 
 ===== hl.so =====
          U ___tls_get_addr
-         U __assert_fail
+         U __ctype_b_loc
+         U __ctype_toupper_loc
          U __cxa_atexit
          U __errno_location
          U __isoc99_sscanf
-         U _exit
+         U __udivdi3
          U abort
          U acosf
          U aligned_alloc
          U atan2f
-         U atof
-         U atoi
-         U bind
+         U bcmp
          U calloc
-         U chdir
-         U chmod
-         U clock_getres
-         U clock_gettime
-         U clock_nanosleep
-         U close
-         U connect
+         U cos
+         U cosf
          U dl_iterate_phdr
          U dladdr
          U dlclose
          U dlerror
          U dlopen
          U dlsym
-         U dup2
-         U execve
-         U faccessat
-         U fchdir
-         U fchmod
-         U fchmodat
-         U fchown
          U fclose
-         U fcntl
          U fflush
-         U flock
+         U fmod
+         U fmodf
          U fopen
-         U fork
          U fprintf
          U fputc
          U free
-         U fsync
-         U ftruncate64
-         U futimens
          U fwrite
          U getcwd
-         U getpid
          U gettimeofday
-         U ioctl
-         U isalnum
-         U isalpha
-         U isatty
-         U isdigit
-         U isprint
-         U isspace
-         U kill
-         U linkat
-         U listen
-         U lseek64
          U malloc
          U memchr
+         U memcmp
+         U memcpy
+         U memmove
+         U memset
          U mkdir
-         U mkdirat
-         U mmap64
-         U mremap
-         U munmap
-         U open64
-         U openat
-         U openat64
-         U pipe2
-         U poll
          U pow
-         U pread64
-         U preadv64
          U printf
-         U pthread_attr_destroy
-         U pthread_attr_init
-         U pthread_attr_setguardsize
-         U pthread_attr_setstacksize
          U pthread_cond_broadcast
          U pthread_cond_wait
-         U pthread_create
-         U pthread_detach
-         U pthread_kill
          U pthread_mutex_destroy
          U pthread_mutex_init
          U pthread_mutex_lock
@@ -403,32 +304,22 @@
          U pthread_rwlock_rdlock
          U pthread_rwlock_unlock
          U pthread_rwlock_wrlock
-         U pthread_self
-         U pwrite64
-         U pwritev64
+         U puts
          U rand
-         U read
-         U readlink
-         U readlinkat
-         U readv
          U realloc
-         U realpath
-         U recvmsg
-         U renameat
-         U sendfile64
-         U setpgid
-         U setregid
-         U setreuid
-         U sigaltstack
+         U sin
+         U sinf
          U snprintf
-         U socket
          U sprintf
+         U sqrt
+         U sqrtf
          U stderr
          U strcasecmp
          U strcat
          U strchr
          U strcmp
          U strcpy
+         U strlen
          U strncasecmp
          U strncmp
          U strncpy
@@ -442,15 +333,10 @@
          U strtoul
          U strtoull
          U swprintf
-         U symlinkat
          U syscall
-         U toupper
-         U unlinkat
-         U utimensat
          U vfprintf
          U vsnprintf
          U vsprintf
-         U wait4
          U wcslen
          U wcstod
          U wcstof
@@ -461,6 +347,4 @@
          U wcstoull
          U wmemchr
          U wmemcmp
-         U write
-         U writev
 
