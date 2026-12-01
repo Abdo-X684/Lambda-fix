@@ -1709,6 +1709,64 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 rules.append(rule)
         rec["sha256"] = sha256(target)
 
+    # If the active Steam locale has no BugfixedHL translation file, VGUI2
+    # leaves every #BHL_* token visible. Load the English dictionary only when
+    # the localized dictionary did not provide the Advanced Options title.
+    # Also guard the platform-specific input labels against a missing token so
+    # the combo box can never format a null pointer as "(null)".
+    source_fixes = {
+        "src/game/client/client_vgui.cpp": (
+            '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n',
+            '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n'
+            '\tif (!g_pVGuiLocalize->Find("BHL_AdvOptions"))\n'
+            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n',
+            "advanced-options-english-localization-fallback",
+        ),
+        "src/game/client/gameui/options/options_general.cpp": (
+            '\twchar_t *text = g_pVGuiLocalize->Find(token);\n\n'
+            '\tif (!isRecommended)\n'
+            '\t\treturn text;\n\n'
+            '\tstatic wchar_t wbuf[256];\n'
+            '\twchar_t *rec = g_pVGuiLocalize->Find("BHL_AdvOptions_General_InputRec");\n'
+            '\tV_snwprintf(wbuf, std::size(wbuf), L"%ls %ls", text, rec);\n'
+            '\treturn wbuf;\n',
+            '\tconst wchar_t *text = g_pVGuiLocalize->Find(token);\n'
+            '\tif (!text)\n'
+            '\t\ttext = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";\n\n'
+            '\tif (!isRecommended)\n'
+            '\t\treturn text;\n\n'
+            '\tstatic wchar_t wbuf[256];\n'
+            '\tconst wchar_t *rec = g_pVGuiLocalize->Find("BHL_AdvOptions_General_InputRec");\n'
+            '\tif (!rec)\n'
+            '\t\trec = L"(recommended)";\n'
+            '\tV_snwprintf(wbuf, std::size(wbuf), L"%ls %ls", text, rec);\n'
+            '\treturn wbuf;\n',
+            "advanced-options-null-safe-input-labels",
+        ),
+    }
+    source_fix_descriptions = {
+        "advanced-options-english-localization-fallback": (
+            "Load the English BHL token dictionary when the active locale has no matching translations."),
+        "advanced-options-null-safe-input-labels": (
+            "Use English fallback labels instead of formatting null localization pointers."),
+    }
+    for rel, (old, new, rule_name) in source_fixes.items():
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new in text:
+            continue
+        if text.count(old) != 1:
+            raise RuntimeError(f"expected one localization-fix anchor in {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance[rel]
+        rec["action"] = "verbatim+edit"
+        rec["sha256"] = sha256(path)
+        rec["edited_after_import"] = source_fix_descriptions[rule_name]
+        rules = rec.setdefault("patch_rules", [])
+        rule = {"rule": rule_name, "description": source_fix_descriptions[rule_name]}
+        if rule not in rules:
+            rules.append(rule)
+
     # Keep the upstream language files byte-for-byte (including their existing
     # line endings) and add only the restored labels. English is the canonical
     # lookup set; Russian also gets the missing HUD labels so neither locale

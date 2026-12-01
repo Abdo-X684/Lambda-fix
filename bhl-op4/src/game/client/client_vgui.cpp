@@ -44,6 +44,8 @@ void CClientVGUI::Initialize(CreateInterfaceFn *pFactories, int iNumFactories)
 
 	// Add language files
 	g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");
+	if (!g_pVGuiLocalize->Find("BHL_AdvOptions"))
+		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");
 
 	new CClientViewport();
 	new CGameUIViewport();

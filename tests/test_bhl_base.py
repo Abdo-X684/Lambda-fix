@@ -55,7 +55,22 @@ class BhlBaseTreeTests(unittest.TestCase):
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((TREE / rel).read_bytes())
                 provenance[rel] = {"origin": "bugfixhl", "action": "verbatim"}
+            for rel in (
+                "src/game/client/client_vgui.cpp",
+                "src/game/client/gameui/options/options_general.cpp",
+            ):
+                target = tree / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((TREE / rel).read_bytes())
+                provenance[rel] = {"origin": "bugfixhl", "action": "verbatim"}
             apply_advanced_options_overrides(tree, provenance)
+
+            vgui = (tree / "src/game/client/client_vgui.cpp").read_text()
+            self.assertIn('if (!g_pVGuiLocalize->Find("BHL_AdvOptions"))', vgui)
+            self.assertIn('bugfixedhl_english.txt', vgui)
+            general = (tree / "src/game/client/gameui/options/options_general.cpp").read_text()
+            self.assertIn('text = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";', general)
+            self.assertIn('rec = L"(recommended)";', general)
 
             dialog = (tree / "src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
             parent_order = [

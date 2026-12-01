@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 23,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "b35213bea4f1510922e5c1d9471353f44b542c8a2128fd64cf054e4a34209bde",
+    "tree_sha256": "9bbd0dc03d3a1c7d9e8883cef520ce2234645d29fed9b30e69541279af343806",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 671
   },
@@ -1771,10 +1771,17 @@
       "sha256": "cf28c0be57038c60f6ef72b7f9b47daca7e6acbc0b8930806437d40c8596d96a"
     },
     "src/game/client/client_vgui.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Load the English BHL token dictionary when the active locale has no matching translations.",
       "origin": "bugfixhl",
-      "sha256": "7642d22027d03726bfc2c4b8a11c0cb5af0c1ea91081f5851bdad761d2503595"
+      "patch_rules": [
+        {
+          "description": "Load the English BHL token dictionary when the active locale has no matching translations.",
+          "rule": "advanced-options-english-localization-fallback"
+        }
+      ],
+      "sha256": "cff83f2ee2883804a2d6370b3832f5b29b807460e100852fab49b57523398e17"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2120,15 +2127,19 @@
     "src/game/client/gameui/options/options_general.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Use English fallback labels instead of formatting null localization pointers.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
           "description": "Restore the original nested Multiplayer and More settings layout.",
           "rule": "restore-advanced-options-layout"
+        },
+        {
+          "description": "Use English fallback labels instead of formatting null localization pointers.",
+          "rule": "advanced-options-null-safe-input-labels"
         }
       ],
-      "sha256": "9c067cbd7bc867eb8b6656e97fff1dfab0befc864f60044ceb750a5329fecbcf"
+      "sha256": "5480f4489351d341b0374ff84ed3c6e3b9a9f785d9c6e7446267d100a0aa1b2a"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "verbatim+edit",

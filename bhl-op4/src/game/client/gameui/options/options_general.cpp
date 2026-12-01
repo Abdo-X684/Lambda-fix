@@ -99,13 +99,17 @@ void CGeneralSubOptions::OnCvarTextChanged(KeyValues *kv)
 
 const wchar_t *CGeneralSubOptions::GetItemText(const char *token, bool isRecommended)
 {
-	wchar_t *text = g_pVGuiLocalize->Find(token);
+	const wchar_t *text = g_pVGuiLocalize->Find(token);
+	if (!text)
+		text = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";
 
 	if (!isRecommended)
 		return text;
 
 	static wchar_t wbuf[256];
-	wchar_t *rec = g_pVGuiLocalize->Find("BHL_AdvOptions_General_InputRec");
+	const wchar_t *rec = g_pVGuiLocalize->Find("BHL_AdvOptions_General_InputRec");
+	if (!rec)
+		rec = L"(recommended)";
 	V_snwprintf(wbuf, std::size(wbuf), L"%ls %ls", text, rec);
 	return wbuf;
 }
