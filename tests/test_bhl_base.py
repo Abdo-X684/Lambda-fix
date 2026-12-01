@@ -7,8 +7,11 @@ import json
 import posixpath
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+from merge.bhl_base import apply_advanced_options_overrides
 
 ROOT = Path(__file__).resolve().parent.parent
 TREE = ROOT / "bhl-op4"
@@ -41,6 +44,46 @@ class BhlBaseTreeTests(unittest.TestCase):
         self.assertEqual(len(self.prov["glue_files"]), 11)
         self.assertIn("src/game/client/op4/op4_client_prediction.cpp",
                       self.prov["glue_files"])
+
+    def test_advanced_options_override_restores_hierarchy_in_generated_tree(self):
+        with tempfile.TemporaryDirectory(prefix="adv-options-override-") as td:
+            tree = Path(td)
+            provenance = {}
+            for language in ("english", "russian"):
+                rel = f"gamedir/ui/resource/language/bugfixedhl_{language}.utf8.txt"
+                target = tree / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes((TREE / rel).read_bytes())
+                provenance[rel] = {"origin": "bugfixhl", "action": "verbatim"}
+            apply_advanced_options_overrides(tree, provenance)
+
+            dialog = (tree / "src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
+            parent_order = [
+                dialog.index(f"AddPage(new {class_name}")
+                for class_name in (
+                    "CGeneralSubOptions", "CHudSubOptionsRoot",
+                    "CCrosshairSubOptions", "CMultiplayerSubOptionsRoot",
+                    "CAboutSubOptions")
+            ]
+            self.assertEqual(parent_order, sorted(parent_order))
+
+            multiplayer = (tree / "src/game/client/gameui/options/options_multiplayer_root.cpp").read_text()
+            child_order = [
+                multiplayer.index(f"new {class_name}")
+                for class_name in (
+                    "CChatSubOptions", "CScoreboardSubOptions",
+                    "CModelSubOptions", "CMoreSubOptions")
+            ]
+            self.assertEqual(child_order, sorted(child_order))
+            self.assertIn("MoreSubOptions.res",
+                          (tree / "src/game/client/gameui/options/options_more.cpp").read_text())
+            self.assertIn("MOTD", (tree / "gamedir/ui/resource/options/MoreSubOptions.res").read_text())
+            cmake = (tree / "src/game/client/CMakeLists.txt").read_text()
+            for source in ("options_multiplayer_root.cpp", "options_more.cpp"):
+                self.assertIn(f"gameui/options/{source}", cmake)
+            self.assertEqual(
+                provenance["src/game/client/gameui/options/options_more.cpp"]["origin"],
+                "local-ui")
 
     def test_02_every_provenance_entry_matches_disk(self):
         bad = []

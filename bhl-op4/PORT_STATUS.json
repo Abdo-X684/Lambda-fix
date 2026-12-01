@@ -646,7 +646,7 @@
     "pending": 0,
     "total": 14
   },
-  "compiler": "/home/user/Lambda-fix/.cache/zig32-wrapper",
+  "compiler": "/home/user/Lambda-fix/.cache/zig17/ziglang/zig c++ -target x86-linux-gnu",
   "files": {
     "src/game/client/hud/ag/ag_ctf.cpp": {
       "errors": 0,
@@ -694,11 +694,9 @@
       "ok": true
     },
     "src/game/server/op4/dlls/Wxdebug.cpp": {
-      "errors": 11,
+      "errors": 1,
       "gaps": [
-        "'tchar.h' file not found",
-        "expected ';' after top level declarator",
-        "variable has incomplete type 'void'"
+        "'tchar.h' file not found"
       ],
       "ok": false
     },

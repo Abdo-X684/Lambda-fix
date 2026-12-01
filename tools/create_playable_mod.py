@@ -31,7 +31,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "build-evidence/bhl-base/mod"
 ZIP = ROOT / "build-evidence/bhl-base/bhl-base-mod.zip"
-GAMEDIR = ROOT / ".cache/upstreams/bugfixhl/gamedir"
+# Package the same merged resources that the native build compiles against,
+# including checked-in UI overrides, instead of silently copying pristine BHL
+# resources from the upstream cache.
+GAMEDIR = ROOT / "bhl-op4/gamedir"
 LINUX = ROOT / "build-evidence/bhl-base"
 WINDOWS = ROOT / "build-evidence/bhl-windows"
 OP4_DELTA = ROOT / "data/delta.lst"

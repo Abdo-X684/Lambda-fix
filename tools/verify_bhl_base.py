@@ -22,6 +22,7 @@ import json
 import os
 import posixpath
 import re
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -58,15 +59,23 @@ CLIENT_DEFINES = [
 
 
 def find_compiler() -> list[str] | None:
+    def command(path: str) -> list[str]:
+        # Zig 0.17 removed the old `zig -c` compiler-driver form. Invoke its
+        # C++ frontend explicitly; older zig32/clang wrapper scripts remain
+        # accepted as direct compiler commands.
+        if Path(path).name == "zig":
+            return [path, "c++", "-target", "x86-linux-gnu"]
+        return [path]
+
     env = os.environ.get("ZIG32")
     if env and Path(env).exists():
-        return [env]
+        return command(env)
     for candidate in ("/tmp/zig32", shutil_which("zig32")):
         if candidate and Path(candidate).exists():
-            return [candidate]
+            return command(candidate)
     zig = shutil_which("zig")
     if zig:
-        return [zig, "c++", "-target", "x86-linux-gnu"]
+        return command(zig)
     return None
 
 
@@ -119,7 +128,7 @@ def shutil_copyfileobj(src, dst):
     shutil.copyfileobj(src, dst)
 
 
-def include_args(tree: Path) -> list[str]:
+def include_args(tree: Path, sdk_root: Path = SDK) -> list[str]:
     inc = [
         tree / "src/game/server", tree / "src/common", tree / "src/engine",
         tree / "src/game/shared", tree / "src/public", tree / "src/pm_shared",
@@ -127,14 +136,14 @@ def include_args(tree: Path) -> list[str]:
         tree / "src/game/server/op4/dlls/weapons",
         tree / "src/game/server/op4/dlls/ctf",
         tree / "src/game/server/op4/dlls/rope",
-          SDK / "public", SDK / "public/tier0", SDK / "public/tier1", SDK / "common",
+          sdk_root / "public", sdk_root / "public/tier0", sdk_root / "public/tier1", sdk_root / "common",
           # BHL's vendored semver submodule (bhl_version_info / CGameVersion.h)
           tree / "external/semver.c/include",
       ]
     return [a for p in inc for a in ("-I", str(p))]
 
 
-def client_include_args(tree: Path) -> list[str]:
+def client_include_args(tree: Path, sdk_root: Path = SDK) -> list[str]:
     """Include paths for client TUs (same order as build_bhl_base.py)."""
     dirs = [
         tree / "src/game/client", tree / "src/game/client/hl",
@@ -144,8 +153,8 @@ def client_include_args(tree: Path) -> list[str]:
         tree / "external/SDL2/include", tree / "external/glad/include",
         tree / "external/semver.c/include",
         tree / ".deps/src/json-3.11.3/single_include",
-        SDK / "common", SDK / "public", SDK / "public/tier0",
-        SDK / "public/tier1", SDK / "vgui2", SDK / "vgui2/vgui_controls",
+        sdk_root / "common", sdk_root / "public", sdk_root / "public/tier0",
+        sdk_root / "public/tier1", sdk_root / "vgui2", sdk_root / "vgui2/vgui_controls",
         # OP4 headers after BHL headers so BHL always wins.
         tree / "src/game/server/op4", tree / "src/game/server/op4/dlls",
         tree / "src/game/server/op4/dlls/weapons",
@@ -208,14 +217,39 @@ def compile_all(tree: Path, fetch_sdk: bool = True) -> dict:
                 "compiler": compiler, "source_sdk": str(SDK)}
     results = {}
     with tempfile.TemporaryDirectory(prefix="bhl-op4-verify-") as td:
-        obj = Path(td) / "probe.o"
-        cache = Path(td) / "zcache"
+        temp_root = Path(td)
+        obj = temp_root / "probe.o"
+        cache = temp_root / "zcache"
         cache.mkdir()
         env = dict(os.environ, ZIG_GLOBAL_CACHE_DIR=str(cache))
         base = compiler + ["-c", "-std=c++17", "-fpermissive", "-w",
                            "-ferror-limit=50"]
-        args = base + DEFINES + include_args(tree)
-        client_args = base + CLIENT_DEFINES + client_include_args(tree) + [
+
+        # The pinned Source SDK swaps two bit-fields through std::swap,
+        # rejected by current Clang even under -fpermissive. Mirror the same
+        # minimal build-only header overlay used by build_bhl_base.py.
+        sdk_overlay = temp_root / "sdkinc"
+        shutil.copytree(SDK / "public", sdk_overlay / "public", symlinks=True)
+        shutil.copytree(SDK / "common", sdk_overlay / "common", symlinks=True)
+        block_header = sdk_overlay / "public/tier1/utlblockmemory.h"
+        block_text = block_header.read_text()
+        pattern = (r"([ \t]*)std::swap\(\s*m_nIndexMask,\s*mem\.m_nIndexMask\s*\);"
+                   r"\s*\n\s*std::swap\(\s*m_nIndexShift,\s*mem\.m_nIndexShift\s*\);")
+        replacement = ("\tint tmpMask = m_nIndexMask;\n"
+                       "\tm_nIndexMask = mem.m_nIndexMask;\n"
+                       "\tmem.m_nIndexMask = tmpMask;\n"
+                       "\tint tmpShift = m_nIndexShift;\n"
+                       "\tm_nIndexShift = mem.m_nIndexShift;\n"
+                       "\tmem.m_nIndexShift = tmpShift;")
+        fixed_text, fixed_count = re.subn(pattern, replacement, block_text)
+        if fixed_count != 1:
+            return {"status": "unavailable",
+                    "reason": "could not prepare the documented SDK bit-field overlay",
+                    "compiler": compiler, "source_sdk": str(SDK)}
+        block_header.write_text(fixed_text)
+
+        args = base + DEFINES + include_args(tree, sdk_overlay)
+        client_args = base + CLIENT_DEFINES + client_include_args(tree, sdk_overlay) + [
             "-include", str(tree / "src/game/client/pch.h")]
         def compile_set(file_list: list[Path], argv: list[str] | None = None) -> dict:
             res = {}

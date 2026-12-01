@@ -1670,6 +1670,110 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         rec["patch_rules"] = [{"rule": rule, "description": description}]
 
 
+def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
+    """Keep the historical Advanced Options hierarchy in regenerated trees.
+
+    These checked-in overrides restore Multiplayer > Chat/Scores/Models/More,
+    move the More controls back out of General, and retain the HUD color page.
+    They are applied after the pinned BHL import so a fresh merge cannot silently
+    reintroduce the regressed flat tab layout.
+    """
+    source_root = ROOT / "merge/overrides/advanced-options"
+    if not source_root.is_dir():
+        raise RuntimeError(f"missing Advanced Options overrides: {source_root}")
+
+    for source in sorted(p for p in source_root.rglob("*") if p.is_file()):
+        rel = source.relative_to(source_root).as_posix()
+        target = tree / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+
+        rec = provenance.get(rel)
+        if rec is None:
+            rec = {
+                "origin": "local-ui",
+                "commit": "local",
+                "action": "restored-advanced-options-layout",
+            }
+            provenance[rel] = rec
+        else:
+            rec["action"] = "verbatim+edit"
+            rec["edited_after_import"] = (
+                "Restore Multiplayer/More Advanced Options hierarchy and its original controls.")
+            rules = rec.setdefault("patch_rules", [])
+            rule = {
+                "rule": "restore-advanced-options-layout",
+                "description": "Restore the original nested Multiplayer and More settings layout.",
+            }
+            if rule not in rules:
+                rules.append(rule)
+        rec["sha256"] = sha256(target)
+
+    # Keep the upstream language files byte-for-byte (including their existing
+    # line endings) and add only the restored labels. English is the canonical
+    # lookup set; Russian also gets the missing HUD labels so neither locale
+    # exposes raw #BHL tokens in the options pages.
+    language_entries = {
+        "english": {
+            "BHL_AdvOptions_HUD_ColorOverride": [
+                '"BHL_AdvOptions_HUD_SpeedColor"\t"Speedometer"',
+                '"BHL_AdvOptions_HUD_SpeedColor_Title"\t"Speedometer color"',
+                '"BHL_AdvOptions_HUD_ArmorColor"\t"Armor"',
+                '"BHL_AdvOptions_HUD_ArmorColor_Title"\t"Armor color"',
+                '"BHL_AdvOptions_HUD_ArmorCustom"\t"Use one color for armor (instead of by amount)"',
+            ],
+            "BHL_AdvOptions_About": ['"BHL_AdvOptions_Multiplayer"\t\t\t\t"Multiplayer"'],
+            "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"More options"'],
+        },
+        "russian": {
+            "BHL_AdvOptions_HUD_Rainbow": [
+                '"BHL_AdvOptions_HUD_Color4"\t\t\t"ХП/АП/Патроны (Очень мало)"',
+                '"BHL_AdvOptions_HUD_Color4_Title"\t"Цвет интерфейса ХП/АП/Патроны (Очень мало)"',
+                '"BHL_AdvOptions_HUD_ColorOverride"\t"Окрашивать интерфейс по количеству (ХП/АП/Патроны)"',
+                '"BHL_AdvOptions_HUD_SpeedColor"\t"Спидометр"',
+                '"BHL_AdvOptions_HUD_SpeedColor_Title"\t"Цвет спидометра"',
+                '"BHL_AdvOptions_HUD_ArmorColor"\t"Броня"',
+                '"BHL_AdvOptions_HUD_ArmorColor_Title"\t"Цвет брони"',
+                '"BHL_AdvOptions_HUD_ArmorCustom"\t"Один цвет брони (вместо зависимости от количества)"',
+                '"BHL_AdvOptions_HUD_CustomHud"\t"Пользовательский интерфейс VGUI2 (ХП/АП/Патроны) *"',
+            ],
+            "BHL_AdvOptions_About": ['"BHL_AdvOptions_Multiplayer"\t\t\t\t"Мультиплеер"'],
+            "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"Дополнительно"'],
+        },
+    }
+    for language, anchors in language_entries.items():
+        rel = f"gamedir/ui/resource/language/bugfixedhl_{language}.utf8.txt"
+        path = tree / rel
+        lines = path.read_bytes().splitlines(keepends=True)
+        for anchor, entries in anchors.items():
+            key_marker = f'"{anchor}"'.encode()
+            matching = [i for i, line in enumerate(lines) if key_marker in line]
+            if not matching:
+                raise RuntimeError(f"missing localization insertion anchor {anchor} in {rel}")
+            at = matching[0] + 1
+            # New lines use LF so `git diff --check` doesn't mistake the CR
+            # from this legacy CRLF file for trailing whitespace.
+            eol = b"\n"
+            all_bytes = b"".join(lines)
+            missing = [entry.encode("utf-8") + eol for entry in entries
+                       if f'"{entry.split(chr(34))[1]}"'.encode("utf-8")
+                       not in all_bytes]
+            lines[at:at] = missing
+        path.write_bytes(b"".join(lines))
+        rec = provenance[rel]
+        rec["action"] = "verbatim+edit"
+        rec["sha256"] = sha256(path)
+        rec["edited_after_import"] = (
+            "Restore Advanced Options localization keys; add Russian HUD strings missing upstream.")
+        rule = {
+            "rule": "restore-advanced-options-localization",
+            "description": "Add missing Multiplayer, More, and HUD color labels for both shipped locales.",
+        }
+        rules = rec.setdefault("patch_rules", [])
+        if rule not in rules:
+            rules.append(rule)
+
+
 def build(out: Path) -> dict:
     if not BHL.is_dir() or not OP4.is_dir():
         raise SystemExit("missing pinned upstreams: run `make fetch` first")
@@ -1686,6 +1790,7 @@ def build(out: Path) -> dict:
 
     # --- Named local BHL-source fixes (kept across regenerated trees) ------
     apply_bhl_source_fixes(out, prov)
+    apply_advanced_options_overrides(out, prov)
 
     # --- ADD verbatim OP4 subsystem files ---------------------------------
     for src_rel, dst_rel in ADD_DIRS.items():

@@ -89,6 +89,15 @@
 "BHL_AdvOptions_HUD_WeapSprite"		"Отображать спрайт оружия"
 "BHL_AdvOptions_HUD_CenterId"		"Отцентровать имя игрока при наведении"
 "BHL_AdvOptions_HUD_Rainbow"		"Радужный HUD™"
+"BHL_AdvOptions_HUD_Color4"			"ХП/АП/Патроны (Очень мало)"
+"BHL_AdvOptions_HUD_Color4_Title"	"Цвет интерфейса ХП/АП/Патроны (Очень мало)"
+"BHL_AdvOptions_HUD_ColorOverride"	"Окрашивать интерфейс по количеству (ХП/АП/Патроны)"
+"BHL_AdvOptions_HUD_SpeedColor"	"Спидометр"
+"BHL_AdvOptions_HUD_SpeedColor_Title"	"Цвет спидометра"
+"BHL_AdvOptions_HUD_ArmorColor"	"Броня"
+"BHL_AdvOptions_HUD_ArmorColor_Title"	"Цвет брони"
+"BHL_AdvOptions_HUD_ArmorCustom"	"Один цвет брони (вместо зависимости от количества)"
+"BHL_AdvOptions_HUD_CustomHud"	"Пользовательский интерфейс VGUI2 (ХП/АП/Патроны) *"
 
 "BHL_AdvOptions_HUD_Speed"			"Показывать спидометр"
 "BHL_AdvOptions_HUD_SpeedCross"		"Спидометр под прицелом"
@@ -188,6 +197,7 @@
 
 // Adv options: About
 "BHL_AdvOptions_About"				"О моде"
+"BHL_AdvOptions_Multiplayer"				"Мультиплеер"
 "BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
 "BHL_AdvOptions_About_Version"		"Версия: "
 "BHL_AdvOptions_About_NewVersion"	"Последняя версия: "
@@ -205,6 +215,7 @@
 
 // Adv options: Models
 "BHL_AdvOptions_Models"				"Модели"
+"BHL_AdvOptions_More"				"Дополнительно"
 "BHL_AdvOptions_Models_EnemyModels"	"Разрешенные модели врагов:"
 "BHL_AdvOptions_Models_ModelName"	"Модель"
 "BHL_AdvOptions_Models_Add"			"+"

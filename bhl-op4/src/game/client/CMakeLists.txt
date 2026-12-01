@@ -41,6 +41,10 @@ set( SOURCE_FILES
 	gameui/options/options_hud_root.h
 	gameui/options/options_hud.cpp
 	gameui/options/options_hud.h
+	gameui/options/options_multiplayer_root.cpp
+	gameui/options/options_multiplayer_root.h
+	gameui/options/options_more.cpp
+	gameui/options/options_more.h
 	gameui/options/options_models.cpp
 	gameui/options/options_models.h
 	gameui/options/options_scoreboard.cpp
@@ -238,7 +242,7 @@ set( SOURCE_FILES
 	voice_banmgr.cpp
 	voice_banmgr.h
 	wrect.h
-	
+
 	# Weapons
 	../server/crossbow.cpp
 	../server/crowbar.cpp
