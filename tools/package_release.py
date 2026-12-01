@@ -11,8 +11,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.8-beta-rc1"
-SOURCE_COMMIT = "7e6884c84819c82d0e516fb38d46c27cd8e5bdd3"
-WINDOWS_RUN = "46677268213"
+SOURCE_COMMIT = "c4213057b03d724e4dd9b94c72dc6d67c194208b"
+WINDOWS_RUN = "46694186637"
 
 
 def read_upstream_license(name: str) -> bytes:
