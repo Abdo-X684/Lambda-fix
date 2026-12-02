@@ -105,6 +105,20 @@ def prepare(out: Path) -> None:
     text = replace_exact(text, old, new, "dlls/player.cpp impulse 101")
     player.write_text(text, encoding="utf-8")
 
+    # `gearbox_addon` is the required mod directory, but the upstream check
+    # used prefix matching and therefore misclassified it as the stock
+    # `gearbox` game. Compare complete directory names so gearbox_addon is
+    # accepted while the retail Valve game directories remain rejected.
+    filesystem_utils = out / "game_shared/filesystem_utils.cpp"
+    text = filesystem_utils.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        'if (strnicmp(modDirectoryName.c_str(), prefix, strlen(prefix)) == 0)',
+        'if (modDirectoryName.length() == strlen(prefix) && '\
+        'strnicmp(modDirectoryName.c_str(), prefix, strlen(prefix)) == 0)',
+        "filesystem_utils.cpp exact game-directory match")
+    filesystem_utils.write_text(text, encoding="utf-8")
+
     # LF-PUSHABLE: HL25 broke func_pushable; repair it in the tree that actually
     # builds the shipped opfor.dll (not in bhl-op4, which the package does not use).
     sys.path.insert(0, str(ROOT / "tools"))
@@ -171,6 +185,10 @@ def verify(tree: Path) -> list[str]:
     for item in ("weapon_penguin", "ammo_556", "ammo_762", "ammo_spore"):
         chk(f'GiveNamedItem("{item}");' in player,
             f"player.cpp impulse 101 missing {item}")
+    filesystem_utils = (tree / "game_shared/filesystem_utils.cpp").read_text(
+        encoding="utf-8")
+    chk('modDirectoryName.length() == strlen(prefix) && strnicmp(' in filesystem_utils,
+        "filesystem_utils.cpp must match complete mod directory names")
 
     # LF-PUSHABLE: the shipped opfor.dll must contain the framerate-independent
     # push/pull code, not the frametime-scaled impulse that HL25 broke.
