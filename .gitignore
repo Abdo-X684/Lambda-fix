@@ -54,3 +54,6 @@ Testing/
 !build-evidence/unified-experimental/client.dll
 !build-evidence/four-fixes-experimental/hl.dll
 !build-evidence/four-fixes-experimental/client.dll
+
+!build-evidence/preferences-experimental/hl.dll
+!build-evidence/preferences-experimental/client.dll
