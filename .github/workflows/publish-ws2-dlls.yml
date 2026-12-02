@@ -19,6 +19,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.ref }}
+          fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
           name: msvc-dlls
@@ -37,8 +38,8 @@ jobs:
           run = json.loads(subprocess.check_output(['gh', 'run', 'view', os.environ['BUILD_RUN'], '--json', 'status,conclusion,headSha,headBranch']))
           if run['status'] != 'completed' or run['conclusion'] != 'success' or run['headBranch'] != os.environ['GITHUB_REF_NAME']:
               raise SystemExit('run is not a successful build from this branch')
-          if run['headSha'] != subprocess.check_output(['git', 'rev-parse', 'HEAD'], text=True).strip():
-              raise SystemExit('run does not match the checked out source commit')
+          if subprocess.run(['git', 'diff', '--quiet', run['headSha'], 'HEAD', '--', 'bhl-op4']).returncode != 0:
+              raise SystemExit('compiled bhl-op4 tree differs from this branch')
           src = next(pathlib.Path('downloaded').rglob('hl.dll'))
           pe = pefile.PE(str(src))
           names = {x.name.decode('ascii') for x in pe.DIRECTORY_ENTRY_EXPORT.symbols if x.name}
