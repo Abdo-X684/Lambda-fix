@@ -66,7 +66,14 @@ class BhlBaseTreeTests(unittest.TestCase):
             apply_advanced_options_overrides(tree, provenance)
 
             vgui = (tree / "src/game/client/client_vgui.cpp").read_text()
-            self.assertIn('if (!g_pVGuiLocalize->Find("BHL_AdvOptions"))', vgui)
+            for token in (
+                "BHL_AdvOptions", "BHL_AdvOptions_General", "BHL_AdvOptions_HUD",
+                "BHL_AdvOptions_Cross", "BHL_AdvOptions_Multiplayer",
+                "BHL_AdvOptions_About", "BHL_AdvOptions_General_Input",
+            ):
+                self.assertIn(f'Find("{token}")', vgui)
+            self.assertIn('if (!g_pVGuiLocalize->AddFile(', vgui)
+            self.assertIn('Failed to load Advanced Options localization fallback', vgui)
             self.assertIn('bugfixedhl_english.txt', vgui)
             general = (tree / "src/game/client/gameui/options/options_general.cpp").read_text()
             self.assertIn('text = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";', general)

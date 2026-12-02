@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 23,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "9bbd0dc03d3a1c7d9e8883cef520ce2234645d29fed9b30e69541279af343806",
+    "tree_sha256": "4be058d65e0f89623b7a4d6856e19cb055a54817a7ff6f7075294fdbf8690f21",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 671
   },
@@ -1773,15 +1773,15 @@
     "src/game/client/client_vgui.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Load the English BHL token dictionary when the active locale has no matching translations.",
+      "edited_after_import": "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens; log a failed fallback load.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Load the English BHL token dictionary when the active locale has no matching translations.",
+          "description": "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens; log a failed fallback load.",
           "rule": "advanced-options-english-localization-fallback"
         }
       ],
-      "sha256": "cff83f2ee2883804a2d6370b3832f5b29b807460e100852fab49b57523398e17"
+      "sha256": "8507838608f752a206964dd95a5e17ac180124969513a8f983b4d5cbb5384956"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",

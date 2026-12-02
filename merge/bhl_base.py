@@ -1718,8 +1718,17 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         "src/game/client/client_vgui.cpp": (
             '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n',
             '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n'
-            '\tif (!g_pVGuiLocalize->Find("BHL_AdvOptions"))\n'
-            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n',
+            '\tif (!g_pVGuiLocalize->Find("BHL_AdvOptions") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Cross") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))\n'
+            '\t{\n'
+            '\t\tif (!g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt"))\n'
+            '\t\t\tDevMsg("Failed to load Advanced Options localization fallback\\n");\n'
+            '\t}\n',
             "advanced-options-english-localization-fallback",
         ),
         "src/game/client/gameui/options/options_general.cpp": (
@@ -1746,7 +1755,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
     }
     source_fix_descriptions = {
         "advanced-options-english-localization-fallback": (
-            "Load the English BHL token dictionary when the active locale has no matching translations."),
+            "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens; log a failed fallback load."),
         "advanced-options-null-safe-input-labels": (
             "Use English fallback labels instead of formatting null localization pointers."),
     }
