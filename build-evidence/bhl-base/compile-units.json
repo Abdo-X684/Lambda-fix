@@ -75,7 +75,7 @@
     "compiled_from": "bhl-op4/src/game/client/client_vgui.cpp",
     "object": "0009_client_vgui.o",
     "set": "client",
-    "sha256": "cff83f2ee2883804a2d6370b3832f5b29b807460e100852fab49b57523398e17",
+    "sha256": "65cf166c006ee8765b620a4b417fd27b332c724296b9ab0992fe30002a1d8929",
     "source": "bhl-op4/src/game/client/client_vgui.cpp",
     "status": "ok"
   },

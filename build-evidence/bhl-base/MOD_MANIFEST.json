@@ -1,8 +1,8 @@
 {
   "architecture": "full OP4 campaign/server + BugfixedHL VGUI2 client",
   "binaries": {
-    "cl_dlls/client.dll": "8ab174464361cabb4197856cee938f1bf0a4189c1d8a82f82cf0200478b24af1",
-    "cl_dlls/client.so": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
+    "cl_dlls/client.dll": "d1f92ed89ec43c44fdf6f5d2da51dabac55207948b306eb47978b3cd277630db",
+    "cl_dlls/client.so": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
     "dlls/opfor.dll": "94822fa1ab42f237468aa8b46b926d39fea046d9acfcfc7f304514722c15b852"
   },
   "campaign": {
@@ -18,8 +18,8 @@
     "addons/amxmodx/scripting/include/bugfixedapi.inc": "f7812fd030226889cfcbd5992e896fe0af6e3a3be99116363d4daec267217c74",
     "autoexec.cfg": "80cbf4fdf0bc57585f5f1e6fc33392fe47aa288a197b15946260798538704253",
     "cfg/op4weapons.cfg": "5dcf98f48667556357c373ee4435b17c05eb772cf42604ac9f60b4b3083ca171",
-    "cl_dlls/client.dll": "8ab174464361cabb4197856cee938f1bf0a4189c1d8a82f82cf0200478b24af1",
-    "cl_dlls/client.so": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
+    "cl_dlls/client.dll": "d1f92ed89ec43c44fdf6f5d2da51dabac55207948b306eb47978b3cd277630db",
+    "cl_dlls/client.so": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
     "commandmenu_default.txt": "9c5ec58db86e6b7bbe06e489c829f9a20a95b181392adcae37daa53b3379dea0",
     "delta.lst": "6a68fca712a6b06719aa37efaf44ca47be48ab8b4afb6551d277018d8e11e1ef",
     "dlls/opfor.dll": "94822fa1ab42f237468aa8b46b926d39fea046d9acfcfc7f304514722c15b852",

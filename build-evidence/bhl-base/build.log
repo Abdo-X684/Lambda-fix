@@ -26,17 +26,17 @@ zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-
 [ar] libsemver.a: 1 objects
 [ar] libpcre.a: 21 objects
 [link] client.so: 156 objects, 6 archives, 2 shared libs
-[link] client.so: OK (10339516 bytes)
+[link] client.so: OK (10339804 bytes)
 [link] hl.so: 180 objects, 1 archives, 0 shared libs
 [link] hl.so: OK (4697460 bytes)
 [audit] client.so: 0 unresolved symbols from our own build
 [audit] hl.so: 0 unresolved symbols from our own build
-[done] 273.3s
+[done] 264.7s
 {
   "client.so": {
     "path": "build-evidence/bhl-base/client.so",
-    "bytes": 10339516,
-    "sha256": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
+    "bytes": 10339804,
+    "sha256": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
     "elf32": true,
     "exported_symbol_count": 5142,
     "exported_game_entry_points": [

@@ -7,7 +7,7 @@
   ],
   "libraries": {
     "client.so": {
-      "bytes": 10339516,
+      "bytes": 10339804,
       "elf32": true,
       "exported_game_entry_points": [
         "HUD_Frame",
@@ -32,7 +32,7 @@
         "libdl.so.2"
       ],
       "path": "build-evidence/bhl-base/client.so",
-      "sha256": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
+      "sha256": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
       "undefined_symbol_count": 252,
       "unresolved_own_build_symbols": []
     },
