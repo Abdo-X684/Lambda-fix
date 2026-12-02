@@ -16,5 +16,9 @@
     "trigger_geneworm_hit"
   ],
   "runtime_tested": false,
-  "note": "Experimental evidence only, not a release or a tested mod package."
+  "note": "Experimental evidence only, not a release or a tested mod package.",
+  "client": {
+    "sha256": "d920a58eb1b6ef05a0e5175513e37c26090a1d06a6edb15d7a127e413df67dc6",
+    "bytes": 2072576
+  }
 }
