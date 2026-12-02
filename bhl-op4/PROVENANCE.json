@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 42,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "c59d1dbd301c88fafd88e22325bd8a300b091e207bd698037f0abf17112ead56",
+    "tree_sha256": "4d666992b1484839a48e1d83599bbd918ac265e614582aa446e6e6c438a817fa",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 652
   },
@@ -3795,7 +3795,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "b09cc314ccd190f842dac2530be0a94abfb66ef12aaa79de6761847d1b4cba66"
+      "sha256": "fc2af50fe56de8afc20158f68f7ff8dacc2b0a7f6db7c40354dbdd2a7e0a3fe3"
     },
     "src/game/server/client.h": {
       "action": "verbatim",

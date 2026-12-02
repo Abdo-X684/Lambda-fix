@@ -902,7 +902,7 @@ void StartFrame(void)
 			}
 			UTIL_strncpy(g_runTimerLastMap, mapName, sizeof(g_runTimerLastMap));
 		}
-		CBasePlayer *runner = UTIL_PlayerByIndex(1);
+		CBasePlayer *runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(1));
 		if (runner && runner->IsConnected())
 		{
 			// Start when the first player joins of0a0. Manual start works on any map.
