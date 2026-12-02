@@ -13,8 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.8-beta-rc1"
 SOURCE_COMMIT = "c4213057b03d724e4dd9b94c72dc6d67c194208b"
 WINDOWS_RUN = "46694186637"  # BHL VGUI2 client DLL
-OPFOR_SOURCE_COMMIT = "7e6884c84819c82d0e516fb38d46c27cd8e5bdd3"
-OPFOR_RUN = "46677267674"  # Full OP4 SDK server with BHL systems / impulse fixes
+OPFOR_SOURCE_COMMIT = "b244da8957e72acb8c428c2dfd59884af87e9ee0"
+OPFOR_RUN = "46846864120"  # Full OP4 SDK server with addon-directory check fix
 WINDOWS_OPFOR = ROOT / "build-evidence/bhl-windows/opfor.dll"
 
 

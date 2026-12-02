@@ -3,7 +3,7 @@
   "binaries": {
     "cl_dlls/client.dll": "8ab174464361cabb4197856cee938f1bf0a4189c1d8a82f82cf0200478b24af1",
     "cl_dlls/client.so": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
-    "dlls/opfor.dll": "d504dfed15f46962ff07ecb1a21dee3f86526b5a7770a3944437ecc3fde76a83"
+    "dlls/opfor.dll": "94822fa1ab42f237468aa8b46b926d39fea046d9acfcfc7f304514722c15b852"
   },
   "campaign": {
     "startmap": "of0a0",
@@ -22,7 +22,7 @@
     "cl_dlls/client.so": "9bf1dc47c5fdb75df76ccf61abedd2ff1a0ac2085ddc4f9e3cd9c4b0ccf11dd8",
     "commandmenu_default.txt": "9c5ec58db86e6b7bbe06e489c829f9a20a95b181392adcae37daa53b3379dea0",
     "delta.lst": "6a68fca712a6b06719aa37efaf44ca47be48ab8b4afb6551d277018d8e11e1ef",
-    "dlls/opfor.dll": "d504dfed15f46962ff07ecb1a21dee3f86526b5a7770a3944437ecc3fde76a83",
+    "dlls/opfor.dll": "94822fa1ab42f237468aa8b46b926d39fea046d9acfcfc7f304514722c15b852",
     "liblist.gam": "26b87eb5a9fd60c24e48afeb3aba201e1ec7652a99d3677c34ae3d14704593f0",
     "op4weapons.cfg": "5dcf98f48667556357c373ee4435b17c05eb772cf42604ac9f60b4b3083ca171",
     "resource/GameMenu.res": "d01b50b6f2cdabe0525d69fd75f606c80cc6a6f06d61f226d87b18c05140aef4",
