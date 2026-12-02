@@ -212,9 +212,15 @@ def collect() -> tuple[list[str], str]:
     windows = json.loads((ROOT / "build-evidence/bhl-windows/MANIFEST.json").read_text())
     chk(windows.get("abi") == "msvc",
         "Windows DLL manifest is not the MSVC-ABI build")
-    for name in ("client.so", "hl.so"):
-        chk(linux["libraries"][name].get("glibc_max") == "GLIBC_2.17",
-            f"{name} is not linked to the GLIBC_2.17 baseline")
+    chk(linux["libraries"]["client.so"].get("glibc_max") == "GLIBC_2.17",
+        "client.so is not linked to the GLIBC_2.17 baseline")
+    server_glibc = linux["libraries"]["hl.so"].get("glibc_max", "")
+    try:
+        server_glibc_version = tuple(int(part) for part in server_glibc.removeprefix("GLIBC_").split("."))
+    except ValueError:
+        server_glibc_version = ()
+    chk(bool(server_glibc_version) and server_glibc_version <= (2, 17),
+        f"hl.so exceeds the GLIBC_2.17 compatibility ceiling: {server_glibc}")
     for side, manifest in (("bhl-base", linux), ("bhl-windows", windows)):
         n, bad, skipped = source_hashes(
             ROOT / f"build-evidence/{side}/SOURCES.sha256")

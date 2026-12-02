@@ -12,7 +12,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = "0.1.8-beta-rc1"
 SOURCE_COMMIT = "c4213057b03d724e4dd9b94c72dc6d67c194208b"
-WINDOWS_RUN = "46694186637"
+WINDOWS_RUN = "46694186637"  # BHL VGUI2 client DLL
+OPFOR_SOURCE_COMMIT = "7e6884c84819c82d0e516fb38d46c27cd8e5bdd3"
+OPFOR_RUN = "46677267674"  # Full OP4 SDK server with BHL systems / impulse fixes
+WINDOWS_OPFOR = ROOT / "build-evidence/bhl-windows/opfor.dll"
 
 
 def read_upstream_license(name: str) -> bytes:
@@ -34,7 +37,9 @@ def readme(platform: str) -> str:
 This archive contains only Windows DLLs. It does not include Linux `.so` files.
 """
         requirements = "Windows GoldSrc / Half-Life with a legitimate Opposing Force installation."
-        platform_notes = f"Windows DLLs were built with MSVC in [GitHub Actions run {WINDOWS_RUN}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{WINDOWS_RUN})."
+        platform_notes = (
+            f"The BHL VGUI2 client was built with MSVC in [workflow run {WINDOWS_RUN}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{WINDOWS_RUN}); "
+            f"the full patched OP4 server `opfor.dll` came from [workflow run {OPFOR_RUN}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{OPFOR_RUN}).")
         music_note = "From the Half-Life root, the Windows-only `tools/setup_op4_media.bat` helper can copy music from your own `gearbox/media/`."
     elif platform == "linux":
         binaries = "| Linux i386 | `cl_dlls/client.so` | `dlls/hl.so` | Zig cross-build; ELF32/i386 |"
@@ -132,11 +137,11 @@ def source_code_text() -> str:
     url = f"https://github.com/Abdo-X684/Lambda-fix/tree/{SOURCE_COMMIT}"
     return f"""# Corresponding source code
 
-The exact project source used for this platform package is publicly available at the immutable Git commit:
+The BHL VGUI2 client (and the Linux server) uses the immutable project source commit `{SOURCE_COMMIT}`:
 
 {url}
 
-The build integrates the pinned upstreams listed in `upstreams.json`; the resulting source is in `bhl-op4/`, with deterministic merge rules in `merge/` and build scripts in `tools/`. To reproduce the merged tree, install Python 3, CMake, and the required build toolchains, then run:
+The Windows full OP4 server `opfor.dll` is a separate MSVC build from source commit `{OPFOR_SOURCE_COMMIT}` ([workflow run {OPFOR_RUN}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{OPFOR_RUN})). The build integrates the pinned upstreams listed in `upstreams.json`; the resulting source is in `bhl-op4/`, with deterministic merge rules in `merge/` and build scripts in `tools/`. To reproduce the merged tree, install Python 3, CMake, and the required build toolchains, then run:
 
 ```sh
 make fetch
@@ -199,6 +204,17 @@ exit /b 0
 """
 
 
+def validate_windows_opfor(windows_server: Path, mod_dir: Path) -> None:
+    """Reject the generic BHL hl.dll masquerading as the full OP4 server."""
+    packaged_opfor = mod_dir / "dlls/opfor.dll"
+    if not packaged_opfor.is_file():
+        raise FileNotFoundError(f"full OP4 server missing from mod build: {packaged_opfor}")
+    if hashlib.sha256(windows_server.read_bytes()).digest() != hashlib.sha256(packaged_opfor.read_bytes()).digest():
+        raise ValueError(
+            "Windows package server does not match the patched OP4 opfor.dll "
+            f"in {packaged_opfor}; refusing to rename a generic hl.dll as opfor.dll")
+
+
 def _archive(platform: str, out_dir: Path, mod_dir: Path,
              windows_client: Path, windows_server: Path,
              linux_client: Path, linux_server: Path) -> tuple[Path, dict]:
@@ -208,6 +224,8 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
             raise FileNotFoundError(f"release input missing: {path}")
     if not mod_dir.is_dir():
         raise FileNotFoundError(f"mod resource directory is not a directory: {mod_dir}")
+    if platform == "windows":
+        validate_windows_opfor(windows_server, mod_dir)
 
     stage = out_dir / f"lambda-fix-{platform}-{VERSION}"
     if stage.exists():
@@ -321,6 +339,8 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
         "asset_fallback_directory": "gearbox",
         "source_commit": SOURCE_COMMIT,
         "windows_workflow_run": WINDOWS_RUN,
+        "windows_opfor_source_commit": OPFOR_SOURCE_COMMIT,
+        "windows_opfor_workflow_run": OPFOR_RUN,
         "platform_info": platform_info,
         "in_game_tested": False,
         "redistributable_game_assets_included": False,
@@ -366,7 +386,7 @@ def main() -> int:
     ap.add_argument("--out", type=Path, default=ROOT / "dist")
     ap.add_argument("--mod-dir", type=Path, default=ROOT / "build-evidence/bhl-base/mod")
     ap.add_argument("--windows-client", type=Path, default=ROOT / "build-evidence/bhl-windows/client.dll")
-    ap.add_argument("--windows-server", type=Path, default=ROOT / "build-evidence/bhl-windows/hl.dll")
+    ap.add_argument("--windows-server", type=Path, default=WINDOWS_OPFOR)
     ap.add_argument("--linux-client", type=Path, default=ROOT / "dist/final-linux-build/client.so")
     ap.add_argument("--linux-server", type=Path, default=ROOT / "dist/final-linux-build/hl.so")
     args = ap.parse_args()

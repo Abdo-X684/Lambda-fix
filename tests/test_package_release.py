@@ -3,8 +3,12 @@ import unittest
 from pathlib import Path
 
 from tools.package_release import (
+    OPFOR_RUN,
+    OPFOR_SOURCE_COMMIT,
     SOURCE_COMMIT,
+    WINDOWS_OPFOR,
     install_text,
+    validate_windows_opfor,
     licenses_text,
     readme,
     setup_music_script,
@@ -72,9 +76,18 @@ class ReleasePackageTextTests(unittest.TestCase):
         self.assertFalse(references - translations, sorted(references - translations))
         self.assertIn("BHL_AdvOptions_Models_NoViewModel", translations)
 
-    def test_source_offer_is_pinned_to_binary_source_commit(self):
-        self.assertIn(SOURCE_COMMIT, source_code_text())
-        self.assertIn("https://github.com/Abdo-X684/Lambda-fix/tree/", source_code_text())
+    def test_source_offer_is_pinned_to_binary_source_commits(self):
+        text = source_code_text()
+        self.assertIn(SOURCE_COMMIT, text)
+        self.assertIn(OPFOR_SOURCE_COMMIT, text)
+        self.assertIn(OPFOR_RUN, text)
+        self.assertIn("https://github.com/Abdo-X684/Lambda-fix/tree/", text)
+
+    def test_windows_package_requires_the_real_patched_opfor_binary(self):
+        mod = ROOT / "build-evidence/bhl-base/mod"
+        validate_windows_opfor(WINDOWS_OPFOR, mod)
+        with self.assertRaisesRegex(ValueError, "generic hl.dll"):
+            validate_windows_opfor(ROOT / "build-evidence/bhl-windows/hl.dll", mod)
 
 
 if __name__ == "__main__":
