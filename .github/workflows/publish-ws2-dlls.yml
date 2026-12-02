@@ -46,7 +46,7 @@ jobs:
           expected = {'GiveFnptrsToDll', 'GetEntityAPI', 'GetEntityAPI2', 'monster_gonome', 'monster_pitdrone', 'monster_geneworm', 'monster_player', 'trigger_geneworm_hit', 'func_pushable'}
           if pe.FILE_HEADER.Machine != 0x14c or not expected <= names:
               raise SystemExit('wrong architecture or missing required server exports: ' + str(sorted(expected - names)))
-          dest = pathlib.Path('build-evidence/preferences-experimental/hl.dll')
+          dest = pathlib.Path('build-evidence/hud-localization-experimental/hl.dll')
           dest.parent.mkdir(parents=True, exist_ok=True)
           shutil.copyfile(src, dest)
           manifest = {'build_run': os.environ['BUILD_RUN'], 'source_commit': run['headSha'], 'sha256': hashlib.sha256(dest.read_bytes()).hexdigest(), 'bytes': dest.stat().st_size, 'architecture': 'PE32 i386 MSVC', 'verified_exports': sorted(expected), 'runtime_tested': False, 'note': 'Experimental evidence only, not a release or a tested mod package.'}
@@ -67,6 +67,6 @@ jobs:
         run: |
           git config user.name arena-bot
           git config user.email arena-bot@users.noreply.github.com
-          git add build-evidence/preferences-experimental/hl.dll build-evidence/preferences-experimental/client.dll build-evidence/preferences-experimental/WINDOWS_MANIFEST.json
+          git add build-evidence/hud-localization-experimental/hl.dll build-evidence/hud-localization-experimental/client.dll build-evidence/hud-localization-experimental/WINDOWS_MANIFEST.json
           git commit -m 'Preserve experimental unified MSVC server evidence'
           git push origin "HEAD:$BRANCH"

@@ -169,7 +169,7 @@ class BhlBaseTreeTests(unittest.TestCase):
         verbatim = [(rel, rec) for rel, rec in self.prov["files"].items()
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
-        self.assertGreaterEqual(len(verbatim), 662)
+        self.assertGreaterEqual(len(verbatim), 659)
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel

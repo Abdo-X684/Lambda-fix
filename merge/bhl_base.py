@@ -2094,6 +2094,22 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-preferences-impulse"})
         rec["action"] = "bhl+op4-merge"
 
+    # Always render OP4's seven buckets and provide built-in English tokens
+    # after trying the selected locale. The latter also covers missing files.
+    hud_patch = ROOT / "merge/patches/op4-hud-localization.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(hud_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 HUD/localization patch: " + result.stderr.strip())
+    for rel in ("src/game/client/client_vgui.cpp", "src/game/client/hud/ammo.cpp", "src/game/client/hud/ammo.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-hud-localization"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

@@ -297,7 +297,7 @@ void CHudAmmo::Reset(void)
 
 	//	VidInit();
 
-	m_iMaxSlot = 4;
+	m_iMaxSlot = MAX_WEAPON_SLOTS - 1; // OP4 draws all seven buckets.
 }
 
 void CHudAmmo::VidInit()
@@ -1152,7 +1152,12 @@ int CHudAmmo::DrawWList(float flTime)
 		gHUD.GetHudColor(HudPart::Common, 0, r, g, b);
 		ScaleColors(r, g, b, a);
 
-		SPR_Set(gHUD.GetSprite(m_HUD_bucket0 + i), r, g, b);
+		// Look up each OP4 bucket by name: sprite lists need not be contiguous.
+		char bucketName[16];
+		snprintf(bucketName, sizeof(bucketName), "bucket%d", i + 1);
+		const int bucketSprite = gHUD.GetSpriteIndex(bucketName);
+		if (bucketSprite >= 0)
+			SPR_Set(gHUD.GetSprite(bucketSprite), r, g, b);
 
 		// make active slot wide enough to accomodate gun pictures
 		if (i == iActiveSlot)
@@ -1166,7 +1171,8 @@ int CHudAmmo::DrawWList(float flTime)
 		else
 			iWidth = giBucketWidth;
 
-		SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(m_HUD_bucket0 + i));
+		if (bucketSprite >= 0)
+			SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(bucketSprite));
 
 		x += iWidth + 5;
 	}

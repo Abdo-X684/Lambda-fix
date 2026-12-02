@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 32,
+    "merged_files": 35,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "4964ac9f36b6be60bb0b4368078ee72e84fe9b88d6a1ad23229c69e09e2ec63b",
+    "tree_sha256": "3301b59bee80ffb7624542472fbbf6ca33568ccf59f50ee3157fd4c423aa09be",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 662
+    "verbatim_files": 659
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1776,9 +1776,14 @@
       "sha256": "cf28c0be57038c60f6ef72b7f9b47daca7e6acbc0b8930806437d40c8596d96a"
     },
     "src/game/client/client_vgui.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens.",
+      "merge_rules": [
+        {
+          "rule": "op4-hud-localization"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -1786,7 +1791,7 @@
           "rule": "advanced-options-english-localization-fallback"
         }
       ],
-      "sha256": "65cf166c006ee8765b620a4b417fd27b332c724296b9ab0992fe30002a1d8929"
+      "sha256": "3ab3aa0d025249e8c12cdc1294d138817f928ef8eab475d03021eace0847e3e2"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2485,16 +2490,26 @@
       "sha256": "56656dd445a3ec907c9a25416026d1e93f446d4c193bd9155c4e375944604b91"
     },
     "src/game/client/hud/ammo.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-hud-localization"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "c57b76128b7317b84469b9cdec056e9eadb8eaff96af11cde50f7a1fe8188ce8"
+      "sha256": "2674efb736590e737d7288cdff3ce029c8ab3a87660f8a8f652fd1e066180541"
     },
     "src/game/client/hud/ammo.h": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-hud-localization"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "d7ef45610cbd1a43cbde42acef07758db905f9742333f58b691694f96a9cf03c"
+      "sha256": "3e8cd94cf82ee3cbee16415c30d36dd47315adaae372368a097c66331e43d2c9"
     },
     "src/game/client/hud/ammo_secondary.cpp": {
       "action": "verbatim",

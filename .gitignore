@@ -57,3 +57,6 @@ Testing/
 
 !build-evidence/preferences-experimental/hl.dll
 !build-evidence/preferences-experimental/client.dll
+
+!build-evidence/hud-localization-experimental/hl.dll
+!build-evidence/hud-localization-experimental/client.dll
