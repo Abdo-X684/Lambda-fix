@@ -47,6 +47,7 @@ jobs:
           if pe.FILE_HEADER.Machine != 0x14c or not expected <= names:
               raise SystemExit('wrong architecture or missing required server exports: ' + str(sorted(expected - names)))
           dest = pathlib.Path('build-evidence/preferences-experimental/hl.dll')
+          dest.parent.mkdir(parents=True, exist_ok=True)
           shutil.copyfile(src, dest)
           manifest = {'build_run': os.environ['BUILD_RUN'], 'source_commit': run['headSha'], 'sha256': hashlib.sha256(dest.read_bytes()).hexdigest(), 'bytes': dest.stat().st_size, 'architecture': 'PE32 i386 MSVC', 'verified_exports': sorted(expected), 'runtime_tested': False, 'note': 'Experimental evidence only, not a release or a tested mod package.'}
           client = next(pathlib.Path('downloaded').rglob('client.dll'))
