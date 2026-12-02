@@ -1709,11 +1709,10 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 rules.append(rule)
         rec["sha256"] = sha256(target)
 
-    # If the active Steam locale has no BugfixedHL translation file, VGUI2
-    # leaves every #BHL_* token visible. Load the English dictionary only when
-    # the localized dictionary did not provide the Advanced Options title.
-    # Also guard the platform-specific input labels against a missing token so
-    # the combo box can never format a null pointer as "(null)".
+    # If the active Steam locale has no BugfixedHL translations, VGUI2 leaves
+    # every #BHL_* token visible. Check all parent tabs plus representative
+    # General controls, and load English whenever any required token is absent.
+    # Guard platform-specific input labels against missing keys as well.
     source_fixes = {
         "src/game/client/client_vgui.cpp": (
             '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n',
@@ -1725,10 +1724,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))\n'
-            '\t{\n'
-            '\t\tif (!g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt"))\n'
-            '\t\t\tDevMsg("Failed to load Advanced Options localization fallback\\n");\n'
-            '\t}\n',
+            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n',
             "advanced-options-english-localization-fallback",
         ),
         "src/game/client/gameui/options/options_general.cpp": (
@@ -1755,7 +1751,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
     }
     source_fix_descriptions = {
         "advanced-options-english-localization-fallback": (
-            "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens; log a failed fallback load."),
+            "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens."),
         "advanced-options-null-safe-input-labels": (
             "Use English fallback labels instead of formatting null localization pointers."),
     }

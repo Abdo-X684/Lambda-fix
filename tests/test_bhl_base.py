@@ -72,9 +72,8 @@ class BhlBaseTreeTests(unittest.TestCase):
                 "BHL_AdvOptions_About", "BHL_AdvOptions_General_Input",
             ):
                 self.assertIn(f'Find("{token}")', vgui)
-            self.assertIn('if (!g_pVGuiLocalize->AddFile(', vgui)
-            self.assertIn('Failed to load Advanced Options localization fallback', vgui)
-            self.assertIn('bugfixedhl_english.txt', vgui)
+            self.assertIn('g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");', vgui)
+            self.assertNotIn('DevMsg("Failed to load Advanced Options localization fallback', vgui)
             general = (tree / "src/game/client/gameui/options/options_general.cpp").read_text()
             self.assertIn('text = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";', general)
             self.assertIn('rec = L"(recommended)";', general)
