@@ -66,3 +66,6 @@ Testing/
 
 !build-evidence/sniper-fov-diagnostic/hl.dll
 !build-evidence/sniper-fov-diagnostic/client.dll
+
+!build-evidence/op4-skill-diagnostic/hl.dll
+!build-evidence/op4-skill-diagnostic/client.dll

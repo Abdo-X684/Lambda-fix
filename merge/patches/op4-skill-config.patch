@@ -1,0 +1,12 @@
+diff --git a/src/game/server/game.cpp b/src/game/server/game.cpp
+--- a/src/game/server/game.cpp
++++ b/src/game/server/game.cpp
+@@ -1313,6 +1313,8 @@
+ 	CvarSystem::RegisterCvars();
+ 
+ 	SERVER_COMMAND("exec skill.cfg\n");
++	// OP4 settings override the base Half-Life skill values, as in OP4.
++	SERVER_COMMAND("exec skillopfor.cfg\n");
+ 
+ 	serverapi()->Init();
+ 

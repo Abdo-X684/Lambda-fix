@@ -1313,6 +1313,8 @@ void GameDLLInit(void)
 	CvarSystem::RegisterCvars();
 
 	SERVER_COMMAND("exec skill.cfg\n");
+	// OP4 settings override the base Half-Life skill values, as in OP4.
+	SERVER_COMMAND("exec skillopfor.cfg\n");
 
 	serverapi()->Init();
 

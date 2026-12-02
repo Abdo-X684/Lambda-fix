@@ -2134,6 +2134,20 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-sniper-server-fov"})
         rec["action"] = "bhl+op4-merge"
 
+    # OP4 runs its game-specific skill overrides after the base skill.cfg.
+    skill_patch = ROOT / "merge/patches/op4-skill-config.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(skill_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 skill config patch: " + result.stderr.strip())
+    rec = prov["src/game/server/game.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/game.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-skill-config"})
+    rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only
