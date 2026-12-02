@@ -1,0 +1,11 @@
+
+  msvc-build.log:905:         com_utils.cpp
+> msvc-build.log:906:     1>D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\client.cpp(905,23): error C2440: 'initializing': cannot convert from 'CBaseEntity *' to 'CBasePlayer *' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
+  msvc-build.log:907:         (compiling source file '../../../../bhl-op4/src/game/server/client.cpp')
+  msvc-build.log:908:             D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\client.cpp(905,23):
+  msvc-build.log:1087:       (ClCompile target) -> 
+> msvc-build.log:1088:         D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\client.cpp(905,23): error C2440: 'initializing': cannot convert from 'CBaseEntity *' to 'CBasePlayer *' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\server\server.vcxproj]
+  msvc-build.log:1089:
+  msvc-build.log:1090:    0 Warning(s)
+
+
