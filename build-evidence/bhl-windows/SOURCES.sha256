@@ -7,7 +7,7 @@
 86c7857a8571da07a1ca44f8b5be20980a01cdb96a3d9fdab72782d532f885a4  bhl-op4/src/game/client/cl_util.cpp
 9b10ebd01ea7c75ed1fd019e2252433d1d53fbd3c596324c17fbfba36e9fab53  bhl-op4/src/game/client/cl_voice_status.cpp
 1763181f5fffcd85726122f6e8ef4e16d97460997b689625eaaaa285b251ba31  bhl-op4/src/game/client/client_steam_context.cpp
-967c06f6bfc2ca01df2abd5625339c6d4df4232c0b7efb6f14843869352e175a  bhl-op4/src/game/client/client_vgui.cpp
+9cb18ad55e4ad1064b750e2fa8a4e86bd79fff2ae10c33957ca2910c4bb95ffa  bhl-op4/src/game/client/client_vgui.cpp
 e817ad10a823f405460bb8bffaf0875bdaefb666e9faa127eebe64af8bae6e5a  bhl-op4/src/game/client/com_weapons.cpp
 9cd1b30ca56603dfcef08e0af977d09976e33a6d65ae421ee155455f9417a5ea  bhl-op4/src/game/client/console.cpp
 6ba5c1f0ee360dc1c6aa86f6970dc37f2881d8185b94834cb3198747e9a834d4  bhl-op4/src/game/client/demo.cpp
