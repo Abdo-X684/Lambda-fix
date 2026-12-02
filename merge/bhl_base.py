@@ -2119,6 +2119,21 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-sniper-shock"})
         rec["action"] = "bhl+op4-merge"
 
+    # Reconcile sniper FOV with the server even while cl_lw is enabled.
+    fov_patch = ROOT / "merge/patches/op4-sniper-server-fov.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(fov_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying sniper FOV patch: " + result.stderr.strip())
+    for rel in ("src/game/client/hud_msg.cpp", "src/game/client/hl/hl_weapons.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-sniper-server-fov"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

@@ -53,6 +53,7 @@
 
 extern globalvars_t *gpGlobals;
 extern int g_iUser1;
+extern int g_iServerWeaponFOV;
 
 // Pool of client side entities/entvars_t
 static entvars_t ev[MAX_WEAPONS + 1];
@@ -1210,6 +1211,13 @@ void CL_DLLEXPORT HUD_PostRunCmd(struct local_state_s *from, struct local_state_
 		to->client.velocity = to->client.velocity - forward * g_flApplyVel * 5;
 		g_irunninggausspred = false;
 	}
+
+	// The OP4 sniper server sends SetFOV on zoom transitions. Keep the
+	// authoritative value for this weapon even with cl_lw prediction enabled;
+	// other weapons and non-predicted play retain their existing behavior.
+	if (cl_lw && cl_lw->value && g_iServerWeaponFOV >= 0 &&
+		to->client.m_iId == WEAPON_SNIPERRIFLE)
+		to->client.fov = g_iServerWeaponFOV;
 
 	// All games can use FOV state
 	g_lastFOV = to->client.fov;

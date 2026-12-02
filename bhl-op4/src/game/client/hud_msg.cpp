@@ -46,6 +46,8 @@ extern ConVar zoom_sensitivity_ratio;
 extern float g_lastFOV;
 
 cvar_t *cl_lw = nullptr;
+// Last authoritative zoom from SetFOV; -1 until the server sends one.
+int g_iServerWeaponFOV = -1;
 
 void CAM_ToFirstPerson(void);
 float IN_GetMouseSensitivity();
@@ -54,6 +56,7 @@ float IN_GetMouseSensitivity();
 
 int CHud::MsgFunc_InitHUD(const char *pszName, int iSize, void *pbuf)
 {
+	g_iServerWeaponFOV = -1;
 	OP4_ResetNetworkState();
 	// prepare all hud data
 	for (CHudElem *i : m_HudList)
@@ -79,6 +82,7 @@ int CHud::MsgFunc_InitHUD(const char *pszName, int iSize, void *pbuf)
 
 int CHud::MsgFunc_ResetHUD(const char *pszName, int iSize, void *pbuf)
 {
+	g_iServerWeaponFOV = -1;
 	OP4_ResetNetworkState();
 	// clear all hud data
 	for (CHudElem *i : m_HudList)
@@ -156,6 +160,7 @@ int CHud::MsgFunc_SetFOV(const char *pszName, int iSize, void *pbuf)
 	BEGIN_READ(pbuf, iSize);
 
 	int newfov = READ_BYTE();
+	g_iServerWeaponFOV = newfov;
 	int def_fov = default_fov.GetInt();
 
 	//Weapon prediction already takes care of changing the fog. ( g_lastFOV ).

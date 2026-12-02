@@ -27,3 +27,11 @@ class WeaponRegressionTest(unittest.TestCase):
         self.assertEqual(decals[i:i+3], ['{ofscorch1', '{ofscorch2', '{ofscorch3'])
         self.assertNotIn('#define DECAL_OFSCORCH1', (ROOT / 'server/op4/op4_compat.h').read_text())
         self.assertIn('DECAL_OFSCORCH1 + RANDOM_LONG(0, 2)', (ROOT / 'server/op4/dlls/weapons/CShockBeam.cpp').read_text())
+
+    def test_sniper_reconciles_server_fov_when_prediction_enabled(self):
+        msg = (ROOT / 'client/hud_msg.cpp').read_text()
+        post = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+        self.assertLess(msg.index('g_iServerWeaponFOV = newfov;'), msg.index('if (cl_lw && cl_lw->value)', msg.index('int CHud::MsgFunc_SetFOV')))
+        self.assertIn('to->client.m_iId == WEAPON_SNIPERRIFLE', post)
+        self.assertIn('to->client.fov = g_iServerWeaponFOV;', post)
+        self.assertIn('g_iServerWeaponFOV = -1;', msg)

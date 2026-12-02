@@ -63,3 +63,6 @@ Testing/
 
 !build-evidence/sniper-shock-experimental/hl.dll
 !build-evidence/sniper-shock-experimental/client.dll
+
+!build-evidence/sniper-fov-diagnostic/hl.dll
+!build-evidence/sniper-fov-diagnostic/client.dll
