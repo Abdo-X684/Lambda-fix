@@ -60,6 +60,7 @@ void CHudFlashlight::VidInit(void)
 	m_hSprite1 = gHUD.GetSprite(HUD_flash_empty);
 	m_hSprite2 = gHUD.GetSprite(HUD_flash_full);
 	m_hBeam = gHUD.GetSprite(HUD_flash_beam);
+	m_hNightVision = SPR_Load("sprites/of_nv_b.spr");
 	m_rc1 = gHUD.GetSpriteRect(HUD_flash_empty);
 	m_rc2 = gHUD.GetSpriteRect(HUD_flash_full);
 	m_rcBeam = gHUD.GetSpriteRect(HUD_flash_beam);
@@ -126,6 +127,29 @@ void CHudFlashlight::Draw(float flTime)
 
 		SPR_Set(m_hBeam, r, g, b);
 		SPR_DrawAdditive(0, x, y, &m_rcBeam);
+
+		// Opposing Force night-vision overlay; sprite comes from gearbox.
+		// Guard missing or malformed sprites before querying/modulo/tiling.
+		if (m_hNightVision)
+		{
+			const int frames = gEngfuncs.pfnSPR_Frames(m_hNightVision);
+			const int width = gEngfuncs.pfnSPR_Width(m_hNightVision, 0);
+			const int height = gEngfuncs.pfnSPR_Height(m_hNightVision, 0);
+			if (frames > 0 && width > 0 && height > 0)
+			{
+				const int frame = gEngfuncs.pfnRandomLong(0, frames - 1);
+				SPR_Set(m_hNightVision, 0, 170, 0);
+				for (int sx = 0; sx < ScreenWidth; sx += width)
+					for (int sy = 0; sy < ScreenHeight; sy += height)
+					{
+						wrect_t tile = {0, 0, 0, 0};
+						tile.right = (sx + width > ScreenWidth) ? ScreenWidth - sx : width;
+						tile.bottom = (sy + height > ScreenHeight) ? ScreenHeight - sy : height;
+						SPR_DrawAdditive(frame, sx, sy, &tile);
+					}
+			}
+		}
+
 	}
 
 	// draw the flashlight energy level

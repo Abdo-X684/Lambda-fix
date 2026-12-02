@@ -57,7 +57,7 @@
 #define CSUITNOREPEAT 32
 
 #define SOUND_FLASHLIGHT_ON  "items/flashlight1.wav"
-#define SOUND_FLASHLIGHT_OFF "items/flashlight1.wav"
+#define SOUND_FLASHLIGHT_OFF "items/flashlight2.wav"
 
 typedef enum
 {
@@ -120,6 +120,7 @@ public:
 	// Per-player pending object boost, consumed on +use release.
 	Vector m_vecPushBoost;
 	BOOL m_bPushBoostArmed;
+	EHANDLE m_hPushBoostSource;
 
 	edict_t *m_pentSndLast; // last sound entity to modify player room type
 	float m_flSndRoomtype; // last roomtype set by sound entity

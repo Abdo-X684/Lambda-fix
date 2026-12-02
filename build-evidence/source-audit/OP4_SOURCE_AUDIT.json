@@ -367,12 +367,15 @@
         "op4-player-ctf-stats",
         {
           "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/player.h",
-      "sha256": "f2e094e1429680deea5e592f05cee6e90f6c07201ea348427d5a488c38d9d5c8",
+      "sha256": "78f5206580fb3d8321af2f3e77cfac9275c69fbc1cf18d13308ba88327bf1cb3",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -413,12 +416,15 @@
       "merge_rules": [
         {
           "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/func_break.cpp",
-      "sha256": "b523b4c1fbb1bcc6c809872522d6c33c5e7e0cab5e5f3b060e343d5607b48aa3",
+      "sha256": "42de0ae32e3115240f7588583207157236869750bcbd0832c41929197decf2fc",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -427,12 +433,15 @@
       "exists": true,
       "merge_rules": [
         "op4-gamedllinit-decls",
-        "op4-gamedllinit-call"
+        "op4-gamedllinit-call",
+        {
+          "rule": "op4-reported-regressions"
+        }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/game.cpp",
-      "sha256": "33fdf90b16306e62bdd72bf03f9eeb9d6afb93a975294ffd08afbf09e9473c72",
+      "sha256": "947ba5468349280a680c3c2707bdac7b81d8f99f20f7323d86c26e114a74a4ec",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -441,12 +450,15 @@
       "exists": true,
       "merge_rules": [
         "op4-install-gamerules-decls",
-        "op4-install-gamerules-branch"
+        "op4-install-gamerules-branch",
+        {
+          "rule": "op4-reported-regressions"
+        }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/gamerules.cpp",
-      "sha256": "c0581b8351ee8d00684b0f1f3ebd7ed48cf61b21cb22b93ec2f913c504297d37",
+      "sha256": "b9e9968b14995c4cf820d2656651b8580043c8c96a1c2e9fa325cb4093a0c9b9",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -485,12 +497,15 @@
         },
         {
           "rule": "op4-server-clientdata"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/player.cpp",
-      "sha256": "23908be32e612097013f7aa5eba6e52968b40d1e584d1f644b3d5faacabff60a",
+      "sha256": "0acbe2eb9e789da1d34b75ea7c8699e5a9cd9ed2c6fcc05db6cea25770116cc6",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },

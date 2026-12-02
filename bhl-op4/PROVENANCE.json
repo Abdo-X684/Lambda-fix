@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 26,
+    "merged_files": 29,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "1c0547a1760b9ae23a0f65bec9628ec5586f7a056bde4b2f4fc7b52152b35743",
+    "tree_sha256": "e698f0be463f11c570f39d9cca0758bce546e6a4602359efdc593b54ee61163e",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 668
+    "verbatim_files": 665
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -2575,16 +2575,26 @@
       "sha256": "62ba9180eae17b284831cf847d99c8809810cba1653153c01b5bffba5984874d"
     },
     "src/game/client/hud/flashlight.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-reported-regressions"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "8970602217fd0886baa0bf2cc1cb087f5780e9f266687016e503d2c56bd073eb"
+      "sha256": "73f6ed403fc25d9491506e41d4594fa66dfb4b37056c437ea09b83eec16b18c8"
     },
     "src/game/client/hud/flashlight.h": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-reported-regressions"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "6eaef034eb9d3c19648c3011bcf69defc4aeae6c4e3e0576699dc21dda8dbeda"
+      "sha256": "606e4a2e1f76a03d226a769f177b86256872150e84109d603c6297ed22b35db1"
     },
     "src/game/client/hud/geiger.cpp": {
       "action": "verbatim",
@@ -2671,10 +2681,15 @@
       "sha256": "7595e68493e89666e965ba1dd00c777f8161e888a5ad200b6116a64e0eddf1bf"
     },
     "src/game/client/hud/speedometer.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-reported-regressions"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "c19689b728acd7a9966d1d4a4be74bf53d64221dd78ebe34ced25635d852d7a7"
+      "sha256": "f90a2f01043ac3cda40132df21953133881dd8850cac4474f89d0ac3e2678f47"
     },
     "src/game/client/hud/speedometer.h": {
       "action": "verbatim",
@@ -3841,10 +3856,13 @@
       "merge_rules": [
         {
           "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "b523b4c1fbb1bcc6c809872522d6c33c5e7e0cab5e5f3b060e343d5607b48aa3"
+      "sha256": "42de0ae32e3115240f7588583207157236869750bcbd0832c41929197decf2fc"
     },
     "src/game/server/func_break.h": {
       "action": "verbatim",
@@ -3863,10 +3881,13 @@
       "commit": "4d32095e3c33",
       "merge_rules": [
         "op4-gamedllinit-decls",
-        "op4-gamedllinit-call"
+        "op4-gamedllinit-call",
+        {
+          "rule": "op4-reported-regressions"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "33fdf90b16306e62bdd72bf03f9eeb9d6afb93a975294ffd08afbf09e9473c72"
+      "sha256": "947ba5468349280a680c3c2707bdac7b81d8f99f20f7323d86c26e114a74a4ec"
     },
     "src/game/server/game.h": {
       "action": "verbatim",
@@ -3879,10 +3900,13 @@
       "commit": "4d32095e3c33",
       "merge_rules": [
         "op4-install-gamerules-decls",
-        "op4-install-gamerules-branch"
+        "op4-install-gamerules-branch",
+        {
+          "rule": "op4-reported-regressions"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "c0581b8351ee8d00684b0f1f3ebd7ed48cf61b21cb22b93ec2f913c504297d37"
+      "sha256": "b9e9968b14995c4cf820d2656651b8580043c8c96a1c2e9fa325cb4093a0c9b9"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -7297,10 +7321,13 @@
         },
         {
           "rule": "op4-server-clientdata"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "23908be32e612097013f7aa5eba6e52968b40d1e584d1f644b3d5faacabff60a"
+      "sha256": "0acbe2eb9e789da1d34b75ea7c8699e5a9cd9ed2c6fcc05db6cea25770116cc6"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -7311,10 +7338,13 @@
         "op4-player-ctf-stats",
         {
           "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-reported-regressions"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f2e094e1429680deea5e592f05cee6e90f6c07201ea348427d5a488c38d9d5c8"
+      "sha256": "78f5206580fb3d8321af2f3e77cfac9275c69fbc1cf18d13308ba88327bf1cb3"
     },
     "src/game/server/playermonster.cpp": {
       "action": "verbatim",

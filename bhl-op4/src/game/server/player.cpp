@@ -100,6 +100,7 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
 	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
+	DEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),
 
 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
 	DEFINE_FIELD(CBasePlayer, m_afPhysicsFlags, FIELD_INTEGER),
@@ -2044,15 +2045,34 @@ void CBasePlayer::PreThink(void)
 	m_afButtonPressed = buttonsChanged & pev->button; // The changed ones still down are "pressed"
 	m_afButtonReleased = buttonsChanged & (~pev->button); // The ones not down are "released"
 
-	if (m_bPushBoostArmed && (!(pev->button & IN_USE) || pev->deadflag != DEAD_NO))
+	if (m_bPushBoostArmed)
 	{
-		if ((m_afButtonReleased & IN_USE) && pev->deadflag == DEAD_NO)
+		// Use distance to the brush bounds, not its centre (large boxes).
+		// The stored launch is invalid once the original object moves out of
+		// use range or is removed, including on the key-release frame.
+		CBaseEntity *object = m_hPushBoostSource ? m_hPushBoostSource.Entity<CBaseEntity>() : NULL;
+		bool inRange = object && !(object->pev->flags & FL_KILLME);
+		if (inRange)
 		{
-			pev->velocity.x = m_vecPushBoost.x;
-			pev->velocity.y = m_vecPushBoost.y;
+			Vector nearest = pev->origin;
+			for (int i = 0; i < 3; ++i)
+			{
+				if (nearest[i] < object->pev->absmin[i]) nearest[i] = object->pev->absmin[i];
+				if (nearest[i] > object->pev->absmax[i]) nearest[i] = object->pev->absmax[i];
+			}
+			inRange = (nearest - pev->origin).Length() <= PLAYER_SEARCH_RADIUS;
 		}
-		m_bPushBoostArmed = false;
-		m_vecPushBoost = g_vecZero;
+		if (!inRange || !(pev->button & IN_USE) || pev->deadflag != DEAD_NO)
+		{
+			if (inRange && (m_afButtonReleased & IN_USE) && pev->deadflag == DEAD_NO)
+			{
+				pev->velocity.x = m_vecPushBoost.x;
+				pev->velocity.y = m_vecPushBoost.y;
+			}
+			m_bPushBoostArmed = false;
+			m_vecPushBoost = g_vecZero;
+			m_hPushBoostSource = NULL;
+		}
 	}
 
 	g_pGameRules->PlayerThink(this);
@@ -3390,6 +3410,7 @@ void CBasePlayer::Spawn(void)
 {
 	m_bPushBoostArmed = false;
 	m_vecPushBoost = g_vecZero;
+	m_hPushBoostSource = NULL;
 	m_flStartCharge = gpGlobals->time;
 	m_bConnected = TRUE;
 
@@ -3913,7 +3934,7 @@ CBaseEntity *FindEntityForward(CBaseEntity *pMe)
 
 BOOL CBasePlayer ::FlashlightIsOn(void)
 {
-	return FBitSet(pev->effects, EF_DIMLIGHT);
+	return FBitSet(pev->effects, EF_BRIGHTLIGHT);
 }
 
 void CBasePlayer ::FlashlightTurnOn(void)
@@ -3926,7 +3947,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 	if ((pev->weapons & (1 << WEAPON_SUIT)))
 	{
 		EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_ON, 1.0, ATTN_NORM, 0, PITCH_NORM);
-		SetBits(pev->effects, EF_DIMLIGHT);
+		SetBits(pev->effects, EF_BRIGHTLIGHT);
 		MESSAGE_BEGIN(MSG_ONE, gmsgFlashlight, NULL, pev);
 		WRITE_BYTE(1);
 		WRITE_BYTE(m_iFlashBattery);
@@ -3939,7 +3960,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 void CBasePlayer ::FlashlightTurnOff(void)
 {
 	EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_OFF, 1.0, ATTN_NORM, 0, PITCH_NORM);
-	ClearBits(pev->effects, EF_DIMLIGHT);
+	ClearBits(pev->effects, EF_BRIGHTLIGHT);
 	MESSAGE_BEGIN(MSG_ONE, gmsgFlashlight, NULL, pev);
 	WRITE_BYTE(0);
 	WRITE_BYTE(m_iFlashBattery);

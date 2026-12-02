@@ -2058,6 +2058,24 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-server-clientdata"})
         rec["action"] = "bhl+op4-merge"
 
+    # Regression fixes applied after all prior source merges.
+    regression_patch = ROOT / "merge/patches/op4-reported-regressions.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(regression_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 regressions patch: " + result.stderr.strip())
+    for rel in ("src/game/server/game.cpp", "src/game/server/gamerules.cpp",
+                "src/game/server/player.cpp", "src/game/server/player.h", "src/game/server/func_break.cpp",
+                "src/game/client/hud/speedometer.cpp", "src/game/client/hud/flashlight.cpp",
+                "src/game/client/hud/flashlight.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-reported-regressions"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

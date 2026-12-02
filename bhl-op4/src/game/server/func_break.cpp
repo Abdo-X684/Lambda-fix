@@ -955,6 +955,7 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 		if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
 			player->m_vecPushBoost = boxVelocity;
 		player->m_bPushBoostArmed = true;
+		player->m_hPushBoostSource = this;
 	}
 	if (push && length > MaxSpeed())
 	{
