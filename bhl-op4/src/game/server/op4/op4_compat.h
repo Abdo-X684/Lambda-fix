@@ -36,12 +36,6 @@ bool UTIL_IsCTF();
 
 /* OP4 decal indices: mapped to the nearest BHL decal until OP4's world.cpp
  * decal table is merged. Documented, not hidden. */
-#ifndef DECAL_SPR_SPLT1
-#define DECAL_SPR_SPLT1 DECAL_GUNSHOT1
-#endif
-#ifndef DECAL_OFSCORCH1
-#define DECAL_OFSCORCH1 DECAL_SCORCH1
-#endif
 #ifndef PLAYER_GRAPPLE
 #define PLAYER_GRAPPLE ((PLAYER_ANIM)8)
 #endif

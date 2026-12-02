@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 35,
+    "merged_files": 37,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "3301b59bee80ffb7624542472fbbf6ca33568ccf59f50ee3157fd4c423aa09be",
+    "tree_sha256": "98c5c9a5d623979071b9216961ea0803f828155b25be5b19f8e970162950c157",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 659
+    "verbatim_files": 657
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -3806,10 +3806,15 @@
       "sha256": "0ede0be568600a63f4d6dab9f1828ea660893f878350224e3857b63638295ba6"
     },
     "src/game/server/decals.h": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-sniper-shock"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "a7cad1062229e6e6ea76e7900f7940b075918ae085cb8afc15a8c5cbaaa94baf"
+      "sha256": "8482dc287171eb74a36f55baef5ee25f1c956baa36059e63d5a465cefcfdf7c5"
     },
     "src/game/server/defaultai.cpp": {
       "action": "verbatim",
@@ -6837,8 +6842,13 @@
       "upstream_path": "dlls/weapons/CShockRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-sniper-shock"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -6866,7 +6876,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "a4a8e89a59c12a11926446adff3465cb0331f93cfe766f743a22e48c3b12f9ea",
+      "sha256": "2a64973ed6ec7208626c0f13d05f9f64f16bfcb76d9e41a153edb3f8c5d2e973",
       "upstream_path": "dlls/weapons/CSniperRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.h": {
@@ -7159,7 +7169,7 @@
       "action": "compat-glue",
       "commit": null,
       "origin": "this-repo",
-      "sha256": "d16545126d7236e7a8f79c88ea3e479ef6848694e661c9d5fde21d996a1d05d7"
+      "sha256": "e7ff252c8a89b9a317aae3f7d4272670d86b0a757030d7553b44ce7629fbe1a5"
     },
     "src/game/server/op4/op4_compat_late.h": {
       "action": "compat-glue",
@@ -7710,9 +7720,14 @@
       "sha256": "268725bcfda9426d94b09e9c48bb41dd7be23a2584f536677174eabed3a2142b"
     },
     "src/game/server/world.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Print the matching Lambda-fix 0.1.8-beta build banner.",
+      "merge_rules": [
+        {
+          "rule": "op4-sniper-shock"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -7720,7 +7735,7 @@
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "0813e207e69e5c855a035cdbf6fc66b9bf5c9f09e60322f9125fd2b6517817cb"
+      "sha256": "28a327a5ca0b72720122e4e48373a85f38ac4afe6aef7c19ee1458e1fc9afa38"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",

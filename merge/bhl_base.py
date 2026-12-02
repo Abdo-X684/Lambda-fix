@@ -299,12 +299,6 @@ bool UTIL_IsCTF();
 
 /* OP4 decal indices: mapped to the nearest BHL decal until OP4's world.cpp
  * decal table is merged. Documented, not hidden. */
-#ifndef DECAL_SPR_SPLT1
-#define DECAL_SPR_SPLT1 DECAL_GUNSHOT1
-#endif
-#ifndef DECAL_OFSCORCH1
-#define DECAL_OFSCORCH1 DECAL_SCORCH1
-#endif
 #ifndef PLAYER_GRAPPLE
 #define PLAYER_GRAPPLE ((PLAYER_ANIM)8)
 #endif
@@ -2108,6 +2102,21 @@ def build(out: Path) -> dict:
         rec = prov[rel]
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-hud-localization"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Restore OP4 scorch decal slots and synchronize sniper predicted FOV.
+    weapon_patch = ROOT / "merge/patches/op4-sniper-shock.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(weapon_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 sniper/shock patch: " + result.stderr.strip())
+    for rel in ("src/game/server/decals.h", "src/game/server/world.cpp", "src/game/server/op4/dlls/weapons/CSniperRifle.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-sniper-shock"})
         rec["action"] = "bhl+op4-merge"
 
     # --- PROVENANCE --------------------------------------------------------

@@ -60,3 +60,6 @@ Testing/
 
 !build-evidence/hud-localization-experimental/hl.dll
 !build-evidence/hud-localization-experimental/client.dll
+
+!build-evidence/sniper-shock-experimental/hl.dll
+!build-evidence/sniper-shock-experimental/client.dll
