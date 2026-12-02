@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 29,
+    "merged_files": 32,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "e698f0be463f11c570f39d9cca0758bce546e6a4602359efdc593b54ee61163e",
+    "tree_sha256": "4964ac9f36b6be60bb0b4368078ee72e84fe9b88d6a1ad23229c69e09e2ec63b",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 665
+    "verbatim_files": 662
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1065,9 +1065,14 @@
       "sha256": "7b24988724f6e36028115411deb9747f71f83a92897399c3d41e36255c8716c5"
     },
     "gamedir/ui/resource/options/GeneralSubOptions.res": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "merge_rules": [
+        {
+          "rule": "op4-preferences-impulse"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -1075,7 +1080,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "aea012a16204d7ccc1dda8da56dd1356d94a083ae89dd74d216a2ea8f824b43d"
+      "sha256": "4d77255392d911e52360bc4edcf047fead87917e6de04b234eadd4d2a8b5051e"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "verbatim",
@@ -2125,9 +2130,14 @@
       "sha256": "8ecc0c0ee5a880e5feed38330523cb41ec9ba77eb671545c647b03cc0c46ece9"
     },
     "src/game/client/gameui/options/options_general.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Use English fallback labels instead of formatting null localization pointers.",
+      "merge_rules": [
+        {
+          "rule": "op4-preferences-impulse"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2139,12 +2149,17 @@
           "rule": "advanced-options-null-safe-input-labels"
         }
       ],
-      "sha256": "5480f4489351d341b0374ff84ed3c6e3b9a9f785d9c6e7446267d100a0aa1b2a"
+      "sha256": "8020b890f42de9e27135c3c19115909472192166c93137849c886c8505cca34a"
     },
     "src/game/client/gameui/options/options_general.h": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "merge_rules": [
+        {
+          "rule": "op4-preferences-impulse"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2152,7 +2167,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "4d30cc1fbb61377f46bd00e217399cee3743c65b58f5b274f4b2526d71b99185"
+      "sha256": "a77615f64bb3182d0dafc5f9a2397db5748f63fbd96e98dd1121b436695e8996"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "verbatim",
@@ -2309,10 +2324,13 @@
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "merge_rules": [
-        "op4-weapons-message-hook"
+        "op4-weapons-message-hook",
+        {
+          "rule": "op4-preferences-impulse"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "4ec765a8b4671536938561e07605c779164f6d914cb2de5f83c1cf3c61915837"
+      "sha256": "d4a37e4d3b6caf70b0eca4aedd099c1aa4a6807983cffb45715d86125ff5d928"
     },
     "src/game/client/hud.h": {
       "action": "verbatim",
@@ -2580,10 +2598,13 @@
       "merge_rules": [
         {
           "rule": "op4-reported-regressions"
+        },
+        {
+          "rule": "op4-preferences-impulse"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "73f6ed403fc25d9491506e41d4594fa66dfb4b37056c437ea09b83eec16b18c8"
+      "sha256": "fb3bf8a4bffecc21bbfe3d99a91661bf5e806d19767e25b39fdb198ea09279d8"
     },
     "src/game/client/hud/flashlight.h": {
       "action": "bhl+op4-merge",
@@ -2686,10 +2707,13 @@
       "merge_rules": [
         {
           "rule": "op4-reported-regressions"
+        },
+        {
+          "rule": "op4-preferences-impulse"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f90a2f01043ac3cda40132df21953133881dd8850cac4474f89d0ac3e2678f47"
+      "sha256": "0076eaa4c645eede0ce6f12307d4c3d1707c4b61f7a7d82b98e5d122ab0ee28b"
     },
     "src/game/client/hud/speedometer.h": {
       "action": "verbatim",
@@ -7324,10 +7348,13 @@
         },
         {
           "rule": "op4-reported-regressions"
+        },
+        {
+          "rule": "op4-preferences-impulse"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "0acbe2eb9e789da1d34b75ea7c8699e5a9cd9ed2c6fcc05db6cea25770116cc6"
+      "sha256": "08b932de66ea4e282013a777b319eca89df51a25b9259aa77257ee55574871b4"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",

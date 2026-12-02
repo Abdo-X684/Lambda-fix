@@ -2076,6 +2076,24 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-reported-regressions"})
         rec["action"] = "bhl+op4-merge"
 
+    preferences_patch = ROOT / "merge/patches/op4-preferences-and-impulse.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(preferences_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 preferences patch: " + result.stderr.strip())
+    for rel in ("src/game/server/player.cpp", "src/game/client/hud/speedometer.cpp",
+                "src/game/client/hud.cpp", "src/game/client/hud/flashlight.cpp",
+                "src/game/client/gameui/options/options_general.cpp",
+                "src/game/client/gameui/options/options_general.h",
+                "gamedir/ui/resource/options/GeneralSubOptions.res"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-preferences-impulse"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

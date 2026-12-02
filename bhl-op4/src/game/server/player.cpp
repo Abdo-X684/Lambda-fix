@@ -4141,6 +4141,16 @@ void CBasePlayer::CheatImpulseCommands(int iImpulse)
 		GiveNamedItem("weapon_snark");
 		GiveNamedItem("weapon_hornetgun");
 #endif
+		// Match Opposing Force Updated's impulse 101 list and ordering.
+		GiveNamedItem("weapon_eagle");
+		GiveNamedItem("weapon_sporelauncher");
+		GiveNamedItem("weapon_shockrifle");
+		GiveNamedItem("weapon_knife");
+		GiveNamedItem("weapon_m249");
+		GiveNamedItem("weapon_pipewrench");
+		GiveNamedItem("weapon_grapple");
+		GiveNamedItem("weapon_sniperrifle");
+		GiveNamedItem("weapon_displacer");
 		gEvilImpulse101 = FALSE;
 		break;
 

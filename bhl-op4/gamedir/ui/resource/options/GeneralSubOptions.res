@@ -242,6 +242,21 @@
 		"autowidetocontents"		"0"
 		"useproportionalinsets"		"0"
 	}
+	"NightVisionOverlay"
+	{
+		"ControlName" "CCvarCheckButton"
+		"fieldName" "NightVisionOverlay"
+		"xpos" "34"
+		"ypos" "146"
+		"wide" "360"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "OP4 night vision green overlay"
+		"textAlignment" "west"
+		"textinsetx" "6"
+	}
+
 	"BuildModeDialog"
 	{
 		"ControlName"		"BuildModeDialog"

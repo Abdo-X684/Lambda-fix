@@ -1,0 +1,141 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -4141,6 +4141,16 @@
+ 		GiveNamedItem("weapon_snark");
+ 		GiveNamedItem("weapon_hornetgun");
+ #endif
++		// Match Opposing Force Updated's impulse 101 list and ordering.
++		GiveNamedItem("weapon_eagle");
++		GiveNamedItem("weapon_sporelauncher");
++		GiveNamedItem("weapon_shockrifle");
++		GiveNamedItem("weapon_knife");
++		GiveNamedItem("weapon_m249");
++		GiveNamedItem("weapon_pipewrench");
++		GiveNamedItem("weapon_grapple");
++		GiveNamedItem("weapon_sniperrifle");
++		GiveNamedItem("weapon_displacer");
+ 		gEvilImpulse101 = FALSE;
+ 		break;
+ 
+diff --git a/src/game/client/hud/speedometer.cpp b/src/game/client/hud/speedometer.cpp
+--- a/src/game/client/hud/speedometer.cpp
++++ b/src/game/client/hud/speedometer.cpp
+@@ -6,7 +6,7 @@
+ 
+ extern ConVar hud_jumpspeed;
+ extern ConVar hud_jumpspeed_below_cross;
+-ConVar hud_speedometer_color("hud_speedometer_color", "255 160 0", FCVAR_BHL_ARCHIVE, "Speedometer color");
++ConVar hud_speedometer_color("hud_speedometer_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Speedometer color");
+ ConVar hud_speedometer("hud_speedometer", "0", FCVAR_BHL_ARCHIVE, "Enable speedometer");
+ ConVar hud_speedometer_below_cross("hud_speedometer_below_cross", "0", FCVAR_BHL_ARCHIVE, "Move speedometer to below the crosshair");
+ 
+diff --git a/src/game/client/hud.cpp b/src/game/client/hud.cpp
+--- a/src/game/client/hud.cpp
++++ b/src/game/client/hud.cpp
+@@ -125,6 +125,7 @@
+ 
+ ConVar cl_bhopcap("cl_bhopcap", "2", FCVAR_BHL_ARCHIVE, "Enables/disables bhop speed cap, '2' - detect automatically");
+ ConVar hud_color("hud_color", "255 160 0", FCVAR_BHL_ARCHIVE, "Main color of HUD elements");
++ConVar hud_armor_color("hud_armor_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Armor HUD color");
+ ConVar hud_color1("hud_color1", "0 255 0", FCVAR_BHL_ARCHIVE, "HUD color when >= 90%");
+ ConVar hud_color2("hud_color2", "255 160 0", FCVAR_BHL_ARCHIVE, "HUD color when [50%; 90%)");
+ ConVar hud_color3("hud_color3", "255 96 0", FCVAR_BHL_ARCHIVE, "HUD color when (25%; 50%)");
+@@ -742,6 +743,12 @@
+ 
+ Color CHud::GetHudColor(HudPart hudPart, int value)
+ {
++	if (hudPart == HudPart::Armor)
++	{
++		Color armorColor;
++		if (ParseColor(hud_armor_color.GetString(), armorColor))
++			return armorColor;
++	}
+ 	if (hudPart == HudPart::Common)
+ 		return m_HudColor;
+ 
+diff --git a/src/game/client/hud/flashlight.cpp b/src/game/client/hud/flashlight.cpp
+--- a/src/game/client/hud/flashlight.cpp
++++ b/src/game/client/hud/flashlight.cpp
+@@ -28,6 +28,8 @@
+ 
+ #define BAT_NAME "sprites/%d_Flashlight.spr"
+ 
++ConVar cl_op4_nightvision_overlay("cl_op4_nightvision_overlay", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 night vision green overlay");
++
+ DEFINE_HUD_ELEM(CHudFlashlight);
+ 
+ void CHudFlashlight::Init(void)
+@@ -130,7 +132,7 @@
+ 
+ 		// Opposing Force night-vision overlay; sprite comes from gearbox.
+ 		// Guard missing or malformed sprites before querying/modulo/tiling.
+-		if (m_hNightVision)
++		if (cl_op4_nightvision_overlay.GetBool() && m_hNightVision)
+ 		{
+ 			const int frames = gEngfuncs.pfnSPR_Frames(m_hNightVision);
+ 			const int width = gEngfuncs.pfnSPR_Width(m_hNightVision, 0);
+diff --git a/src/game/client/gameui/options/options_general.cpp b/src/game/client/gameui/options/options_general.cpp
+--- a/src/game/client/gameui/options/options_general.cpp
++++ b/src/game/client/gameui/options/options_general.cpp
+@@ -38,6 +38,8 @@
+ 	m_pAutoJump = new CCvarCheckButton(this, "AutoJump", "#BHL_AdvOptions_General_AutoJump", "cl_autojump");
+ 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
+ 
++	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "OP4 night vision green overlay", "cl_op4_nightvision_overlay");
++
+ 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
+ 
+ 	// Disable unsupported input methods
+@@ -58,6 +60,7 @@
+ 	m_pKillSnd->ResetData();
+ 
+ 	m_pAutoJump->ResetData();
++	m_pNightVisionOverlay->ResetData();
+ }
+ 
+ void CGeneralSubOptions::OnApplyChanges()
+@@ -66,6 +69,7 @@
+ 	m_pKillSnd->ApplyChanges();
+ 
+ 	m_pAutoJump->ApplyChanges();
++	m_pNightVisionOverlay->ApplyChanges();
+ 
+ 	for (int i = 0; i <= 2; i++)
+ 	{
+diff --git a/src/game/client/gameui/options/options_general.h b/src/game/client/gameui/options/options_general.h
+--- a/src/game/client/gameui/options/options_general.h
++++ b/src/game/client/gameui/options/options_general.h
+@@ -36,6 +36,7 @@
+ 	CCvarCheckButton *m_pKillSnd = nullptr;
+ 	vgui2::Label *m_pKillSndLabel = nullptr;
+ 	CCvarCheckButton *m_pAutoJump = nullptr;
++	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
+ 	vgui2::Label *m_pAutoJumpLabel = nullptr;
+ 
+ 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
+diff --git a/gamedir/ui/resource/options/GeneralSubOptions.res b/gamedir/ui/resource/options/GeneralSubOptions.res
+--- a/gamedir/ui/resource/options/GeneralSubOptions.res
++++ b/gamedir/ui/resource/options/GeneralSubOptions.res
+@@ -242,6 +242,21 @@
+ 		"autowidetocontents"		"0"
+ 		"useproportionalinsets"		"0"
+ 	}
++	"NightVisionOverlay"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "NightVisionOverlay"
++		"xpos" "34"
++		"ypos" "146"
++		"wide" "360"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "OP4 night vision green overlay"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
++
+ 	"BuildModeDialog"
+ 	{
+ 		"ControlName"		"BuildModeDialog"

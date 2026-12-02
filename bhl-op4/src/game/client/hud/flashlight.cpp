@@ -28,6 +28,8 @@
 
 #define BAT_NAME "sprites/%d_Flashlight.spr"
 
+ConVar cl_op4_nightvision_overlay("cl_op4_nightvision_overlay", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 night vision green overlay");
+
 DEFINE_HUD_ELEM(CHudFlashlight);
 
 void CHudFlashlight::Init(void)
@@ -130,7 +132,7 @@ void CHudFlashlight::Draw(float flTime)
 
 		// Opposing Force night-vision overlay; sprite comes from gearbox.
 		// Guard missing or malformed sprites before querying/modulo/tiling.
-		if (m_hNightVision)
+		if (cl_op4_nightvision_overlay.GetBool() && m_hNightVision)
 		{
 			const int frames = gEngfuncs.pfnSPR_Frames(m_hNightVision);
 			const int width = gEngfuncs.pfnSPR_Width(m_hNightVision, 0);
