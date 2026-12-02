@@ -50,6 +50,33 @@ extern DLL_GLOBAL ULONG g_ulFrameCount;
 extern int giPrecacheGrunt;
 extern int gmsgSayText;
 
+// Session-local game-time counter. It is deliberately independent of save data:
+// loading a save does not roll back elapsed run time (as with BXT).
+int gmsgRunTimer = 0;
+static double g_runTimerSeconds = 0.0;
+static bool g_runTimerRunning = false;
+static bool g_runTimerStarted = false;
+static bool g_runTimerAutoStartUsed = false;
+static char g_runTimerLastMap[64] = {};
+
+void RunTimer_Stop()
+{
+	g_runTimerRunning = false;
+}
+
+static void RunTimer_Send(CBasePlayer *player)
+{
+	if (!player || !player->IsConnected() || !gmsgRunTimer)
+		return;
+	// The protocol can represent runs of up to approximately 24 days.
+	const double maxSeconds = 2147483.0;
+	const int milliseconds = (int)((g_runTimerSeconds < maxSeconds ? g_runTimerSeconds : maxSeconds) * 1000.0);
+	MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, player->pev);
+	WRITE_LONG(milliseconds);
+	WRITE_BYTE(g_runTimerRunning ? 1 : 0);
+	MESSAGE_END();
+}
+
 extern int g_teamplay;
 
 void LinkUserMessages(void);
@@ -492,6 +519,30 @@ void ClientCommand(edict_t *pEntity)
 	if (!pPlayer || !pPlayer->IsConnected())
 		return;
 
+	// These commands control only the local single-player session.
+	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_start"))
+	{
+		g_runTimerStarted = g_runTimerAutoStartUsed = g_runTimerRunning = true;
+		RunTimer_Send(pPlayer);
+		return;
+	}
+	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_stop"))
+	{
+		RunTimer_Stop();
+		RunTimer_Send(pPlayer);
+		return;
+	}
+	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_reset"))
+	{
+		g_runTimerSeconds = 0.0;
+		g_runTimerRunning = false;
+		g_runTimerStarted = false;
+		// Reset is explicit: never unexpectedly restart on the next frame.
+		g_runTimerAutoStartUsed = true;
+		RunTimer_Send(pPlayer);
+		return;
+	}
+
 	if (FStrEq(pcmd, "say"))
 	{
 		Host_Say(pEntity, 0);
@@ -838,6 +889,33 @@ void ParmsChangeLevel(void)
 //
 void StartFrame(void)
 {
+	if (!gpGlobals->deathmatch && g_pGameRules && !g_fGameOver)
+	{
+		const char *mapName = STRING(gpGlobals->mapname);
+		if (mapName && !FStrEq(mapName, g_runTimerLastMap))
+		{
+			// Entering the campaign start from another map is a new run.
+			if (FStrEq(mapName, "of0a0") && g_runTimerLastMap[0])
+			{
+				g_runTimerSeconds = 0.0;
+				g_runTimerRunning = g_runTimerStarted = g_runTimerAutoStartUsed = false;
+			}
+			UTIL_strncpy(g_runTimerLastMap, mapName, sizeof(g_runTimerLastMap));
+		}
+		CBasePlayer *runner = UTIL_PlayerByIndex(1);
+		if (runner && runner->IsConnected())
+		{
+			// Start when the first player joins of0a0. Manual start works on any map.
+			if (!g_runTimerAutoStartUsed && !g_runTimerStarted && FStrEq(STRING(gpGlobals->mapname), "of0a0"))
+			{
+				g_runTimerSeconds = 0.0;
+				g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
+			}
+			if (g_runTimerRunning && gpGlobals->frametime > 0.0f)
+				g_runTimerSeconds += gpGlobals->frametime;
+			RunTimer_Send(runner);
+		}
+	}
 	if (g_pGameRules)
 		g_pGameRules->Think();
 

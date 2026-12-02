@@ -39,6 +39,8 @@ CHudSubOptions::CHudSubOptions(vgui2::Panel *parent)
 	m_pDeathnoticeVGui = new CCvarCheckButton(this, "DeathnoticeCheckbox", "#BHL_AdvOptions_HUD_Deathnotice", "hud_deathnotice_vgui");
 	m_pCustomHudVGui = new CCvarCheckButton(this, "CustomHudCheckbox", "#BHL_AdvOptions_HUD_CustomHud", "hud_custom");
 
+	m_pRunTimer = new CCvarCheckButton(this, "RunTimerCheckbox", "OP4 speedrun timer", "hud_run_timer");
+
 	m_pTimerBox = new CCVarComboBox(this, "TimerBox", "hud_timer");
 	m_pTimerBox->AddItem("#BHL_AdvOptions_Hud_Timer0", "0");
 	m_pTimerBox->AddItem("#BHL_AdvOptions_Hud_Timer1", "1");
@@ -100,6 +102,7 @@ void CHudSubOptions::OnResetData()
 	else
 		m_pCustomHudVGui->SetSelected(false);
 
+	m_pRunTimer->ResetData();
 	m_pTimerBox->ResetData();
 	m_pScaleBox->ResetData();
 }
@@ -126,6 +129,7 @@ void CHudSubOptions::OnApplyChanges()
 	if (m_pCustomHudVGui->IsEnabled())
 		m_pCustomHudVGui->ApplyChanges();
 
+	m_pRunTimer->ApplyChanges();
 	m_pTimerBox->ApplyChanges();
 	m_pScaleBox->ApplyChanges();
 }

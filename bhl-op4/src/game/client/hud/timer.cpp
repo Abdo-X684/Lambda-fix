@@ -31,6 +31,22 @@
 #define CUSTOM_TIMER_G      160
 #define CUSTOM_TIMER_B      0
 
+extern ConVar hud_speedometer_color;
+ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
+
+CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
+{
+	gEngfuncs.pfnServerCmd("lf_run_start");
+}
+CON_COMMAND(lf_timer_stop, "Stop the single-player run timer")
+{
+	gEngfuncs.pfnServerCmd("lf_run_stop");
+}
+CON_COMMAND(lf_timer_reset, "Reset and stop the single-player run timer")
+{
+	gEngfuncs.pfnServerCmd("lf_run_reset");
+}
+
 CON_COMMAND(customtimer, "Sets a timer to count down from N secs to zero")
 {
 	CHudTimer::Get()->CustomTimerCommand();
@@ -53,6 +69,7 @@ void CHudTimer::Init()
 	BaseHudClass::Init();
 
 	HookMessage<&CHudTimer::MsgFunc_Timer>("Timer");
+	HookMessage<&CHudTimer::MsgFunc_RunTimer>("RunTimer");
 
 	m_iFlags |= HUD_ACTIVE;
 
@@ -92,6 +109,21 @@ void CHudTimer::VidInit()
 		g_eRulesRequestStatus = SOCKET_NONE;
 	}
 };
+
+int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)
+{
+	if (iSize != 5)
+		return 0;
+	BEGIN_READ(pbuf, iSize);
+	const int milliseconds = READ_LONG();
+	const int running = READ_BYTE();
+	if (milliseconds < 0 || (running != 0 && running != 1))
+		return 0;
+	m_runTimeMS = milliseconds;
+	m_runTimerRunning = running != 0;
+	m_hasRunTime = true;
+	return 1;
+}
 
 int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
 {
@@ -555,6 +587,25 @@ void CHudTimer::Draw(float fTime)
 
 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)
 		return;
+
+	if (hud_run_timer.GetBool() && m_hasRunTime)
+	{
+		const int ms = m_runTimeMS % 1000;
+		const int total = m_runTimeMS / 1000;
+		const int seconds = total % 60;
+		const int minutes = (total / 60) % 60;
+		const int hours = total / 3600;
+		if (hours)
+			snprintf(text, sizeof(text), "%d:%02d:%02d.%03d", hours, minutes, seconds, ms);
+		else if (minutes)
+			snprintf(text, sizeof(text), "%d:%02d.%03d", minutes, seconds, ms);
+		else
+			snprintf(text, sizeof(text), "%d.%03d", seconds, ms);
+		Color runColor;
+		if (!ParseColor(hud_speedometer_color.GetString(), runColor))
+			runColor = Color(0, 160, 0, 255);
+		gHUD.DrawHudString(12, 12, ScreenWidth - 12, text, runColor.r(), runColor.g(), runColor.b());
+	}
 
 	// We will take time from demo stream if playingback
 	float currentTime;

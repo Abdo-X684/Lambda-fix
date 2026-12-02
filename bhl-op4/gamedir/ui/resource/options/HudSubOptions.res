@@ -419,6 +419,21 @@
 		"useproportionalinsets"		"0"
 		"Default"		"0"
 	}
+	"RunTimerCheckbox"
+	{
+		"ControlName" "CCvarCheckButton"
+		"fieldName" "RunTimerCheckbox"
+		"xpos" "230"
+		"ypos" "136"
+		"wide" "240"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "OP4 speedrun timer"
+		"textAlignment" "west"
+		"textinsetx" "6"
+	}
+
 	"TimerBox"
 	{
 		"ControlName"		"CCVarComboBox"

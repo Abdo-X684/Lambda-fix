@@ -1,0 +1,313 @@
+diff --git a/gamedir/ui/resource/options/HudSubOptions.res b/gamedir/ui/resource/options/HudSubOptions.res
+index 49278b6..af6e400 100644
+--- a/gamedir/ui/resource/options/HudSubOptions.res
++++ b/gamedir/ui/resource/options/HudSubOptions.res
+@@ -419,6 +419,21 @@
+ 		"useproportionalinsets"		"0"
+ 		"Default"		"0"
+ 	}
++	"RunTimerCheckbox"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "RunTimerCheckbox"
++		"xpos" "230"
++		"ypos" "136"
++		"wide" "240"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "OP4 speedrun timer"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
++
+ 	"TimerBox"
+ 	{
+ 		"ControlName"		"CCVarComboBox"
+diff --git a/src/game/client/gameui/options/options_hud.cpp b/src/game/client/gameui/options/options_hud.cpp
+index 4db1502..4d4d1b3 100644
+--- a/src/game/client/gameui/options/options_hud.cpp
++++ b/src/game/client/gameui/options/options_hud.cpp
+@@ -39,6 +39,8 @@ CHudSubOptions::CHudSubOptions(vgui2::Panel *parent)
+ 	m_pDeathnoticeVGui = new CCvarCheckButton(this, "DeathnoticeCheckbox", "#BHL_AdvOptions_HUD_Deathnotice", "hud_deathnotice_vgui");
+ 	m_pCustomHudVGui = new CCvarCheckButton(this, "CustomHudCheckbox", "#BHL_AdvOptions_HUD_CustomHud", "hud_custom");
+ 
++	m_pRunTimer = new CCvarCheckButton(this, "RunTimerCheckbox", "OP4 speedrun timer", "hud_run_timer");
++
+ 	m_pTimerBox = new CCVarComboBox(this, "TimerBox", "hud_timer");
+ 	m_pTimerBox->AddItem("#BHL_AdvOptions_Hud_Timer0", "0");
+ 	m_pTimerBox->AddItem("#BHL_AdvOptions_Hud_Timer1", "1");
+@@ -100,6 +102,7 @@ void CHudSubOptions::OnResetData()
+ 	else
+ 		m_pCustomHudVGui->SetSelected(false);
+ 
++	m_pRunTimer->ResetData();
+ 	m_pTimerBox->ResetData();
+ 	m_pScaleBox->ResetData();
+ }
+@@ -126,6 +129,7 @@ void CHudSubOptions::OnApplyChanges()
+ 	if (m_pCustomHudVGui->IsEnabled())
+ 		m_pCustomHudVGui->ApplyChanges();
+ 
++	m_pRunTimer->ApplyChanges();
+ 	m_pTimerBox->ApplyChanges();
+ 	m_pScaleBox->ApplyChanges();
+ }
+diff --git a/src/game/client/gameui/options/options_hud.h b/src/game/client/gameui/options/options_hud.h
+index 109ee48..ef7baa1 100644
+--- a/src/game/client/gameui/options/options_hud.h
++++ b/src/game/client/gameui/options/options_hud.h
+@@ -40,6 +40,7 @@ private:
+ 	CCvarCheckButton *m_pJumpSpeedCheckbox = nullptr;
+ 	CCvarCheckButton *m_pJumpSpeedCrossCheckbox = nullptr;
+ 
++	CCvarCheckButton *m_pRunTimer = nullptr;
+ 	CCvarCheckButton *m_pDeathnoticeVGui = nullptr;
+ 	CCvarCheckButton *m_pCustomHudVGui = nullptr;
+ 
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+index e38ff4e..0e92abb 100644
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -31,6 +31,22 @@
+ #define CUSTOM_TIMER_G      160
+ #define CUSTOM_TIMER_B      0
+ 
++extern ConVar hud_speedometer_color;
++ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
++
++CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
++{
++	gEngfuncs.pfnServerCmd("lf_run_start");
++}
++CON_COMMAND(lf_timer_stop, "Stop the single-player run timer")
++{
++	gEngfuncs.pfnServerCmd("lf_run_stop");
++}
++CON_COMMAND(lf_timer_reset, "Reset and stop the single-player run timer")
++{
++	gEngfuncs.pfnServerCmd("lf_run_reset");
++}
++
+ CON_COMMAND(customtimer, "Sets a timer to count down from N secs to zero")
+ {
+ 	CHudTimer::Get()->CustomTimerCommand();
+@@ -53,6 +69,7 @@ void CHudTimer::Init()
+ 	BaseHudClass::Init();
+ 
+ 	HookMessage<&CHudTimer::MsgFunc_Timer>("Timer");
++	HookMessage<&CHudTimer::MsgFunc_RunTimer>("RunTimer");
+ 
+ 	m_iFlags |= HUD_ACTIVE;
+ 
+@@ -93,6 +110,21 @@ void CHudTimer::VidInit()
+ 	}
+ };
+ 
++int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)
++{
++	if (iSize != 5)
++		return 0;
++	BEGIN_READ(pbuf, iSize);
++	const int milliseconds = READ_LONG();
++	const int running = READ_BYTE();
++	if (milliseconds < 0 || (running != 0 && running != 1))
++		return 0;
++	m_runTimeMS = milliseconds;
++	m_runTimerRunning = running != 0;
++	m_hasRunTime = true;
++	return 1;
++}
++
+ int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
+ {
+ 	BEGIN_READ(pbuf, iSize);
+@@ -556,6 +588,25 @@ void CHudTimer::Draw(float fTime)
+ 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)
+ 		return;
+ 
++	if (hud_run_timer.GetBool() && m_hasRunTime)
++	{
++		const int ms = m_runTimeMS % 1000;
++		const int total = m_runTimeMS / 1000;
++		const int seconds = total % 60;
++		const int minutes = (total / 60) % 60;
++		const int hours = total / 3600;
++		if (hours)
++			snprintf(text, sizeof(text), "%d:%02d:%02d.%03d", hours, minutes, seconds, ms);
++		else if (minutes)
++			snprintf(text, sizeof(text), "%d:%02d.%03d", minutes, seconds, ms);
++		else
++			snprintf(text, sizeof(text), "%d.%03d", seconds, ms);
++		Color runColor;
++		if (!ParseColor(hud_speedometer_color.GetString(), runColor))
++			runColor = Color(0, 160, 0, 255);
++		gHUD.DrawHudString(12, 12, ScreenWidth - 12, text, runColor.r(), runColor.g(), runColor.b());
++	}
++
+ 	// We will take time from demo stream if playingback
+ 	float currentTime;
+ 	if (gEngfuncs.pDemoAPI->IsPlayingback())
+diff --git a/src/game/client/hud/timer.h b/src/game/client/hud/timer.h
+index 2811c6d..0c80e15 100644
+--- a/src/game/client/hud/timer.h
++++ b/src/game/client/hud/timer.h
+@@ -12,6 +12,7 @@ public:
+ 	void Draw(float flTime);
+ 
+ 	int MsgFunc_Timer(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf);
+ 
+ 	void DoResync();
+ 	void ReadDemoTimerBuffer(int type, const unsigned char *buffer);
+@@ -31,6 +32,9 @@ public:
+ 	void SetNextmap(const char *nextmap);
+ 
+ private:
++	int m_runTimeMS = 0;
++	bool m_hasRunTime = false;
++	bool m_runTimerRunning = false;
+ 	enum
+ 	{
+ 		MAX_CUSTOM_TIMERS = 2,
+diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
+index 25b79db..a4ea2ec 100644
+--- a/src/game/server/client.cpp
++++ b/src/game/server/client.cpp
+@@ -50,6 +50,33 @@ extern DLL_GLOBAL ULONG g_ulFrameCount;
+ extern int giPrecacheGrunt;
+ extern int gmsgSayText;
+ 
++// Session-local game-time counter. It is deliberately independent of save data:
++// loading a save does not roll back elapsed run time (as with BXT).
++int gmsgRunTimer = 0;
++static double g_runTimerSeconds = 0.0;
++static bool g_runTimerRunning = false;
++static bool g_runTimerStarted = false;
++static bool g_runTimerAutoStartUsed = false;
++static char g_runTimerLastMap[64] = {};
++
++void RunTimer_Stop()
++{
++	g_runTimerRunning = false;
++}
++
++static void RunTimer_Send(CBasePlayer *player)
++{
++	if (!player || !player->IsConnected() || !gmsgRunTimer)
++		return;
++	// The protocol can represent runs of up to approximately 24 days.
++	const double maxSeconds = 2147483.0;
++	const int milliseconds = (int)((g_runTimerSeconds < maxSeconds ? g_runTimerSeconds : maxSeconds) * 1000.0);
++	MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, player->pev);
++	WRITE_LONG(milliseconds);
++	WRITE_BYTE(g_runTimerRunning ? 1 : 0);
++	MESSAGE_END();
++}
++
+ extern int g_teamplay;
+ 
+ void LinkUserMessages(void);
+@@ -492,6 +519,30 @@ void ClientCommand(edict_t *pEntity)
+ 	if (!pPlayer || !pPlayer->IsConnected())
+ 		return;
+ 
++	// These commands control only the local single-player session.
++	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_start"))
++	{
++		g_runTimerStarted = g_runTimerAutoStartUsed = g_runTimerRunning = true;
++		RunTimer_Send(pPlayer);
++		return;
++	}
++	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_stop"))
++	{
++		RunTimer_Stop();
++		RunTimer_Send(pPlayer);
++		return;
++	}
++	if (!gpGlobals->deathmatch && ENTINDEX(pEntity) == 1 && FStrEq(pcmd, "lf_run_reset"))
++	{
++		g_runTimerSeconds = 0.0;
++		g_runTimerRunning = false;
++		g_runTimerStarted = false;
++		// Reset is explicit: never unexpectedly restart on the next frame.
++		g_runTimerAutoStartUsed = true;
++		RunTimer_Send(pPlayer);
++		return;
++	}
++
+ 	if (FStrEq(pcmd, "say"))
+ 	{
+ 		Host_Say(pEntity, 0);
+@@ -838,6 +889,33 @@ void ParmsChangeLevel(void)
+ //
+ void StartFrame(void)
+ {
++	if (!gpGlobals->deathmatch && g_pGameRules && !g_fGameOver)
++	{
++		const char *mapName = STRING(gpGlobals->mapname);
++		if (mapName && !FStrEq(mapName, g_runTimerLastMap))
++		{
++			// Entering the campaign start from another map is a new run.
++			if (FStrEq(mapName, "of0a0") && g_runTimerLastMap[0])
++			{
++				g_runTimerSeconds = 0.0;
++				g_runTimerRunning = g_runTimerStarted = g_runTimerAutoStartUsed = false;
++			}
++			UTIL_strncpy(g_runTimerLastMap, mapName, sizeof(g_runTimerLastMap));
++		}
++		CBasePlayer *runner = UTIL_PlayerByIndex(1);
++		if (runner && runner->IsConnected())
++		{
++			// Start when the first player joins of0a0. Manual start works on any map.
++			if (!g_runTimerAutoStartUsed && !g_runTimerStarted && FStrEq(STRING(gpGlobals->mapname), "of0a0"))
++			{
++				g_runTimerSeconds = 0.0;
++				g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
++			}
++			if (g_runTimerRunning && gpGlobals->frametime > 0.0f)
++				g_runTimerSeconds += gpGlobals->frametime;
++			RunTimer_Send(runner);
++		}
++	}
+ 	if (g_pGameRules)
+ 		g_pGameRules->Think();
+ 
+diff --git a/src/game/server/op4/dlls/geneworm.cpp b/src/game/server/op4/dlls/geneworm.cpp
+index 1a5d212..bb9e1d9 100644
+--- a/src/game/server/op4/dlls/geneworm.cpp
++++ b/src/game/server/op4/dlls/geneworm.cpp
+@@ -1069,8 +1069,13 @@ void COFGeneWorm::HuntThink()
+ 	}
+ }
+ 
++extern void RunTimer_Stop();
++
+ void COFGeneWorm::DyingThink()
+ {
++	// BXT ends OP4 runs on the first Gene Worm DyingThink.
++	if (FStrEq(STRING(gpGlobals->mapname), "of6a5"))
++		RunTimer_Stop();
+ 	pev->nextthink = gpGlobals->time + 0.1;
+ 
+ 	DispatchAnimEvents();
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index 3bc5f9d..341ed29 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -205,6 +205,7 @@ int gmsgSetCurWeap = 0;
+ int gmsgSayText = 0;
+ int gmsgTextMsg = 0;
+ int gmsgSetFOV = 0;
++extern int gmsgRunTimer;
+ int gmsgShowMenu = 0;
+ int gmsgGeigerRange = 0;
+ int gmsgTeamNames = 0;
+@@ -267,6 +268,7 @@ void LinkUserMessages(void)
+ 	gmsgItemPickup = REG_USER_MSG("ItemPickup", -1);
+ 	gmsgHideWeapon = REG_USER_MSG("HideWeapon", 1);
+ 	gmsgSetFOV = REG_USER_MSG("SetFOV", 1);
++	gmsgRunTimer = REG_USER_MSG("RunTimer", 5);
+ 	gmsgShowMenu = REG_USER_MSG("ShowMenu", -1);
+ 	gmsgShake = REG_USER_MSG("ScreenShake", sizeof(ScreenShake));
+ 	gmsgFade = REG_USER_MSG("ScreenFade", sizeof(ScreenFade));

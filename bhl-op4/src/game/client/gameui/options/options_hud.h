@@ -40,6 +40,7 @@ private:
 	CCvarCheckButton *m_pJumpSpeedCheckbox = nullptr;
 	CCvarCheckButton *m_pJumpSpeedCrossCheckbox = nullptr;
 
+	CCvarCheckButton *m_pRunTimer = nullptr;
 	CCvarCheckButton *m_pDeathnoticeVGui = nullptr;
 	CCvarCheckButton *m_pCustomHudVGui = nullptr;
 

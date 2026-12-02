@@ -2148,6 +2148,22 @@ def build(out: Path) -> dict:
     rec.setdefault("merge_rules", []).append({"rule": "op4-skill-config"})
     rec["action"] = "bhl+op4-merge"
 
+    # Separate single-player speedrun timer; preserve the existing BHL match timer.
+    timer_patch = ROOT / "merge/patches/op4-run-timer.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(timer_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 run timer patch: " + result.stderr.strip())
+    for rel in ('src/game/server/client.cpp', 'src/game/server/player.cpp', 'src/game/server/op4/dlls/geneworm.cpp', 'src/game/client/hud/timer.cpp', 'src/game/client/hud/timer.h', 'src/game/client/gameui/options/options_hud.cpp', 'src/game/client/gameui/options/options_hud.h', 'gamedir/ui/resource/options/HudSubOptions.res'):
+        if rel in prov:
+            rec = prov[rel]
+            rec["sha256"] = sha256(out / rel)
+            rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer"})
+            rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

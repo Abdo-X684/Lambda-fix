@@ -12,6 +12,7 @@ public:
 	void Draw(float flTime);
 
 	int MsgFunc_Timer(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf);
 
 	void DoResync();
 	void ReadDemoTimerBuffer(int type, const unsigned char *buffer);
@@ -31,6 +32,9 @@ public:
 	void SetNextmap(const char *nextmap);
 
 private:
+	int m_runTimeMS = 0;
+	bool m_hasRunTime = false;
+	bool m_runTimerRunning = false;
 	enum
 	{
 		MAX_CUSTOM_TIMERS = 2,

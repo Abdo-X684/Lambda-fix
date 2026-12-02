@@ -1069,8 +1069,13 @@ void COFGeneWorm::HuntThink()
 	}
 }
 
+extern void RunTimer_Stop();
+
 void COFGeneWorm::DyingThink()
 {
+	// BXT ends OP4 runs on the first Gene Worm DyingThink.
+	if (FStrEq(STRING(gpGlobals->mapname), "of6a5"))
+		RunTimer_Stop();
 	pev->nextthink = gpGlobals->time + 0.1;
 
 	DispatchAnimEvents();
