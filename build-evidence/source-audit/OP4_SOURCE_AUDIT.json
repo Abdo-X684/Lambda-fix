@@ -300,9 +300,11 @@
         "op4-cmake-sources"
       ],
       "origin": "bugfixhl",
-      "patch_rules": [],
+      "patch_rules": [
+        "restore-advanced-options-layout"
+      ],
       "path": "src/game/client/CMakeLists.txt",
-      "sha256": "af10bfde715d32ecff1d6e46f68ff614c99a7f062ae4659105fa63cc4d0d2ac4",
+      "sha256": "6c18d8da010de721340955da83af42d1c8576872b4a433857efa878d7b2c39c5",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -362,12 +364,15 @@
       "merge_rules": [
         "op4-player-state",
         "op4-rope-forward-decl",
-        "op4-player-ctf-stats"
+        "op4-player-ctf-stats",
+        {
+          "rule": "object-boost-release"
+        }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/player.h",
-      "sha256": "75d846b6940e6840155d43505e7c706f02e420570570d69c9a62633e9eb55da3",
+      "sha256": "f2e094e1429680deea5e592f05cee6e90f6c07201ea348427d5a488c38d9d5c8",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -390,23 +395,30 @@
       "merge_rules": [
         "op4-replace-bhl-squeakgrenade",
         "op4-server-include-dirs",
-        "op4-cmake-sources"
+        "op4-cmake-sources",
+        {
+          "rule": "wire-monster-player"
+        }
       ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/CMakeLists.txt",
-      "sha256": "28ea361929a2a0f546f5cf9b8cbc5d9e190fe14072ad873e32de534dda8f494e",
+      "sha256": "3b45f2cf463ccd8548babd58a3e14d582c86fa3a385b477fcbbb0dddefa9c458",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
     {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "exists": true,
-      "merge_rules": [],
+      "merge_rules": [
+        {
+          "rule": "object-boost-release"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/func_break.cpp",
-      "sha256": "4f1730a164a0f0cab724e2f319aa555c64abbb6ec23a8e17e15c90ea53fdf01d",
+      "sha256": "b523b4c1fbb1bcc6c809872522d6c33c5e7e0cab5e5f3b060e343d5607b48aa3",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -465,13 +477,20 @@
       "upstream_path": null
     },
     {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "exists": true,
-      "merge_rules": [],
+      "merge_rules": [
+        {
+          "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-server-clientdata"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/player.cpp",
-      "sha256": "ddfc37fef31390468501bd0522cc8498e6673b4b1acf2c29403fe4daf900d89c",
+      "sha256": "23908be32e612097013f7aa5eba6e52968b40d1e584d1f644b3d5faacabff60a",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
