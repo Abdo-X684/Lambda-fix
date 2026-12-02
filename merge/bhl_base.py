@@ -1948,6 +1948,22 @@ def build(out: Path) -> dict:
         s, n = fix_keyvalue_returns(s)
         if n:
             applied.append({"rule": "bhl-keyvalue-void-returns", "count": n})
+        if p.name == "gonome.cpp" and p.parent.name == "dlls":
+            # Upstream stores a raw, unsaved projectile pointer. A deleted edict
+            # or restore during windup can leave GUTS_GRAB dereferencing stale data.
+            replacements = (
+                ("//TODO: needs to be EHANDLE, save/restored or a save during a windup will cause problems\n\tCOFGonomeGuts* m_pGonomeGuts;",
+                 "// Track the projectile by edict serial and preserve it across saves.\n\tEHANDLE m_pGonomeGuts;"),
+                ("DEFINE_FIELD(COFGonome, m_PlayerLocked, FIELD_EHANDLE),",
+                 "DEFINE_FIELD(COFGonome, m_PlayerLocked, FIELD_EHANDLE),\n\t\tDEFINE_FIELD(COFGonome, m_pGonomeGuts, FIELD_EHANDLE),"),
+                ("m_pGonomeGuts->Launch(pev, vecGutsPos, direction * 900);",
+                 "m_pGonomeGuts.Entity<COFGonomeGuts>()->Launch(pev, vecGutsPos, direction * 900);"),
+            )
+            for old, new in replacements:
+                if s.count(old) != 1:
+                    raise RuntimeError("OP4 gonome projectile source drift")
+                s = s.replace(old, new, 1)
+            applied.append({"rule": "gonome-guts-safe-handle", "count": len(replacements)})
         if p.name == "squeakgrenade.cpp" and "enum squeak_e" not in s:
             anchor = '#include "weapons.h"'
             enum_block = (anchor + "\n\nenum squeak_e { SQUEAK_IDLE1 = 0, SQUEAK_FIDGETFIT, "
@@ -1976,6 +1992,71 @@ def build(out: Path) -> dict:
             rec["sha256"] = sha256(p)
 
     apply_cmake(out, prov)
+
+    # BHL ships monster_player, but omitted it from the server target. Keep
+    # this scripted actor available instead of merely retaining its source.
+    cmake_path = out / "src/game/server/CMakeLists.txt"
+    cmake_text = cmake_path.read_text()
+    anchor = "\tplayer.cpp\n\tplayer.h"
+    if cmake_text.count(anchor) != 1:
+        raise RuntimeError("server player source list drift")
+    cmake_path.write_text(cmake_text.replace(anchor, "\tplayer.cpp\n\tplayermonster.cpp\n\tplayer.h", 1))
+    cmake_rec = prov["src/game/server/CMakeLists.txt"]
+    cmake_rec["sha256"] = sha256(cmake_path)
+    cmake_rec.setdefault("merge_rules", []).append({"rule": "wire-monster-player"})
+
+    # Apply after header merges so this patch is reproducible on regeneration.
+    boost_patch = ROOT / "merge/patches/op4-object-boost.patch"
+    try:
+        prefix = out.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        prefix = None
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(boost_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying object boost patch: " + result.stderr.strip())
+    for rel in ("src/game/server/func_break.cpp", "src/game/server/player.cpp",
+                "src/game/server/player.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "object-boost-release"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Match OP4's server-to-client ammo / CTF inventory fields. RPG retains
+    # upstream's active-weapon override for vuser2.y/z below this block.
+    network_edits = {
+        "src/game/server/player.cpp": (
+            ('\tammo_hornets = AmmoInventory(GetAmmoIndex("Hornets"));\n',
+             '\tammo_hornets = AmmoInventory(GetAmmoIndex("Hornets"));\n'
+             '\tammo_spores = AmmoInventory(GetAmmoIndex("spores"));\n'
+             '\tammo_762 = AmmoInventory(GetAmmoIndex("762"));\n'),),
+        "src/game/server/client.cpp": (
+            ('\tcd->iuser2 = ent->v.iuser2;\n',
+             '\tcd->iuser2 = ent->v.iuser2;\n\n'
+             '\t// OP4 CTF inventory; use the observed player when spectating in-eye.\n'
+             '\tCBasePlayer *statePlayer = (CBasePlayer *)CBasePlayer::Instance(pev);\n'
+             '\tif (statePlayer)\n\t\tcd->iuser4 = statePlayer->m_iItems;\n'),
+            ('\t\t\tcd->vuser2.x = pl->ammo_hornets;\n',
+             '\t\t\tcd->vuser2.x = pl->ammo_hornets;\n'
+             '\t\t\tcd->vuser2.y = pl->ammo_spores;\n'
+             '\t\t\tcd->vuser2.z = pl->ammo_762;\n'),),
+    }
+    for rel, edits in network_edits.items():
+        path = out / rel
+        text = path.read_text()
+        for old, new in edits:
+            if text.count(old) != 1:
+                raise RuntimeError(f"OP4 network source drift: {rel}")
+            text = text.replace(old, new, 1)
+        path.write_text(text)
+        rec = prov[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-server-clientdata"})
+        rec["action"] = "bhl+op4-merge"
 
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})

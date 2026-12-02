@@ -98,6 +98,8 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_afButtonLast, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_afButtonPressed, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),
+	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
+	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
 
 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
 	DEFINE_FIELD(CBasePlayer, m_afPhysicsFlags, FIELD_INTEGER),
@@ -1244,6 +1246,8 @@ void CBasePlayer::TabulateAmmo()
 	ammo_rockets = AmmoInventory(GetAmmoIndex("rockets"));
 	ammo_uranium = AmmoInventory(GetAmmoIndex("uranium"));
 	ammo_hornets = AmmoInventory(GetAmmoIndex("Hornets"));
+	ammo_spores = AmmoInventory(GetAmmoIndex("spores"));
+	ammo_762 = AmmoInventory(GetAmmoIndex("762"));
 }
 
 /*
@@ -2039,6 +2043,17 @@ void CBasePlayer::PreThink(void)
 	// UNDONE: Do we need auto-repeat?
 	m_afButtonPressed = buttonsChanged & pev->button; // The changed ones still down are "pressed"
 	m_afButtonReleased = buttonsChanged & (~pev->button); // The ones not down are "released"
+
+	if (m_bPushBoostArmed && (!(pev->button & IN_USE) || pev->deadflag != DEAD_NO))
+	{
+		if ((m_afButtonReleased & IN_USE) && pev->deadflag == DEAD_NO)
+		{
+			pev->velocity.x = m_vecPushBoost.x;
+			pev->velocity.y = m_vecPushBoost.y;
+		}
+		m_bPushBoostArmed = false;
+		m_vecPushBoost = g_vecZero;
+	}
 
 	g_pGameRules->PlayerThink(this);
 
@@ -3373,6 +3388,8 @@ edict_t* EntSelectSpawnPoint(CBasePlayer* pPlayer)
 
 void CBasePlayer::Spawn(void)
 {
+	m_bPushBoostArmed = false;
+	m_vecPushBoost = g_vecZero;
 	m_flStartCharge = gpGlobals->time;
 	m_bConnected = TRUE;
 

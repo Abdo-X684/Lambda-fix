@@ -169,7 +169,7 @@ class BhlBaseTreeTests(unittest.TestCase):
         verbatim = [(rel, rec) for rel, rec in self.prov["files"].items()
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
-        self.assertGreaterEqual(len(verbatim), 670)
+        self.assertGreaterEqual(len(verbatim), 668)
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel
@@ -223,8 +223,12 @@ class BhlBaseTreeTests(unittest.TestCase):
         for rel in bb["files"]:
             rec = self.prov["files"][rel]
             self.assertEqual(rec["origin"], "bugfixhl", rel)
-            # A named, recorded edit is allowed (see edited_after_import);
-            # anything else must be byte-identical to the BHL source.
+            # PORT_STATUS is historical; newly merged files no longer have
+            # the same content as when this isolated translation was recorded.
+            if rec["action"] == "bhl+op4-merge":
+                self.assertTrue(rec.get("merge_rules"), rel)
+                continue
+            # A named, recorded edit is allowed (see edited_after_import).
             self.assertIn(rec["action"], ("verbatim", "verbatim+edit"), rel)
             if rec["action"] == "verbatim+edit":
                 self.assertTrue(rec.get("edited_after_import"), rel)
@@ -233,6 +237,8 @@ class BhlBaseTreeTests(unittest.TestCase):
         checks = {
             "src/game/server/cdll_dll.h": ("MAX_WEAPONS 64", "MAX_WEAPON_SLOTS     7"),
             "src/game/server/weapons.h": ("MAX_WEAPONS 64",),
+            "src/game/server/client.cpp": ("cd->iuser4 = statePlayer->m_iItems;", "cd->vuser2.y = pl->ammo_spores;", "cd->vuser2.z = pl->ammo_762;"),
+            "src/game/server/player.cpp": ('ammo_spores = AmmoInventory(GetAmmoIndex("spores"));', 'ammo_762 = AmmoInventory(GetAmmoIndex("762"));'),
             "src/common/entity_state.h": ("weapondata[64]",),
             "src/game/client/entity.cpp": ("MAX_WEAPONS * sizeof(weapon_data_t)",),
             "src/game/client/hud.cpp": ('pfnHookUserMsg((char *)"Weapons"',),

@@ -1,0 +1,89 @@
+=== bhl-op4 real 32-bit build ===
+tree   : /home/user/Lambda-fix/bhl-op4
+sdk    : /home/user/Lambda-fix/.cache/upstreams/hl1_source_sdk
+out    : /home/user/Lambda-fix/.cache/unified-build-current
+zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-linux-gnu)
+[deps] nlohmann: nlohmann-json-3.11.3.tar.gz sha256=0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406
+[deps] pcre: pcre-master.tar.gz sha256=5aa545145f0c5a584b54a34f04c2d61c01d31724d3fbae2ee20cd8e3c422594d
+[gen] appversion.h from bhl-op4/src/common/appversion.h.in
+[gen] PCRE1 config.h / pcre.h from pcre.h.generic, config.h.generic
+[compat] 3 build fixes written to /home/user/Lambda-fix/.cache/unified-build-current/patches
+[cmake] note: condition 'MSVC' treated as false
+[cmake] client=154 server=181 common=8
+[compile] client: 154/154 clean
+[compile] server: 181/181 clean
+[cmake] tier1=35 tier2=3 vgui_controls=68
+[compile] tier1: 35/35 clean
+[compile] tier2: 3/3 clean
+[compile] vgui_controls: 68/68 clean
+[compile] glad: 1/1 clean
+[compile] semver: 1/1 clean
+[compile] pcre: 21/21 clean
+[ar] libvgui_controls.a: 68 objects
+[ar] libtier2.a: 3 objects
+[ar] libtier1.a: 35 objects
+[ar] libglad.a: 1 objects
+[ar] libsemver.a: 1 objects
+[ar] libpcre.a: 21 objects
+[link] client.so: 156 objects, 6 archives, 2 shared libs
+[link] client.so: OK (10339820 bytes)
+[link] hl.so: 181 objects, 1 archives, 0 shared libs
+[link] hl.so: OK (4701896 bytes)
+[audit] client.so: 0 unresolved symbols from our own build
+[audit] hl.so: 0 unresolved symbols from our own build
+[done] 269.2s
+{
+  "client.so": {
+    "path": ".cache/unified-build-current/client.so",
+    "bytes": 10339820,
+    "sha256": "d3052baa583819779bd59443624d48fb9bc5b9844ec5fc473d08006514e061bc",
+    "elf32": true,
+    "exported_symbol_count": 5142,
+    "exported_game_entry_points": [
+      "HUD_Frame",
+      "HUD_Init",
+      "HUD_Key_Event",
+      "HUD_Redraw",
+      "HUD_Reset",
+      "HUD_Shutdown",
+      "HUD_UpdateClientData",
+      "HUD_VidInit",
+      "Initialize",
+      "V_CalcRefdef"
+    ],
+    "undefined_symbol_count": 252,
+    "needed": [
+      "libSDL2-2.0.so.0",
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux.so.2",
+      "libpthread.so.0",
+      "libdl.so.2"
+    ],
+    "glibc_max": "GLIBC_2.17",
+    "unresolved_own_build_symbols": []
+  },
+  "hl.so": {
+    "path": ".cache/unified-build-current/hl.so",
+    "bytes": 4701896,
+    "sha256": "d5113a1c9c8473ba44780de65b037b5dd2b791676d6ffd8ecd48115ebaee9d8e",
+    "elf32": true,
+    "exported_symbol_count": 4546,
+    "exported_game_entry_points": [
+      "GetEntityAPI",
+      "GetEntityAPI2",
+      "GetNewDLLFunctions",
+      "GiveFnptrsToDll"
+    ],
+    "undefined_symbol_count": 94,
+    "needed": [
+      "libm.so.6",
+      "libc.so.6",
+      "ld-linux.so.2",
+      "libpthread.so.0",
+      "libdl.so.2"
+    ],
+    "glibc_max": "GLIBC_2.16",
+    "unresolved_own_build_symbols": []
+  }
+}

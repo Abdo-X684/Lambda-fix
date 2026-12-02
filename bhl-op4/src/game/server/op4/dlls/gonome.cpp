@@ -247,8 +247,8 @@ public:
 	float m_flNextFlinch;
 	float m_flNextThrowTime;
 
-	//TODO: needs to be EHANDLE, save/restored or a save during a windup will cause problems
-	COFGonomeGuts* m_pGonomeGuts;
+	// Track the projectile by edict serial and preserve it across saves.
+	EHANDLE m_pGonomeGuts;
 	EHANDLE m_PlayerLocked;
 };
 
@@ -257,6 +257,7 @@ TYPEDESCRIPTION COFGonome::m_SaveData[] =
 		DEFINE_FIELD(COFGonome, m_flNextFlinch, FIELD_TIME),
 		DEFINE_FIELD(COFGonome, m_flNextThrowTime, FIELD_TIME),
 		DEFINE_FIELD(COFGonome, m_PlayerLocked, FIELD_EHANDLE),
+		DEFINE_FIELD(COFGonome, m_pGonomeGuts, FIELD_EHANDLE),
 };
 
 IMPLEMENT_SAVERESTORE(COFGonome, COFGonome::BaseClass);
@@ -514,7 +515,7 @@ void COFGonome::HandleAnimEvent(MonsterEvent_t* pEvent)
 			m_pGonomeGuts->pev->aiment = nullptr;
 			m_pGonomeGuts->pev->movetype = MOVETYPE_FLY;
 
-			m_pGonomeGuts->Launch(pev, vecGutsPos, direction * 900);
+			m_pGonomeGuts.Entity<COFGonomeGuts>()->Launch(pev, vecGutsPos, direction * 900);
 		}
 		else
 		{

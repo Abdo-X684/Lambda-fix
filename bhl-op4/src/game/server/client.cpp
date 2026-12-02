@@ -1797,6 +1797,11 @@ void UpdateClientData(const struct edict_s *ent, int sendweapons, struct clientd
 	cd->iuser1 = ent->v.iuser1;
 	cd->iuser2 = ent->v.iuser2;
 
+	// OP4 CTF inventory; use the observed player when spectating in-eye.
+	CBasePlayer *statePlayer = (CBasePlayer *)CBasePlayer::Instance(pev);
+	if (statePlayer)
+		cd->iuser4 = statePlayer->m_iItems;
+
 #if defined(CLIENT_WEAPONS)
 	if (sendweapons)
 	{
@@ -1816,6 +1821,8 @@ void UpdateClientData(const struct edict_s *ent, int sendweapons, struct clientd
 			cd->ammo_rockets = pl->ammo_rockets;
 			cd->ammo_cells = pl->ammo_uranium;
 			cd->vuser2.x = pl->ammo_hornets;
+			cd->vuser2.y = pl->ammo_spores;
+			cd->vuser2.z = pl->ammo_762;
 
 			if (pl->m_pActiveItem)
 			{

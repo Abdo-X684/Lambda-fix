@@ -108,6 +108,7 @@ set( SOURCE_FILES
 	plane.h
 	plats.cpp
 	player.cpp
+	playermonster.cpp
 	player.h
 	python.cpp
 	rat.cpp

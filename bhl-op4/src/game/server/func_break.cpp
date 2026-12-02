@@ -26,6 +26,7 @@
 #include "func_break.h"
 #include "decals.h"
 #include "explode.h"
+#include "player.h"
 
 extern DLL_GLOBAL Vector g_vecAttackDir;
 
@@ -57,6 +58,7 @@ const char *CBreakable::pSpawnObjects[] = {
 	"weapon_satchel", // 19
 	"weapon_snark", // 20
 	"weapon_hornetgun", // 21
+	"weapon_penguin", // 22 (OP4)
 };
 
 void CBreakable::KeyValue(KeyValueData *pkvd)
@@ -917,11 +919,8 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 
 	if (pOther->IsPlayer())
 	{
-		// JoshA: Used to check for FORWARD too and logic was inverted
-		// from comment which seems wrong.
-		// Fixed to just check for USE being not set for PUSH.
-		// Should have the right effect.
-		if (push && !!(pevToucher->button & IN_USE)) // Don't push unless the player is not useing (pull)
+		// Use() handles a pull. Do not accumulate a second time via Touch().
+		if (push && ((pevToucher->button & IN_USE) || !(pevToucher->button & IN_FORWARD)))
 			return;
 		playerTouch = 1;
 	}
@@ -943,33 +942,27 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 	else
 		factor = 0.25;
 
-	// This used to be added every 'frame', but to be consistent at high fps,
-	// now act as if it's added at a constant rate with a fudge factor.
-	extern cvar_t sv_pushable_fixed_tick_fudge;
-
-	if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
-	{
-		factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
-	}
-
-	// JoshA: Always apply this if pushing, or if under the player's velocity.
-	if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
-		pev->velocity.x += pevToucher->velocity.x * factor;
-	if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
-		pev->velocity.y += pevToucher->velocity.y * factor;
+	// OP4-style accumulation: pulls are not clamped to MaxSpeed. Record the
+	// peak while +use is held and transfer it only when that key is released.
+	pev->velocity.x += pevToucher->velocity.x * factor;
+	pev->velocity.y += pevToucher->velocity.y * factor;
 
 	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
-	if (length > MaxSpeed())
+	if (playerTouch && !push && (pevToucher->button & IN_USE))
 	{
-		pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
-		pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
+		CBasePlayer *player = static_cast<CBasePlayer *>(pOther);
+		Vector boxVelocity(pev->velocity.x, pev->velocity.y, 0);
+		if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
+			player->m_vecPushBoost = boxVelocity;
+		player->m_bPushBoostArmed = true;
+	}
+	if (push && length > MaxSpeed())
+	{
+		pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
+		pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
 	}
 	if (playerTouch)
 	{
-		// JoshA: Match the player to our pushable's velocity.
-		// Previously this always happened, but it should only
-		// happen if the player is pushing (or rather, being pushed.)
-		// This either stops the player in their tracks or nudges them along.
 		if (push)
 		{
 			pevToucher->velocity.x = pev->velocity.x;

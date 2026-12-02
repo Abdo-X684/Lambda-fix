@@ -2,6 +2,11 @@ name: Build MSVC-ABI Windows DLLs
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_branch:
+        description: "Commit build outputs or failure diagnostics to this branch"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -83,10 +88,12 @@ jobs:
 
       - name: Build client.dll and hl.dll with MSVC
         shell: pwsh
-        run: cmake --build build-msvc --config Release --target client server -- /m /v:n 2>&1 | Tee-Object -FilePath msvc-build.log
+        run: |
+          cmake --build build-msvc --config Release --target client server -- /m /v:n 2>&1 | Tee-Object -FilePath msvc-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
       - name: Preserve MSVC failure diagnostics on the branch
-        if: failure()
+        if: ${{ failure() && inputs.publish_branch }}
         shell: pwsh
         run: |
           $diagnostic = "build-evidence/msvc-failure-$env:GITHUB_RUN_ID.txt"
@@ -125,7 +132,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish rebuilt DLLs to the working branch
-        if: ${{ github.event_name == 'workflow_dispatch' || !contains(github.event.head_commit.message, 'MSVC-ABI build') }}
+        if: ${{ inputs.publish_branch }}
         shell: pwsh
         run: |
           $branch = 'arena/4b36a45d-lambda-fix'

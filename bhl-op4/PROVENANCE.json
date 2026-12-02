@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 23,
+    "merged_files": 26,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "8ebb71b7e1012ae43293c1198e08666f0b2107642a14c8434b689a95de0c481d",
+    "tree_sha256": "1c0547a1760b9ae23a0f65bec9628ec5586f7a056bde4b2f4fc7b52152b35743",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 671
+    "verbatim_files": 668
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -3554,10 +3554,13 @@
       "merge_rules": [
         "op4-replace-bhl-squeakgrenade",
         "op4-server-include-dirs",
-        "op4-cmake-sources"
+        "op4-cmake-sources",
+        {
+          "rule": "wire-monster-player"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "28ea361929a2a0f546f5cf9b8cbc5d9e190fe14072ad873e32de534dda8f494e"
+      "sha256": "3b45f2cf463ccd8548babd58a3e14d582c86fa3a385b477fcbbb0dddefa9c458"
     },
     "src/game/server/activity.h": {
       "action": "verbatim",
@@ -3696,10 +3699,15 @@
       "sha256": "e0fd3d1505f8730a141ae7e9096c5bab1ec6fc006b1304487944d4ca67a312a1"
     },
     "src/game/server/client.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-server-clientdata"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "1c1b45fe444f55bb360d5b5b92187504f13a3949bc8240d8c21518c892a11f91"
+      "sha256": "6e55928d81613e3aeae5e2fc5ca97c17028983c636924a2775f635d175f07ee8"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -3828,10 +3836,15 @@
       "sha256": "b1c309a4d72a63dac28cef5a44470914b513cc5d1146ea0db363358ef962bb69"
     },
     "src/game/server/func_break.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "object-boost-release"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "4f1730a164a0f0cab724e2f319aa555c64abbb6ec23a8e17e15c90ea53fdf01d"
+      "sha256": "b523b4c1fbb1bcc6c809872522d6c33c5e7e0cab5e5f3b060e343d5607b48aa3"
     },
     "src/game/server/func_break.h": {
       "action": "verbatim",
@@ -5274,6 +5287,10 @@
           "rule": "bhl-keyvalue-void-returns"
         },
         {
+          "count": 3,
+          "rule": "gonome-guts-safe-handle"
+        },
+        {
           "count": 1,
           "rule": "op4-compat-include"
         },
@@ -5282,7 +5299,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "3e8e135e94427d629d100ae6f8cc26c49f5e9394e1b30abc3ac66206f022e0e9",
+      "sha256": "882c830c5b8d1951829ca11e1c7a5247158782bb5d16a97f5984a568d361550e",
       "upstream_path": "dlls/gonome.cpp"
     },
     "src/game/server/op4/dlls/hfgrunt.cpp": {
@@ -7272,10 +7289,18 @@
       "sha256": "9007e5214e04a77cdd1bd088512b56e37ef5774d89c41e3aff68c4978c3c36d8"
     },
     "src/game/server/player.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "object-boost-release"
+        },
+        {
+          "rule": "op4-server-clientdata"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "ddfc37fef31390468501bd0522cc8498e6673b4b1acf2c29403fe4daf900d89c"
+      "sha256": "23908be32e612097013f7aa5eba6e52968b40d1e584d1f644b3d5faacabff60a"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -7283,10 +7308,13 @@
       "merge_rules": [
         "op4-player-state",
         "op4-rope-forward-decl",
-        "op4-player-ctf-stats"
+        "op4-player-ctf-stats",
+        {
+          "rule": "object-boost-release"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "75d846b6940e6840155d43505e7c706f02e420570570d69c9a62633e9eb55da3"
+      "sha256": "f2e094e1429680deea5e592f05cee6e90f6c07201ea348427d5a488c38d9d5c8"
     },
     "src/game/server/playermonster.cpp": {
       "action": "verbatim",

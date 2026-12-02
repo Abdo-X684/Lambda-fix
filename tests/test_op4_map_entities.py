@@ -75,6 +75,12 @@ class Op4MapEntityCoverageTests(unittest.TestCase):
                 self.assertIn("extern DLL_GLOBAL BOOL g_fGameOver;", text)
                 self.assertNotIn("extern DLL_GLOBAL bool g_fGameOver;", text)
 
+    def test_scripted_player_monster_is_built(self):
+        cmake = (SERVER / "CMakeLists.txt").read_text()
+        monster = (SERVER / "playermonster.cpp").read_text()
+        self.assertIn("playermonster.cpp", cmake)
+        self.assertIn("LINK_ENTITY_TO_CLASS(monster_player, CPlayerMonster)", monster)
+
     def test_server_cmake_exposes_op4_compatibility_headers(self):
         cmake = (ROOT / "bhl-op4/src/game/server/CMakeLists.txt").read_text()
         for include_dir in (

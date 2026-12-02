@@ -47,3 +47,6 @@ Testing/
 # Crash dumps: contain process memory, loaded module paths and stack data
 *.dmp
 *.mdmp
+
+# Experimental locally built unified server; not a release package.
+!build-evidence/unified-experimental/hl.so
