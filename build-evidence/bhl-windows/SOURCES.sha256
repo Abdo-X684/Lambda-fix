@@ -37,7 +37,7 @@ eb828d5d4020baf0967ba141f45ca1548bccf9d543c66977cefdad642cfaded6  bhl-op4/src/ga
 d96e1a2502b9a0cc1766cd7a03162ef2d0730b08cbd8fa13cccbe1b69d059a15  bhl-op4/src/game/client/gameui/options/options_crosshair.cpp
 a5dc72ea51f962068e2ac925a83a87aab804aeebdfa8ac873b0de4d2bddb60fa  bhl-op4/src/game/client/gameui/options/options_general.cpp
 a12b3edf13916621b919178acf85dc88ccb39ba4e222a382483ec6ab6f99c2b6  bhl-op4/src/game/client/gameui/options/options_hud.cpp
-2d72bfc7dcc69b6689ae0685f0ffd739c97ed2f94173adcc6ef74943c8ac124b  bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp
+4e072e3da073a232eff550179f371f1aee2bb2213ed98787ff40fc4c058b2c42  bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp
 0fbd8dc6f9faa11664f3782010d140be9cfe0992736b28a7bdf829f5dc5b6ce7  bhl-op4/src/game/client/gameui/options/options_hud_root.cpp
 bfa8c28a247642626b1ca3cf218956e477c78caf46a67a29e10483c43b469de0  bhl-op4/src/game/client/gameui/options/options_models.cpp
 3051b32d96053ebcb5dc5706b567273c6adb0b4c71dc63d90cd4b61a6040607e  bhl-op4/src/game/client/gameui/options/options_scoreboard.cpp
@@ -78,7 +78,7 @@ deaefe8dcdd83cf93919b60e13e0671eb719e2f77516fef0df1e61f7360df405  bhl-op4/src/ga
 79bd79e2e66234b33773b85797ed5e210572e85238b04cd3ba0c069dca6025db  bhl-op4/src/game/client/hud/statusbar.cpp
 94a8a925eada359a7baa3d3f31969ed895996d4972135da1a898495e434ac842  bhl-op4/src/game/client/hud/strafeguide.cpp
 56e31a4ee6dd523e4d2b65050502e06698d5cbb137295aa0fff59082c3b03df8  bhl-op4/src/game/client/hud/text_message.cpp
-45ef94aabe1e53ce70e047603b9da69b727d95c45bf9e60912a0b2d7266f9551  bhl-op4/src/game/client/hud/timer.cpp
+a2174021a35d3f6a9498b0a5f9b3e86423abe55762844bcfa54815afb4242a4b  bhl-op4/src/game/client/hud/timer.cpp
 5df4f4c7c64fa90d962144a1f2a7f9a08a5b8b1adec55d489af4dc46ed3eed1d  bhl-op4/src/game/client/hud/train.cpp
 d234f44d4bd321eec4063ed19dd759b7de66a2c629b609fa31b6ff5724bef86b  bhl-op4/src/game/client/hud/voice_status.cpp
 e1ca7e7615e796178717edbc4eb77fa076af21f72ed5a323cad621350292981a  bhl-op4/src/game/client/hud/voice_status_self.cpp
