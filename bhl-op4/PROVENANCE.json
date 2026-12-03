@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 42,
+    "merged_files": 45,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "4d666992b1484839a48e1d83599bbd918ac265e614582aa446e6e6c438a817fa",
+    "tree_sha256": "53ada749126435965a36cfc20e2ff3221ed2a0f5e44670b8cf3b6f8e70475809",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 652
+    "verbatim_files": 649
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1094,9 +1094,14 @@
       "sha256": "c3091d7f496d9fc4abf0941b27c94cea425b0be30b483b6b390647aae53c37a8"
     },
     "gamedir/ui/resource/options/HudSubOptionsColors.res": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "merge_rules": [
+        {
+          "rule": "op4-run-timer-colors"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -1104,7 +1109,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "4441793fb4e438e69b8603c1c0adbea67d50bf2138807ea5820e35a9621025d7"
+      "sha256": "7a872bfbcdc84148b88f84497f5d606207ef41def55ac633505cfaf6d4374ce4"
     },
     "gamedir/ui/resource/options/ModelSubOptions.res": {
       "action": "verbatim",
@@ -2202,9 +2207,14 @@
       "sha256": "4b828cc972d93ead19ca5b2dfc9c0190185f5c85e145306d6b55201abb51935f"
     },
     "src/game/client/gameui/options/options_hud_colors.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "merge_rules": [
+        {
+          "rule": "op4-run-timer-colors"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2212,12 +2222,17 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "cfe9db5319506d3f54270646744da0e4acb2b2084caecbb5fe3c14586e9edc70"
+      "sha256": "d20dccc2d69bb9af8f21f44738ffc3979de007f592509afadef79f2277f0bb0b"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "merge_rules": [
+        {
+          "rule": "op4-run-timer-colors"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2225,7 +2240,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "a428240fcf01398492d09da3e394fb211313c64f2d1d664b3aa8f2086bbb0535"
+      "sha256": "a237eeeae7a97dd7d11b1496edbf6d48058484b5a38e8fd3298e4bb334fc6457"
     },
     "src/game/client/gameui/options/options_hud_root.cpp": {
       "action": "verbatim",
@@ -2808,10 +2823,16 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "op4-run-timer-layout"
+        },
+        {
+          "rule": "op4-run-timer-colors"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "c61c66ef47c5eb4997d606b897efbb00910fd91909c6c0edeb2f3a88ca3183ee"
+      "sha256": "edc78cd2e5976920d400584fa41ab754e50ce28eeb4f1c52930947d1801762fa"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",

@@ -72,3 +72,6 @@ Testing/
 
 !build-evidence/op4-run-timer/hl.dll
 !build-evidence/op4-run-timer/client.dll
+
+!build-evidence/op4-run-timer-custom/hl.dll
+!build-evidence/op4-run-timer-custom/client.dll

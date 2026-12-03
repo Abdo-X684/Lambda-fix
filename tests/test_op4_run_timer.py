@@ -28,3 +28,26 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('%03d', client)
         self.assertIn('hud_run_timer', client)
         self.assertIn('RunTimerCheckbox', menu)
+
+    def test_layout_uses_hud_digits_and_bxt_default_anchor(self):
+        client = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        self.assertIn('const int y = ScreenHeight / 2;', client)
+        self.assertIn('const int firstDigit = gHUD.m_HUD_number_0;', client)
+        self.assertIn('SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(sprite))', client)
+        self.assertNotIn('DrawHudString(12, 12', client)
+
+    def test_independent_color_and_checkbox_wiring(self):
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        hud = (ROOT / 'src/game/client/gameui/options/options_hud.cpp').read_text()
+        colors = (ROOT / 'src/game/client/gameui/options/options_hud_colors.cpp').read_text()
+        colors_res = (ROOT / 'gamedir/ui/resource/options/HudSubOptionsColors.res').read_text()
+        self.assertIn('hud_run_timer_color("hud_run_timer_color", "0 160 0"', timer)
+        self.assertIn('ParseColor(hud_run_timer_color.GetString(), runColor)', timer)
+        self.assertNotIn('ParseColor(hud_speedometer_color.GetString(), runColor)', timer)
+        self.assertIn('"RunTimerCheckbox", "OP4 speedrun timer", "hud_run_timer"', hud)
+        self.assertIn('m_pRunTimer->ResetData()', hud)
+        self.assertIn('m_pRunTimer->ApplyChanges()', hud)
+        self.assertIn('"RunTimerColorValue", "hud_run_timer_color"', colors)
+        self.assertIn('m_pRunTimerColorValue->ResetData()', colors)
+        self.assertIn('m_pRunTimerColorValue->ApplyChanges()', colors)
+        self.assertIn('"RunTimerColorValue"', colors_res)

@@ -2164,6 +2164,35 @@ def build(out: Path) -> dict:
             rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer"})
             rec["action"] = "bhl+op4-merge"
 
+    # Match the default BXT timer anchor and HUD digit size.
+    layout_patch = ROOT / "merge/patches/op4-run-timer-layout.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(layout_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 run timer layout: " + result.stderr.strip())
+    rel = "src/game/client/hud/timer.cpp"
+    prov[rel]["sha256"] = sha256(out / rel)
+    prov[rel].setdefault("merge_rules", []).append({"rule": "op4-run-timer-layout"})
+
+    # Independent speedrun timer color in the existing HUD color picker.
+    color_patch = ROOT / "merge/patches/op4-run-timer-colors.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(color_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 run timer color patch: " + result.stderr.strip())
+    for rel in ("src/game/client/hud/timer.cpp", "src/game/client/gameui/options/options_hud_colors.cpp", "src/game/client/gameui/options/options_hud_colors.h", "gamedir/ui/resource/options/HudSubOptionsColors.res"):
+        if rel in prov:
+            rec = prov[rel]
+            rec["sha256"] = sha256(out / rel)
+            rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-colors"})
+            rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

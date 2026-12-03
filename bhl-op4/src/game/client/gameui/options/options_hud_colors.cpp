@@ -29,6 +29,9 @@ CHudSubOptionsColors::CHudSubOptionsColors(vgui2::Panel *parent)
 	m_pSpeedColorLabel = new vgui2::Label(this, "SpeedColorLabel", "#BHL_AdvOptions_HUD_SpeedColor");
 	m_pSpeedColorValue = new CCvarColor(this, "SpeedColorValue", "hud_speedometer_color", "#BHL_AdvOptions_HUD_SpeedColor_Title");
 
+	m_pRunTimerColorLabel = new vgui2::Label(this, "RunTimerColorLabel", "Speedrun timer color");
+	m_pRunTimerColorValue = new CCvarColor(this, "RunTimerColorValue", "hud_run_timer_color", "Speedrun timer color");
+
 	m_pArmorColorLabel = new vgui2::Label(this, "ArmorColorLabel", "#BHL_AdvOptions_HUD_ArmorColor");
 	m_pArmorColorValue = new CCvarColor(this, "ArmorColorValue", "hud_armor_color", "#BHL_AdvOptions_HUD_ArmorColor_Title");
 	m_pArmorCustom = new CCvarCheckButton(this, "ArmorCustomCheckbox", "#BHL_AdvOptions_HUD_ArmorCustom", "hud_armor_custom");
@@ -45,6 +48,7 @@ void CHudSubOptionsColors::OnResetData()
 	m_pColorValue[4]->ResetData();
 	m_pColorOverride->ResetData();
 	m_pSpeedColorValue->ResetData();
+	m_pRunTimerColorValue->ResetData();
 	m_pArmorColorValue->ResetData();
 	m_pArmorCustom->ResetData();
 }
@@ -58,6 +62,7 @@ void CHudSubOptionsColors::OnApplyChanges()
 	m_pColorValue[4]->ApplyChanges();
 	m_pColorOverride->ApplyChanges();
 	m_pSpeedColorValue->ApplyChanges();
+	m_pRunTimerColorValue->ApplyChanges();
 	m_pArmorColorValue->ApplyChanges();
 	m_pArmorCustom->ApplyChanges();
 }

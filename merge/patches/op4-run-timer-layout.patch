@@ -1,0 +1,38 @@
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+index 0e92abb..12840ea 100644
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -604,7 +604,32 @@ void CHudTimer::Draw(float fTime)
+ 		Color runColor;
+ 		if (!ParseColor(hud_speedometer_color.GetString(), runColor))
+ 			runColor = Color(0, 160, 0, 255);
+-		gHUD.DrawHudString(12, 12, ScreenWidth - 12, text, runColor.r(), runColor.g(), runColor.b());
++		// Match BXT's default anchor (left edge, halfway down the screen)
++		// and its HUD-number sprite dimensions, rather than the small text font.
++		const int firstDigit = gHUD.m_HUD_number_0;
++		const wrect_t &digitRect = gHUD.GetSpriteRect(firstDigit);
++		const int digitWidth = digitRect.right - digitRect.left;
++		const int digitHeight = digitRect.bottom - digitRect.top;
++		int x = 0;
++		const int y = ScreenHeight / 2;
++		const int dotSize = ScreenWidth < 640 ? 3 : 6;
++		for (const char *c = text; *c; ++c, x += digitWidth)
++		{
++			if (*c >= '0' && *c <= '9')
++			{
++				const int sprite = firstDigit + (*c - '0');
++				SPR_Set(gHUD.GetSprite(sprite), runColor.r(), runColor.g(), runColor.b());
++				SPR_DrawAdditive(0, x, y, &gHUD.GetSpriteRect(sprite));
++			}
++			else if (*c == '.' || *c == ':')
++			{
++				const int dotX = x + (digitWidth - 6) / 2 + 1;
++				const int bottom = y + digitHeight - 5;
++				if (*c == ':')
++					gEngfuncs.pfnFillRGBA(dotX, y + 2, dotSize, dotSize, runColor.r(), runColor.g(), runColor.b(), 255);
++				gEngfuncs.pfnFillRGBA(dotX, bottom - (*c == ':' ? 2 : 0), dotSize, dotSize, runColor.r(), runColor.g(), runColor.b(), 255);
++			}
++		}
+ 	}
+ 
+ 	// We will take time from demo stream if playingback
