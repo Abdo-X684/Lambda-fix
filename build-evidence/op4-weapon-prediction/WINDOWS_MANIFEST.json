@@ -1,8 +1,8 @@
 {
-  "build_run": "47100320455",
-  "source_commit": "d50056e63430eeb5dc7558244492c88cc330dfa9",
-  "sha256": "c1941ca16d97f2fc0ba80e4611040273da5e6c0206554aad8622276e6f7d6d7e",
-  "bytes": 1699840,
+  "build_run": "47162463339",
+  "source_commit": "5dd30d0d3e82ee642290f408803adb3b948e0263",
+  "sha256": "f5058a8bb1636c4358258f6e8e476dea7249c49fb17b99c06bf7f0830e86d7fb",
+  "bytes": 1705984,
   "architecture": "PE32 i386 MSVC",
   "verified_exports": [
     "GetEntityAPI",
@@ -18,7 +18,7 @@
   "runtime_tested": false,
   "note": "Experimental evidence only, not a release or a tested mod package.",
   "client": {
-    "sha256": "08917c4a10f12036c627f914662fb6585bd094cd2b49700b7c55c295708b30b3",
-    "bytes": 2468864
+    "sha256": "ae2b14d1c5d8969ac79b64b4d91c62b30dff2ca25bd090f3b366c662a5ea4888",
+    "bytes": 2470400
   }
 }
