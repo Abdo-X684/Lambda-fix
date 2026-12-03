@@ -44,7 +44,7 @@ bfa8c28a247642626b1ca3cf218956e477c78caf46a67a29e10483c43b469de0  bhl-op4/src/ga
 5db94ab8eec2050a4db2aa6b635c9746af77baac28f6bdcaf91458617f920def  bhl-op4/src/game/client/hl/hl_baseentity.cpp
 ff5a8bc592cb065ccc283e4a10095971f14975aaa5fee62ee12f2e1befcd27a8  bhl-op4/src/game/client/hl/hl_events.cpp
 4223fdaa2ea62ea2d7fbc98dc7a09eee8e81db0639abc8413e0ddfab190aa54a  bhl-op4/src/game/client/hl/hl_objects.cpp
-8156d27776a94a8c61bb78efd5b2499e67c0accc9d040445d2aaa5955bc8d437  bhl-op4/src/game/client/hl/hl_weapons.cpp
+0f59082ac4380ea8c57550b82c91585e815b6803220cc80adab0e1c2f2441304  bhl-op4/src/game/client/hl/hl_weapons.cpp
 6f9a9b1b1ad205da38a8259b1dad100a28cdcb0257dcc2c5dc14646d66c9a696  bhl-op4/src/game/client/hud/ag/ag_countdown.cpp
 9c1bda9e303f232c9205982b847fd30f5639159abe214688ec8aefae31069f53  bhl-op4/src/game/client/hud/ag/ag_ctf.cpp
 5a5ba4a153078e963fe94d6240c03014c5ce64465be27f6cd11a7cd62a995632  bhl-op4/src/game/client/hud/ag/ag_global.cpp
@@ -169,7 +169,7 @@ e7016b0c8de3bf5f00ed597dd91c9e108dd493a343616da58c56d6a9f3f55989  bhl-op4/src/ga
 5da69714d426802a4071ff21b891d0549ffdf8e133c13a19a58b3f527fd0dc6f  bhl-op4/src/game/server/bullsquid.cpp
 e010d06de44676da8a025cbef7d274b0c3fcb884104c50825d76254c81659e40  bhl-op4/src/game/server/buttons.cpp
 67e1daf2e7daaa55012621a0badf91c4429b20d6550596a381da08f5657f779a  bhl-op4/src/game/server/cbase.cpp
-505ac5701e16d02c47143d5677bcb90d7cf6c1fbcf7f01478470cfa25845efb4  bhl-op4/src/game/server/client.cpp
+ec223041492a5be73196cc22e462433497e6267429c552f5034ddd544960d4b0  bhl-op4/src/game/server/client.cpp
 39f9651769b61d28d6dd2a3e4ce9454d7aacd5af2f9cd872774273f5a3c20130  bhl-op4/src/game/server/com_utils.cpp
 b1807292508b5dd4cbcdc2fee3a5518ae068910402c08f1add995bf43f0652c8  bhl-op4/src/game/server/combat.cpp
 7ddc877c7b98ef06070e51b66df90b3402ecb243f6e468352f4dc13c9f7e6036  bhl-op4/src/game/server/controller.cpp
