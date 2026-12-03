@@ -512,6 +512,21 @@ cvar_t sk_sentry_health1 = { "sk_sentry_health1", "0" };
 cvar_t sk_sentry_health2 = { "sk_sentry_health2", "0" };
 cvar_t sk_sentry_health3 = { "sk_sentry_health3", "0" };
 
+// OP4 Updated skill cvars absent from BHL; preserve the previous hornet
+// damage when installed skill files do not provide an OP4 value.
+cvar_t sk_plr_hornet_dmg1 = { "sk_plr_hornet_dmg1", "7" };
+cvar_t sk_plr_hornet_dmg2 = { "sk_plr_hornet_dmg2", "7" };
+cvar_t sk_plr_hornet_dmg3 = { "sk_plr_hornet_dmg3", "7" };
+cvar_t sk_massassin_pellets1 = { "sk_massassin_pellets1", "0" };
+cvar_t sk_massassin_pellets2 = { "sk_massassin_pellets2", "0" };
+cvar_t sk_massassin_pellets3 = { "sk_massassin_pellets3", "0" };
+cvar_t sk_medic_ally_pellets1 = { "sk_medic_ally_pellets1", "0" };
+cvar_t sk_medic_ally_pellets2 = { "sk_medic_ally_pellets2", "0" };
+cvar_t sk_medic_ally_pellets3 = { "sk_medic_ally_pellets3", "0" };
+cvar_t sk_torch_ally_pellets1 = { "sk_torch_ally_pellets1", "0" };
+cvar_t sk_torch_ally_pellets2 = { "sk_torch_ally_pellets2", "0" };
+cvar_t sk_torch_ally_pellets3 = { "sk_torch_ally_pellets3", "0" };
+
 // PLAYER WEAPONS
 
 // Crowbar whack
@@ -1233,6 +1248,20 @@ void GameDLLInit(void)
 	CVAR_REGISTER(&sk_plr_knife1);
 	CVAR_REGISTER(&sk_plr_knife2);
 	CVAR_REGISTER(&sk_plr_knife3);
+	// OP4 Updated player hornet and auxiliary pellet skill cvars.
+	CVAR_REGISTER(&sk_plr_hornet_dmg1);
+	CVAR_REGISTER(&sk_plr_hornet_dmg2);
+	CVAR_REGISTER(&sk_plr_hornet_dmg3);
+	CVAR_REGISTER(&sk_massassin_pellets1);
+	CVAR_REGISTER(&sk_massassin_pellets2);
+	CVAR_REGISTER(&sk_massassin_pellets3);
+	CVAR_REGISTER(&sk_medic_ally_pellets1);
+	CVAR_REGISTER(&sk_medic_ally_pellets2);
+	CVAR_REGISTER(&sk_medic_ally_pellets3);
+	CVAR_REGISTER(&sk_torch_ally_pellets1);
+	CVAR_REGISTER(&sk_torch_ally_pellets2);
+	CVAR_REGISTER(&sk_torch_ally_pellets3);
+
 	CVAR_REGISTER(&sk_plr_pipewrench1);
 	CVAR_REGISTER(&sk_plr_pipewrench2);
 	CVAR_REGISTER(&sk_plr_pipewrench3);

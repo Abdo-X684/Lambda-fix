@@ -28,15 +28,16 @@ private:
 	vgui2::Label *m_pFovLabel = nullptr;
 	vgui2::Slider *m_pFovSlider = nullptr;
 	CCvarTextEntry *m_pFovValue = nullptr;
+	int m_iAutoFovShown = 0;
 
 	int m_InputMethodItems[3];
 	vgui2::ComboBox *m_pInputMethodBox = nullptr;
 	vgui2::Label *m_pRawInputLabel = nullptr;
 
-	CCvarCheckButton *m_pKillSnd = nullptr;
-	vgui2::Label *m_pKillSndLabel = nullptr;
 	CCvarCheckButton *m_pAutoJump = nullptr;
 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
+	CCvarCheckButton *m_pRunStartCampaign = nullptr;
+	CCvarCheckButton *m_pRunStartOf1a1 = nullptr;
 	vgui2::Label *m_pAutoJumpLabel = nullptr;
 
 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);

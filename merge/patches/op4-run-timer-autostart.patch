@@ -1,0 +1,114 @@
+diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
+--- a/src/game/server/client.cpp
++++ b/src/game/server/client.cpp
+@@ -905,8 +905,15 @@
+ 		CBasePlayer *runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(1));
+ 		if (runner && runner->IsConnected())
+ 		{
+-			// Start when the first player joins of0a0. Manual start works on any map.
+-			if (!g_runTimerAutoStartUsed && !g_runTimerStarted && FStrEq(STRING(gpGlobals->mapname), "of0a0"))
++			// Read the local player's archived choices through GoldSrc userinfo.
++			// The first enabled trigger starts an idle timer; neither resets a run.
++			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
++			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
++			const bool startCampaign = campaign && atoi(campaign) != 0;
++			const char *of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
++			const bool startOf1a1 = of1a1 && atoi(of1a1) != 0;
++			if (!g_runTimerAutoStartUsed && !g_runTimerStarted &&
++				((startCampaign && FStrEq(mapName, "of0a0")) || (startOf1a1 && FStrEq(mapName, "of1a1"))))
+ 			{
+ 				g_runTimerSeconds = 0.0;
+ 				g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -33,6 +33,8 @@
+ 
+ ConVar hud_run_timer_color("hud_run_timer_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Speedrun timer color");
+ ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
++ConVar cl_run_start_campaign("cl_run_start_campaign", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of0a0");
++ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");
+ 
+ CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
+ {
+diff --git a/src/game/client/gameui/options/options_general.cpp b/src/game/client/gameui/options/options_general.cpp
+--- a/src/game/client/gameui/options/options_general.cpp
++++ b/src/game/client/gameui/options/options_general.cpp
+@@ -39,6 +39,8 @@
+ 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
+ 
+ 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "OP4 night vision green overlay", "cl_op4_nightvision_overlay");
++	m_pRunStartCampaign = new CCvarCheckButton(this, "RunStartCampaign", "Start timer automatically at game start (of0a0)", "cl_run_start_campaign");
++	m_pRunStartOf1a1 = new CCvarCheckButton(this, "RunStartOf1a1", "Start timer automatically at of1a1", "cl_run_start_of1a1");
+ 
+ 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
+ 
+@@ -61,6 +63,8 @@
+ 
+ 	m_pAutoJump->ResetData();
+ 	m_pNightVisionOverlay->ResetData();
++	m_pRunStartCampaign->ResetData();
++	m_pRunStartOf1a1->ResetData();
+ }
+ 
+ void CGeneralSubOptions::OnApplyChanges()
+@@ -70,6 +74,8 @@
+ 
+ 	m_pAutoJump->ApplyChanges();
+ 	m_pNightVisionOverlay->ApplyChanges();
++	m_pRunStartCampaign->ApplyChanges();
++	m_pRunStartOf1a1->ApplyChanges();
+ 
+ 	for (int i = 0; i <= 2; i++)
+ 	{
+diff --git a/src/game/client/gameui/options/options_general.h b/src/game/client/gameui/options/options_general.h
+--- a/src/game/client/gameui/options/options_general.h
++++ b/src/game/client/gameui/options/options_general.h
+@@ -37,6 +37,8 @@
+ 	vgui2::Label *m_pKillSndLabel = nullptr;
+ 	CCvarCheckButton *m_pAutoJump = nullptr;
+ 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
++	CCvarCheckButton *m_pRunStartCampaign = nullptr;
++	CCvarCheckButton *m_pRunStartOf1a1 = nullptr;
+ 	vgui2::Label *m_pAutoJumpLabel = nullptr;
+ 
+ 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
+diff --git a/gamedir/ui/resource/options/GeneralSubOptions.res b/gamedir/ui/resource/options/GeneralSubOptions.res
+--- a/gamedir/ui/resource/options/GeneralSubOptions.res
++++ b/gamedir/ui/resource/options/GeneralSubOptions.res
+@@ -257,6 +257,35 @@
+ 		"textinsetx" "6"
+ 	}
+ 
++	"RunStartCampaign"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "RunStartCampaign"
++		"xpos" "34"
++		"ypos" "178"
++		"wide" "450"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "Start timer automatically at game start (of0a0)"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
++	"RunStartOf1a1"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "RunStartOf1a1"
++		"xpos" "34"
++		"ypos" "202"
++		"wide" "450"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "Start timer automatically at of1a1"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
++
+ 	"BuildModeDialog"
+ 	{
+ 		"ControlName"		"BuildModeDialog"

@@ -429,7 +429,7 @@
 		"tall" "24"
 		"visible" "1"
 		"enabled" "1"
-		"labelText" "OP4 speedrun timer"
+		"labelText" "Speedrun timer"
 		"textAlignment" "west"
 		"textinsetx" "6"
 	}

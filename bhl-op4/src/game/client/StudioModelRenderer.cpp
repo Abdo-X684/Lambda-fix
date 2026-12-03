@@ -1633,7 +1633,7 @@ bool CStudioModelRenderer::NeedAdjustViewmodelAdjustments()
 {
 	return CClientOpenGL::Get().IsAvailable() && // OpenGL mode
 	    cl_viewmodel_fov.GetBool() && // viewmodel FOV is changed
-	    g_flRenderFOV == default_fov.GetFloat(); // weapon is not zoomed in
+	    g_flRenderFOV == GetEffectiveDefaultFov(); // weapon is not zoomed in
 }
 
 void CStudioModelRenderer::StudioAdjustViewmodelAttachments(Vector &vOrigin)
@@ -1750,7 +1750,7 @@ void CStudioModelRenderer::SetViewmodelFovProjection(void)
 	if (cl_viewmodel_fov.GetFloat() < 1 || cl_viewmodel_fov.GetFloat() > 179)
 		return;
 
-	if (g_flRenderFOV != default_fov.GetFloat())
+	if (g_flRenderFOV != GetEffectiveDefaultFov())
 		// Weapon is zoomed in - don't change the viewmodel FOV
 		return;
 

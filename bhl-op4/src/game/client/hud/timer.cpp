@@ -33,6 +33,8 @@
 
 ConVar hud_run_timer_color("hud_run_timer_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Speedrun timer color");
 ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
+ConVar cl_run_start_campaign("cl_run_start_campaign", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of0a0");
+ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");
 
 CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
 {

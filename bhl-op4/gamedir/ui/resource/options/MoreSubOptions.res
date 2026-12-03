@@ -18,6 +18,34 @@
 		"tabPosition"		"0"
 	}
 
+	"KillSnd"
+	{
+		"ControlName" "CCvarCheckButton"
+		"fieldName" "KillSnd"
+		"xpos" "34"
+		"ypos" "214"
+		"wide" "192"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "#BHL_AdvOptions_General_KillSnd"
+		"textAlignment" "west"
+		"textinsetx" "6"
+	}
+	"KillSndLabel"
+	{
+		"ControlName" "Label"
+		"fieldName" "KillSndLabel"
+		"xpos" "230"
+		"ypos" "214"
+		"wide" "260"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "#BHL_AdvOptions_General_KillSnd2"
+		"textAlignment" "west"
+	}
+
 	"MOTD"
 	{
 		"ControlName"		"CCvarCheckButton"

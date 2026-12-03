@@ -42,8 +42,21 @@ extern ConVar zoom_sensitivity_ratio;
 
 ConVar hud_colortext("hud_colortext", "1", FCVAR_BHL_ARCHIVE);
 ConVar hud_takesshots("hud_takesshots", "0", FCVAR_ARCHIVE, "Whether or not to automatically take screenshots at the end of a round");
-ConVar default_fov("default_fov", "90", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view");
+ConVar default_fov("default_fov", "0", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view; 0 selects by aspect ratio");
 ConVar cl_useslowdown("cl_useslowdown", "2", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");
+
+int GetEffectiveDefaultFov()
+{
+	const int configured = default_fov.GetInt();
+	if (configured > 0)
+		return configured;
+	// Pick once per client session, after the viewport dimensions are available.
+	// Do not change a player's view when the window is resized during play.
+	static int automaticFov = 0;
+	if (!automaticFov && ScreenWidth > 0 && ScreenHeight > 0)
+		automaticFov = ScreenWidth * 2 >= ScreenHeight * 3 ? 104 : 90;
+	return automaticFov ? automaticFov : 90;
+}
 
 // Think
 void CHud::Think(void)
@@ -67,7 +80,7 @@ void CHud::Think(void)
 	newfov = HUD_GetFOV();
 	if (newfov == 0)
 	{
-		m_iFOV = default_fov.GetInt();
+		m_iFOV = GetEffectiveDefaultFov();
 	}
 	else
 	{
@@ -77,7 +90,7 @@ void CHud::Think(void)
 	// the clients fov is actually set in the client data update section of the hud
 
 	// Set a new sensitivity
-	if (m_iFOV == default_fov.GetInt())
+	if (m_iFOV == GetEffectiveDefaultFov())
 	{
 		// reset to saved sensitivity
 		m_flMouseSensitivity = 0;
@@ -85,13 +98,13 @@ void CHud::Think(void)
 	else
 	{
 		// set a new sensitivity that is proportional to the change from the FOV default
-		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)default_fov.GetInt()) * zoom_sensitivity_ratio.GetFloat();
+		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)GetEffectiveDefaultFov()) * zoom_sensitivity_ratio.GetFloat();
 	}
 
 	// think about default fov
 	if (m_iFOV == 0)
 	{ // only let players adjust up in fov,  and only if they are not overriden by something else
-		m_iFOV = max(default_fov.GetInt(), 90);
+		m_iFOV = max(GetEffectiveDefaultFov(), 90);
 	}
 
 	if (gEngfuncs.IsSpectateOnly())

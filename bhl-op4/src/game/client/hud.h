@@ -361,6 +361,7 @@ extern ConVar hud_draw;
 extern ConVar hud_dim;
 extern ConVar hud_custom;
 extern ConVar default_fov;
+int GetEffectiveDefaultFov();
 
 extern int g_iPlayerClass;
 extern int g_iTeamNumber;

@@ -44,10 +44,30 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('hud_run_timer_color("hud_run_timer_color", "0 160 0"', timer)
         self.assertIn('ParseColor(hud_run_timer_color.GetString(), runColor)', timer)
         self.assertNotIn('ParseColor(hud_speedometer_color.GetString(), runColor)', timer)
-        self.assertIn('"RunTimerCheckbox", "OP4 speedrun timer", "hud_run_timer"', hud)
+        self.assertIn('"RunTimerCheckbox", "Speedrun timer", "hud_run_timer"', hud)
         self.assertIn('m_pRunTimer->ResetData()', hud)
         self.assertIn('m_pRunTimer->ApplyChanges()', hud)
         self.assertIn('"RunTimerColorValue", "hud_run_timer_color"', colors)
         self.assertIn('m_pRunTimerColorValue->ResetData()', colors)
         self.assertIn('m_pRunTimerColorValue->ApplyChanges()', colors)
         self.assertIn('"RunTimerColorValue"', colors_res)
+
+    def test_general_autostart_options_and_precedence(self):
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        server = (ROOT / 'src/game/server/client.cpp').read_text()
+        general = (ROOT / 'src/game/client/gameui/options/options_general.cpp').read_text()
+        res = (ROOT / 'gamedir/ui/resource/options/GeneralSubOptions.res').read_text()
+        for name, default, control, member in (
+            ('cl_run_start_campaign', '1', 'RunStartCampaign', 'm_pRunStartCampaign'),
+            ('cl_run_start_of1a1', '0', 'RunStartOf1a1', 'm_pRunStartOf1a1'),
+        ):
+            self.assertIn('"%s", "%s", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO' % (name, default), timer)
+            self.assertIn('pfnInfoKeyValue(info, "%s")' % name, server)
+            self.assertIn('"%s"' % control, res)
+            self.assertIn('"%s"' % name, general)
+            self.assertIn(member + '->ResetData()', general)
+            self.assertIn(member + '->ApplyChanges()', general)
+        self.assertIn('startCampaign && FStrEq(mapName, "of0a0")', server)
+        self.assertIn('startOf1a1 && FStrEq(mapName, "of1a1")', server)
+        self.assertIn('!g_runTimerAutoStartUsed && !g_runTimerStarted', server)
+        self.assertIn('g_runTimerAutoStartUsed = true;', server)  # manual reset inhibits autostart

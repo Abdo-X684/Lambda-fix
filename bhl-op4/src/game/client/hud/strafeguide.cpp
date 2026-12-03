@@ -38,7 +38,7 @@ void CHudStrafeGuide::Draw(float time)
 	if (!hud_strafeguide.GetBool())
 		return;
 
-	double fov = default_fov.GetFloat() / 180 * M_PI / 2;
+	double fov = GetEffectiveDefaultFov() / 180 * M_PI / 2;
 	double zoom = hud_strafeguide_zoom.GetFloat();
 
 	int size = gHUD.m_iFontHeight;

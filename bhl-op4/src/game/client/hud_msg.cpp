@@ -161,7 +161,7 @@ int CHud::MsgFunc_SetFOV(const char *pszName, int iSize, void *pbuf)
 
 	int newfov = READ_BYTE();
 	g_iServerWeaponFOV = newfov;
-	int def_fov = default_fov.GetInt();
+	int def_fov = GetEffectiveDefaultFov();
 
 	//Weapon prediction already takes care of changing the fog. ( g_lastFOV ).
 	if (cl_lw && cl_lw->value)

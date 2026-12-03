@@ -2208,6 +2208,68 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-prediction-state"})
         rec["action"] = "bhl+op4-merge"
 
+    # Per-player automatic start choices for the single-player run timer.
+    timer_start_patch = ROOT / "merge/patches/op4-run-timer-autostart.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(timer_start_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 run timer autostart patch: " + result.stderr.strip())
+    for rel in ("src/game/server/client.cpp", "src/game/client/hud/timer.cpp", "src/game/client/gameui/options/options_general.cpp", "src/game/client/gameui/options/options_general.h", "gamedir/ui/resource/options/GeneralSubOptions.res"):
+        if rel in prov:
+            rec = prov[rel]
+            rec["sha256"] = sha256(out / rel)
+            rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-autostart"})
+            rec["action"] = "bhl+op4-merge"
+
+    # Resolution-aware default FOV and reorganized General/Multiplayer options.
+    general_patch = ROOT / "merge/patches/op4-general-display-options.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(general_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying display options patch: " + result.stderr.strip())
+    for rel in ('src/game/client/hud_redraw.cpp', 'src/game/client/hud.h', 'src/game/client/hud_msg.cpp', 'src/game/client/hud/strafeguide.cpp', 'src/game/client/hud/spectator.cpp', 'src/game/client/StudioModelRenderer.cpp', 'src/game/client/gameui/options/options_general.cpp', 'src/game/client/gameui/options/options_general.h', 'src/game/client/gameui/options/options_more.cpp', 'src/game/client/gameui/options/options_more.h', 'gamedir/ui/resource/options/GeneralSubOptions.res', 'gamedir/ui/resource/options/MoreSubOptions.res'):
+        if rel in prov:
+            rec = prov[rel]
+            rec["sha256"] = sha256(out / rel)
+            rec.setdefault("merge_rules", []).append({"rule": "op4-general-display-options"})
+            rec["action"] = "bhl+op4-merge"
+
+    # OP4 audit findings: flyer, corpse props, RPG and skill cvars.
+    audit_patch = ROOT / "merge/patches/op4-audit-findings.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(audit_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 audit findings: " + result.stderr.strip())
+    for rel in ('src/game/server/aflock.cpp', 'src/game/server/rpg.cpp', 'src/game/server/game.cpp', 'src/game/server/gamerules.cpp', 'src/game/server/islave.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-audit-findings"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Single-player, per-client trigger brush visualization.
+    triggers_patch = ROOT / "merge/patches/op4-show-triggers.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(triggers_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying show triggers patch: " + result.stderr.strip())
+    for rel in ('src/game/server/client.cpp', 'src/game/client/hud.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-show-triggers"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

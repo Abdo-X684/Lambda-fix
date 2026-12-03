@@ -422,7 +422,7 @@ int CRpg::GetItemInfo(ItemInfo *p)
 	p->iSlot = 3;
 	p->iPosition = 0;
 	p->iId = m_iId = WEAPON_RPG;
-	p->iFlags = ITEM_FLAG_NOAUTOSWITCHTO;
+	p->iFlags = 0; // OP4 Updated permits normal auto-switch behavior.
 	p->iWeight = RPG_WEIGHT;
 
 	return 1;

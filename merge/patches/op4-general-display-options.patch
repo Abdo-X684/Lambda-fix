@@ -1,0 +1,351 @@
+diff --git a/src/game/client/hud_redraw.cpp b/src/game/client/hud_redraw.cpp
+--- a/src/game/client/hud_redraw.cpp
++++ b/src/game/client/hud_redraw.cpp
+@@ -42,8 +42,21 @@
+ 
+ ConVar hud_colortext("hud_colortext", "1", FCVAR_BHL_ARCHIVE);
+ ConVar hud_takesshots("hud_takesshots", "0", FCVAR_ARCHIVE, "Whether or not to automatically take screenshots at the end of a round");
+-ConVar default_fov("default_fov", "90", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view");
++ConVar default_fov("default_fov", "0", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view; 0 selects by aspect ratio");
+ ConVar cl_useslowdown("cl_useslowdown", "2", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");
++
++int GetEffectiveDefaultFov()
++{
++	const int configured = default_fov.GetInt();
++	if (configured > 0)
++		return configured;
++	// Pick once per client session, after the viewport dimensions are available.
++	// Do not change a player's view when the window is resized during play.
++	static int automaticFov = 0;
++	if (!automaticFov && ScreenWidth > 0 && ScreenHeight > 0)
++		automaticFov = ScreenWidth * 2 >= ScreenHeight * 3 ? 104 : 90;
++	return automaticFov ? automaticFov : 90;
++}
+ 
+ // Think
+ void CHud::Think(void)
+@@ -67,7 +80,7 @@
+ 	newfov = HUD_GetFOV();
+ 	if (newfov == 0)
+ 	{
+-		m_iFOV = default_fov.GetInt();
++		m_iFOV = GetEffectiveDefaultFov();
+ 	}
+ 	else
+ 	{
+@@ -77,7 +90,7 @@
+ 	// the clients fov is actually set in the client data update section of the hud
+ 
+ 	// Set a new sensitivity
+-	if (m_iFOV == default_fov.GetInt())
++	if (m_iFOV == GetEffectiveDefaultFov())
+ 	{
+ 		// reset to saved sensitivity
+ 		m_flMouseSensitivity = 0;
+@@ -85,13 +98,13 @@
+ 	else
+ 	{
+ 		// set a new sensitivity that is proportional to the change from the FOV default
+-		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)default_fov.GetInt()) * zoom_sensitivity_ratio.GetFloat();
++		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)GetEffectiveDefaultFov()) * zoom_sensitivity_ratio.GetFloat();
+ 	}
+ 
+ 	// think about default fov
+ 	if (m_iFOV == 0)
+ 	{ // only let players adjust up in fov,  and only if they are not overriden by something else
+-		m_iFOV = max(default_fov.GetInt(), 90);
++		m_iFOV = max(GetEffectiveDefaultFov(), 90);
+ 	}
+ 
+ 	if (gEngfuncs.IsSpectateOnly())
+diff --git a/src/game/client/hud.h b/src/game/client/hud.h
+--- a/src/game/client/hud.h
++++ b/src/game/client/hud.h
+@@ -361,6 +361,7 @@
+ extern ConVar hud_dim;
+ extern ConVar hud_custom;
+ extern ConVar default_fov;
++int GetEffectiveDefaultFov();
+ 
+ extern int g_iPlayerClass;
+ extern int g_iTeamNumber;
+diff --git a/src/game/client/hud_msg.cpp b/src/game/client/hud_msg.cpp
+--- a/src/game/client/hud_msg.cpp
++++ b/src/game/client/hud_msg.cpp
+@@ -161,7 +161,7 @@
+ 
+ 	int newfov = READ_BYTE();
+ 	g_iServerWeaponFOV = newfov;
+-	int def_fov = default_fov.GetInt();
++	int def_fov = GetEffectiveDefaultFov();
+ 
+ 	//Weapon prediction already takes care of changing the fog. ( g_lastFOV ).
+ 	if (cl_lw && cl_lw->value)
+diff --git a/src/game/client/hud/strafeguide.cpp b/src/game/client/hud/strafeguide.cpp
+--- a/src/game/client/hud/strafeguide.cpp
++++ b/src/game/client/hud/strafeguide.cpp
+@@ -38,7 +38,7 @@
+ 	if (!hud_strafeguide.GetBool())
+ 		return;
+ 
+-	double fov = default_fov.GetFloat() / 180 * M_PI / 2;
++	double fov = GetEffectiveDefaultFov() / 180 * M_PI / 2;
+ 	double zoom = hud_strafeguide_zoom.GetFloat();
+ 
+ 	int size = gHUD.m_iFontHeight;
+diff --git a/src/game/client/hud/spectator.cpp b/src/game/client/hud/spectator.cpp
+--- a/src/game/client/hud/spectator.cpp
++++ b/src/game/client/hud/spectator.cpp
+@@ -1904,5 +1904,5 @@
+ 	g_iUser2 = 0; // fake not target until first camera command
+ 
+ 	// reset HUD FOV
+-	gHUD.m_iFOV = CVAR_GET_FLOAT("default_fov");
+-}
++	gHUD.m_iFOV = GetEffectiveDefaultFov();
++}
+diff --git a/src/game/client/StudioModelRenderer.cpp b/src/game/client/StudioModelRenderer.cpp
+--- a/src/game/client/StudioModelRenderer.cpp
++++ b/src/game/client/StudioModelRenderer.cpp
+@@ -1633,7 +1633,7 @@
+ {
+ 	return CClientOpenGL::Get().IsAvailable() && // OpenGL mode
+ 	    cl_viewmodel_fov.GetBool() && // viewmodel FOV is changed
+-	    g_flRenderFOV == default_fov.GetFloat(); // weapon is not zoomed in
++	    g_flRenderFOV == GetEffectiveDefaultFov(); // weapon is not zoomed in
+ }
+ 
+ void CStudioModelRenderer::StudioAdjustViewmodelAttachments(Vector &vOrigin)
+@@ -1750,7 +1750,7 @@
+ 	if (cl_viewmodel_fov.GetFloat() < 1 || cl_viewmodel_fov.GetFloat() > 179)
+ 		return;
+ 
+-	if (g_flRenderFOV != default_fov.GetFloat())
++	if (g_flRenderFOV != GetEffectiveDefaultFov())
+ 		// Weapon is zoomed in - don't change the viewmodel FOV
+ 		return;
+ 
+diff --git a/src/game/client/gameui/options/options_general.cpp b/src/game/client/gameui/options/options_general.cpp
+--- a/src/game/client/gameui/options/options_general.cpp
++++ b/src/game/client/gameui/options/options_general.cpp
+@@ -23,6 +23,9 @@
+ 	m_pFovValue = new CCvarTextEntry(this, "FovValue", "default_fov", CCvarTextEntry::CvarType::Float);
+ 	m_pFovSlider = new vgui2::Slider(this, "FovSlider");
+ 	m_pFovSlider->SetRange(90, 150);
++	m_iAutoFovShown = default_fov.GetInt() <= 0 ? GetEffectiveDefaultFov() : 0;
++	if (m_iAutoFovShown)
++		m_pFovValue->SetValue((float)m_iAutoFovShown);
+ 	m_pFovSlider->SetValue(m_pFovValue->GetFloat());
+ 	m_pFovSlider->AddActionSignalTarget(this);
+ 
+@@ -32,13 +35,10 @@
+ 	m_InputMethodItems[1] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputDX", IsWindows()), new KeyValues("Item", "value", 1));
+ 	m_InputMethodItems[2] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputSDL", !IsWindows()), new KeyValues("Item", "value", 2));
+ 
+-	m_pKillSnd = new CCvarCheckButton(this, "KillSnd", "#BHL_AdvOptions_General_KillSnd", "cl_killsound");
+-	m_pKillSndLabel = new vgui2::Label(this, "KillSndLabel", "#BHL_AdvOptions_General_KillSnd2");
+-
+ 	m_pAutoJump = new CCvarCheckButton(this, "AutoJump", "#BHL_AdvOptions_General_AutoJump", "cl_autojump");
+ 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
+ 
+-	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "OP4 night vision green overlay", "cl_op4_nightvision_overlay");
++	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
+ 	m_pRunStartCampaign = new CCvarCheckButton(this, "RunStartCampaign", "Start timer automatically at game start (of0a0)", "cl_run_start_campaign");
+ 	m_pRunStartOf1a1 = new CCvarCheckButton(this, "RunStartOf1a1", "Start timer automatically at of1a1", "cl_run_start_of1a1");
+ 
+@@ -58,8 +58,11 @@
+ void CGeneralSubOptions::OnResetData()
+ {
+ 	m_pFovValue->ResetData();
++	m_iAutoFovShown = default_fov.GetInt() <= 0 ? GetEffectiveDefaultFov() : 0;
++	if (m_iAutoFovShown)
++		m_pFovValue->SetValue((float)m_iAutoFovShown);
++	m_pFovSlider->SetValue(m_pFovValue->GetFloat(), false);
+ 	m_pInputMethodBox->ActivateItem(m_InputMethodItems[clamp(m_input.GetInt(), 0, 2)]);
+-	m_pKillSnd->ResetData();
+ 
+ 	m_pAutoJump->ResetData();
+ 	m_pNightVisionOverlay->ResetData();
+@@ -69,8 +72,9 @@
+ 
+ void CGeneralSubOptions::OnApplyChanges()
+ {
+-	m_pFovValue->ApplyChanges();
+-	m_pKillSnd->ApplyChanges();
++	// Do not replace automatic mode just by opening and applying the page.
++	if (!m_iAutoFovShown || m_pFovValue->GetFloat() != m_iAutoFovShown)
++		m_pFovValue->ApplyChanges();
+ 
+ 	m_pAutoJump->ApplyChanges();
+ 	m_pNightVisionOverlay->ApplyChanges();
+diff --git a/src/game/client/gameui/options/options_general.h b/src/game/client/gameui/options/options_general.h
+--- a/src/game/client/gameui/options/options_general.h
++++ b/src/game/client/gameui/options/options_general.h
+@@ -28,13 +28,12 @@
+ 	vgui2::Label *m_pFovLabel = nullptr;
+ 	vgui2::Slider *m_pFovSlider = nullptr;
+ 	CCvarTextEntry *m_pFovValue = nullptr;
++	int m_iAutoFovShown = 0;
+ 
+ 	int m_InputMethodItems[3];
+ 	vgui2::ComboBox *m_pInputMethodBox = nullptr;
+ 	vgui2::Label *m_pRawInputLabel = nullptr;
+ 
+-	CCvarCheckButton *m_pKillSnd = nullptr;
+-	vgui2::Label *m_pKillSndLabel = nullptr;
+ 	CCvarCheckButton *m_pAutoJump = nullptr;
+ 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
+ 	CCvarCheckButton *m_pRunStartCampaign = nullptr;
+diff --git a/src/game/client/gameui/options/options_more.cpp b/src/game/client/gameui/options/options_more.cpp
+--- a/src/game/client/gameui/options/options_more.cpp
++++ b/src/game/client/gameui/options/options_more.cpp
+@@ -10,6 +10,9 @@
+     : BaseClass(parent, "MoreSubOptions")
+ {
+ 	SetSize(100, 100); // Silence "parent not sized yet" warning
++
++	m_pKillSnd = new CCvarCheckButton(this, "KillSnd", "#BHL_AdvOptions_General_KillSnd", "cl_killsound");
++	m_pKillSndLabel = new vgui2::Label(this, "KillSndLabel", "#BHL_AdvOptions_General_KillSnd2");
+ 
+ 	m_pMOTD = new CCvarCheckButton(this, "MOTD", "#BHL_AdvOptions_General_HTML", "cl_enable_html_motd");
+ 	m_pMOTDLabel = new vgui2::Label(this, "MOTDLabel", "#BHL_AdvOptions_General_HTML2");
+@@ -37,6 +40,7 @@
+ 	if (m_pMOTD->IsEnabled())
+ 		m_pMOTD->ResetData();
+ 
++	m_pKillSnd->ResetData();
+ 	m_pLogChat->ResetData();
+ 	m_pLogOther->ResetData();
+ 	m_pAutoDemo->ResetData();
+@@ -48,6 +52,7 @@
+ 	if (m_pMOTD->IsEnabled())
+ 		m_pMOTD->ApplyChanges();
+ 
++	m_pKillSnd->ApplyChanges();
+ 	m_pLogChat->ApplyChanges();
+ 	m_pLogOther->ApplyChanges();
+ 	m_pAutoDemo->ApplyChanges();
+diff --git a/src/game/client/gameui/options/options_more.h b/src/game/client/gameui/options/options_more.h
+--- a/src/game/client/gameui/options/options_more.h
++++ b/src/game/client/gameui/options/options_more.h
+@@ -23,6 +23,8 @@
+ 	virtual void OnApplyChanges();
+ 
+ private:
++	CCvarCheckButton *m_pKillSnd = nullptr;
++	vgui2::Label *m_pKillSndLabel = nullptr;
+ 	CCvarCheckButton *m_pMOTD = nullptr;
+ 	vgui2::Label *m_pMOTDLabel = nullptr;
+ 
+diff --git a/gamedir/ui/resource/options/GeneralSubOptions.res b/gamedir/ui/resource/options/GeneralSubOptions.res
+--- a/gamedir/ui/resource/options/GeneralSubOptions.res
++++ b/gamedir/ui/resource/options/GeneralSubOptions.res
+@@ -131,61 +131,6 @@
+ 		"maxchars"		"-1"
+ 		"NumericInputOnly"		"0"
+ 		"unicode"		"0"
+-	}
+-	"KillSnd"
+-	{
+-		"ControlName"		"CCvarCheckButton"
+-		"fieldName"		"KillSnd"
+-		"xpos"		"34"
+-		"ypos"		"114"
+-		"wide"		"192"
+-		"tall"		"24"
+-		"autoResize"		"0"
+-		"pinCorner"		"0"
+-		"RoundedCorners"		"15"
+-		"pin_corner_to_sibling"		"0"
+-		"pin_to_sibling_corner"		"0"
+-		"visible"		"1"
+-		"enabled"		"1"
+-		"tabPosition"		"0"
+-		"labelText"		"#BHL_AdvOptions_General_KillSnd"
+-		"textAlignment"		"west"
+-		"dulltext"		"0"
+-		"brighttext"		"0"
+-		"wrap"		"0"
+-		"centerwrap"		"0"
+-		"textinsetx"		"6"
+-		"textinsety"		"0"
+-		"autowidetocontents"		"0"
+-		"useproportionalinsets"		"0"
+-		"Default"		"0"
+-	}
+-	"KillSndLabel"
+-	{
+-		"ControlName"		"Label"
+-		"fieldName"		"KillSndLabel"
+-		"xpos"		"230"
+-		"ypos"		"114"
+-		"wide"		"260"
+-		"tall"		"24"
+-		"autoResize"		"0"
+-		"pinCorner"		"0"
+-		"RoundedCorners"		"15"
+-		"pin_corner_to_sibling"		"0"
+-		"pin_to_sibling_corner"		"0"
+-		"visible"		"1"
+-		"enabled"		"1"
+-		"tabPosition"		"0"
+-		"labelText"		"#BHL_AdvOptions_General_KillSnd2"
+-		"textAlignment"		"west"
+-		"dulltext"		"0"
+-		"brighttext"		"0"
+-		"wrap"		"0"
+-		"centerwrap"		"0"
+-		"textinsetx"		"0"
+-		"textinsety"		"0"
+-		"autowidetocontents"		"0"
+-		"useproportionalinsets"		"0"
+ 	}
+ 	"AutoJump"
+ 	{
+@@ -252,7 +197,7 @@
+ 		"tall" "24"
+ 		"visible" "1"
+ 		"enabled" "1"
+-		"labelText" "OP4 night vision green overlay"
++		"labelText" "night vision green overlay"
+ 		"textAlignment" "west"
+ 		"textinsetx" "6"
+ 	}
+diff --git a/gamedir/ui/resource/options/MoreSubOptions.res b/gamedir/ui/resource/options/MoreSubOptions.res
+--- a/gamedir/ui/resource/options/MoreSubOptions.res
++++ b/gamedir/ui/resource/options/MoreSubOptions.res
+@@ -18,6 +18,34 @@
+ 		"tabPosition"		"0"
+ 	}
+ 
++	"KillSnd"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "KillSnd"
++		"xpos" "34"
++		"ypos" "214"
++		"wide" "192"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "#BHL_AdvOptions_General_KillSnd"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
++	"KillSndLabel"
++	{
++		"ControlName" "Label"
++		"fieldName" "KillSndLabel"
++		"xpos" "230"
++		"ypos" "214"
++		"wide" "260"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "#BHL_AdvOptions_General_KillSnd2"
++		"textAlignment" "west"
++	}
++
+ 	"MOTD"
+ 	{
+ 		"ControlName"		"CCvarCheckButton"

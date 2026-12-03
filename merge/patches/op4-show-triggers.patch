@@ -1,0 +1,66 @@
+diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
+--- a/src/game/server/client.cpp
++++ b/src/game/server/client.cpp
+@@ -1260,8 +1260,23 @@
+ {
+ 	int i;
+ 
++	// Debug visualization only. It changes the network snapshot, never the
++	// server entity or its collision/touch state, and is single-player only.
++	bool showTrigger = false;
++	const char *triggerName = NULL;
++	if (!player && host && gpGlobals->maxClients == 1 && !gpGlobals->deathmatch && ent->v.classname)
++	{
++		triggerName = STRING(ent->v.classname);
++		if (triggerName && (!strncmp(triggerName, "trigger_", 8) || !strcmp(triggerName, "func_ladder")))
++		{
++			char *info = g_engfuncs.pfnGetInfoKeyBuffer(host);
++			const char *setting = info ? g_engfuncs.pfnInfoKeyValue(info, "cl_show_triggers") : NULL;
++			showTrigger = setting && atoi(setting) != 0 && ent->v.modelindex && ent->v.model && STRING(ent->v.model)[0] == '*';
++		}
++	}
++
+ 	// don't send if flagged for NODRAW and it's not the host getting the message
+-	if ((ent->v.effects == EF_NODRAW) && (ent != host))
++	if (!showTrigger && (ent->v.effects == EF_NODRAW) && (ent != host))
+ 		return 0;
+ 
+ 	// Ignore ents without valid / visible models
+@@ -1383,6 +1398,26 @@
+ 	state->rendercolor.r = ent->v.rendercolor.x;
+ 	state->rendercolor.g = ent->v.rendercolor.y;
+ 	state->rendercolor.b = ent->v.rendercolor.z;
++
++	if (showTrigger)
++	{
++		state->effects &= ~EF_NODRAW;
++		state->rendermode = kRenderTransColor;
++		state->renderfx = kRenderFxNone;
++		state->renderamt = (ent->v.solid != SOLID_NOT || !strcmp(triggerName, "trigger_transition")) ? 120 : 50;
++		int r = 255, g = 255, b = 255;
++		if (!strcmp(triggerName, "func_ladder")) { r = 102; g = 178; b = 255; }
++		else if (!strcmp(triggerName, "trigger_changelevel")) { r = 79; g = 255; b = 10; }
++		else if (!strcmp(triggerName, "trigger_hurt")) { r = 255; g = 0; b = 0; }
++		else if (!strcmp(triggerName, "trigger_multiple")) { r = 0; g = 0; b = 255; }
++		else if (!strcmp(triggerName, "trigger_once")) { r = 0; g = 255; b = 255; }
++		else if (!strcmp(triggerName, "trigger_push")) { r = 255; g = 255; b = 0; }
++		else if (!strcmp(triggerName, "trigger_teleport")) { r = 81; g = 147; b = 49; }
++		else if (!strcmp(triggerName, "trigger_transition")) { r = 203; g = 103; b = 212; }
++		state->rendercolor.r = r;
++		state->rendercolor.g = g;
++		state->rendercolor.b = b;
++	}
+ 
+ 	state->aiment = 0;
+ 	if (ent->v.aiment)
+diff --git a/src/game/client/hud.cpp b/src/game/client/hud.cpp
+--- a/src/game/client/hud.cpp
++++ b/src/game/client/hud.cpp
+@@ -141,6 +141,7 @@
+ ConVar cl_righthand("cl_righthand", "0", FCVAR_BHL_ARCHIVE, "If enabled, activates the left-handed mode");
+ ConVar cl_viewmodel_fov("cl_viewmodel_fov", "0", FCVAR_BHL_ARCHIVE, "Sets the field-of-view for the viewmodel");
+ ConVar showtriggers("showtriggers", "0", 0, "Shows trigger brushes");
++ConVar cl_show_triggers("cl_show_triggers", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Show trigger and ladder brushes in single player");
+ 
+ ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
+ ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");

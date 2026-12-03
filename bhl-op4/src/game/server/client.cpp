@@ -905,8 +905,15 @@ void StartFrame(void)
 		CBasePlayer *runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(1));
 		if (runner && runner->IsConnected())
 		{
-			// Start when the first player joins of0a0. Manual start works on any map.
-			if (!g_runTimerAutoStartUsed && !g_runTimerStarted && FStrEq(STRING(gpGlobals->mapname), "of0a0"))
+			// Read the local player's archived choices through GoldSrc userinfo.
+			// The first enabled trigger starts an idle timer; neither resets a run.
+			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
+			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
+			const bool startCampaign = campaign && atoi(campaign) != 0;
+			const char *of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
+			const bool startOf1a1 = of1a1 && atoi(of1a1) != 0;
+			if (!g_runTimerAutoStartUsed && !g_runTimerStarted &&
+				((startCampaign && FStrEq(mapName, "of0a0")) || (startOf1a1 && FStrEq(mapName, "of1a1"))))
 			{
 				g_runTimerSeconds = 0.0;
 				g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
@@ -1253,8 +1260,23 @@ int AddToFullPack(struct entity_state_s *state, int e, edict_t *ent, edict_t *ho
 {
 	int i;
 
+	// Debug visualization only. It changes the network snapshot, never the
+	// server entity or its collision/touch state, and is single-player only.
+	bool showTrigger = false;
+	const char *triggerName = NULL;
+	if (!player && host && gpGlobals->maxClients == 1 && !gpGlobals->deathmatch && ent->v.classname)
+	{
+		triggerName = STRING(ent->v.classname);
+		if (triggerName && (!strncmp(triggerName, "trigger_", 8) || !strcmp(triggerName, "func_ladder")))
+		{
+			char *info = g_engfuncs.pfnGetInfoKeyBuffer(host);
+			const char *setting = info ? g_engfuncs.pfnInfoKeyValue(info, "cl_show_triggers") : NULL;
+			showTrigger = setting && atoi(setting) != 0 && ent->v.modelindex && ent->v.model && STRING(ent->v.model)[0] == '*';
+		}
+	}
+
 	// don't send if flagged for NODRAW and it's not the host getting the message
-	if ((ent->v.effects == EF_NODRAW) && (ent != host))
+	if (!showTrigger && (ent->v.effects == EF_NODRAW) && (ent != host))
 		return 0;
 
 	// Ignore ents without valid / visible models
@@ -1376,6 +1398,26 @@ int AddToFullPack(struct entity_state_s *state, int e, edict_t *ent, edict_t *ho
 	state->rendercolor.r = ent->v.rendercolor.x;
 	state->rendercolor.g = ent->v.rendercolor.y;
 	state->rendercolor.b = ent->v.rendercolor.z;
+
+	if (showTrigger)
+	{
+		state->effects &= ~EF_NODRAW;
+		state->rendermode = kRenderTransColor;
+		state->renderfx = kRenderFxNone;
+		state->renderamt = (ent->v.solid != SOLID_NOT || !strcmp(triggerName, "trigger_transition")) ? 120 : 50;
+		int r = 255, g = 255, b = 255;
+		if (!strcmp(triggerName, "func_ladder")) { r = 102; g = 178; b = 255; }
+		else if (!strcmp(triggerName, "trigger_changelevel")) { r = 79; g = 255; b = 10; }
+		else if (!strcmp(triggerName, "trigger_hurt")) { r = 255; g = 0; b = 0; }
+		else if (!strcmp(triggerName, "trigger_multiple")) { r = 0; g = 0; b = 255; }
+		else if (!strcmp(triggerName, "trigger_once")) { r = 0; g = 255; b = 255; }
+		else if (!strcmp(triggerName, "trigger_push")) { r = 255; g = 255; b = 0; }
+		else if (!strcmp(triggerName, "trigger_teleport")) { r = 81; g = 147; b = 49; }
+		else if (!strcmp(triggerName, "trigger_transition")) { r = 203; g = 103; b = 212; }
+		state->rendercolor.r = r;
+		state->rendercolor.g = g;
+		state->rendercolor.b = b;
+	}
 
 	state->aiment = 0;
 	if (ent->v.aiment)

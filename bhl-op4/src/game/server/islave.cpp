@@ -826,3 +826,74 @@ void CISlave ::ClearBeams()
 
 	STOP_SOUND(ENT(pev), CHAN_WEAPON, "debris/zap4.wav");
 }
+
+
+// OP4 Updated dead monster props. Out-of-range map poses use pose zero.
+class CDeadOP4Prop : public CBaseMonster
+{
+public:
+	void KeyValue(KeyValueData *pkvd) override
+	{
+		if (FStrEq(pkvd->szKeyName, "pose"))
+		{
+			m_iPose = atoi(pkvd->szValue);
+			pkvd->fHandled = TRUE;
+		}
+		else
+			CBaseMonster::KeyValue(pkvd);
+	}
+protected:
+	int m_iPose = 0;
+	void SpawnProp(const char *model, const char *const *poses, int count, int blood, BOOL yaw)
+	{
+		PRECACHE_MODEL((char *)model);
+		SET_MODEL(ENT(pev), model);
+		pev->effects = 0;
+		if (yaw)
+			pev->yaw_speed = 8;
+		pev->sequence = 0;
+		m_bloodColor = blood;
+		const int pose = m_iPose >= 0 && m_iPose < count ? m_iPose : 0;
+		pev->sequence = LookupSequence(poses[pose]);
+		if (pev->sequence == -1)
+			ALERT(at_console, "OP4 dead prop with bad pose\n");
+		pev->health = 8;
+		MonsterInitDead();
+	}
+};
+
+class CDeadOP4ISlave : public CDeadOP4Prop
+{
+public:
+	int Classify() override { return CLASS_ALIEN_PASSIVE; }
+	void Spawn() override
+	{
+		static const char *const poses[] = { "dead_on_stomach" };
+		SpawnProp("models/islave.mdl", poses, 1, BLOOD_COLOR_GREEN, FALSE);
+	}
+};
+LINK_ENTITY_TO_CLASS(monster_alien_slave_dead, CDeadOP4ISlave);
+
+class CDeadOP4Houndeye : public CDeadOP4Prop
+{
+public:
+	int Classify() override { return CLASS_ALIEN_PASSIVE; }
+	void Spawn() override
+	{
+		static const char *const poses[] = { "dead" };
+		SpawnProp("models/houndeye_dead.mdl", poses, 1, BLOOD_COLOR_GREEN, TRUE);
+	}
+};
+LINK_ENTITY_TO_CLASS(monster_houndeye_dead, CDeadOP4Houndeye);
+
+class CDeadOP4Skeleton : public CDeadOP4Prop
+{
+public:
+	int Classify() override { return CLASS_HUMAN_MILITARY; }
+	void Spawn() override
+	{
+		static const char *const poses[] = { "s_onback", "s_sitting", "dead_against_wall", "dead_stomach" };
+		SpawnProp("models/skeleton.mdl", poses, 4, DONT_BLEED, TRUE);
+	}
+};
+LINK_ENTITY_TO_CLASS(monster_skeleton_dead, CDeadOP4Skeleton);

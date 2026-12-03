@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 45,
+    "merged_files": 53,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "bc58f6019e1464bb6419a480f4e58f53d6f58a74a7dd80099a1bda14c7e2f8ed",
+    "tree_sha256": "f82aa72d8a9cc8462d5fb310415ef488e376a85b3dcc7f2579fd3db66d9d8ba0",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 649
+    "verbatim_files": 641
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1071,6 +1071,12 @@
       "merge_rules": [
         {
           "rule": "op4-preferences-impulse"
+        },
+        {
+          "rule": "op4-run-timer-autostart"
+        },
+        {
+          "rule": "op4-general-display-options"
         }
       ],
       "origin": "bugfixhl",
@@ -1080,7 +1086,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "4d77255392d911e52360bc4edcf047fead87917e6de04b234eadd4d2a8b5051e"
+      "sha256": "f5978b099a33919f5f69756d42faf967438fa903f2bf48445739e6091a7a49fd"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1091,7 +1097,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "c3091d7f496d9fc4abf0941b27c94cea425b0be30b483b6b390647aae53c37a8"
+      "sha256": "ab490e3ad3d4db920d88610f574455b3ef15bc432f08836f3a17c616d5e87117"
     },
     "gamedir/ui/resource/options/HudSubOptionsColors.res": {
       "action": "bhl+op4-merge",
@@ -1118,10 +1124,15 @@
       "sha256": "39b6e4ecae33dab67bf862f6ad41dce6215704ef6ac53c7d359ce97ddff8043f"
     },
     "gamedir/ui/resource/options/MoreSubOptions.res": {
-      "action": "restored-advanced-options-layout",
+      "action": "bhl+op4-merge",
       "commit": "local",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "local-ui",
-      "sha256": "4022cee913c96455a05eda27520179b3977e68b3fc4d6d162a3d7cb2c08542e0"
+      "sha256": "428095628549bd283748c75ac1f3f0aa018585b7b0030601c748d870b133bbd8"
     },
     "gamedir/ui/resource/options/ScoreboardSubOptions.res": {
       "action": "verbatim",
@@ -1708,10 +1719,15 @@
       "sha256": "daec6bebf2009c61697311e24b48425d1603420001aedbeb0eeb335a9d6a7192"
     },
     "src/game/client/StudioModelRenderer.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "2625cdb3bf0add34182b6f791ca2573bc89d3640c2a3995538fe34ffa0d1976e"
+      "sha256": "1a9bd63a32a0463d46ee580ce99177dc219fd52f1617781dce446d144c97e29f"
     },
     "src/game/client/StudioModelRenderer.h": {
       "action": "verbatim",
@@ -2151,6 +2167,12 @@
       "merge_rules": [
         {
           "rule": "op4-preferences-impulse"
+        },
+        {
+          "rule": "op4-run-timer-autostart"
+        },
+        {
+          "rule": "op4-general-display-options"
         }
       ],
       "origin": "bugfixhl",
@@ -2164,7 +2186,7 @@
           "rule": "advanced-options-null-safe-input-labels"
         }
       ],
-      "sha256": "8020b890f42de9e27135c3c19115909472192166c93137849c886c8505cca34a"
+      "sha256": "ebc67c8a684b53a2923b04134629e368d7a678d93e7f861319a1b03e099ea5e8"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "bhl+op4-merge",
@@ -2173,6 +2195,12 @@
       "merge_rules": [
         {
           "rule": "op4-preferences-impulse"
+        },
+        {
+          "rule": "op4-run-timer-autostart"
+        },
+        {
+          "rule": "op4-general-display-options"
         }
       ],
       "origin": "bugfixhl",
@@ -2182,7 +2210,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "a77615f64bb3182d0dafc5f9a2397db5748f63fbd96e98dd1121b436695e8996"
+      "sha256": "39cfcad639555f7826e04f521e995782cebefab6f4e1faf8588f3e2a1a104a5f"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2193,7 +2221,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "64a1392091bf5c3509c454d552128d1ab18eb4b1e254a4ca4163ad9c980dfa34"
+      "sha256": "e37dc7ae7fd39887d54c5efbcda9c468d1975f55f074275b43d0d0dd67031250"
     },
     "src/game/client/gameui/options/options_hud.h": {
       "action": "bhl+op4-merge",
@@ -2267,16 +2295,26 @@
       "sha256": "dec1763ea37d14f9f428769fb7eaa89862e327dfcac0f6db3291dc34639783a5"
     },
     "src/game/client/gameui/options/options_more.cpp": {
-      "action": "restored-advanced-options-layout",
+      "action": "bhl+op4-merge",
       "commit": "local",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "local-ui",
-      "sha256": "9ec084018109505c9dd2f671541e2f20aed3c725e8dd1a3039fdaaa745060d66"
+      "sha256": "fa5b714d04da83be01c887c4047310c1e51541e4048c9e346d39dfd7dce78ac7"
     },
     "src/game/client/gameui/options/options_more.h": {
-      "action": "restored-advanced-options-layout",
+      "action": "bhl+op4-merge",
       "commit": "local",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "local-ui",
-      "sha256": "e095c730cecbfbe5f039e8bf8b119f3b9ff9201cad71feb21d6ca31575bf2c72"
+      "sha256": "fb0a3b8ac3d34bd3b6ca2cbdae4666dd9cc40752265f91e6fce631ddd22c17ec"
     },
     "src/game/client/gameui/options/options_multiplayer_root.cpp": {
       "action": "restored-advanced-options-layout",
@@ -2368,16 +2406,24 @@
         "op4-weapons-message-hook",
         {
           "rule": "op4-preferences-impulse"
+        },
+        {
+          "rule": "op4-show-triggers"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "d4a37e4d3b6caf70b0eca4aedd099c1aa4a6807983cffb45715d86125ff5d928"
+      "sha256": "bff88517e75d2cfc93f2382b9334e3cb7f2d7751f010d825d73a11e027da17c2"
     },
     "src/game/client/hud.h": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "6b97761a662d3d6dc783871db7606b1487407e5acb37f233ffa4ace17acb9b7c"
+      "sha256": "66f890e0e5532cfc82d4e78a10d71aa3e26c485fe89a1876b8047e21391ec2cb"
     },
     "src/game/client/hud/ag/ag_countdown.cpp": {
       "action": "verbatim",
@@ -2741,10 +2787,15 @@
       "sha256": "6fd76042dc0cef4016fe98790180503bdc7943ac68e2babc7511c6ee28ab2eaf"
     },
     "src/game/client/hud/spectator.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "650ce44c3d02ee8a1fc8a6e9d68a261e8bde99d231b0abf9d4a58a4cbdbd4d91"
+      "sha256": "b42d48f02a2405df2e451d44dcd114c10a258e32790c61d73825b2c9799ed2fd"
     },
     "src/game/client/hud/spectator.h": {
       "action": "verbatim",
@@ -2797,10 +2848,15 @@
       "sha256": "4b6b1acc5e1a77bc1f60050e33d71af59a29fa2f06ff257398d86193da5b0f88"
     },
     "src/game/client/hud/strafeguide.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "ba317c0183410703506cc8963d59b2892d18d99b08b5a3e38cbe6eba1d24bcb3"
+      "sha256": "9f73ca3bf805e0ed92d688c2848a2a4d64e48ddc61ba8dd6f351b2c827f802a2"
     },
     "src/game/client/hud/strafeguide.h": {
       "action": "verbatim",
@@ -2832,10 +2888,13 @@
         },
         {
           "rule": "op4-run-timer-colors"
+        },
+        {
+          "rule": "op4-run-timer-autostart"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "edc78cd2e5976920d400584fa41ab754e50ce28eeb4f1c52930947d1801762fa"
+      "sha256": "9fd14f00797871bd8bb76ce4dc202f6995f8d3d58bf9da502247dd0694241e19"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -2899,16 +2958,24 @@
         "op4-network-reset-resethud",
         {
           "rule": "op4-sniper-server-fov"
+        },
+        {
+          "rule": "op4-general-display-options"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9e8d32b989758a44d2f09d22fb9bbe7812a2ddd9aa3229de73e119f23cb24b83"
+      "sha256": "d802747f4e55c0ecd0516f8f3a8cacdd11852a72fb13e45a88e5edbd3bfa8f2c"
     },
     "src/game/client/hud_redraw.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-general-display-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "1cd4ad92b90e572357e282188010ee09370873b3d503e95d1cf2f19f4a9f4986"
+      "sha256": "21de1a6e4afc54fa241dde1e7e37a6866ce4858ba128683aa67c6c712a0200be"
     },
     "src/game/client/hud_renderer.cpp": {
       "action": "verbatim",
@@ -3684,10 +3751,15 @@
       "sha256": "5335ad22fc7331329e7479e662afab7577d93667d0c8a086c7b52c2be5d89ae3"
     },
     "src/game/server/aflock.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-audit-findings"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "5140819f5003024d42d4714d855caf59557e7e96b7ec276a9ecec75b643640d4"
+      "sha256": "d210c6fb54e507896b290b8f32412d4620b8d13f08b8e363779ff9b7bd6347b3"
     },
     "src/game/server/agrunt.cpp": {
       "action": "verbatim",
@@ -3819,10 +3891,16 @@
         },
         {
           "rule": "op4-weapon-prediction-state"
+        },
+        {
+          "rule": "op4-run-timer-autostart"
+        },
+        {
+          "rule": "op4-show-triggers"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "39ce7e11da6c1e06121a94a9adfb76b6446dc52da75cc25e5d59895c0a66ee2b"
+      "sha256": "5adda576b01f09d30f24bf62a81da63557b48f3954625bdbd6d7ef837a1456a2"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -3992,10 +4070,13 @@
         },
         {
           "rule": "op4-skill-config"
+        },
+        {
+          "rule": "op4-audit-findings"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "95f1e8bc149df3e3a0b885d2fc241aa0e07ad65df5e873773114f2272dd89948"
+      "sha256": "9f11521ddace4cdad23c90a27719eebcac16384afab63b4713d73ac1ce5bd87c"
     },
     "src/game/server/game.h": {
       "action": "verbatim",
@@ -4011,10 +4092,13 @@
         "op4-install-gamerules-branch",
         {
           "rule": "op4-reported-regressions"
+        },
+        {
+          "rule": "op4-audit-findings"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "b9e9968b14995c4cf820d2656651b8580043c8c96a1c2e9fa325cb4093a0c9b9"
+      "sha256": "b89896f5462098503e82c9c6a6c8c32437dffbc18eb0fd801497ad38770e07fc"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -4167,10 +4251,15 @@
       "sha256": "1c778799d12862902fdacd3e2600e63a7a7bcee06aded9f1820ad98474b155a5"
     },
     "src/game/server/islave.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-audit-findings"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "e5d93e9da0925372610e72b15a3452ac73875acdb6cb1c1cc38640dccef898e0"
+      "sha256": "3da86b7f88ee549043ad44ea7e44e07f6174b0f5554aadc1f5ba57d5afa3061a"
     },
     "src/game/server/items.cpp": {
       "action": "verbatim+edit",
@@ -7501,10 +7590,15 @@
       "sha256": "7e3b97d9e0571d3ed749ef2a807255c7020b4ed8777fef65b43b00df007f6552"
     },
     "src/game/server/rpg.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-audit-findings"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "e8aee6dc223307e3a1990f8593e8035ba60e26ca946afa9a787b94cace5ffb6e"
+      "sha256": "3950c82eb78f466714c1f2c8c710f107c9f0bad32e0abbd07a4f748f5566cdf2"
     },
     "src/game/server/satchel.cpp": {
       "action": "verbatim",
