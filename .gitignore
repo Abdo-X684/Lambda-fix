@@ -75,3 +75,6 @@ Testing/
 
 !build-evidence/op4-run-timer-custom/hl.dll
 !build-evidence/op4-run-timer-custom/client.dll
+
+!build-evidence/op4-weapon-prediction/hl.dll
+!build-evidence/op4-weapon-prediction/client.dll

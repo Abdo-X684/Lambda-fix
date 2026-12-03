@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 45,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "53ada749126435965a36cfc20e2ff3221ed2a0f5e44670b8cf3b6f8e70475809",
+    "tree_sha256": "bc58f6019e1464bb6419a480f4e58f53d6f58a74a7dd80099a1bda14c7e2f8ed",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 649
   },
@@ -2353,10 +2353,13 @@
         "op4-client-ammo-reset",
         {
           "rule": "op4-sniper-server-fov"
+        },
+        {
+          "rule": "op4-weapon-prediction-state"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "03d086ecb64844f302b173afea2aa5521ca51027e849702aabf42b602f40c892"
+      "sha256": "02da044a9a610ee2644a3fa80205df240c793c296cf0e10a7932e13cfea01ffb"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
@@ -3813,10 +3816,13 @@
         },
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "op4-weapon-prediction-state"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "fc2af50fe56de8afc20158f68f7ff8dacc2b0a7f6db7c40354dbdd2a7e0a3fe3"
+      "sha256": "39ce7e11da6c1e06121a94a9adfb76b6446dc52da75cc25e5d59895c0a66ee2b"
     },
     "src/game/server/client.h": {
       "action": "verbatim",

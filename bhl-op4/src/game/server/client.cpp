@@ -1799,6 +1799,9 @@ int GetWeaponData(struct edict_s *player, struct weapon_data_s *info)
 						item->iuser2 = gun->m_fInAttack;
 						item->iuser3 = gun->m_fireState;
 
+						// OP4 weapons serialize their own prediction state after the common fields.
+						gun->GetWeaponData(*item);
+
 						//						item->m_flPumpTime				= max( gun->m_flPumpTime, -0.001 );
 					}
 				}

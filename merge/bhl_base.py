@@ -2193,6 +2193,21 @@ def build(out: Path) -> dict:
             rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-colors"})
             rec["action"] = "bhl+op4-merge"
 
+    # Preserve per-weapon prediction fields as in OP4's client and server.
+    weapon_state_patch = ROOT / "merge/patches/op4-weapon-prediction-state.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(weapon_state_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 weapon prediction state patch: " + result.stderr.strip())
+    for rel in ("src/game/server/client.cpp", "src/game/client/hl/hl_weapons.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-prediction-state"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

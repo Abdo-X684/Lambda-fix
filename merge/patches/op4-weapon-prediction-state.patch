@@ -1,0 +1,34 @@
+diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
+--- a/src/game/server/client.cpp
++++ b/src/game/server/client.cpp
+@@ -1799,6 +1799,9 @@
+ 						item->iuser2 = gun->m_fInAttack;
+ 						item->iuser3 = gun->m_fireState;
+ 
++						// OP4 weapons serialize their own prediction state after the common fields.
++						gun->GetWeaponData(*item);
++
+ 						//						item->m_flPumpTime				= max( gun->m_flPumpTime, -0.001 );
+ 					}
+ 				}
+diff --git a/src/game/client/hl/hl_weapons.cpp b/src/game/client/hl/hl_weapons.cpp
+--- a/src/game/client/hl/hl_weapons.cpp
++++ b/src/game/client/hl/hl_weapons.cpp
+@@ -921,6 +921,8 @@
+ 
+ 		if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
+ 			player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] = (int)from->client.vuser4[2];
++
++		pCurrent->SetWeaponData(*pfrom);
+ 	}
+ 
+ 	// For random weapon events, use this seed to seed random # generator
+@@ -1112,6 +1114,8 @@
+ 		if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
+ 			to->client.vuser4[2] = player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType];
+ 
++		pCurrent->GetWeaponData(*pto);
++
+ 		/*		if ( pto->m_flPumpTime != -9999 )
+ 		{
+ 			pto->m_flPumpTime -= cmd->msec / 1000.0;
