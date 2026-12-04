@@ -169,7 +169,7 @@ e7016b0c8de3bf5f00ed597dd91c9e108dd493a343616da58c56d6a9f3f55989  bhl-op4/src/ga
 5da69714d426802a4071ff21b891d0549ffdf8e133c13a19a58b3f527fd0dc6f  bhl-op4/src/game/server/bullsquid.cpp
 e010d06de44676da8a025cbef7d274b0c3fcb884104c50825d76254c81659e40  bhl-op4/src/game/server/buttons.cpp
 515db52ac8aa1c59a87cec6131892db3ef950766111cd7116857c89f7e6dd6b1  bhl-op4/src/game/server/cbase.cpp
-916f59239a1eb925073bcfc3f8fd5db00675053949547e076c4554e177f979dd  bhl-op4/src/game/server/client.cpp
+7e8ebe5d468f42763cc75e76a440998c1d9979990484d8a476035a5b7b984bc0  bhl-op4/src/game/server/client.cpp
 39f9651769b61d28d6dd2a3e4ce9454d7aacd5af2f9cd872774273f5a3c20130  bhl-op4/src/game/server/com_utils.cpp
 2dae770f539d8729b3457e7987dc4ef414da92af8bbcda6d6403789898af0dfe  bhl-op4/src/game/server/combat.cpp
 7ddc877c7b98ef06070e51b66df90b3402ecb243f6e468352f4dc13c9f7e6036  bhl-op4/src/game/server/controller.cpp
