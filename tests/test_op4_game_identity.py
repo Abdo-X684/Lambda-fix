@@ -12,10 +12,16 @@ def read(path):
 class GameIdentityTests(unittest.TestCase):
     """The mod must present itself as plain Opposing Force.
 
-    The engine copies the server DLL description into the A2S_INFO reply and
-    into the Steam master server registration, and it takes the client side
-    game name from the "game" key of liblist.gam. A custom name therefore
-    hides the server from stock Opposing Force clients.
+    Two independent strings decide what other players see:
+
+    * the game directory, which the engine reports as ``gamedir`` in the
+      A2S_INFO reply and uses for the Steam app id, and
+    * ``GetGameDescription()``, which the engine copies into the same reply
+      and into the Steam master server registration.
+
+    The retail Opposing Force install is the ``gearbox`` game directory, so
+    the content lives in ``gearbox_addon`` (the BugfixedHL ``valve_addon``
+    model) and no ``liblist.gam`` is shipped at all.
     """
 
     def test_server_announces_opposing_force(self):
@@ -40,14 +46,21 @@ class GameIdentityTests(unittest.TestCase):
         generator = read(REPO / 'merge/bhl_base.py')
         self.assertIn('merge/patches/op4-game-description.patch', generator)
 
-    def test_liblist_uses_the_retail_game_name(self):
-        for rel in ('tools/package_release.py', 'tools/create_playable_mod.py'):
-            text = read(REPO / rel)
-            self.assertIn('game "Opposing Force"', text)
-            self.assertNotIn('BugfixedHL + Opposing Force', text)
-        pack = read(REPO / 'tools/package_op4_current_windows.py')
-        self.assertIn('game "Opposing Force"', pack)
-        self.assertIn('BugfixedHL + Opposing Force', pack)
+    def test_no_liblist_gam_is_shipped(self):
+        current = read(REPO / 'tools/package_op4_current_windows.py')
+        self.assertIn("del files['gearbox_addon/liblist.gam']", current)
+        self.assertIn('liblist_gam_included', current)
+        release = read(REPO / 'tools/package_release.py')
+        self.assertIn('assert not (mod_stage / "liblist.gam").exists()', release)
+
+    def test_install_instructions_use_the_retail_game_directory(self):
+        current = read(REPO / 'tools/package_op4_current_windows.py')
+        self.assertIn('hl.exe -game gearbox -console', current)
+        self.assertIn('Allow custom addon content', current)
+        release = read(REPO / 'tools/package_release.py')
+        self.assertIn('hl.exe -game gearbox -console', release)
+        self.assertIn('hl_linux -game gearbox -console', release)
+        self.assertIn('Allow custom addon content', release)
 
 
 if __name__ == '__main__':

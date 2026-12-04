@@ -30,9 +30,14 @@ def readme(platform: str) -> str:
         binaries = "| Windows Win32 | `cl_dlls/client.dll` | `dlls/opfor.dll` | MSVC Release build; PE32/i386 |"
         install = """## Install on Windows
 
-1. Extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and the original `gearbox/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
-2. If you want the Opposing Force soundtrack, run `tools/setup_op4_media.bat`. It copies media from your own `gearbox/media/`; no music is included.
-3. Start the Windows game with `hl.exe -game gearbox_addon -console`.
+This package uses the BugfixedHL install model: `gearbox_addon/` is a **content folder** next to the retail `gearbox/` folder, and no `liblist.gam` is shipped.
+
+1. Delete any previous `gearbox_addon/` folder, then extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and the original `gearbox/`. The `docs/` and optional `tools/` folders stay outside the content folder. No retail file is overwritten.
+2. Start the game once and enable **"Allow custom addon content"** in the video options menu, then quit. The engine then adds `gearbox_addon/` as an extra content folder, exactly like BugfixedHL's `valve_addon/`.
+3. If you want the Opposing Force soundtrack, run `tools/setup_op4_media.bat`. It copies media from your own `gearbox/media/`; no music is included.
+4. Start the Windows game with `hl.exe -game gearbox -console`.
+
+Because the game directory stays the retail `gearbox/`, the game name, the game directory shown in the server browser, and the Steam app id are the retail Opposing Force ones.
 
 This archive contains only Windows DLLs. It does not include Linux `.so` files.
 """
@@ -45,10 +50,14 @@ This archive contains only Windows DLLs. It does not include Linux `.so` files.
         binaries = "| Linux i386 | `cl_dlls/client.so` | `dlls/hl.so` | Zig cross-build; ELF32/i386 |"
         install = """## Install on Linux
 
-1. Extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and the original `gearbox/`. The `docs/` and optional `tools/` folders stay outside the mod folder.
+This package uses the BugfixedHL install model: `gearbox_addon/` is a **content folder** next to the retail `gearbox/` folder, and no `liblist.gam` is shipped.
+
+1. Delete any previous `gearbox_addon/` folder, then extract the ZIP contents into your Half-Life installation so `gearbox_addon/` sits beside `valve/` and the original `gearbox/`. The `docs/` folder stays outside the content folder. No retail file is overwritten.
 2. Ensure the game's 32-bit runtime is installed, including `libSDL2-2.0.so.0`.
-3. Start the game with `hl_linux -game gearbox_addon -console`.
+3. Enable **"Allow custom addon content"** in the video options menu, then start the game with `hl_linux -game gearbox -console`.
 4. To use the original Opposing Force soundtrack, manually copy your own MP3 files from `gearbox/media/` into `gearbox_addon/media/`.
+
+Because the game directory stays the retail `gearbox/`, the game name, the game directory shown in the server browser, and the Steam app id are the retail Opposing Force ones.
 
 This archive contains only Linux `.so` files. It does not include Windows DLLs.
 """
@@ -76,7 +85,7 @@ A standalone Half-Life mod using the Opposing Force campaign and your own legall
 |---|---|---|---|
 {binaries}
 
-`liblist.gam` in this package selects only the server DLL for {platform.title()}. `../MANIFEST.json` lists each packaged file's size and SHA-256. Both binaries were built from source commit `{SOURCE_COMMIT[:7]}`. {platform_notes}
+This package ships no `liblist.gam`: `gearbox_addon/` is a content folder, and the retail `gearbox/liblist.gam` keeps selecting the server DLL for {platform.title()}. `../MANIFEST.json` lists each packaged file's size and SHA-256. Both binaries were built from source commit `{SOURCE_COMMIT[:7]}`. {platform_notes}
 
 ## Contents, omissions, and licensing
 
@@ -92,18 +101,29 @@ def install_text(platform: str) -> str:
     if platform == "windows":
         return """# Windows installation
 
-1. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/` (the mod), `valve/`, and the original `gearbox/` are siblings. `docs/` and `tools/` stay outside the mod folder.
-2. Optionally run `tools/setup_op4_media.bat` to copy music from your own `gearbox/media/` into the mod.
-3. Launch `hl.exe -game gearbox_addon -console`.
+This package uses the BugfixedHL install model and ships **no `liblist.gam`**.
+
+1. Delete any previous `gearbox_addon` folder: it still contains the old `liblist.gam` and the old custom game name.
+2. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/` (the content folder), `valve/`, and the original `gearbox/` are siblings. `docs/` and `tools/` stay outside the content folder. No retail file is overwritten.
+3. Start the game once and enable **"Allow custom addon content"** in the video options menu, then quit. The engine then adds `gearbox_addon` as an extra content folder, exactly like BugfixedHL's `valve_addon`.
+4. Optionally run `tools/setup_op4_media.bat` to copy music from your own `gearbox/media/` into the content folder.
+5. Launch `hl.exe -game gearbox -console`.
+
+The game directory is the retail `gearbox`, so the game name, the game directory reported to the server browser, and the Steam app id stay the retail Opposing Force ones. Without step 3 the game still runs, but it loads the retail Opposing Force DLLs instead of this build.
 
 Use only the Windows ZIP. It includes `client.dll` and `opfor.dll`, not Linux binaries. Read `LICENSES.md` before redistribution. In-game behavior has not been tested.
 """
     return """# Linux installation
 
-1. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/` (the mod), `valve/`, and the original `gearbox/` are siblings. `docs/` stays outside the mod folder.
-2. Ensure the 32-bit i386 runtime and `libSDL2-2.0.so.0` are available.
-3. Launch `hl_linux -game gearbox_addon -console`.
-4. Optionally copy your own soundtrack files from `gearbox/media/` to `gearbox_addon/media/`.
+This package uses the BugfixedHL install model and ships **no `liblist.gam`**.
+
+1. Delete any previous `gearbox_addon` folder: it still contains the old `liblist.gam` and the old custom game name.
+2. Extract the ZIP contents into the Half-Life folder so `gearbox_addon/` (the content folder), `valve/`, and the original `gearbox/` are siblings. `docs/` stays outside the content folder. No retail file is overwritten.
+3. Ensure the 32-bit i386 runtime and `libSDL2-2.0.so.0` are available.
+4. Enable **"Allow custom addon content"** in the video options menu, then launch `hl_linux -game gearbox -console`.
+5. Optionally copy your own soundtrack files from `gearbox/media/` to `gearbox_addon/media/`.
+
+The game directory is the retail `gearbox`, so the game name, the game directory reported to the server browser, and the Steam app id stay the retail Opposing Force ones. Without step 4 the game still runs, but it loads the retail Opposing Force libraries instead of this build.
 
 Use only the Linux ZIP. It includes `client.so` and `hl.so`, not Windows binaries. Read `LICENSES.md` before redistribution. In-game behavior has not been tested.
 """
@@ -153,7 +173,7 @@ Linux build instructions are in `docs/BHL_BASE_BUILD.md`. Windows build instruct
 
 
 def runtime_tests_text(platform: str) -> str:
-    launch = "`hl.exe -game gearbox_addon -console`" if platform == "windows" else "`hl_linux -game gearbox_addon -console`"
+    launch = "`hl.exe -game gearbox -console`" if platform == "windows" else "`hl_linux -game gearbox -console`"
     return f"""# {platform.title()} runtime test status
 
 **Not tested inside GoldSrc/Opposing Force.** Static format and package-integrity checks are not gameplay tests.
@@ -178,7 +198,7 @@ REM Run after extracting this package into the Half-Life installation folder.
 for %%I in ("%~dp0..") do set "HLROOT=%%~fI"
 set "MODDIR=%HLROOT%\gearbox_addon"
 set "DEST=%MODDIR%\media"
-if not exist "%MODDIR%\liblist.gam" (
+if not exist "%MODDIR%\dlls" (
   echo ERROR: gearbox_addon was not found beside the tools folder.
   exit /b 1
 )
@@ -199,7 +219,7 @@ if "!COUNT!"=="0" (
   exit /b 1
 )
 echo Done. Original OP4 music is in gearbox_addon\media.
-echo Launch with: hl.exe -game gearbox_addon -console
+echo Launch with: hl.exe -game gearbox -console
 exit /b 0
 """
 
@@ -247,6 +267,8 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
         "MOD_MANIFEST.json", "INSTALL.md", "setup_op4_media.bat",
         "SOURCE_AUDIT.md", "RUNTIME_TESTS.md",
         "sprites/ag_ctf.spr", "sprites/ag_ctf_score.spr",
+        # The content folder is not a game directory, so it ships no liblist.gam.
+        "liblist.gam",
     }
 
     for src in mod_dir.rglob("*"):
@@ -275,13 +297,11 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
     else:
         liblist = ('gamedll_linux "dlls/hl.so"\n'
                    'fallback_dir "gearbox"\n')
-    (mod_stage / "liblist.gam").write_text(
-        'game "Opposing Force"\n'
-        'type "singleplayer_only"\n'
-        'startmap "of0a0"\n'
-        'trainmap "ofboot0"\n'
-        'cldll "1"\nsecure "0"\nsvonly "0"\n'
-        f'version "{VERSION}"\n{liblist}', encoding="utf-8")
+    # BugfixedHL install model: gearbox_addon is a content folder next to the
+    # retail gearbox folder, not a game directory, so it ships no liblist.gam.
+    # The retail gearbox/liblist.gam stays authoritative and the game keeps
+    # the retail identity (name, gamedir, Steam app id).
+    assert not (mod_stage / "liblist.gam").exists()
     (mod_stage / "autoexec.cfg").write_text(
         "// Lambda-fix defaults. Cheats remain disabled unless explicitly enabled.\n"
         "sv_cheats 0\nsv_oldweapons 0\n"
