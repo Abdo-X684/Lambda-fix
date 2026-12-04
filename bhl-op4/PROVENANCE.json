@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 73,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "608354d599cf5e9c077622678dea16cba3718b5b4ac91a85802d1e15ac9af582",
+    "tree_sha256": "a3976cca26a794a2c6d75775b83b9cf8e83e6d32187c5f57964151c9dc05f153",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 621
   },
@@ -3958,10 +3958,13 @@
         },
         {
           "rule": "op4-entity-eflags"
+        },
+        {
+          "rule": "op4-game-description"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "a36b04795234a78b88aebf6b8606788bc5373b95d0cdc94d089e1e868a9906ec"
+      "sha256": "57eed55c0352a84f458a9c635b8e4e890c871a671e662b7dc7782e42c45ed1ff"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -4173,10 +4176,13 @@
         "op4-gamerules-isctf",
         "op4-gamerules-cbasemonster-fwd",
         "op4-gamerules-monster-hooks",
-        "op4-gamerules-ctf-virtuals"
+        "op4-gamerules-ctf-virtuals",
+        {
+          "rule": "op4-game-description"
+        }
       ],
       "origin": "bugfixhl",
-      "sha256": "d1314031a42aeff76a4242d304075f45090e33ec2fbd1a7ba300c74c54387f5c"
+      "sha256": "abf045ae53edb9e2ecea1af6c500831d86d5ccc7d2ce99b755896c69f6ac2678"
     },
     "src/game/server/gargantua.cpp": {
       "action": "verbatim",

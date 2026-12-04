@@ -2703,6 +2703,23 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-wire-scores"})
         rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
 
+    # Announce the server as Opposing Force. The engine copies this string into
+    # the A2S_INFO reply and into the Steam master server registration, so a
+    # stock Opposing Force client no longer sees a different game.
+    game_description_patch = ROOT / "merge/patches/op4-game-description.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(game_description_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying game description patch: " + result.stderr.strip())
+    for rel in ("src/game/server/gamerules.h", "src/game/server/client.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-game-description"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

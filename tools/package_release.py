@@ -276,7 +276,7 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
         liblist = ('gamedll_linux "dlls/hl.so"\n'
                    'fallback_dir "gearbox"\n')
     (mod_stage / "liblist.gam").write_text(
-        'game "BugfixedHL + Opposing Force"\n'
+        'game "Opposing Force"\n'
         'type "singleplayer_only"\n'
         'startmap "of0a0"\n'
         'trainmap "ofboot0"\n'

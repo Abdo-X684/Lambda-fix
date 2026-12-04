@@ -39,7 +39,7 @@ LINUX = ROOT / "build-evidence/bhl-base"
 WINDOWS = ROOT / "build-evidence/bhl-windows"
 OP4_DELTA = ROOT / "data/delta.lst"
 
-LIBLIST = '''game "BugfixedHL + Opposing Force"
+LIBLIST = '''game "Opposing Force"
 type "singleplayer_only"
 startmap "of0a0"
 trainmap "ofboot0"

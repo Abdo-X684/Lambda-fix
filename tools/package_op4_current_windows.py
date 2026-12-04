@@ -21,18 +21,29 @@ with zipfile.ZipFile(B) as z:
  files={n:z.read(n) for n in z.namelist() if n!='MANIFEST.json'}
 files['gearbox_addon/dlls/opfor.dll']=server
 files['gearbox_addon/cl_dlls/client.dll']=client
+# Identify the mod as plain Opposing Force so stock clients match it in the
+# server browser and in the Steam master server listing.
+liblist = files['gearbox_addon/liblist.gam'].decode('utf-8')
+assert 'game "Opposing Force"' not in liblist
+liblist = liblist.replace('game "BugfixedHL + Opposing Force"', 'game "Opposing Force"')
+assert 'gamedll "dlls\\opfor.dll"' in liblist and 'fallback_dir "gearbox"' in liblist
+files['gearbox_addon/liblist.gam'] = liblist.encode('utf-8')
 for name in ('HudSubOptionsColors.res','HudSubOptions.res','GeneralSubOptions.res','MoreSubOptions.res'):
  files['gearbox_addon/ui/resource/options/'+name]=(R/'bhl-op4/gamedir/ui/resource/options'/name).read_bytes()
-for name in ('OP4_RUN_TIMER_AR.md','OP4_SHOW_TRIGGERS_AR.md','OP4_WEAPONS_HEALTH_AUDIT_AR.md'):
+for name in ('OP4_RUN_TIMER_AR.md','OP4_SHOW_TRIGGERS_AR.md','OP4_WEAPONS_HEALTH_AUDIT_AR.md','OP4_GAME_IDENTITY_AR.md'):
  files['docs/'+name]=(R/'docs'/name).read_bytes()
 files['docs/README.md']=('''# Lambda-fix experimental Windows build
 
 Requires a legitimate Half-Life and Opposing Force installation. This is an experimental build, not tested in game. It includes the current timer, display settings, trigger visualization, OP4 audit fixes and weapon prediction changes. No retail maps or other retail game assets are included. Back up saves and any existing gearbox_addon folder. See INSTALL.md and the Arabic feature documents for details.
 
+The mod now identifies itself as plain "Opposing Force" in liblist.gam and the server reports the same description, so stock Opposing Force clients no longer see a different game. See OP4_GAME_IDENTITY_AR.md for what this does and does not prove.
+
 Source: https://github.com/Abdo-X684/Lambda-fix/tree/'''+e['source_commit']+'\nBuild: https://github.com/Abdo-X684/Lambda-fix/actions/runs/'+e['build_run']+'\n').encode()
 files['docs/INSTALL.md']=b'''# Windows installation
 
 Install Half-Life and Opposing Force first. Back up any existing gearbox_addon folder. Extract into the Half-Life directory so gearbox_addon, gearbox, and valve are siblings. Launch hl.exe -game gearbox_addon -console. Original gearbox assets are used as fallback and are not included. To revert, remove gearbox_addon and restore your backup.
+
+Overwrite the old gearbox_addon folder (or at least its liblist.gam) so the mod announces itself as "Opposing Force" instead of the previous custom name.
 '''
 files['docs/RUNTIME_TESTS.md']=b'# Runtime testing\n\nThis specific build has not been tested in game. Compilation and static checks do not establish campaign, save/load, or gameplay correctness.\n'
 files['docs/SOURCE_CODE.md']=('Source: https://github.com/Abdo-X684/Lambda-fix/tree/'+e['source_commit']+'\nBuild: https://github.com/Abdo-X684/Lambda-fix/actions/runs/'+e['build_run']+'\n').encode()

@@ -10,6 +10,8 @@
 
 - [إظهار الـtriggers في OP4](OP4_SHOW_TRIGGERS_AR.md)
 
+- [هوية اللعبة في قائمة السيرفر](OP4_GAME_IDENTITY_AR.md)
+
 - [تدقيق دمج عالم وشخصيات OP4](OP4_WORLD_INTEGRATION_AUDIT_AR.md)
 
 - [جرد المكونات الموروثة من BHL](BHL_INHERITANCE_AUDIT_AR.md)
