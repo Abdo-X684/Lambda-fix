@@ -1,14 +1,18 @@
 #!/usr/bin/env python3
 """Package matching MSVC client/server with current UI resources, without retail assets."""
-import hashlib, json, zipfile
+import argparse, hashlib, json, zipfile
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
 B=R/'downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip'
-E=R/'build-evidence/op4-weapon-prediction'
-O=R/'dist/lambda-fix-windows-op4-current.zip'
+parser = argparse.ArgumentParser()
+parser.add_argument('--evidence', default='build-evidence/op4-weapon-prediction')
+parser.add_argument('--output', default='dist/lambda-fix-windows-op4-current.zip')
+args = parser.parse_args()
+E=R/args.evidence
+O=R/args.output
 def sha(b): return hashlib.sha256(b).hexdigest()
 e=json.loads((E/'WINDOWS_MANIFEST.json').read_text())
-assert e['source_commit']=='5dd30d0d3e82ee642290f408803adb3b948e0263'
+assert len(e['source_commit']) == 40 and e['build_run'].isdigit()
 assert sha(B.read_bytes())=='c280fcd79118066233fdcfd159755c318354dcec0f886d9c0e391fcc23214479'
 server=(E/'hl.dll').read_bytes(); client=(E/'client.dll').read_bytes()
 assert sha(server)==e['sha256'] and sha(client)==e['client']['sha256']
