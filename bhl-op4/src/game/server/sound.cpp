@@ -970,6 +970,7 @@ void CEnvSound ::Think(void)
 			// new entity is closer to player, so it wins.
 			pPlayer->m_pentSndLast = ENT(pev);
 			pPlayer->m_flSndRoomtype = m_flRoomtype;
+			pPlayer->m_SndRoomtype = static_cast<int>(m_flRoomtype);
 			pPlayer->m_flSndRange = flRange;
 
 			// send room_type command to player's server.

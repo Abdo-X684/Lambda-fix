@@ -36,9 +36,6 @@ bool UTIL_IsCTF();
 
 /* OP4 decal indices: mapped to the nearest BHL decal until OP4's world.cpp
  * decal table is merged. Documented, not hidden. */
-#ifndef PLAYER_GRAPPLE
-#define PLAYER_GRAPPLE ((PLAYER_ANIM)8)
-#endif
 #ifndef PFLAG_ONROPE
 #define PFLAG_ONROPE (1 << 6)   /* OP4 player.h */
 #endif
@@ -46,7 +43,7 @@ bool UTIL_IsCTF();
 /* OP4-only entity classifications (OP4 dlls/cbase.h). Additive: BHL's
  * classification enum is left untouched. */
 #ifndef CLASS_HUMAN_MILITARY_FRIENDLY
-#define CLASS_HUMAN_MILITARY_FRIENDLY 14
+#define CLASS_HUMAN_MILITARY_FRIENDLY 16  /* 14 is BHL CLASS_VEHICLE */
 #endif
 #ifndef CLASS_CTFITEM
 #define CLASS_CTFITEM 30

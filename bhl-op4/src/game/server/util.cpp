@@ -2421,6 +2421,11 @@ int CRestore::ReadFields(const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
 	int lastField, fileCount;
 	HEADER header;
 
+	// Optional trailing blocks may be absent in older saves. Do not read or
+	// rewind a marker unless its complete header is available.
+	if (!m_pdata || m_pdata->pCurrentData - m_pdata->pBaseData > m_pdata->bufferSize - 2 * (int)sizeof(short))
+		return 0;
+
 	i = ReadShort();
 	ASSERT(i == sizeof(int)); // First entry should be an int
 

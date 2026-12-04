@@ -26,7 +26,7 @@ TYPEDESCRIPTION CRopeSample::m_SaveData[] =
 		DEFINE_FIELD(CRopeSample, m_Data.mVelocity, FIELD_VECTOR),
 		DEFINE_FIELD(CRopeSample, m_Data.mForce, FIELD_VECTOR),
 		DEFINE_FIELD(CRopeSample, m_Data.mExternalForce, FIELD_VECTOR),
-		DEFINE_FIELD(CRopeSample, m_Data.mApplyExternalForce, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRopeSample, m_Data.mApplyExternalForce, FIELD_CHARACTER),
 		DEFINE_FIELD(CRopeSample, m_Data.mMassReciprocal, FIELD_FLOAT),
 		DEFINE_FIELD(CRopeSample, m_pMasterRope, FIELD_CLASSPTR),
 };

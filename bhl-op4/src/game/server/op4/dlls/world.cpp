@@ -200,7 +200,7 @@ void CDecal::KeyValue(KeyValueData* pkvd)
 			ALERT(at_console, "Can't find decal %s\n", pkvd->szValue);
 		}
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseEntity::KeyValue(pkvd);
@@ -726,29 +726,29 @@ void CWorld::KeyValue(KeyValueData* pkvd)
 	{
 		// Sent over net now.
 		CVAR_SET_STRING("sv_skyname", pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "sounds"))
 	{
 		gpGlobals->cdAudioTrack = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "WaveHeight"))
 	{
 		// Sent over net now.
 		pev->scale = atof(pkvd->szValue) * (1.0 / 8.0);
 		CVAR_SET_FLOAT("sv_wateramp", pev->scale);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "MaxRange"))
 	{
 		pev->speed = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "chaptertitle"))
 	{
 		pev->netname = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "startdark"))
 	{
@@ -757,26 +757,26 @@ void CWorld::KeyValue(KeyValueData* pkvd)
 		int flag = atoi(pkvd->szValue);
 		if (0 != flag)
 			pev->spawnflags |= SF_WORLD_DARK;
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "newunit"))
 	{
 		// Single player only.  Clear save directory if set
 		if (0 != atoi(pkvd->szValue))
 			CVAR_SET_FLOAT("sv_newunit", 1);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "gametitle"))
 	{
 		if (0 != atoi(pkvd->szValue))
 			pev->spawnflags |= SF_WORLD_TITLE;
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "mapteams"))
 	{
 		pev->team = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "defaultteam"))
 	{
@@ -784,7 +784,7 @@ void CWorld::KeyValue(KeyValueData* pkvd)
 		{
 			pev->spawnflags |= SF_WORLD_FORCETEAM;
 		}
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "defaultctf"))
 	{
@@ -792,7 +792,7 @@ void CWorld::KeyValue(KeyValueData* pkvd)
 		{
 			pev->spawnflags |= SF_WORLD_CTF;
 		}
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseEntity::KeyValue(pkvd);

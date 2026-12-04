@@ -106,10 +106,10 @@ LINK_ENTITY_TO_CLASS(monster_drillsergeant, CDrillSergeant);
 
 TYPEDESCRIPTION CDrillSergeant::m_SaveData[] =
 	{
-		DEFINE_FIELD(CDrillSergeant, m_fGunDrawn, FIELD_BOOLEAN),
+		DEFINE_FIELD(CDrillSergeant, m_fGunDrawn, FIELD_CHARACTER),
 		DEFINE_FIELD(CDrillSergeant, m_painTime, FIELD_TIME),
 		DEFINE_FIELD(CDrillSergeant, m_checkAttackTime, FIELD_TIME),
-		DEFINE_FIELD(CDrillSergeant, m_lastAttackCheck, FIELD_BOOLEAN),
+		DEFINE_FIELD(CDrillSergeant, m_lastAttackCheck, FIELD_CHARACTER),
 		DEFINE_FIELD(CDrillSergeant, m_flPlayerDamage, FIELD_FLOAT),
 };
 

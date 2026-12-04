@@ -229,9 +229,9 @@ TYPEDESCRIPTION COFPitWormUp::m_SaveData[] =
 		DEFINE_FIELD(COFPitWormUp, m_pBeam, FIELD_CLASSPTR),
 		DEFINE_FIELD(COFPitWormUp, m_pSprite, FIELD_CLASSPTR),
 
-		DEFINE_FIELD(COFPitWormUp, m_fAttacking, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFPitWormUp, m_fLockHeight, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFPitWormUp, m_fLockYaw, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFPitWormUp, m_fAttacking, FIELD_CHARACTER),
+		DEFINE_FIELD(COFPitWormUp, m_fLockHeight, FIELD_CHARACTER),
+		DEFINE_FIELD(COFPitWormUp, m_fLockYaw, FIELD_CHARACTER),
 
 		DEFINE_FIELD(COFPitWormUp, m_iWasHit, FIELD_INTEGER),
 
@@ -241,9 +241,9 @@ TYPEDESCRIPTION COFPitWormUp::m_SaveData[] =
 		DEFINE_FIELD(COFPitWormUp, m_flNextRangeTime, FIELD_TIME),
 		DEFINE_FIELD(COFPitWormUp, m_flDeathStartTime, FIELD_TIME),
 
-		DEFINE_FIELD(COFPitWormUp, m_fFirstSighting, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFPitWormUp, m_fFirstSighting, FIELD_CHARACTER),
 
-		DEFINE_FIELD(COFPitWormUp, m_fTopLevelLocked, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFPitWormUp, m_fTopLevelLocked, FIELD_CHARACTER),
 
 		DEFINE_FIELD(COFPitWormUp, m_flLastBlinkTime, FIELD_FLOAT),
 		DEFINE_FIELD(COFPitWormUp, m_flLastBlinkInterval, FIELD_FLOAT),
@@ -1425,27 +1425,27 @@ void COFInfoPW::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("radius", pkvd->szKeyName))
 	{
 		pev->scale = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("reachdelay", pkvd->szKeyName))
 	{
 		pev->speed = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("reachtarget", pkvd->szKeyName))
 	{
 		pev->message = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("reachsequence", pkvd->szKeyName))
 	{
 		pev->netname = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("presequence", pkvd->szKeyName))
 	{
 		m_preSequence = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseEntity::KeyValue(pkvd);
@@ -1571,22 +1571,22 @@ void COFPitWormGibShooter::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "m_iGibs"))
 	{
 		m_iGibs = m_iGibCapacity = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_flVelocity"))
 	{
 		m_flGibVelocity = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_flVariance"))
 	{
 		m_flVariance = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "m_flDelay"))
 	{
 		m_flDelay = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseEntity::KeyValue(pkvd);

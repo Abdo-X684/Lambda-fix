@@ -460,6 +460,9 @@ LINK_ENTITY_TO_CLASS(worldspawn, CWorld);
 #define SF_WORLD_DARK      0x0001 // Fade from black at startup
 #define SF_WORLD_TITLE     0x0002 // Display game title at startup
 #define SF_WORLD_FORCETEAM 0x0004 // Force teams
+#ifndef SF_WORLD_CTF
+#define SF_WORLD_CTF 0x0008 // OP4 CTF gamemode
+#endif
 
 extern DLL_GLOBAL BOOL g_fGameOver;
 float g_flWeaponCheat;
@@ -732,6 +735,12 @@ void CWorld ::KeyValue(KeyValueData *pkvd)
 		{
 			pev->spawnflags |= SF_WORLD_FORCETEAM;
 		}
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "defaultctf"))
+	{
+		if (atoi(pkvd->szValue))
+			pev->spawnflags |= SF_WORLD_CTF;
 		pkvd->fHandled = TRUE;
 	}
 	else

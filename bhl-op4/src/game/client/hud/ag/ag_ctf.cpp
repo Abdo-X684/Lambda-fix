@@ -45,6 +45,7 @@ void AgHudCTF::Init()
 	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlayerBrowse");
 	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlyrBrowse"); // legacy OP4 name
 	HookMessage<&AgHudCTF::MsgFunc_CTFScore>("CTFScore");
+	HookMessage<&AgHudCTF::MsgFunc_PlayerIcon>("PlayerIcon");
 
 	m_iFlags = 0;
 	m_iFlagStatus1 = Off;
@@ -87,7 +88,10 @@ void AgHudCTF::VidInit()
 void AgHudCTF::InitHudData()
 {
 	for (int player = 1; player <= MAX_PLAYERS; ++player)
+	{
 		GetPlayerInfo(player)->SetCTFScore(0);
+		ClearPlayerItems(player);
+	}
 
 	for (auto& flag : m_ServerFlags)
 		flag = server_flag_icon_t{};
@@ -313,11 +317,42 @@ int AgHudCTF::MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf)
 	const int score = READ_BYTE();
 	if (playerIndex >= 1 && playerIndex <= MAX_PLAYERS)
 	{
-		CPlayerInfo *player = GetPlayerInfoSafe(playerIndex);
-		if (player)
-		{
-			player->SetCTFScore(score);
-		}
+		// The score can arrive before the engine marks this slot connected.
+		GetPlayerInfo(playerIndex)->SetCTFScore(score);
 	}
 	return 1;
+}
+
+// PlayerIcon protocol: player index, active state, slot (flag or powerup), item bit.
+int AgHudCTF::MsgFunc_PlayerIcon(const char *pszName, int iSize, void *pbuf)
+{
+	if (iSize < 4)
+		return 1;
+	BEGIN_READ(pbuf, iSize);
+	const int player = READ_BYTE();
+	const bool active = READ_BYTE() != 0;
+	const int slot = READ_BYTE();
+	const unsigned int item = static_cast<unsigned int>(READ_BYTE());
+	if (player < 1 || player > MAX_PLAYERS || (slot != 0 && slot != 1))
+		return 1;
+	const unsigned int flags = CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag;
+	const unsigned int allowed = slot == 1 ? flags : CTFItem::ItemsMask;
+	if (!item)
+		m_PlayerItems[player] &= ~allowed;
+	else if (active)
+		m_PlayerItems[player] |= item & allowed;
+	else
+		m_PlayerItems[player] &= ~(item & allowed);
+	return 1;
+}
+
+unsigned int AgHudCTF::GetPlayerItems(int player) const
+{
+	return player >= 1 && player <= MAX_PLAYERS ? m_PlayerItems[player] : 0;
+}
+
+void AgHudCTF::ClearPlayerItems(int player)
+{
+	if (player >= 1 && player <= MAX_PLAYERS)
+		m_PlayerItems[player] = 0;
 }

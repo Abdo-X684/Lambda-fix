@@ -328,8 +328,10 @@ void CDisplacer::AltFireThink()
 		m_pPlayer->pev->movetype = MOVETYPE_WALK;
 		m_pPlayer->pev->solid = SOLID_SLIDEBOX;
 		m_pPlayer->SetOnRopeState(false);
-		m_pPlayer->GetRope()->DetachObject();
+		if (m_pPlayer->GetRope())
+			m_pPlayer->GetRope()->DetachObject();
 		m_pPlayer->SetRope(nullptr);
+		m_pPlayer->SetIsClimbing(false);
 	}
 #endif
 

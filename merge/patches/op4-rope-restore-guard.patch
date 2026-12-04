@@ -1,0 +1,36 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index 2c11374..a3c3f29 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -2155,6 +2155,15 @@ void CBasePlayer::PreThink(void)
+ 	else
+ 		pev->flags &= ~FL_ONTRAIN;
+ 
++	// A rope entity may be absent in an old save or after a transition.
++	if ((m_afPhysicsFlags & PFLAG_ONROPE) && !m_pRope)
++	{
++		m_afPhysicsFlags &= ~PFLAG_ONROPE;
++		m_bIsClimbing = FALSE;
++		pev->movetype = MOVETYPE_WALK;
++		pev->solid = SOLID_SLIDEBOX;
++	}
++
+ 	//We're on a rope. - Solokiller
+ 	if ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)
+ 	{
+diff --git a/src/game/server/op4/dlls/weapons/CDisplacer.cpp b/src/game/server/op4/dlls/weapons/CDisplacer.cpp
+index 07c2c92..e3f7152 100644
+--- a/src/game/server/op4/dlls/weapons/CDisplacer.cpp
++++ b/src/game/server/op4/dlls/weapons/CDisplacer.cpp
+@@ -328,8 +328,10 @@ void CDisplacer::AltFireThink()
+ 		m_pPlayer->pev->movetype = MOVETYPE_WALK;
+ 		m_pPlayer->pev->solid = SOLID_SLIDEBOX;
+ 		m_pPlayer->SetOnRopeState(false);
+-		m_pPlayer->GetRope()->DetachObject();
++		if (m_pPlayer->GetRope())
++			m_pPlayer->GetRope()->DetachObject();
+ 		m_pPlayer->SetRope(nullptr);
++		m_pPlayer->SetIsClimbing(false);
+ 	}
+ #endif
+ 

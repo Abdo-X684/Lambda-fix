@@ -946,11 +946,11 @@ TYPEDESCRIPTION CSpriteTrain::m_SaveData[] =
 	{
 		DEFINE_FIELD(CSpriteTrain, m_sounds, FIELD_INTEGER),
 		DEFINE_FIELD(CSpriteTrain, m_pevCurrentTarget, FIELD_EVARS),
-		DEFINE_FIELD(CSpriteTrain, m_activated, FIELD_BOOLEAN),
+		DEFINE_FIELD(CSpriteTrain, m_activated, FIELD_CHARACTER),
 		DEFINE_FIELD(CSpriteTrain, m_maxFrame, FIELD_FLOAT),
 		DEFINE_FIELD(CSpriteTrain, m_lastTime, FIELD_TIME),
-		DEFINE_FIELD(CSpriteTrain, m_waiting, FIELD_BOOLEAN),
-		DEFINE_FIELD(CSpriteTrain, m_nexting, FIELD_BOOLEAN),
+		DEFINE_FIELD(CSpriteTrain, m_waiting, FIELD_CHARACTER),
+		DEFINE_FIELD(CSpriteTrain, m_nexting, FIELD_CHARACTER),
 		DEFINE_FIELD(CSpriteTrain, m_nextTime, FIELD_FLOAT),
 		DEFINE_FIELD(CSpriteTrain, m_waitTime, FIELD_FLOAT),
 };

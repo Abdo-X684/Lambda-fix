@@ -279,32 +279,32 @@ LINK_ENTITY_TO_CLASS(monster_human_medic_ally, COFMedicAlly);
 
 TYPEDESCRIPTION COFMedicAlly::m_SaveData[] =
 	{
-		DEFINE_FIELD(COFMedicAlly, m_lastAttackCheck, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFMedicAlly, m_lastAttackCheck, FIELD_CHARACTER),
 		DEFINE_FIELD(COFMedicAlly, m_flNextGrenadeCheck, FIELD_TIME),
 		DEFINE_FIELD(COFMedicAlly, m_flNextPainTime, FIELD_TIME),
 		//	DEFINE_FIELD( COFMedicAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 		DEFINE_FIELD(COFMedicAlly, m_vecTossVelocity, FIELD_VECTOR),
-		DEFINE_FIELD(COFMedicAlly, m_fThrowGrenade, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fStanding, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fFirstEncounter, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFMedicAlly, m_fThrowGrenade, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fStanding, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fFirstEncounter, FIELD_CHARACTER),
 		DEFINE_FIELD(COFMedicAlly, m_cClipSize, FIELD_INTEGER),
 		//	DEFINE_FIELD( COFMedicAlly, m_voicePitch, FIELD_INTEGER ),
 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
 		//  DEFINE_FIELD( CShotgun, m_iShotgunShell, FIELD_INTEGER ),
 		DEFINE_FIELD(COFMedicAlly, m_iSentence, FIELD_INTEGER),
 		DEFINE_FIELD(COFMedicAlly, m_flFollowCheckTime, FIELD_FLOAT),
-		DEFINE_FIELD(COFMedicAlly, m_fFollowChecking, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fFollowChecked, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFMedicAlly, m_fFollowChecking, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fFollowChecked, FIELD_CHARACTER),
 		DEFINE_FIELD(COFMedicAlly, m_flLastRejectAudio, FIELD_FLOAT),
 		DEFINE_FIELD(COFMedicAlly, m_iBlackOrWhite, FIELD_INTEGER),
 		DEFINE_FIELD(COFMedicAlly, m_iHealCharge, FIELD_INTEGER),
-		DEFINE_FIELD(COFMedicAlly, m_fUseHealing, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fHealing, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFMedicAlly, m_fUseHealing, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fHealing, FIELD_CHARACTER),
 		DEFINE_FIELD(COFMedicAlly, m_flLastUseTime, FIELD_TIME),
 		DEFINE_FIELD(COFMedicAlly, m_hNewTargetEnt, FIELD_EHANDLE),
-		DEFINE_FIELD(COFMedicAlly, m_fGunHolstered, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fHypoHolstered, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFMedicAlly, m_fHealActive, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFMedicAlly, m_fGunHolstered, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fHypoHolstered, FIELD_CHARACTER),
+		DEFINE_FIELD(COFMedicAlly, m_fHealActive, FIELD_CHARACTER),
 		DEFINE_FIELD(COFMedicAlly, m_iWeaponIdx, FIELD_INTEGER),
 		DEFINE_FIELD(COFMedicAlly, m_flLastShot, FIELD_TIME),
 };
@@ -2916,7 +2916,7 @@ void COFMedicAlly::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "head"))
 	{
 		m_iBlackOrWhite = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return COFSquadTalkMonster::KeyValue(pkvd);
@@ -3207,17 +3207,17 @@ void COFMedicAllyRepel::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "head"))
 	{
 		m_iBlackOrWhite = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UseSentence"))
 	{
 		m_iszUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UnUseSentence"))
 	{
 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

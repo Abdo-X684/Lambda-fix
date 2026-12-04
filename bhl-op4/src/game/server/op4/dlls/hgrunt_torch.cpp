@@ -244,24 +244,24 @@ TYPEDESCRIPTION COFTorchAlly::m_SaveData[] =
 	{
 		DEFINE_FIELD(COFTorchAlly, m_painTime, FIELD_TIME),
 		DEFINE_FIELD(COFTorchAlly, m_checkAttackTime, FIELD_TIME),
-		DEFINE_FIELD(COFTorchAlly, m_lastAttackCheck, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFTorchAlly, m_lastAttackCheck, FIELD_CHARACTER),
 		DEFINE_FIELD(COFTorchAlly, m_flNextGrenadeCheck, FIELD_TIME),
 		DEFINE_FIELD(COFTorchAlly, m_flNextPainTime, FIELD_TIME),
 		//	DEFINE_FIELD( COFTorchAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 		DEFINE_FIELD(COFTorchAlly, m_vecTossVelocity, FIELD_VECTOR),
-		DEFINE_FIELD(COFTorchAlly, m_fThrowGrenade, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFTorchAlly, m_fStanding, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFTorchAlly, m_fFirstEncounter, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFTorchAlly, m_fThrowGrenade, FIELD_CHARACTER),
+		DEFINE_FIELD(COFTorchAlly, m_fStanding, FIELD_CHARACTER),
+		DEFINE_FIELD(COFTorchAlly, m_fFirstEncounter, FIELD_CHARACTER),
 		DEFINE_FIELD(COFTorchAlly, m_cClipSize, FIELD_INTEGER),
 		//	DEFINE_FIELD( COFTorchAlly, m_voicePitch, FIELD_INTEGER ),
 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
 		//  DEFINE_FIELD( CShotgun, m_iShotgunShell, FIELD_INTEGER ),
 		DEFINE_FIELD(COFTorchAlly, m_iSentence, FIELD_INTEGER),
 		DEFINE_FIELD(COFTorchAlly, m_iBlackOrWhite, FIELD_INTEGER),
-		DEFINE_FIELD(COFTorchAlly, m_fUseTorch, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFTorchAlly, m_fGunHolstered, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFTorchAlly, m_fTorchHolstered, FIELD_BOOLEAN),
-		DEFINE_FIELD(COFTorchAlly, m_fTorchActive, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFTorchAlly, m_fUseTorch, FIELD_CHARACTER),
+		DEFINE_FIELD(COFTorchAlly, m_fGunHolstered, FIELD_CHARACTER),
+		DEFINE_FIELD(COFTorchAlly, m_fTorchHolstered, FIELD_CHARACTER),
+		DEFINE_FIELD(COFTorchAlly, m_fTorchActive, FIELD_CHARACTER),
 		DEFINE_FIELD(COFTorchAlly, m_pTorchBeam, FIELD_CLASSPTR),
 		DEFINE_FIELD(COFTorchAlly, m_flLastShot, FIELD_TIME),
 };
@@ -2787,12 +2787,12 @@ void COFTorchAllyRepel::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "UseSentence"))
 	{
 		m_iszUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UnUseSentence"))
 	{
 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

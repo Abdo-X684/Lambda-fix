@@ -9,3 +9,9 @@
 - [تدقيق أسلحة وصحة OP4](OP4_WEAPONS_HEALTH_AUDIT_AR.md)
 
 - [إظهار الـtriggers في OP4](OP4_SHOW_TRIGGERS_AR.md)
+
+- [تدقيق دمج عالم وشخصيات OP4](OP4_WORLD_INTEGRATION_AUDIT_AR.md)
+
+- [جرد المكونات الموروثة من BHL](BHL_INHERITANCE_AUDIT_AR.md)
+
+- [مراجعة التكامل وخطة قبول النسخة الحالية](INTEGRATION_VALIDATION_AR.md)

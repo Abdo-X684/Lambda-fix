@@ -67,6 +67,7 @@ typedef enum
 	PLAYER_SUPERJUMP,
 	PLAYER_DIE,
 	PLAYER_ATTACK1,
+	PLAYER_GRAPPLE,
 } PLAYER_ANIM;
 
 #define MAX_ID_RANGE     2048
@@ -121,6 +122,8 @@ public:
 	Vector m_vecPushBoost;
 	BOOL m_bPushBoostArmed;
 	EHANDLE m_hPushBoostSource;
+	EHANDLE m_hViewEntity;
+	bool m_bResetViewEntity = false;
 
 	edict_t *m_pentSndLast; // last sound entity to modify player room type
 	float m_flSndRoomtype; // last roomtype set by sound entity
@@ -141,21 +144,25 @@ public:
 	int m_iCTFScore = 0;
 	EHANDLE m_pFlag;
 	unsigned long long m_WeaponBits = 0;
-	void *m_pRope = nullptr;
+	CRope *m_pRope = nullptr;
 	float m_flLastClimbTime = 0;
-	bool m_bIsClimbing = false;
+	BOOL m_bIsClimbing = FALSE;
 	void ClearWeaponBit(int id) { m_WeaponBits &= ~(1ULL << id); }
-	Vector GetAutoaimVectorFromPoint(const Vector &vecSrc, float flDelta) { return GetAutoaimVector(flDelta); }
+	Vector GetAutoaimVectorFromPoint(const Vector &vecSrc, float flDelta);
 	bool IsOnRope() const { return (m_afPhysicsFlags & PFLAG_ONROPE) != 0; }
 	void SetOnRopeState(bool b) { if (b) m_afPhysicsFlags |= PFLAG_ONROPE; else m_afPhysicsFlags &= ~PFLAG_ONROPE; }
-	CRope *GetRope() { return (CRope *)m_pRope; }
-	void SetRope(CRope *r) { m_pRope = (void *)r; }
+	CRope *GetRope() { return m_pRope; }
+	void SetRope(CRope *r) { m_pRope = r; }
 	void SetIsClimbing(bool b) { m_bIsClimbing = b; }
 	/* OP4-MERGE: CTF powerup timings and suit query (OP4 player.h) */
 	float m_flAccelTime = 0;
 	float m_flBackpackTime = 0;
 	float m_flHealthTime = 0;
 	float m_flShieldTime = 0;
+	float m_flNextHEVCharge = 0;
+	float m_flNextHealthCharge = 0;
+	float m_flNextAmmoCharge = 0;
+	float m_flNextBackpackGrenade = 0;
 	float m_flJumpTime = 0;
 	bool m_fPlayingAChargeSound = false;
 	bool m_fPlayingHChargeSound = false;

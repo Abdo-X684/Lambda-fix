@@ -26,7 +26,7 @@ void CItemSpawnCTF::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("team_no", pkvd->szKeyName))
 	{
 		team_no = static_cast<CTFTeam>(atoi(pkvd->szValue));
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CPointEntity::KeyValue(pkvd);

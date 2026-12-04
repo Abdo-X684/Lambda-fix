@@ -35,6 +35,9 @@
 #include "gamerules.h"
 #include "game.h"
 #include "hltv.h"
+#include "op4/dlls/rope/CRope.h"
+#include "op4/op4_compat.h"
+#include "ctf/CHUDIconTrigger.h"
 
 // #define DUCKFIX
 
@@ -101,9 +104,17 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
 	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
 	DEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),
+	DEFINE_FIELD(CBasePlayer, m_hViewEntity, FIELD_EHANDLE),
 
 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
 	DEFINE_FIELD(CBasePlayer, m_afPhysicsFlags, FIELD_INTEGER),
+	DEFINE_FIELD(CBasePlayer, m_pRope, FIELD_CLASSPTR),
+	DEFINE_FIELD(CBasePlayer, m_flLastClimbTime, FIELD_TIME),
+	DEFINE_FIELD(CBasePlayer, m_bIsClimbing, FIELD_BOOLEAN),
+	DEFINE_FIELD(CBasePlayer, m_DisplacerReturn, FIELD_POSITION_VECTOR),
+	DEFINE_FIELD(CBasePlayer, m_DisplacerSndRoomtype, FIELD_INTEGER),
+	DEFINE_FIELD(CBasePlayer, m_SndRoomtype, FIELD_INTEGER),
+	DEFINE_FIELD(CBasePlayer, m_flStartCharge, FIELD_TIME),
 
 	DEFINE_FIELD(CBasePlayer, m_flTimeStepSound, FIELD_TIME),
 	DEFINE_FIELD(CBasePlayer, m_flTimeWeaponIdle, FIELD_TIME),
@@ -528,6 +539,21 @@ int CBasePlayer ::TakeDamage(entvars_t *pevInflictor, entvars_t *pevAttacker, fl
 		return 0;
 	}
 
+	// OP4 CTF accelerator damage and carrier-defense tracking.
+	if (g_pGameRules->IsCTF() && pAttacker && pAttacker->IsPlayer())
+	{
+		CBasePlayer *attacker = (CBasePlayer *)pAttacker;
+		if (attacker->m_iItems & CTFItem::Acceleration)
+		{
+			flDamage *= 1.6f;
+			EMIT_SOUND(edict(), CHAN_STATIC, "turret/tu_ping.wav", VOL_NORM, ATTN_NORM);
+		}
+		if (flDamage > 0 && m_pFlag && attacker != this && attacker->m_iTeamNum != m_iTeamNum)
+		{
+			m_nLastShotBy = attacker->entindex();
+			m_flLastShotTime = gpGlobals->time;
+		}
+	}
 	// keep track of amount of damage last sustained
 	m_lastDamageAmount = flDamage;
 
@@ -978,6 +1004,12 @@ entvars_t *g_pevLastInflictor; // Set in combat.cpp.  Used to pass the damage in
 
 void CBasePlayer::Killed(entvars_t *pevAttacker, int iGib)
 {
+	if (IsOnRope() && m_pRope)
+		m_pRope->DetachObject();
+	SetOnRopeState(false);
+	m_pRope = nullptr;
+	m_bIsClimbing = FALSE;
+	ClearShockEffect();
 	CSound *pSound;
 
 	// Holster weapon immediately, to allow it to cleanup
@@ -1124,6 +1156,17 @@ void CBasePlayer::SetAnimation(PLAYER_ANIM playerAnim)
 		{
 			m_IdealActivity = ACT_WALK;
 		}
+		break;
+	case PLAYER_GRAPPLE:
+		if (FBitSet(pev->flags, FL_ONGROUND))
+		{
+			if (pev->waterlevel > 1)
+				m_IdealActivity = speed == 0 ? ACT_HOVER : ACT_SWIM;
+			else
+				m_IdealActivity = ACT_WALK;
+		}
+		else
+			m_IdealActivity = speed == 0 ? ACT_HOVER : ACT_SWIM;
 		break;
 	}
 
@@ -2082,6 +2125,8 @@ void CBasePlayer::PreThink(void)
 	if (g_fGameOver)
 		return; // intermission or finale
 
+	UpdateShockEffect();
+
 	UTIL_MakeVectors(pev->v_angle); // is this still used?
 
 	ItemPreFrame();
@@ -2091,6 +2136,15 @@ void CBasePlayer::PreThink(void)
 		m_iHideHUD &= ~HIDEHUD_FLASHLIGHT;
 	else
 		m_iHideHUD |= HIDEHUD_FLASHLIGHT;
+
+	// Restore the camera after entities and the client have been restored.
+	if (m_bResetViewEntity)
+	{
+		m_bResetViewEntity = false;
+		CBaseEntity *viewEntity = m_hViewEntity;
+		if (viewEntity)
+			SET_VIEW(edict(), viewEntity->edict());
+	}
 
 	// JOHN: checks if new client data (for HUD and view control) needs to be sent to the client
 	UpdateClientData();
@@ -2139,6 +2193,148 @@ void CBasePlayer::PreThink(void)
 	else
 		pev->flags &= ~FL_ONTRAIN;
 
+	// A rope entity may be absent in an old save or after a transition.
+	if ((m_afPhysicsFlags & PFLAG_ONROPE) && !m_pRope)
+	{
+		m_afPhysicsFlags &= ~PFLAG_ONROPE;
+		m_bIsClimbing = FALSE;
+		pev->movetype = MOVETYPE_WALK;
+		pev->solid = SOLID_SLIDEBOX;
+	}
+
+	//We're on a rope. - Solokiller
+	if ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)
+	{
+		pev->velocity = g_vecZero;
+
+		const Vector vecAttachPos = m_pRope->GetAttachedObjectsPosition();
+
+		pev->origin = vecAttachPos;
+
+		Vector vecForce;
+
+		if ((pev->button & IN_MOVERIGHT) != 0)
+		{
+			vecForce.x = gpGlobals->v_right.x;
+			vecForce.y = gpGlobals->v_right.y;
+			vecForce.z = 0;
+
+			m_pRope->ApplyForceFromPlayer(vecForce);
+		}
+
+		if ((pev->button & IN_MOVELEFT) != 0)
+		{
+			vecForce.x = -gpGlobals->v_right.x;
+			vecForce.y = -gpGlobals->v_right.y;
+			vecForce.z = 0;
+			m_pRope->ApplyForceFromPlayer(vecForce);
+		}
+
+		//Determine if any force should be applied to the rope, or if we should move around. - Solokiller
+		if ((pev->button & (IN_BACK | IN_FORWARD)) != 0)
+		{
+			if ((gpGlobals->v_forward.x * gpGlobals->v_forward.x +
+					gpGlobals->v_forward.y * gpGlobals->v_forward.y -
+					gpGlobals->v_forward.z * gpGlobals->v_forward.z) <= 0)
+			{
+				if (m_bIsClimbing)
+				{
+					const float flDelta = gpGlobals->time - m_flLastClimbTime;
+					m_flLastClimbTime = gpGlobals->time;
+
+					if ((pev->button & IN_FORWARD) != 0)
+					{
+						if (gpGlobals->v_forward.z < 0.0)
+						{
+							if (!m_pRope->MoveDown(flDelta))
+							{
+								//Let go of the rope, detach. - Solokiller
+								pev->movetype = MOVETYPE_WALK;
+								pev->solid = SOLID_SLIDEBOX;
+
+								m_afPhysicsFlags &= ~PFLAG_ONROPE;
+								m_pRope->DetachObject();
+								m_pRope = nullptr;
+								m_bIsClimbing = false;
+								return;
+							}
+						}
+						else
+						{
+							m_pRope->MoveUp(flDelta);
+						}
+					}
+					if ((pev->button & IN_BACK) != 0)
+					{
+						if (gpGlobals->v_forward.z < 0.0)
+						{
+							m_pRope->MoveUp(flDelta);
+						}
+						else if (!m_pRope->MoveDown(flDelta))
+						{
+							//Let go of the rope, detach. - Solokiller
+							pev->movetype = MOVETYPE_WALK;
+							pev->solid = SOLID_SLIDEBOX;
+							m_afPhysicsFlags &= ~PFLAG_ONROPE;
+							m_pRope->DetachObject();
+							m_pRope = nullptr;
+							m_bIsClimbing = false;
+							return;
+						}
+					}
+				}
+				else
+				{
+					m_bIsClimbing = true;
+					m_flLastClimbTime = gpGlobals->time;
+				}
+			}
+			else
+			{
+				vecForce.x = gpGlobals->v_forward.x;
+				vecForce.y = gpGlobals->v_forward.y;
+				vecForce.z = 0.0;
+				if ((pev->button & IN_BACK) != 0)
+				{
+					vecForce.x = -gpGlobals->v_forward.x;
+					vecForce.y = -gpGlobals->v_forward.y;
+					vecForce.z = 0;
+				}
+				m_pRope->ApplyForceFromPlayer(vecForce);
+				m_bIsClimbing = false;
+			}
+		}
+		else
+		{
+			m_bIsClimbing = false;
+		}
+
+		if ((m_afButtonPressed & IN_JUMP) != 0)
+		{
+			//We've jumped off the rope, give us some momentum - Solokiller
+			pev->movetype = MOVETYPE_WALK;
+			pev->solid = SOLID_SLIDEBOX;
+			m_afPhysicsFlags &= ~PFLAG_ONROPE;
+
+			Vector vecDir = gpGlobals->v_up * 165.0 + gpGlobals->v_forward * 150.0;
+
+			Vector vecVelocity = m_pRope->GetAttachedObjectsVelocity() * 2;
+
+			vecVelocity = vecVelocity.Normalized();
+
+			vecVelocity = vecVelocity * 200;
+
+			pev->velocity = vecVelocity + vecDir;
+
+			m_pRope->DetachObject();
+			m_pRope = nullptr;
+			m_bIsClimbing = false;
+		}
+
+		return;
+	}
+
+
 	// Train speed control
 	if (m_afPhysicsFlags & PFLAG_ONTRAIN)
 	{
@@ -2160,7 +2356,7 @@ void CBasePlayer::PreThink(void)
 				//ALERT( at_error, "In train mode with no train!\n" );
 				m_afPhysicsFlags &= ~PFLAG_ONTRAIN;
 				m_iTrain = TRAIN_NEW | TRAIN_OFF;
-				if (pTrain->Classify() == CLASS_VEHICLE)
+				if (pTrain && pTrain->Classify() == CLASS_VEHICLE)
 					static_cast<CFuncVehicle *>(pTrain)->m_pDriver = NULL;
 				return;
 			}
@@ -3410,6 +3606,8 @@ edict_t* EntSelectSpawnPoint(CBasePlayer* pPlayer)
 
 void CBasePlayer::Spawn(void)
 {
+	m_pRope = nullptr;
+	m_bIsClimbing = FALSE;
 	m_bPushBoostArmed = false;
 	m_vecPushBoost = g_vecZero;
 	m_hPushBoostSource = NULL;
@@ -3491,6 +3689,8 @@ void CBasePlayer::Spawn(void)
 	m_HackedGunPos = Vector(0, 32, 0);
 
 	// Reset view entity
+	m_hViewEntity = NULL;
+	m_bResetViewEntity = false;
 	SET_VIEW(edict(), edict());
 
 	if (m_iPlayerSound == SOUNDLIST_EMPTY)
@@ -3588,6 +3788,8 @@ int CBasePlayer::Restore(CRestore &restore)
 		return 0;
 
 	int status = restore.ReadFields("PLAYER", this, m_playerSaveData, ARRAYSIZE(m_playerSaveData));
+	if (status)
+		m_bResetViewEntity = true;
 
 	m_bConnected = TRUE;
 
@@ -4625,6 +4827,9 @@ void CBasePlayer ::UpdateClientData(void)
 		WRITE_BYTE(m_iFlashBattery);
 		MESSAGE_END();
 
+		RefreshCustomHUD(this);
+		if (g_pGameRules->IsCTF())
+			m_iClientItems = ~m_iItems; // ResetHUD clears icons; resend the current state.
 		InitStatusBar();
 	}
 
@@ -4892,6 +5097,41 @@ void CBasePlayer ::UpdateClientData(void)
 	m_pClientActiveItem = pPlayer->m_pActiveItem;
 	m_iClientFOV = pPlayer->m_iFOV;
 
+	// OP4 CTF item changes drive the local status icons and player icon messages.
+	if (g_pGameRules->IsCTF() && gmsgPlayerIcon && gmsgStatusIcon && m_iItems != m_iClientItems)
+	{
+		const unsigned int changed = m_iItems ^ m_iClientItems;
+		m_iClientItems = m_iItems;
+		struct CTFHudItem { unsigned int bit; const char *icon; int r, g, b; };
+		static const CTFHudItem items[] = {
+			{CTFItem::LongJump, "item_ctfljump", 255, 160, 0},
+			{CTFItem::PortableHEV, "item_ctfphev", 128, 160, 255},
+			{CTFItem::Backpack, "item_ctfbpack", 255, 255, 0},
+			{CTFItem::Acceleration, "item_ctfaccel", 255, 0, 0},
+			{CTFItem::Regeneration, "item_ctfregen", 0, 255, 0},
+		};
+		for (const auto &item : items)
+		{
+			if (!(changed & item.bit)) continue;
+			const bool active = (m_iItems & item.bit) != 0;
+			MESSAGE_BEGIN(MSG_ONE, gmsgStatusIcon, NULL, pev);
+			WRITE_BYTE(active ? 1 : 0);
+			WRITE_STRING(item.icon);
+			if (active) { WRITE_BYTE(item.r); WRITE_BYTE(item.g); WRITE_BYTE(item.b); }
+			MESSAGE_END();
+			MESSAGE_BEGIN(MSG_ALL, gmsgPlayerIcon);
+			WRITE_BYTE(entindex()); WRITE_BYTE(active ? 1 : 0); WRITE_BYTE(0); WRITE_BYTE(item.bit);
+			MESSAGE_END();
+		}
+		for (unsigned int flag = CTFItem::BlackMesaFlag; flag <= CTFItem::OpposingForceFlag; flag <<= 1)
+		{
+			if (!(changed & flag)) continue;
+			MESSAGE_BEGIN(MSG_ALL, gmsgPlayerIcon);
+			WRITE_BYTE(entindex()); WRITE_BYTE((m_iItems & flag) ? 1 : 0); WRITE_BYTE(1); WRITE_BYTE(flag);
+			MESSAGE_END();
+		}
+	}
+
 	// Update Status Bar
 	if (m_flNextSBarUpdateTime < gpGlobals->time)
 	{
@@ -4987,13 +5227,18 @@ void CBasePlayer ::EnableControl(BOOL fControl)
 //=========================================================
 Vector CBasePlayer ::GetAutoaimVector(float flDelta)
 {
+	return GetAutoaimVectorFromPoint(GetGunPosition(), flDelta);
+}
+
+Vector CBasePlayer::GetAutoaimVectorFromPoint(const Vector &source, float flDelta)
+{
 	if (g_iSkillLevel == SKILL_HARD)
 	{
 		UTIL_MakeVectors(pev->v_angle + pev->punchangle);
 		return gpGlobals->v_forward;
 	}
 
-	Vector vecSrc = GetGunPosition();
+	Vector vecSrc = source; // BHL AutoaimDeflection takes a mutable reference.
 	float flDist = 8192;
 
 	// always use non-sticky autoaim
@@ -5442,8 +5687,10 @@ LINK_ENTITY_TO_CLASS(monster_hevsuit_dead, CDeadHEV);
 //=========================================================
 void CDeadHEV ::Spawn(void)
 {
-	PRECACHE_MODEL("models/player.mdl");
-	SET_MODEL(ENT(pev), "models/player.mdl");
+	PRECACHE_MODEL("models/deadhaz.mdl");
+	SET_MODEL(ENT(pev), "models/deadhaz.mdl");
+	if (m_iPose < 0 || m_iPose >= ARRAYSIZE(m_szPoses))
+		m_iPose = 0;
 
 	pev->effects = 0;
 	pev->yaw_speed = 8;

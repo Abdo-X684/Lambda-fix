@@ -29,8 +29,8 @@ TYPEDESCRIPTION CRopeSegment::m_SaveData[] =
 		DEFINE_FIELD(CRopeSegment, m_pSample, FIELD_CLASSPTR),
 		DEFINE_FIELD(CRopeSegment, m_iszModelName, FIELD_STRING),
 		DEFINE_FIELD(CRopeSegment, m_flDefaultMass, FIELD_FLOAT),
-		DEFINE_FIELD(CRopeSegment, m_bCauseDamage, FIELD_BOOLEAN),
-		DEFINE_FIELD(CRopeSegment, m_bCanBeGrabbed, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRopeSegment, m_bCauseDamage, FIELD_CHARACTER),
+		DEFINE_FIELD(CRopeSegment, m_bCanBeGrabbed, FIELD_CHARACTER),
 		DEFINE_FIELD(CRopeSegment, m_LastDamageTime, FIELD_TIME),
 };
 

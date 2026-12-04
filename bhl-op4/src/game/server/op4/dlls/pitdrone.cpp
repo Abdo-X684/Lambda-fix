@@ -1217,7 +1217,7 @@ void CPitdrone::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("initammo", pkvd->szKeyName))
 	{
 		m_iInitialAmmo = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

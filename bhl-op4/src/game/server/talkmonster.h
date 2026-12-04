@@ -162,6 +162,7 @@ public:
 	float m_useTime; // Don't allow +USE until this time
 	int m_iszUse; // Custom +USE sentence group (follow)
 	int m_iszUnUse; // Custom +USE sentence group (stop following)
+	bool m_fStartSuspicious = false;
 
 	float m_flLastSaidSmelled; // last time we talked about something that stinks
 	float m_flStopTalkTime; // when in the future that I'll be done saying this sentence.

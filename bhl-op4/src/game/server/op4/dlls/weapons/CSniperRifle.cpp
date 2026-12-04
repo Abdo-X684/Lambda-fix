@@ -28,7 +28,7 @@
 TYPEDESCRIPTION CSniperRifle::m_SaveData[] =
 	{
 		DEFINE_FIELD(CSniperRifle, m_flReloadStart, FIELD_TIME),
-		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_BOOLEAN),
+		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CSniperRifle, CSniperRifle::BaseClass);

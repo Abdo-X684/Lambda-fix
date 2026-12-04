@@ -10,11 +10,13 @@ public:
 	void Reset();
 	void Draw(float flTime);
 	int MsgFunc_StatusIcon(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_CustomIcon(const char *pszName, int iSize, void *pbuf);
 
 	enum
 	{
 		MAX_ICONSPRITENAME_LENGTH = MAX_SPRITE_NAME_LENGTH,
-		MAX_ICONSPRITES = 4,
+		MAX_ICONSPRITES = 5,
+		MAX_CUSTOMSPRITES = 6,
 	};
 
 	//had to make these public so CHud could access them (to enable concussion icon)
@@ -32,6 +34,7 @@ private:
 	} icon_sprite_t;
 
 	icon_sprite_t m_IconList[MAX_ICONSPRITES];
+	icon_sprite_t m_CustomList[MAX_CUSTOMSPRITES];
 };
 
 #endif

@@ -1416,12 +1416,12 @@ void COFAllyMonster::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "UseSentence"))
 	{
 		m_iszUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UnUseSentence"))
 	{
 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

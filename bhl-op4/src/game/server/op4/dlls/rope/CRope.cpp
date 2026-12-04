@@ -49,8 +49,8 @@ static const char* const g_pszCreakSounds[] =
 TYPEDESCRIPTION CRope::m_SaveData[] =
 	{
 		DEFINE_FIELD(CRope, m_uiSegments, FIELD_INTEGER),
-		DEFINE_FIELD(CRope, m_bToggle, FIELD_BOOLEAN),
-		DEFINE_FIELD(CRope, m_bInitialDeltaTime, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRope, m_bToggle, FIELD_CHARACTER),
+		DEFINE_FIELD(CRope, m_bInitialDeltaTime, FIELD_CHARACTER),
 		DEFINE_FIELD(CRope, m_flLastTime, FIELD_TIME),
 		DEFINE_FIELD(CRope, m_vecLastEndPos, FIELD_POSITION_VECTOR),
 		DEFINE_FIELD(CRope, m_vecGravity, FIELD_VECTOR),
@@ -58,18 +58,18 @@ TYPEDESCRIPTION CRope::m_SaveData[] =
 		DEFINE_FIELD(CRope, m_flSpringDampning, FIELD_FLOAT),
 		DEFINE_FIELD(CRope, m_uiNumSamples, FIELD_INTEGER),
 		DEFINE_FIELD(CRope, m_SpringCnt, FIELD_INTEGER),
-		DEFINE_FIELD(CRope, m_bObjectAttached, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRope, m_bObjectAttached, FIELD_CHARACTER),
 		DEFINE_FIELD(CRope, m_uiAttachedObjectsSegment, FIELD_INTEGER),
 		DEFINE_FIELD(CRope, m_flDetachTime, FIELD_TIME),
 		DEFINE_ARRAY(CRope, seg, FIELD_CLASSPTR, CRope::MAX_SEGMENTS),
 		DEFINE_ARRAY(CRope, altseg, FIELD_CLASSPTR, CRope::MAX_SEGMENTS),
 		DEFINE_ARRAY(CRope, m_CurrentSys, FIELD_CLASSPTR, CRope::MAX_SAMPLES),
 		DEFINE_ARRAY(CRope, m_TargetSys, FIELD_CLASSPTR, CRope::MAX_SAMPLES),
-		DEFINE_FIELD(CRope, m_bDisallowPlayerAttachment, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRope, m_bDisallowPlayerAttachment, FIELD_CHARACTER),
 		DEFINE_FIELD(CRope, m_iszBodyModel, FIELD_STRING),
 		DEFINE_FIELD(CRope, m_iszEndingModel, FIELD_STRING),
 		DEFINE_FIELD(CRope, m_flAttachedObjectsOffset, FIELD_FLOAT),
-		DEFINE_FIELD(CRope, m_bMakeSound, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRope, m_bMakeSound, FIELD_CHARACTER),
 };
 
 LINK_ENTITY_TO_CLASS(env_rope, CRope);
@@ -100,25 +100,25 @@ void CRope::KeyValue(KeyValueData* pkvd)
 		if (m_uiSegments >= MAX_SEGMENTS)
 			m_uiSegments = MAX_SEGMENTS - 1;
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "bodymodel"))
 	{
 		m_iszBodyModel = ALLOC_STRING(pkvd->szValue);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "endingmodel"))
 	{
 		m_iszEndingModel = ALLOC_STRING(pkvd->szValue);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "disable"))
 	{
 		m_bDisallowPlayerAttachment = strtol(pkvd->szValue, nullptr, 10) != 0;
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return BaseClass::KeyValue(pkvd);

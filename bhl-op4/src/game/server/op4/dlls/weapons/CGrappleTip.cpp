@@ -28,6 +28,36 @@ extern cvar_t oldgrapple;
 #include "CGrappleTip.h"
 #include "op4_compat_late.h"
 
+#ifndef CLIENT_DLL
+TYPEDESCRIPTION CGrappleTip::m_SaveData[] =
+{
+	DEFINE_FIELD(CGrappleTip, m_GrappleType, FIELD_INTEGER),
+	DEFINE_FIELD(CGrappleTip, m_bIsStuck, FIELD_CHARACTER),
+	DEFINE_FIELD(CGrappleTip, m_bMissed, FIELD_CHARACTER),
+	DEFINE_FIELD(CGrappleTip, m_hGrappleTarget, FIELD_EHANDLE),
+	DEFINE_FIELD(CGrappleTip, m_vecOriginOffset, FIELD_VECTOR),
+};
+
+int CGrappleTip::Save(CSave& save)
+{
+	if (!BaseClass::Save(save)) return 0;
+	return save.WriteFields("CGrappleTip", this, m_SaveData, ARRAYSIZE(m_SaveData));
+}
+
+int CGrappleTip::Restore(CRestore& restore)
+{
+	if (!BaseClass::Restore(restore)) return 0;
+	// Older saves contain only base fields. ReadFields rewinds on a missing block.
+	m_GrappleType = TargetClass::NOT_A_TARGET;
+	m_bIsStuck = false;
+	m_bMissed = false;
+	m_hGrappleTarget = nullptr;
+	m_vecOriginOffset = g_vecZero;
+	restore.ReadFields("CGrappleTip", this, m_SaveData, ARRAYSIZE(m_SaveData));
+	return 1;
+}
+#endif
+
 LINK_ENTITY_TO_CLASS(grapple_tip, CGrappleTip);
 
 namespace

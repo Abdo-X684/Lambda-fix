@@ -208,9 +208,9 @@ TYPEDESCRIPTION CShockTrooper::m_SaveData[] =
 		DEFINE_FIELD(CShockTrooper, m_flNextPainTime, FIELD_TIME),
 		//	DEFINE_FIELD( CShockTrooper, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 		DEFINE_FIELD(CShockTrooper, m_vecTossVelocity, FIELD_VECTOR),
-		DEFINE_FIELD(CShockTrooper, m_fThrowGrenade, FIELD_BOOLEAN),
-		DEFINE_FIELD(CShockTrooper, m_fStanding, FIELD_BOOLEAN),
-		DEFINE_FIELD(CShockTrooper, m_fFirstEncounter, FIELD_BOOLEAN),
+		DEFINE_FIELD(CShockTrooper, m_fThrowGrenade, FIELD_CHARACTER),
+		DEFINE_FIELD(CShockTrooper, m_fStanding, FIELD_CHARACTER),
+		DEFINE_FIELD(CShockTrooper, m_fFirstEncounter, FIELD_CHARACTER),
 		DEFINE_FIELD(CShockTrooper, m_cClipSize, FIELD_INTEGER),
 		DEFINE_FIELD(CShockTrooper, m_voicePitch, FIELD_INTEGER),
 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
@@ -2325,7 +2325,7 @@ void CDeadShockTrooper::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "pose"))
 	{
 		m_iPose = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

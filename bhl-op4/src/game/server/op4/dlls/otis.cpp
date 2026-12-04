@@ -131,10 +131,10 @@ LINK_ENTITY_TO_CLASS(monster_otis, COtis);
 
 TYPEDESCRIPTION COtis::m_SaveData[] =
 	{
-		DEFINE_FIELD(COtis, m_fGunDrawn, FIELD_BOOLEAN),
+		DEFINE_FIELD(COtis, m_fGunDrawn, FIELD_CHARACTER),
 		DEFINE_FIELD(COtis, m_painTime, FIELD_TIME),
 		DEFINE_FIELD(COtis, m_checkAttackTime, FIELD_TIME),
-		DEFINE_FIELD(COtis, m_lastAttackCheck, FIELD_BOOLEAN),
+		DEFINE_FIELD(COtis, m_lastAttackCheck, FIELD_CHARACTER),
 		DEFINE_FIELD(COtis, m_flPlayerDamage, FIELD_FLOAT),
 		DEFINE_FIELD(COtis, m_iOtisBody, FIELD_INTEGER),
 		DEFINE_FIELD(COtis, m_iOtisHead, FIELD_INTEGER),
@@ -827,12 +827,12 @@ void COtis::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("head", pkvd->szKeyName))
 	{
 		m_iOtisHead = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("bodystate", pkvd->szKeyName))
 	{
 		m_iOtisBody = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);
@@ -869,7 +869,7 @@ void CDeadOtis::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "pose"))
 	{
 		m_iPose = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

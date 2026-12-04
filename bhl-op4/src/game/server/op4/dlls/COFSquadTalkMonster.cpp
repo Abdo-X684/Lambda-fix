@@ -38,7 +38,7 @@ TYPEDESCRIPTION COFSquadTalkMonster::m_SaveData[] =
 		DEFINE_ARRAY(COFSquadTalkMonster, m_hSquadMember, FIELD_EHANDLE, MAX_SQUAD_MEMBERS - 1),
 
 		// DEFINE_FIELD( COFSquadTalkMonster, m_afSquadSlots, FIELD_INTEGER ), // these need to be reset after transitions!
-		DEFINE_FIELD(COFSquadTalkMonster, m_fEnemyEluded, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFSquadTalkMonster, m_fEnemyEluded, FIELD_CHARACTER),
 		DEFINE_FIELD(COFSquadTalkMonster, m_flLastEnemySightTime, FIELD_TIME),
 
 		DEFINE_FIELD(COFSquadTalkMonster, m_iMySlot, FIELD_INTEGER),

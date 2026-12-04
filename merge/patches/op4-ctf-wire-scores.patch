@@ -1,0 +1,32 @@
+diff --git a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+index 3761eb4..99f5f4a 100644
+--- a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
++++ b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+@@ -212,7 +212,7 @@ void CDisplacerBall::BallTouch(CBaseEntity* pOther)
+ 				{
+ 					MESSAGE_BEGIN(MSG_ALL, gmsgCTFScore);
+ 					WRITE_BYTE(pPlayer->entindex());
+-					WRITE_BYTE(pPlayer->m_iCTFScore);
++					WRITE_BYTE((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
+ 					MESSAGE_END();
+ 
+ 					ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+index 4d9316b..5906cf3 100644
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -2762,12 +2762,12 @@ void CTriggerCTFGeneric::Touch(CBaseEntity* pOther)
+ 			pOtherPlayer->m_iOffense += score;
+ 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
+ 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
+-			g_engfuncs.pfnWriteByte(pOtherPlayer->m_iCTFScore);
++			g_engfuncs.pfnWriteByte((pOtherPlayer->m_iCTFScore > 255) ? 255 : ((pOtherPlayer->m_iCTFScore < 0) ? 0 : pOtherPlayer->m_iCTFScore));
+ 			g_engfuncs.pfnMessageEnd();
+ 
+ 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgScoreInfo, 0, 0);
+ 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
+-			g_engfuncs.pfnWriteShort(pev->frags);
++			g_engfuncs.pfnWriteShort(pOtherPlayer->pev->frags);
+ 			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
+ 			g_engfuncs.pfnMessageEnd();
+ 

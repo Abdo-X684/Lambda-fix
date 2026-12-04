@@ -50,6 +50,13 @@ extern CGraph WorldGraph; // the world node graph
 // that make the current schedule invalid, perhaps it's best
 // to just pick a new one when we start up again.
 TYPEDESCRIPTION CBaseMonster::m_SaveData[] = {
+	DEFINE_FIELD(CBaseMonster, m_fShockEffect, FIELD_BOOLEAN),
+	DEFINE_FIELD(CBaseMonster, m_flShockDuration, FIELD_FLOAT),
+	DEFINE_FIELD(CBaseMonster, m_flShockTime, FIELD_TIME),
+	DEFINE_FIELD(CBaseMonster, m_iOldRenderMode, FIELD_INTEGER),
+	DEFINE_FIELD(CBaseMonster, m_iOldRenderFX, FIELD_INTEGER),
+	DEFINE_FIELD(CBaseMonster, m_OldRenderColor, FIELD_VECTOR),
+	DEFINE_FIELD(CBaseMonster, m_flOldRenderAmt, FIELD_FLOAT),
 	DEFINE_FIELD(CBaseMonster, m_hEnemy, FIELD_EHANDLE),
 	DEFINE_FIELD(CBaseMonster, m_hTargetEnt, FIELD_EHANDLE),
 	DEFINE_ARRAY(CBaseMonster, m_hOldEnemy, FIELD_EHANDLE, MAX_OLD_ENEMIES),
@@ -97,6 +104,7 @@ TYPEDESCRIPTION CBaseMonster::m_SaveData[] = {
 	DEFINE_FIELD(CBaseMonster, m_flHungryTime, FIELD_TIME),
 	DEFINE_FIELD(CBaseMonster, m_flDistTooFar, FIELD_FLOAT),
 	DEFINE_FIELD(CBaseMonster, m_flDistLook, FIELD_FLOAT),
+	DEFINE_FIELD(CBaseMonster, m_DisallowItemDropping, FIELD_CHARACTER),
 	DEFINE_FIELD(CBaseMonster, m_iTriggerCondition, FIELD_INTEGER),
 	DEFINE_FIELD(CBaseMonster, m_iszTriggerTarget, FIELD_STRING),
 
@@ -510,6 +518,8 @@ void CBaseMonster ::MonsterThink(void)
 	pev->nextthink = gpGlobals->time + 0.1; // keep monster thinking.
 
 	RunAI();
+
+	UpdateShockEffect();
 
 	float flInterval = StudioFrameAdvance(); // animate
 	// start or end a fidget
@@ -2162,24 +2172,37 @@ int CBaseMonster::TaskIsRunning(void)
 //=========================================================
 int CBaseMonster::IRelationship(CBaseEntity *pTarget)
 {
-	static int iEnemy[14][14] = { //   NONE	 MACH	 PLYR	 HPASS	 HMIL	 AMIL	 APASS	 AMONST	APREY	 APRED	 INSECT	PLRALY	PBWPN	ABWPN
-		/*NONE*/ { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-		/*MACHINE*/ { R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL },
-		/*PLAYER*/ { R_NO, R_DL, R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL },
-		/*HUMANPASSIVE*/ { R_NO, R_NO, R_AL, R_AL, R_HT, R_FR, R_NO, R_HT, R_DL, R_FR, R_NO, R_AL, R_NO, R_NO },
-		/*HUMANMILITAR*/ { R_NO, R_NO, R_HT, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_HT, R_NO, R_NO },
-		/*ALIENMILITAR*/ { R_NO, R_DL, R_HT, R_DL, R_HT, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPASSIVE*/ { R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO },
-		/*ALIENMONSTER*/ { R_NO, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPREY   */ { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_FR, R_NO, R_DL, R_NO, R_NO },
-		/*ALIENPREDATO*/ { R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_HT, R_DL, R_NO, R_DL, R_NO, R_NO },
-		/*INSECT*/ { R_FR, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_NO, R_NO },
-		/*PLAYERALLY*/ { R_NO, R_DL, R_AL, R_AL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO },
-		/*PBIOWEAPON*/ { R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_DL },
-		/*ABIOWEAPON*/ { R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO }
-	};
+	static int iEnemy[16][16] =
+		{//   NONE	 MACH	 PLYR	 HPASS	 HMIL	 AMIL	 APASS	 AMONST	APREY	 APRED	 INSECT	PLRALY	PBWPN	ABWPN	HMILA	RACEX
+			/*NONE*/ {R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO},
+			/*MACHINE*/ {R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL},
+			/*PLAYER*/ {R_NO, R_DL, R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO, R_DL},
+			/*HUMANPASSIVE*/ {R_NO, R_NO, R_AL, R_AL, R_HT, R_HT, R_NO, R_HT, R_DL, R_DL, R_NO, R_AL, R_NO, R_NO, R_DL, R_HT},
+			/*HUMANMILITAR*/ {R_NO, R_NO, R_HT, R_DL, R_NO, R_HT, R_DL, R_DL, R_DL, R_DL, R_NO, R_HT, R_NO, R_NO, R_HT, R_HT},
+			/*ALIENMILITAR*/ {R_NO, R_DL, R_HT, R_DL, R_HT, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO, R_DL, R_NO},
+			/*ALIENPASSIVE*/ {R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO},
+			/*ALIENMONSTER*/ {R_NO, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_NO, R_DL, R_NO},
+			/*ALIENPREY   */ {R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_FR, R_NO, R_DL, R_NO, R_NO, R_DL, R_NO},
+			/*ALIENPREDATO*/ {R_NO, R_NO, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_HT, R_DL, R_NO, R_DL, R_NO, R_NO, R_DL, R_NO},
+			/*INSECT*/ {R_FR, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_FR, R_FR, R_FR, R_NO, R_FR, R_NO, R_NO, R_FR, R_NO},
+			/*PLAYERALLY*/ {R_NO, R_DL, R_AL, R_AL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_NO, R_NO, R_NO, R_DL, R_DL},
+			/*PBIOWEAPON*/ {R_NO, R_NO, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_DL, R_DL, R_DL},
+			/*ABIOWEAPON*/ {R_NO, R_NO, R_DL, R_DL, R_DL, R_AL, R_NO, R_DL, R_DL, R_NO, R_NO, R_DL, R_DL, R_NO, R_DL, R_DL},
+			/*HUMMILALLY*/ {R_NO, R_DL, R_AL, R_HT, R_DL, R_DL, R_DL, R_DL, R_DL, R_DL, R_NO, R_DL, R_NO, R_NO, R_AL, R_DL},
+			/*RACEX*/ {R_NO, R_DL, R_HT, R_DL, R_HT, R_NO, R_NO, R_NO, R_NO, R_NO, R_NO, R_DL, R_NO, R_DL, R_DL, R_NO}};
 
-	return iEnemy[Classify()][pTarget->Classify()];
+
+	// BHL reserves 14 for vehicles; OP4 uses table slot 14 for friendly
+	// soldiers. Translate our distinct class ID and reject unsupported IDs.
+	int selfClass = Classify();
+	int targetClass = pTarget->Classify();
+	if (selfClass == CLASS_HUMAN_MILITARY_FRIENDLY) selfClass = 14;
+	else if (selfClass == CLASS_VEHICLE) return R_NO;
+	if (targetClass == CLASS_HUMAN_MILITARY_FRIENDLY) targetClass = 14;
+	else if (targetClass == CLASS_VEHICLE) return R_NO;
+	if (selfClass < 0 || selfClass >= 16 || targetClass < 0 || targetClass >= 16)
+		return R_NO;
+	return iEnemy[selfClass][targetClass];
 }
 
 //=========================================================
@@ -2940,6 +2963,11 @@ void CBaseMonster ::KeyValue(KeyValueData *pkvd)
 		m_iTriggerCondition = atoi(pkvd->szValue);
 		pkvd->fHandled = TRUE;
 	}
+	else if (FStrEq(pkvd->szKeyName, "allow_item_dropping"))
+	{
+		m_DisallowItemDropping = atoi(pkvd->szValue) == 0;
+		pkvd->fHandled = TRUE;
+	}
 	else
 	{
 		CBaseToggle::KeyValue(pkvd);
@@ -3345,6 +3373,9 @@ CBaseEntity *CBaseMonster ::DropItem(char *pszItemName, const Vector &vecPos, co
 		ALERT(at_console, "DropItem() - No item name!\n");
 		return NULL;
 	}
+
+	if (m_DisallowItemDropping)
+		return NULL;
 
 	CBaseEntity *pItem = CBaseEntity::Create(pszItemName, vecPos, vecAng, edict());
 

@@ -1,0 +1,159 @@
+diff --git a/src/game/client/hud/status_icons.cpp b/src/game/client/hud/status_icons.cpp
+index 592765b..87e2a47 100644
+--- a/src/game/client/hud/status_icons.cpp
++++ b/src/game/client/hud/status_icons.cpp
+@@ -34,6 +34,7 @@ void CHudStatusIcons::Init(void)
+ 	BaseHudClass::Init();
+ 
+ 	HookMessage<&CHudStatusIcons::MsgFunc_StatusIcon>("StatusIcon");
++	HookMessage<&CHudStatusIcons::MsgFunc_CustomIcon>("CustomIcon");
+ 
+ 	Reset();
+ }
+@@ -45,6 +46,7 @@ void CHudStatusIcons::VidInit(void)
+ void CHudStatusIcons::Reset(void)
+ {
+ 	memset(m_IconList, 0, sizeof m_IconList);
++	memset(m_CustomList, 0, sizeof m_CustomList);
+ 	m_iFlags &= ~HUD_ACTIVE;
+ }
+ 
+@@ -68,6 +70,18 @@ void CHudStatusIcons::Draw(float flTime)
+ 			SPR_DrawAdditive(0, x, y, &m_IconList[i].rc);
+ 		}
+ 	}
++
++	y = ScreenHeight / 2;
++	for (int i = 0; i < MAX_CUSTOMSPRITES; ++i)
++	{
++		if (i == MAX_CUSTOMSPRITES / 2) y = ScreenHeight / 2;
++		const auto &icon = m_CustomList[i];
++		if (!icon.spr) continue;
++		const int xPos = i < MAX_CUSTOMSPRITES / 2 ? 100 : ScreenWidth - 100;
++		SPR_Set(icon.spr, icon.r, icon.g, icon.b);
++		SPR_DrawAdditive(0, xPos, y, &icon.rc);
++		y += icon.rc.bottom - icon.rc.top + 5;
++	}
+ }
+ 
+ // Message handler for StatusIcon message
+@@ -99,6 +113,35 @@ int CHudStatusIcons::MsgFunc_StatusIcon(const char *pszName, int iSize, void *pb
+ 	return 1;
+ }
+ 
++// OP4 ctf_hudicon message: state, slot, then sprite/color/rectangle when active.
++int CHudStatusIcons::MsgFunc_CustomIcon(const char *pszName, int iSize, void *pbuf)
++{
++	BEGIN_READ(pbuf, iSize);
++	const bool active = READ_BYTE() != 0;
++	const int index = READ_BYTE();
++	if (!active)
++	{
++		if (index >= 0 && index < MAX_CUSTOMSPRITES)
++			memset(&m_CustomList[index], 0, sizeof m_CustomList[index]);
++		return 1;
++	}
++	const char *name = READ_STRING();
++	const int r = READ_BYTE(), g = READ_BYTE(), b = READ_BYTE();
++	wrect_t rect;
++	rect.left = READ_BYTE(); rect.top = READ_BYTE();
++	rect.right = READ_BYTE(); rect.bottom = READ_BYTE();
++	if (index < 0 || index >= MAX_CUSTOMSPRITES) return 1;
++	char path[256];
++	if (snprintf(path, sizeof path, "sprites/%s.spr", name) >= (int)sizeof path) return 1;
++	auto &icon = m_CustomList[index];
++	icon.spr = SPR_Load(path);
++	icon.rc = rect;
++	icon.r = r; icon.g = g; icon.b = b;
++	V_strcpy_safe(icon.szSpriteName, name);
++	m_iFlags |= HUD_ACTIVE;
++	return 1;
++}
++
+ // add the icon to the icon list, and set it's drawing color
+ void CHudStatusIcons::EnableIcon(char *pszIconName, unsigned char red, unsigned char green, unsigned char blue)
+ {
+diff --git a/src/game/client/hud/status_icons.h b/src/game/client/hud/status_icons.h
+index 5930207..57379d3 100644
+--- a/src/game/client/hud/status_icons.h
++++ b/src/game/client/hud/status_icons.h
+@@ -10,11 +10,13 @@ public:
+ 	void Reset();
+ 	void Draw(float flTime);
+ 	int MsgFunc_StatusIcon(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_CustomIcon(const char *pszName, int iSize, void *pbuf);
+ 
+ 	enum
+ 	{
+ 		MAX_ICONSPRITENAME_LENGTH = MAX_SPRITE_NAME_LENGTH,
+ 		MAX_ICONSPRITES = 4,
++		MAX_CUSTOMSPRITES = 6,
+ 	};
+ 
+ 	//had to make these public so CHud could access them (to enable concussion icon)
+@@ -32,6 +34,7 @@ private:
+ 	} icon_sprite_t;
+ 
+ 	icon_sprite_t m_IconList[MAX_ICONSPRITES];
++	icon_sprite_t m_CustomList[MAX_CUSTOMSPRITES];
+ };
+ 
+ #endif
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index 75f9245..3774e35 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -37,6 +37,7 @@
+ #include "hltv.h"
+ #include "op4/dlls/rope/CRope.h"
+ #include "op4/op4_compat.h"
++#include "ctf/CHUDIconTrigger.h"
+ 
+ // #define DUCKFIX
+ 
+@@ -4827,6 +4828,10 @@ void CBasePlayer ::UpdateClientData(void)
+ 		WRITE_BYTE(m_iFlashBattery);
+ 		MESSAGE_END();
+ 
++		if (g_pGameRules->IsMultiplayer())
++			RefreshCustomHUD(this);
++		if (g_pGameRules->IsCTF())
++			m_iClientItems = ~m_iItems; // ResetHUD clears icons; resend the current state.
+ 		InitStatusBar();
+ 	}
+ 
+diff --git a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
+index 781cb97..61e136a 100644
+--- a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
++++ b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
+@@ -43,7 +43,7 @@ void CHUDIconTrigger::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYP
+ 
+ 		SUB_UseTargets(m_hActivator, USE_TOGGLE, 0);
+ 
+-		if (!FStringNull(pev->message) && pActivator->IsPlayer())
++		if (!FStringNull(pev->message) && pActivator && pActivator->IsPlayer())
+ 			UTIL_ShowMessage(STRING(pev->message), pActivator);
+ 
+ 		switch (useType)
+@@ -152,16 +152,17 @@ void CHUDIconTrigger::UpdateUser(CBaseEntity* pPlayer)
+ 
+ void RefreshCustomHUD(CBasePlayer* pPlayer)
+ {
+-	//TODO: this will break when an index is larger than 31 or a negative value
+-	int activeIcons = 0;
++	// Client supports six slots; reject invalid shifts and unrepresentable slots.
++	unsigned int activeIcons = 0;
+ 
+ 	for (auto entity : UTIL_FindEntitiesByClassname<CHUDIconTrigger>("ctf_hudicon"))
+ 	{
+-		if ((activeIcons & (1 << entity->m_nCustomIndex)) == 0)
++		if (entity->m_nCustomIndex < 0 || entity->m_nCustomIndex >= 6) continue;
++		if ((activeIcons & (1u << entity->m_nCustomIndex)) == 0)
+ 		{
+ 			if (entity->m_fIsActive)
+ 			{
+-				activeIcons |= 1 << entity->m_nCustomIndex;
++				activeIcons |= 1u << entity->m_nCustomIndex;
+ 			}
+ 
+ 			entity->UpdateUser(pPlayer);

@@ -26,3 +26,11 @@ class WeaponPredictionStateTests(unittest.TestCase):
         self.assertIn('GetNextAttackDelay(0.5)', wrench)
         self.assertIn('gSkillData.plrDmgPipewrench / 2', wrench)
         self.assertIn('m_iSwingMode = data.m_fInSpecialReload;', wrench)
+
+    def test_prediction_weapon_indices_are_bounded(self):
+        client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+        guard = 'from->client.m_iId <= 0 || from->client.m_iId >= MAX_WEAPONS || !g_pWpns[from->client.m_iId]'
+        self.assertIn(guard, client)
+        self.assertLess(client.index(guard), client.index('player.m_pActiveItem = g_pWpns[from->client.m_iId];'))
+        self.assertIn('cmd->weaponselect > 0 && cmd->weaponselect < MAX_WEAPONS', client)
+        self.assertLess(client.index('cmd->weaponselect < MAX_WEAPONS'), client.index('from->weapondata[cmd->weaponselect]'))

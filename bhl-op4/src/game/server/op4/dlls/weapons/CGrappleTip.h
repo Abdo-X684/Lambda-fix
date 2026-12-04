@@ -30,6 +30,12 @@ public:
 public:
 	using BaseClass = CBaseEntity;
 
+#ifndef CLIENT_DLL
+	int Save(CSave& save) override;
+	int Restore(CRestore& restore) override;
+	static TYPEDESCRIPTION m_SaveData[];
+#endif
+
 	void Precache() override;
 
 	void Spawn() override;

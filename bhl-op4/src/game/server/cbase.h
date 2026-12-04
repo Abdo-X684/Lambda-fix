@@ -105,6 +105,8 @@ typedef void (CBaseEntity::*USEPTR)(CBaseEntity *pActivator, CBaseEntity *pCalle
 #define CLASS_PLAYER_BIOWEAPON 12 // hornets and snarks.launched by players
 #define CLASS_ALIEN_BIOWEAPON  13 // hornets and snarks.launched by the alien menace
 #define CLASS_VEHICLE          14
+#define CLASS_ALIEN_RACE_X     15
+#define CLASS_HUMAN_MILITARY_FRIENDLY 16 // 14 is reserved for BHL vehicles
 #define CLASS_BARNACLE         99 // special because no one pays attention to it, and it eats a wide cross-section of creatures.
 
 class CBaseEntity;

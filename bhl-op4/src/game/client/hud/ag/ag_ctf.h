@@ -27,6 +27,9 @@ public:
 	int MsgFunc_FlagTimer(const char *pszName, int iSize, void *pbuf);
 	int MsgFunc_PlyrBrowse(const char *pszName, int iSize, void *pbuf);
 	int MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf);
+	int MsgFunc_PlayerIcon(const char *pszName, int iSize, void *pbuf);
+	unsigned int GetPlayerItems(int player) const;
+	void ClearPlayerItems(int player);
 
 private:
 	enum enumFlagStatus
@@ -55,6 +58,7 @@ private:
 		int score = 0;
 		bool active = false;
 	} m_ServerFlags[2];
+	unsigned int m_PlayerItems[MAX_PLAYERS + 1]{};
 	int m_iFlagStatus1;
 	int m_iFlagStatus2;
 	bool m_bTimerActive = false;

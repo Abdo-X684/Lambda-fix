@@ -22,6 +22,19 @@
 #include "CHUDIconTrigger.h"
 #include "op4_compat_late.h"
 
+TYPEDESCRIPTION CHUDIconTrigger::m_SaveData[] =
+{
+	DEFINE_FIELD(CHUDIconTrigger, m_flNextActiveTime, FIELD_TIME),
+	DEFINE_FIELD(CHUDIconTrigger, m_nCustomIndex, FIELD_INTEGER),
+	DEFINE_FIELD(CHUDIconTrigger, m_iszCustomName, FIELD_STRING),
+	DEFINE_FIELD(CHUDIconTrigger, m_fIsActive, FIELD_CHARACTER),
+	DEFINE_FIELD(CHUDIconTrigger, m_nLeft, FIELD_INTEGER),
+	DEFINE_FIELD(CHUDIconTrigger, m_nTop, FIELD_INTEGER),
+	DEFINE_FIELD(CHUDIconTrigger, m_nWidth, FIELD_INTEGER),
+	DEFINE_FIELD(CHUDIconTrigger, m_nHeight, FIELD_INTEGER),
+};
+IMPLEMENT_SAVERESTORE(CHUDIconTrigger, CBaseToggle);
+
 LINK_ENTITY_TO_CLASS(ctf_hudicon, CHUDIconTrigger);
 
 void CHUDIconTrigger::Spawn()
@@ -43,7 +56,7 @@ void CHUDIconTrigger::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYP
 
 		SUB_UseTargets(m_hActivator, USE_TOGGLE, 0);
 
-		if (!FStringNull(pev->message) && pActivator->IsPlayer())
+		if (!FStringNull(pev->message) && pActivator && pActivator->IsPlayer())
 			UTIL_ShowMessage(STRING(pev->message), pActivator);
 
 		switch (useType)
@@ -98,35 +111,35 @@ void CHUDIconTrigger::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("icon_name", pkvd->szKeyName))
 	{
 		m_iszCustomName = g_engfuncs.pfnAllocString(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("icon_index", pkvd->szKeyName))
 	{
 		m_nCustomIndex = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("icon_left", pkvd->szKeyName))
 	{
 		m_nLeft = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("icon_top", pkvd->szKeyName))
 	{
 		m_nTop = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("icon_width", pkvd->szKeyName))
 	{
 		m_nWidth = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("icon_height", pkvd->szKeyName))
 	{
 		m_nHeight = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
-	return;
+	CBaseToggle::KeyValue(pkvd);
 }
 
 void CHUDIconTrigger::UpdateUser(CBaseEntity* pPlayer)
@@ -152,16 +165,17 @@ void CHUDIconTrigger::UpdateUser(CBaseEntity* pPlayer)
 
 void RefreshCustomHUD(CBasePlayer* pPlayer)
 {
-	//TODO: this will break when an index is larger than 31 or a negative value
-	int activeIcons = 0;
+	// Client supports six slots; reject invalid shifts and unrepresentable slots.
+	unsigned int activeIcons = 0;
 
 	for (auto entity : UTIL_FindEntitiesByClassname<CHUDIconTrigger>("ctf_hudicon"))
 	{
-		if ((activeIcons & (1 << entity->m_nCustomIndex)) == 0)
+		if (entity->m_nCustomIndex < 0 || entity->m_nCustomIndex >= 6) continue;
+		if ((activeIcons & (1u << entity->m_nCustomIndex)) == 0)
 		{
 			if (entity->m_fIsActive)
 			{
-				activeIcons |= 1 << entity->m_nCustomIndex;
+				activeIcons |= 1u << entity->m_nCustomIndex;
 			}
 
 			entity->UpdateUser(pPlayer);

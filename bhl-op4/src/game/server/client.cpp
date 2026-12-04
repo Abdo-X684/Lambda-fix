@@ -1476,6 +1476,8 @@ int AddToFullPack(struct entity_state_s *state, int e, edict_t *ent, edict_t *ho
 	}
 
 	CBaseEntity *pEntity = static_cast<CBaseEntity *>(GET_PRIVATE(ent));
+	if (pEntity)
+		state->eflags |= pEntity->m_EFlags;
 	if (pEntity && pEntity->Classify() != CLASS_NONE && pEntity->Classify() != CLASS_MACHINE)
 		state->eflags |= EFLAG_FLESH_SOUND;
 	else

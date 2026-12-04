@@ -39,8 +39,13 @@ extern cvar_t oldgrapple;
 TYPEDESCRIPTION CGrapple::m_SaveData[] =
 	{
 		DEFINE_FIELD(CGrapple, m_pBeam, FIELD_CLASSPTR),
+		DEFINE_FIELD(CGrapple, m_pTip, FIELD_CLASSPTR),
 		DEFINE_FIELD(CGrapple, m_flShootTime, FIELD_TIME),
+		DEFINE_FIELD(CGrapple, m_flDamageTime, FIELD_TIME),
 		DEFINE_FIELD(CGrapple, m_FireState, FIELD_INTEGER),
+		DEFINE_FIELD(CGrapple, m_bGrappling, FIELD_CHARACTER),
+		DEFINE_FIELD(CGrapple, m_bMissed, FIELD_CHARACTER),
+		DEFINE_FIELD(CGrapple, m_bMomentaryStuck, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CGrapple, CGrapple::BaseClass);
@@ -150,6 +155,18 @@ void CGrapple::PrimaryAttack()
 	}
 
 	UTIL_MakeVectors(m_pPlayer->pev->v_angle + m_pPlayer->pev->punchangle);
+
+#ifndef CLIENT_DLL
+	// A temporary beam is not saved; reconnect it without replacing the tip.
+	if (m_pTip && !m_pBeam)
+		CreateBeam();
+	// Old saves never stored the tip. A fired grapple cannot resume without it.
+	if (!m_pTip && m_FireState != FireState::OFF && m_flShootTime == 0)
+	{
+		EndAttack();
+		return;
+	}
+#endif
 
 	if (m_pTip)
 	{
@@ -512,18 +529,21 @@ void CGrapple::CreateEffect()
 
 	m_pTip->SetPosition(vecOrigin, vecAngles, m_pPlayer);
 
-	if (!m_pBeam)
+	CreateBeam();
+#endif
+}
+
+void CGrapple::CreateBeam()
+{
+#ifndef CLIENT_DLL
+	if (!m_pBeam && m_pTip && m_pPlayer)
 	{
 		m_pBeam = CBeam::BeamCreate("sprites/tongue.spr", 16);
-
+		if (!m_pBeam) return;
 		m_pBeam->EntsInit(m_pTip->entindex(), m_pPlayer->entindex());
-
 		m_pBeam->SetFlags(BEAM_FSOLID);
-
 		m_pBeam->SetBrightness(100.0);
-
 		m_pBeam->SetEndAttachment(1);
-
 		m_pBeam->pev->spawnflags |= SF_BEAM_TEMPORARY;
 	}
 #endif
@@ -532,8 +552,10 @@ void CGrapple::CreateEffect()
 void CGrapple::UpdateEffect()
 {
 #ifndef CLIENT_DLL
-	if (!m_pBeam || !m_pTip)
+	if (!m_pTip)
 		CreateEffect();
+	else if (!m_pBeam)
+		CreateBeam();
 #endif
 }
 

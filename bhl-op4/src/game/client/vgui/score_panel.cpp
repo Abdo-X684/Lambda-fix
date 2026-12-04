@@ -19,6 +19,8 @@
 #include "vgui/client_viewport.h"
 #include "vgui/score_panel.h"
 #include "vgui/avatar_image.h"
+#include "hud/ag/ag_ctf.h"
+#include "ctf/CTFDefs.h"
 
 #define STEAM_PROFILE_URL "http://steamcommunity.com/profiles/"
 
@@ -611,6 +613,21 @@ void CScorePanel::UpdateClientInfo(int client)
 		{
 			snprintf(buf, sizeof(buf), "%s", pi->GetDisplayName(gHUD.GetColorCodeAction() == ColorCodeAction::Strip));
 		}
+		// VGUI's scoreboard cannot draw GoldSrc SPR sprites in its image list.
+		// Show compact item labels until matching VGUI icon assets are available.
+		const unsigned int items = AgHudCTF::Get() ? AgHudCTF::Get()->GetPlayerItems(client) : 0;
+		auto appendItem = [&buf](const char *label) {
+			const size_t used = strlen(buf);
+			if (used < sizeof(buf) - 1)
+				snprintf(buf + used, sizeof(buf) - used, " %s", label);
+		};
+		if (items & CTFItem::BlackMesaFlag) appendItem("[BM flag]");
+		if (items & CTFItem::OpposingForceFlag) appendItem("[OF flag]");
+		if (items & CTFItem::LongJump) appendItem("[LJ]");
+		if (items & CTFItem::PortableHEV) appendItem("[HEV]");
+		if (items & CTFItem::Backpack) appendItem("[Pack]");
+		if (items & CTFItem::Acceleration) appendItem("[Speed]");
+		if (items & CTFItem::Regeneration) appendItem("[Regen]");
 		playerKv->SetString("name", buf);
 
 		// SteamID

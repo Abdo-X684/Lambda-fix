@@ -213,14 +213,13 @@ def bhl_legacy_int_methods(tree: Path) -> dict[str, str]:
 def fix_keyvalue_returns(text: str) -> tuple[str, int]:
     """BHL declares KeyValue() as void; OP4's returns true/false.
 
-    After `bhl-bool-to-void-keyvalue` the declarations match but the bodies
-    still `return true;`. Strip those value returns inside KeyValue bodies
-    only (brace-matched), leaving every other function untouched.
+    After adapting signatures, a handled OP4 key must set BHL's fHandled.
+    Preserve unhandled returns and base-class delegation; only change literal
+    true/false returns inside KeyValue bodies (brace-matched).
     """
     out = text
     count = 0
-    # Process matches back-to-front so earlier offsets stay valid as the
-    # string shrinks when `return true;` becomes `return;`.
+    # Process matches back-to-front so earlier offsets stay valid.
     for m in reversed(list(re.finditer(
             r"\bvoid\s+(?:\w+::)?KeyValue\s*\([^)]*\)\s*\{", out))):
         start = m.end() - 1
@@ -237,7 +236,9 @@ def fix_keyvalue_returns(text: str) -> tuple[str, int]:
         if end <= start:
             continue
         body = out[start:end]
-        new_body, n = re.subn(r"\breturn\s+(?:true|false)\s*;", "return;", body)
+        new_body, n_true = re.subn(r"\breturn\s+true\s*;", "{ pkvd->fHandled = TRUE; return; }", body)
+        new_body, n_false = re.subn(r"\breturn\s+false\s*;", "return;", new_body)
+        n = n_true + n_false
         if n:
             out = out[:start] + new_body + out[end:]
             count += n
@@ -299,9 +300,6 @@ bool UTIL_IsCTF();
 
 /* OP4 decal indices: mapped to the nearest BHL decal until OP4's world.cpp
  * decal table is merged. Documented, not hidden. */
-#ifndef PLAYER_GRAPPLE
-#define PLAYER_GRAPPLE ((PLAYER_ANIM)8)
-#endif
 #ifndef PFLAG_ONROPE
 #define PFLAG_ONROPE (1 << 6)   /* OP4 player.h */
 #endif
@@ -309,7 +307,7 @@ bool UTIL_IsCTF();
 /* OP4-only entity classifications (OP4 dlls/cbase.h). Additive: BHL's
  * classification enum is left untouched. */
 #ifndef CLASS_HUMAN_MILITARY_FRIENDLY
-#define CLASS_HUMAN_MILITARY_FRIENDLY 14
+#define CLASS_HUMAN_MILITARY_FRIENDLY 16  /* 14 is BHL CLASS_VEHICLE */
 #endif
 #ifndef CLASS_CTFITEM
 #define CLASS_CTFITEM 30
@@ -887,6 +885,11 @@ def apply_merges(tree: Path, provenance: dict) -> None:
          + "\n".join(fields) + "\n",
          "op4-skill-fields", before=True)
 
+    # OP4 adds a grapple animation after the original six player animations.
+    subst("src/game/server/player.h", "\tPLAYER_ATTACK1,\n} PLAYER_ANIM;",
+          "\tPLAYER_ATTACK1,\n\tPLAYER_GRAPPLE,\n} PLAYER_ANIM;",
+          "op4-player-grapple-animation-enum")
+
     # 9. OP4-only CBasePlayer members / helpers used by OP4 weapons
     edit("src/game/server/player.h", "\n\tint m_rgItems[MAX_ITEMS];",
          "\n\t/* OP4-MERGE: OP4 weapon / CTF / grapple player state and helpers */\n"
@@ -895,16 +898,15 @@ def apply_merges(tree: Path, provenance: dict) -> None:
          "\tint m_SndRoomtype = 0;\n\tint m_iTeamNum = 0;\n"
          "\tint m_iCTFScore = 0;\n\tEHANDLE m_pFlag;\n"
          "\tunsigned long long m_WeaponBits = 0;\n"
-         "\tvoid *m_pRope = nullptr;\n\tfloat m_flLastClimbTime = 0;\n"
-         "\tbool m_bIsClimbing = false;\n"
+         "\tCRope *m_pRope = nullptr;\n\tfloat m_flLastClimbTime = 0;\n"
+         "\tBOOL m_bIsClimbing = FALSE;\n"
          "\tvoid ClearWeaponBit(int id) { m_WeaponBits &= ~(1ULL << id); }\n"
-         "\tVector GetAutoaimVectorFromPoint(const Vector &vecSrc, float flDelta) "
-         "{ return GetAutoaimVector(flDelta); }\n"
+         "\tVector GetAutoaimVectorFromPoint(const Vector &vecSrc, float flDelta);\n"
          "\tbool IsOnRope() const { return (m_afPhysicsFlags & PFLAG_ONROPE) != 0; }\n"
          "\tvoid SetOnRopeState(bool b) "
          "{ if (b) m_afPhysicsFlags |= PFLAG_ONROPE; else m_afPhysicsFlags &= ~PFLAG_ONROPE; }\n"
-         "\tCRope *GetRope() { return (CRope *)m_pRope; }\n"
-         "\tvoid SetRope(CRope *r) { m_pRope = (void *)r; }\n"
+         "\tCRope *GetRope() { return m_pRope; }\n"
+         "\tvoid SetRope(CRope *r) { m_pRope = r; }\n"
            "\tvoid SetIsClimbing(bool b) { m_bIsClimbing = b; }\n"
            "\t/* OP4-MERGE: CTF powerup timings and suit query (OP4 player.h) */\n"
            "\tfloat m_flAccelTime = 0;\n\tfloat m_flBackpackTime = 0;\n"
@@ -2269,6 +2271,437 @@ def build(out: Path) -> dict:
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-show-triggers"})
         rec["action"] = "bhl+op4-merge"
+
+    # OP4 scientist model has six heads, including two special characters.
+    scientist_patch = ROOT / "merge/patches/op4-scientist-needle.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(scientist_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying scientist needle patch: " + result.stderr.strip())
+    rec = prov["src/game/server/scientist.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/scientist.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-scientist-needle"})
+    rec["action"] = "bhl+op4-merge"
+
+    # OP4 relationship classifications, shock effect lifecycle and gib types.
+    relationships_patch = ROOT / "merge/patches/op4-shock-and-friendly-gibs.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(relationships_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 AI and shock patch: " + result.stderr.strip())
+    for rel in ('src/game/server/cbase.h', 'src/game/server/combat.cpp', 'src/game/server/monsters.cpp', 'src/game/server/player.cpp', 'src/game/server/maprules.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ai-shock-gibs"})
+        rec["action"] = "bhl+op4-merge"
+
+    # OP4 maps may request the lower tentacle model through spawnflag 64.
+    tentacle_patch = ROOT / "merge/patches/op4-tentacle-model.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(tentacle_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 tentacle model patch: " + result.stderr.strip())
+    rec = prov["src/game/server/tentacle.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/tentacle.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-tentacle-model"})
+    rec["action"] = "bhl+op4-merge"
+
+    # Serialize C++ bools as bytes (BHL FIELD_BOOLEAN is a 4-byte int).
+    bool_patch = ROOT / "merge/patches/op4-bool-save-width.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(bool_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying bool save width patch: " + result.stderr.strip())
+    for rel in re.findall(r"(?m)^\+\+\+ b/(.+)$", bool_patch.read_text()):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-bool-save-width"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Include OP4 entity flags in snapshots and save/restore.
+    eflags_patch = ROOT / "merge/patches/op4-entity-eflags.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(eflags_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 entity flags patch: " + result.stderr.strip())
+    for rel in ('src/game/server/cbase.cpp', 'src/game/server/client.cpp', 'src/game/server/tentacle.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-entity-eflags"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Restore BHL room-type networking for the OP4 displacer and freeze saves.
+    roomtype_patch = ROOT / "merge/patches/op4-roomtype-freeze-save.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(roomtype_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 room type and freeze save patch: " + result.stderr.strip())
+    for rel in ('src/game/server/triggers.cpp', 'src/game/server/sound.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-roomtype-freeze-save"})
+        rec["action"] = "bhl+op4-merge"
+
+    # FIELD_TIME must be backed by a float, not an integer.
+    wreckage_patch = ROOT / "merge/patches/op4-wreckage-save-time.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(wreckage_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying wreckage save time patch: " + result.stderr.strip())
+    rec = prov["src/game/server/h_cycler.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/h_cycler.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-wreckage-save-time"})
+    rec["action"] = "bhl+op4-merge"
+
+    # OP4 projectiles calculate autoaim from their actual muzzle position.
+    aim_patch = ROOT / "merge/patches/op4-weapon-autoaim-origin.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(aim_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 autoaim origin patch: " + result.stderr.strip())
+    rec = prov["src/game/server/player.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/player.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-autoaim-origin"})
+    rec["action"] = "bhl+op4-merge"
+
+    # Safely detach if an old save or transition has no rope entity.
+    rope_guard_patch = ROOT / "merge/patches/op4-rope-restore-guard.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(rope_guard_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying rope restore guard: " + result.stderr.strip())
+    for rel in ('src/game/server/player.cpp', 'src/game/server/op4/dlls/weapons/CDisplacer.cpp'):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-rope-restore-guard"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Restore OP4 grapple animation handling in BHL's player animation code.
+    grapple_anim_patch = ROOT / "merge/patches/op4-grapple-animation.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(grapple_anim_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 grapple animation patch: " + result.stderr.strip())
+    rec = prov["src/game/server/player.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/player.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-grapple-animation"})
+    rec["action"] = "bhl+op4-merge"
+
+    # OP4 map options for NPCs and worldspawn CTF selection.
+    npc_options_patch = ROOT / "merge/patches/op4-monster-map-options.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(npc_options_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 monster map options: " + result.stderr.strip())
+    for rel in ("src/game/server/basemonster.h", "src/game/server/monsters.cpp",
+                "src/game/server/talkmonster.h", "src/game/server/talkmonster.cpp",
+                "src/game/server/world.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-monster-map-options"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Restore OP4 trigger_camera view across save/load.
+    view_patch = ROOT / "merge/patches/op4-camera-restore.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(view_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 camera restore: " + result.stderr.strip())
+    for rel in ("src/game/server/player.cpp", "src/game/server/player.h", "src/game/server/triggers.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-camera-restore"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Connect OP4 CTF accelerator damage and carrier-defense tracking.
+    ctf_damage_patch = ROOT / "merge/patches/op4-ctf-player-damage.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_damage_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying CTF player damage: " + result.stderr.strip())
+    rec = prov["src/game/server/player.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/player.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-player-damage"})
+    rec["action"] = "bhl+op4-merge"
+
+    # Send OP4 CTF item and flag HUD changes.
+    ctf_hud_patch = ROOT / "merge/patches/op4-ctf-item-hud.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_hud_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying CTF item HUD: " + result.stderr.strip())
+    rec = prov["src/game/server/player.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/player.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-item-hud"})
+    rec["action"] = "bhl+op4-merge"
+
+    # OP4 green suit damage warning icons, without changing other HUD colors.
+    suit_icons_patch = ROOT / "merge/patches/op4-suit-warning-color.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(suit_icons_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 suit warning color: " + result.stderr.strip())
+    rec = prov["src/game/client/hud/health.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/hud/health.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-suit-warning-color"})
+    rec["action"] = "bhl+op4-merge"
+
+    # OP4 custom map HUD messages and safe multiplayer HUD refresh.
+    custom_hud_patch = ROOT / "merge/patches/op4-custom-hud-icons.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(custom_hud_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 custom HUD icons: " + result.stderr.strip())
+    for rel in ("src/game/client/hud/status_icons.cpp", "src/game/client/hud/status_icons.h",
+                "src/game/server/player.cpp", "src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-custom-hud-icons"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Restore CTF-only health and armor powerup charge effects.
+    ctf_charge_patch = ROOT / "merge/patches/op4-ctf-health-armor-charge.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_charge_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF charges: " + result.stderr.strip())
+    for rel in ("src/game/server/player.h", "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-health-armor-charge"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # CTF backpack ammo regeneration and safe CTF player trace.
+    ctf_backpack_patch = ROOT / "merge/patches/op4-ctf-backpack.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_backpack_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF backpack: " + result.stderr.strip())
+    for rel in ("src/game/server/player.h", "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-backpack"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # CTF initial PlayerIcon protocol and Hornet recharge save state.
+    ctf_init_hornet_patch = ROOT / "merge/patches/op4-ctf-init-hornet-save.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_init_hornet_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF init/Hornet save: " + result.stderr.strip())
+    for rel in ("src/game/server/weapons.h", "src/game/server/weapons.cpp", "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-init-hornet-save"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Bound CTF team/model indices and preserve team for disconnect logging.
+    ctf_team_patch = ROOT / "merge/patches/op4-ctf-team-safety.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_team_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF team safety: " + result.stderr.strip())
+    rec = prov["src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-team-safety"})
+    rec["action"] = "op4+compat-patch"
+
+    # Preserve map-defined custom HUD icon state and inherited toggle keys.
+    custom_hud_save_patch = ROOT / "merge/patches/op4-custom-hud-save.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(custom_hud_save_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 custom HUD save: " + result.stderr.strip())
+    for rel in ("src/game/server/player.cpp", "src/game/server/op4/dlls/ctf/CHUDIconTrigger.h", "src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-custom-hud-save"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Schedule displaced target cleanup and guard an absent projectile owner.
+    displacer_cleanup_patch = ROOT / "merge/patches/op4-displacer-cleanup.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(displacer_cleanup_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 Displacer cleanup: " + result.stderr.strip())
+    rel = "src/game/server/op4/dlls/weapons/CDisplacerBall.cpp"
+    rec = prov[rel]
+    rec["sha256"] = sha256(out / rel)
+    rec.setdefault("merge_rules", []).append({"rule": "op4-displacer-cleanup"})
+    rec["action"] = "op4+compat-patch"
+
+    # Bound predicted weapon IDs and permit all five OP4 status icons.
+    client_guard_patch = ROOT / "merge/patches/op4-client-prediction-icon-guard.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(client_guard_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 client prediction/icon guard: " + result.stderr.strip())
+    for rel in ("src/game/client/hl/hl_weapons.cpp", "src/game/client/hud/status_icons.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-client-prediction-icon-guard"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Receive CTF PlayerIcon state and display bounded labels in BHL VGUI.
+    ctf_scoreboard_patch = ROOT / "merge/patches/op4-ctf-scoreboard-items.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_scoreboard_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF scoreboard items: " + result.stderr.strip())
+    for rel in ("src/game/client/hud/ag/ag_ctf.h", "src/game/client/hud/ag/ag_ctf.cpp", "src/game/client/vgui/score_panel.cpp", "src/game/client/player_info.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-scoreboard-items"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Save grapple tip/weapon state and rebuild the temporary beam on use.
+    grapple_save_patch = ROOT / "merge/patches/op4-grapple-save.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(grapple_save_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 grapple save: " + result.stderr.strip())
+    for name in ("CGrapple.h", "CGrapple.cpp", "CGrappleTip.h", "CGrappleTip.cpp"):
+        rel = "src/game/server/op4/dlls/weapons/" + name
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-grapple-save"})
+        rec["action"] = "op4+compat-patch"
+
+    # Save the displaced target and reset transient beam pointers on restore.
+    displacer_save_patch = ROOT / "merge/patches/op4-displacer-target-save.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(displacer_save_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 Displacer target save: " + result.stderr.strip())
+    for name in ("CDisplacerBall.h", "CDisplacerBall.cpp"):
+        rel = "src/game/server/op4/dlls/weapons/" + name
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-displacer-target-save"})
+        rec["action"] = "op4+compat-patch"
+
+    # Correct CTF assist attribution, damage eligibility and score synchronization.
+    ctf_score_patch = ROOT / "merge/patches/op4-ctf-score-corrections.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ctf_score_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 CTF scoring corrections: " + result.stderr.strip())
+    for rel in ("src/game/server/player.cpp", "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp", "src/game/server/op4/dlls/ctf/CTFGoalFlag.h", "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp", "src/game/client/hud/ag/ag_ctf.cpp", "src/game/client/player_info.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-score-corrections"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Guard absent legacy save headers and preserve an existing grapple tip.
+    restore_guard_patch = ROOT / "merge/patches/op4-restore-grapple-guard.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(restore_guard_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying restore/grapple guards: " + result.stderr.strip())
+    for rel in ("src/game/server/util.cpp", "src/game/server/op4/dlls/weapons/CGrapple.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-restore-grapple-guard"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
+    # Clamp remaining CTF score messages and send the scored player's frags.
+    wire_patch = ROOT / "merge/patches/op4-ctf-wire-scores.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(wire_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying CTF wire score fixes: " + result.stderr.strip())
+    for rel in ("src/game/server/op4/dlls/weapons/CDisplacerBall.cpp", "src/game/server/triggers.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-wire-scores"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
 
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})

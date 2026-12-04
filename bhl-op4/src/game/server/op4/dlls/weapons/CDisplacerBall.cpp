@@ -75,6 +75,29 @@ const char* const displace[] =
 		"monster_shocktrooper"};
 }
 
+TYPEDESCRIPTION CDisplacerBall::m_SaveData[] =
+{
+	DEFINE_FIELD(CDisplacerBall, m_hDisplacedTarget, FIELD_EHANDLE),
+};
+
+int CDisplacerBall::Save(CSave& save)
+{
+	if (!BaseClass::Save(save)) return 0;
+	return save.WriteFields("CDisplacerBall", this, m_SaveData, ARRAYSIZE(m_SaveData));
+}
+
+int CDisplacerBall::Restore(CRestore& restore)
+{
+	if (!BaseClass::Restore(restore)) return 0;
+	// Old saves have no derived block. Temporary beam references cannot be
+	// reconstructed from them; reset the ring before the next FlyThink.
+	memset(m_pBeam, 0, sizeof(m_pBeam));
+	m_uiBeams = 0;
+	m_hDisplacedTarget = nullptr;
+	restore.ReadFields("CDisplacerBall", this, m_SaveData, ARRAYSIZE(m_SaveData));
+	return 1;
+}
+
 LINK_ENTITY_TO_CLASS(displacer_ball, CDisplacerBall);
 
 void CDisplacerBall::Precache()
@@ -181,7 +204,7 @@ void CDisplacerBall::BallTouch(CBaseEntity* pOther)
 
 			auto pOwner = CBaseEntity::Instance(pev->owner);
 
-			if (pOwner->IsPlayer())
+			if (pOwner && pOwner->IsPlayer())
 			{
 				auto pOwnerPlayer = static_cast<CBasePlayer*>(pOwner);
 
@@ -189,7 +212,7 @@ void CDisplacerBall::BallTouch(CBaseEntity* pOther)
 				{
 					MESSAGE_BEGIN(MSG_ALL, gmsgCTFScore);
 					WRITE_BYTE(pPlayer->entindex());
-					WRITE_BYTE(pPlayer->m_iCTFScore);
+					WRITE_BYTE((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
 					MESSAGE_END();
 
 					ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
@@ -318,8 +341,8 @@ void CDisplacerBall::KillThink()
 	if (CBaseEntity* pTarget = m_hDisplacedTarget)
 	{
 		pTarget->SetThink(&CBaseEntity::SUB_Remove);
-
-		//TODO: no next think? - Solokiller
+		// Killed entities may have no scheduled think; ensure removal runs.
+		pTarget->pev->nextthink = gpGlobals->time + 0.1;
 	}
 
 	SetThink(&CDisplacerBall::ExplodeThink);
@@ -385,6 +408,8 @@ void CDisplacerBall::ArmBeam(int iSide)
 
 	if (!m_pBeam[m_uiBeams])
 		return;
+	// These effects are reconstructed by FlyThink after a restore.
+	m_pBeam[m_uiBeams]->pev->spawnflags |= SF_BEAM_TEMPORARY;
 
 	auto pHit = Instance(tr.pHit);
 

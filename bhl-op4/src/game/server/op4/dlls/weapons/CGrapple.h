@@ -83,6 +83,7 @@ private:
 	void EndAttack();
 
 	void CreateEffect();
+	void CreateBeam();
 	void UpdateEffect();
 	void DestroyEffect();
 

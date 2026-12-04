@@ -228,9 +228,9 @@ TYPEDESCRIPTION CMOFAssassin::m_SaveData[] =
 		DEFINE_FIELD(CMOFAssassin, m_flNextPainTime, FIELD_TIME),
 		//	DEFINE_FIELD( CMOFAssassin, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 		DEFINE_FIELD(CMOFAssassin, m_vecTossVelocity, FIELD_VECTOR),
-		DEFINE_FIELD(CMOFAssassin, m_fThrowGrenade, FIELD_BOOLEAN),
-		DEFINE_FIELD(CMOFAssassin, m_fStanding, FIELD_BOOLEAN),
-		DEFINE_FIELD(CMOFAssassin, m_fFirstEncounter, FIELD_BOOLEAN),
+		DEFINE_FIELD(CMOFAssassin, m_fThrowGrenade, FIELD_CHARACTER),
+		DEFINE_FIELD(CMOFAssassin, m_fStanding, FIELD_CHARACTER),
+		DEFINE_FIELD(CMOFAssassin, m_fFirstEncounter, FIELD_CHARACTER),
 		DEFINE_FIELD(CMOFAssassin, m_cClipSize, FIELD_INTEGER),
 		DEFINE_FIELD(CMOFAssassin, m_voicePitch, FIELD_INTEGER),
 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
@@ -238,7 +238,7 @@ TYPEDESCRIPTION CMOFAssassin::m_SaveData[] =
 		DEFINE_FIELD(CMOFAssassin, m_iSentence, FIELD_INTEGER),
 		DEFINE_FIELD(CMOFAssassin, m_iAssassinHead, FIELD_INTEGER),
 		DEFINE_FIELD(CMOFAssassin, m_flLastShot, FIELD_TIME),
-		DEFINE_FIELD(CMOFAssassin, m_fStandingGround, FIELD_BOOLEAN),
+		DEFINE_FIELD(CMOFAssassin, m_fStandingGround, FIELD_CHARACTER),
 		DEFINE_FIELD(CMOFAssassin, m_flStandGroundRange, FIELD_FLOAT),
 };
 
@@ -2198,12 +2198,12 @@ void CMOFAssassin::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("head", pkvd->szKeyName))
 	{
 		m_iAssassinHead = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("standgroundrange", pkvd->szKeyName))
 	{
 		m_flStandGroundRange = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CSquadMonster::KeyValue(pkvd);
@@ -2290,7 +2290,7 @@ void CDeadMOFAssassin::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "pose"))
 	{
 		m_iPose = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

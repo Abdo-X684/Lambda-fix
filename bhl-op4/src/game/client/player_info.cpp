@@ -9,6 +9,7 @@
 #include "engine_patches.h"
 #include "vgui/client_viewport.h"
 #include "vgui/score_panel.h"
+#include "hud/ag/ag_ctf.h"
 
 CPlayerInfo CPlayerInfo::m_sPlayerInfo[MAX_PLAYERS + 1];
 static CPlayerInfo *s_ThisPlayerInfo = nullptr;
@@ -381,6 +382,12 @@ CPlayerInfo *CPlayerInfo::Update()
 
 	if (bIsConnected != bWasConnected)
 	{
+		// Disconnected slots can be reused; discard the previous player's CTF items.
+		if (!bIsConnected)
+		{
+			if (AgHudCTF::Get()) AgHudCTF::Get()->ClearPlayerItems(m_iIndex);
+			SetCTFScore(0);
+		}
 		// Player connected or disconnected
 		m_szSteamID[0] = '\0';
 		m_szRealName[0] = '\0';

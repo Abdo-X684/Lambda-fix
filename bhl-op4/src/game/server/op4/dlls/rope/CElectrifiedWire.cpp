@@ -24,7 +24,7 @@
 
 TYPEDESCRIPTION CElectrifiedWire::m_SaveData[] =
 	{
-		DEFINE_FIELD(CElectrifiedWire, m_bIsActive, FIELD_BOOLEAN),
+		DEFINE_FIELD(CElectrifiedWire, m_bIsActive, FIELD_CHARACTER),
 
 		DEFINE_FIELD(CElectrifiedWire, m_iTipSparkFrequency, FIELD_INTEGER),
 		DEFINE_FIELD(CElectrifiedWire, m_iBodySparkFrequency, FIELD_INTEGER),
@@ -57,37 +57,37 @@ void CElectrifiedWire::KeyValue(KeyValueData* pkvd)
 	{
 		m_iTipSparkFrequency = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "bodysparkfrequency"))
 	{
 		m_iBodySparkFrequency = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "lightningfrequency"))
 	{
 		m_iLightningFrequency = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "xforce"))
 	{
 		m_iXJoltForce = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "yforce"))
 	{
 		m_iYJoltForce = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "zforce"))
 	{
 		m_iZJoltForce = strtol(pkvd->szValue, nullptr, 10);
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return BaseClass::KeyValue(pkvd);

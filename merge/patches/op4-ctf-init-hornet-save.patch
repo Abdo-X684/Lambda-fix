@@ -1,0 +1,77 @@
+diff --git a/src/game/server/weapons.h b/src/game/server/weapons.h
+index c706886..d66500d 100644
+--- a/src/game/server/weapons.h
++++ b/src/game/server/weapons.h
+@@ -896,6 +896,12 @@ private:
+ class CHgun : public CBasePlayerWeapon
+ {
+ public:
++#ifndef CLIENT_DLL
++	int Save(CSave &save);
++	int Restore(CRestore &restore);
++	static TYPEDESCRIPTION m_SaveData[];
++#endif
++
+ 	void Spawn(void);
+ 	void Precache(void);
+ 	int iItemSlot(void) { return 4; }
+diff --git a/src/game/server/weapons.cpp b/src/game/server/weapons.cpp
+index ff820e0..4d6b9a0 100644
+--- a/src/game/server/weapons.cpp
++++ b/src/game/server/weapons.cpp
+@@ -1605,6 +1605,11 @@ TYPEDESCRIPTION CEgon::m_SaveData[] = {
+ };
+ IMPLEMENT_SAVERESTORE(CEgon, CBasePlayerWeapon);
+ 
++TYPEDESCRIPTION CHgun::m_SaveData[] = {
++	DEFINE_FIELD(CHgun, m_flRechargeTime, FIELD_TIME),
++};
++IMPLEMENT_SAVERESTORE(CHgun, CBasePlayerWeapon);
++
+ TYPEDESCRIPTION CSatchel::m_SaveData[] = {
+ 	DEFINE_FIELD(CSatchel, m_chargeReady, FIELD_INTEGER),
+ };
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+index c76d968..77dc2d5 100644
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -431,23 +431,24 @@ void FlushCTFPowerupTimes()
+ 
+ void InitItemsForPlayer(CBasePlayer* pPlayer)
+ {
+-	if (0 != gmsgPlayerIcon)
++	if (!gmsgPlayerIcon)
++		return;
++
++	// Match UpdateClientData's PlayerIcon protocol: player, state, slot, item bit.
++	// Send every currently held flag and powerup to the joining/spawning player.
++	for (auto pOther : UTIL_FindPlayers())
+ 	{
+-		for (auto pOther : UTIL_FindPlayers())
++		for (unsigned int bit = CTFItem::BlackMesaFlag; bit <= CTFItem::Regeneration; bit <<= 1)
+ 		{
+-			for (const auto& item : CTFItems)
+-			{
+-				//TODO: this can probably be optimized by finding the last item that the player is carrying and only sending that
+-				if ((pOther->m_iItems & item.Mask) != 0)
+-				{
+-					g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgPlayerIcon, nullptr, pPlayer->edict());
+-					g_engfuncs.pfnWriteByte(pOther->entindex());
+-					g_engfuncs.pfnWriteByte(item.IconColor.r);
+-					g_engfuncs.pfnWriteByte(item.IconColor.g);
+-					g_engfuncs.pfnWriteByte(item.IconColor.b);
+-					g_engfuncs.pfnMessageEnd();
+-				}
+-			}
++			if (!(pOther->m_iItems & bit))
++				continue;
++			const bool isFlag = bit == CTFItem::BlackMesaFlag || bit == CTFItem::OpposingForceFlag;
++			MESSAGE_BEGIN(MSG_ONE, gmsgPlayerIcon, nullptr, pPlayer->edict());
++			WRITE_BYTE(pOther->entindex());
++			WRITE_BYTE(1);
++			WRITE_BYTE(isFlag ? 1 : 0);
++			WRITE_BYTE(bit);
++			MESSAGE_END();
+ 		}
+ 	}
+ }

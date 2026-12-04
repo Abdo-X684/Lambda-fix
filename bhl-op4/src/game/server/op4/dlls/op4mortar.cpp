@@ -50,7 +50,7 @@ TYPEDESCRIPTION CMortarShell::m_SaveData[] =
 	{
 		DEFINE_FIELD(CMortarShell, m_velocity, FIELD_INTEGER),
 		DEFINE_FIELD(CMortarShell, m_flIgniteTime, FIELD_TIME),
-		DEFINE_FIELD(CMortarShell, m_iSoundedOff, FIELD_BOOLEAN),
+		DEFINE_FIELD(CMortarShell, m_iSoundedOff, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CMortarShell, CGrenade);
@@ -302,7 +302,7 @@ TYPEDESCRIPTION COp4Mortar::m_SaveData[] =
 		DEFINE_FIELD(COp4Mortar, d_x, FIELD_INTEGER),
 		DEFINE_FIELD(COp4Mortar, d_y, FIELD_INTEGER),
 		DEFINE_FIELD(COp4Mortar, m_lastupdate, FIELD_FLOAT),
-		DEFINE_FIELD(COp4Mortar, m_playsound, FIELD_BOOLEAN),
+		DEFINE_FIELD(COp4Mortar, m_playsound, FIELD_CHARACTER),
 		DEFINE_FIELD(COp4Mortar, m_updated, FIELD_INTEGER),
 		DEFINE_FIELD(COp4Mortar, m_direction, FIELD_INTEGER),
 		DEFINE_FIELD(COp4Mortar, m_start, FIELD_VECTOR),
@@ -316,7 +316,7 @@ TYPEDESCRIPTION COp4Mortar::m_SaveData[] =
 		DEFINE_FIELD(COp4Mortar, m_iEnemyType, FIELD_INTEGER),
 		DEFINE_FIELD(COp4Mortar, m_fireDelay, FIELD_FLOAT),
 		DEFINE_FIELD(COp4Mortar, m_trackDelay, FIELD_FLOAT),
-		DEFINE_FIELD(COp4Mortar, m_tracking, FIELD_BOOLEAN),
+		DEFINE_FIELD(COp4Mortar, m_tracking, FIELD_CHARACTER),
 		DEFINE_FIELD(COp4Mortar, m_zeroYaw, FIELD_FLOAT),
 		DEFINE_FIELD(COp4Mortar, m_vGunAngle, FIELD_VECTOR),
 		DEFINE_FIELD(COp4Mortar, m_vIdealGunVector, FIELD_VECTOR),
@@ -332,37 +332,37 @@ void COp4Mortar::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("h_max", pkvd->szKeyName))
 	{
 		m_hmax = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("h_min", pkvd->szKeyName))
 	{
 		m_hmin = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("mortar_velocity", pkvd->szKeyName))
 	{
 		m_velocity = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("mindist", pkvd->szKeyName))
 	{
 		m_minRange = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("maxdist", pkvd->szKeyName))
 	{
 		m_maxRange = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("enemytype", pkvd->szKeyName))
 	{
 		m_iEnemyType = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("firedelay", pkvd->szKeyName))
 	{
 		m_fireDelay = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseToggle::KeyValue(pkvd);
@@ -830,7 +830,7 @@ void COp4MortarController::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("mortar_axis", pkvd->szKeyName))
 	{
 		m_controller = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseToggle::KeyValue(pkvd);

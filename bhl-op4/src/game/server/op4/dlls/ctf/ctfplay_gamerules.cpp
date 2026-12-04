@@ -95,9 +95,12 @@ const char* GetTeamName(edict_t* pEntity)
 {
 	if (g_pGameRules->IsCTF())
 	{
-		auto pPlayer = static_cast<CBasePlayer*>(CBaseEntity::Instance(pEntity));
-
-		return team_names[(int)pPlayer->m_iTeamNum - 1];
+		auto pEntityInstance = pEntity ? CBaseEntity::Instance(pEntity) : nullptr;
+		if (!pEntityInstance || !pEntityInstance->IsPlayer())
+			return "Unassigned";
+		const auto pPlayer = static_cast<CBasePlayer*>(pEntityInstance);
+		const int index = pPlayer->m_iTeamNum - 1;
+		return index >= 0 && index < MaxTeams ? team_names[index] : "Unassigned";
 	}
 	else
 	{
@@ -431,23 +434,24 @@ void FlushCTFPowerupTimes()
 
 void InitItemsForPlayer(CBasePlayer* pPlayer)
 {
-	if (0 != gmsgPlayerIcon)
+	if (!gmsgPlayerIcon)
+		return;
+
+	// Match UpdateClientData's PlayerIcon protocol: player, state, slot, item bit.
+	// Send every currently held flag and powerup to the joining/spawning player.
+	for (auto pOther : UTIL_FindPlayers())
 	{
-		for (auto pOther : UTIL_FindPlayers())
+		for (unsigned int bit = CTFItem::BlackMesaFlag; bit <= CTFItem::Regeneration; bit <<= 1)
 		{
-			for (const auto& item : CTFItems)
-			{
-				//TODO: this can probably be optimized by finding the last item that the player is carrying and only sending that
-				if ((pOther->m_iItems & item.Mask) != 0)
-				{
-					g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgPlayerIcon, nullptr, pPlayer->edict());
-					g_engfuncs.pfnWriteByte(pOther->entindex());
-					g_engfuncs.pfnWriteByte(item.IconColor.r);
-					g_engfuncs.pfnWriteByte(item.IconColor.g);
-					g_engfuncs.pfnWriteByte(item.IconColor.b);
-					g_engfuncs.pfnMessageEnd();
-				}
-			}
+			if (!(pOther->m_iItems & bit))
+				continue;
+			const bool isFlag = bit == CTFItem::BlackMesaFlag || bit == CTFItem::OpposingForceFlag;
+			MESSAGE_BEGIN(MSG_ONE, gmsgPlayerIcon, nullptr, pPlayer->edict());
+			WRITE_BYTE(pOther->entindex());
+			WRITE_BYTE(1);
+			WRITE_BYTE(isFlag ? 1 : 0);
+			WRITE_BYTE(bit);
+			MESSAGE_END();
 		}
 	}
 }
@@ -623,6 +627,17 @@ void CHalfLifeCTFplay::InitHUD(CBasePlayer* pPlayer)
 {
 	CHalfLifeMultiplay::InitHUD(pPlayer);
 
+	if (gmsgCTFScore)
+	{
+		for (auto other : UTIL_FindPlayers())
+		{
+			MESSAGE_BEGIN(MSG_ONE, gmsgCTFScore, nullptr, pPlayer->edict());
+			WRITE_BYTE(other->entindex());
+			WRITE_BYTE((other->m_iCTFScore > 255) ? 255 : ((other->m_iCTFScore < 0) ? 0 : other->m_iCTFScore));
+			MESSAGE_END();
+		}
+	}
+
 	DisplayTeamFlags(pPlayer);
 
 	auto v2 = 60.0f * timelimit.value;
@@ -690,6 +705,7 @@ void CHalfLifeCTFplay::ClientDisconnected(edict_t* pClient)
 				if ((v2->m_iItems & CTFItem::ItemsMask) != 0)
 					ScatterPlayerCTFPowerups(v2);
 			}
+			const char* disconnectedTeam = GetTeamName(v2->edict());
 			v2->m_iTeamNum = CTFTeam::None;
 			v2->m_iNewTeamNum = CTFTeam::None;
 			FireTargets("game_playerleave", v2, v2, USE_TOGGLE, 0.0);
@@ -699,7 +715,7 @@ void CHalfLifeCTFplay::ClientDisconnected(edict_t* pClient)
 				STRING(v2->pev->netname),
 				g_engfuncs.pfnGetPlayerUserId(v2->edict()),
 				g_engfuncs.pfnGetPlayerWONId(v2->edict()),
-				GetTeamName(v2->edict()));
+				disconnectedTeam);
 
 			//TODO: doesn't seem to be used
 			//free( v2->ip );
@@ -839,6 +855,101 @@ void CHalfLifeCTFplay::PlayerSpawn(CBasePlayer* pPlayer)
 
 void CHalfLifeCTFplay::PlayerThink(CBasePlayer* pPlayer)
 {
+	// OP4 CTF powerups: BHL's multiplayer PlayerThink lacks these effects.
+	if ((!pPlayer->IsAlive() || !(pPlayer->m_iItems & CTFItem::PortableHEV)) && pPlayer->m_fPlayingAChargeSound)
+	{
+		STOP_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_armor_charge.wav");
+		pPlayer->m_fPlayingAChargeSound = false;
+	}
+	if ((!pPlayer->IsAlive() || !(pPlayer->m_iItems & CTFItem::Regeneration)) && pPlayer->m_fPlayingHChargeSound)
+	{
+		STOP_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_health_charge.wav");
+		pPlayer->m_fPlayingHChargeSound = false;
+	}
+	if (pPlayer->IsAlive())
+	{
+		if (((pPlayer->m_iItems & CTFItem::PortableHEV) || pPlayer->pev->armorvalue > 100) &&
+		    pPlayer->m_flNextHEVCharge <= gpGlobals->time)
+		{
+			if (pPlayer->m_iItems & CTFItem::PortableHEV)
+			{
+				if (pPlayer->pev->armorvalue < 150)
+				{
+					pPlayer->pev->armorvalue += 1;
+					if (!pPlayer->m_fPlayingAChargeSound)
+					{
+						EMIT_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_armor_charge.wav", VOL_NORM, ATTN_NORM);
+						pPlayer->m_fPlayingAChargeSound = true;
+					}
+				}
+				else if (pPlayer->m_fPlayingAChargeSound)
+				{
+					STOP_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_armor_charge.wav");
+					pPlayer->m_fPlayingAChargeSound = false;
+				}
+			}
+			else if (pPlayer->pev->armorvalue > 100)
+				pPlayer->pev->armorvalue -= 1;
+			pPlayer->m_flNextHEVCharge = gpGlobals->time + 0.5;
+		}
+		if (((pPlayer->m_iItems & CTFItem::Regeneration) || pPlayer->pev->health > 100) &&
+		    pPlayer->m_flNextHealthCharge <= gpGlobals->time)
+		{
+			if (pPlayer->m_iItems & CTFItem::Regeneration)
+			{
+				if (pPlayer->pev->health < 150)
+				{
+					pPlayer->pev->health += 1;
+					if (!pPlayer->m_fPlayingHChargeSound)
+					{
+						EMIT_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_health_charge.wav", VOL_NORM, ATTN_NORM);
+						pPlayer->m_fPlayingHChargeSound = true;
+					}
+				}
+				else if (pPlayer->m_fPlayingHChargeSound)
+				{
+					STOP_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_health_charge.wav");
+					pPlayer->m_fPlayingHChargeSound = false;
+				}
+			}
+			else if (pPlayer->pev->health > 100)
+				pPlayer->pev->health -= 1;
+			pPlayer->m_flNextHealthCharge = gpGlobals->time + 0.5;
+		}
+	}
+
+	// BHL weapons do not implement OP4 IncrementAmmo, so map their specific
+	// ammo here; imported OP4 weapons retain their own virtual implementations.
+	if (pPlayer->IsAlive() && (pPlayer->m_iItems & CTFItem::Backpack) &&
+	    pPlayer->m_pActiveItem && pPlayer->m_flNextAmmoCharge <= gpGlobals->time)
+	{
+		CBasePlayerItem *item = pPlayer->m_pActiveItem;
+		const char *ammo = nullptr;
+		int maxAmmo = 0;
+		switch (item->m_iId)
+		{
+		case WEAPON_GLOCK: case WEAPON_MP5: ammo = "9mm"; maxAmmo = _9MM_MAX_CARRY; break;
+		case WEAPON_PYTHON: ammo = "357"; maxAmmo = _357_MAX_CARRY; break;
+		case WEAPON_SHOTGUN: ammo = "buckshot"; maxAmmo = BUCKSHOT_MAX_CARRY; break;
+		case WEAPON_CROSSBOW: ammo = "bolts"; maxAmmo = BOLT_MAX_CARRY; break;
+		case WEAPON_RPG: ammo = "rockets"; maxAmmo = ROCKET_MAX_CARRY; break;
+		case WEAPON_GAUSS: case WEAPON_EGON: ammo = "uranium"; maxAmmo = URANIUM_MAX_CARRY; break;
+		case WEAPON_HANDGRENADE: ammo = "Hand Grenade"; maxAmmo = HANDGRENADE_MAX_CARRY; break;
+		default:
+			if (item->GetWeaponPtr())
+				static_cast<CBasePlayerWeapon*>(item->GetWeaponPtr())->IncrementAmmo(pPlayer);
+			break;
+		}
+		if (ammo && pPlayer->GiveAmmo(1, const_cast<char *>(ammo), maxAmmo) >= 0)
+			EMIT_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_backpack.wav", 0.5, ATTN_NORM);
+		if (item->m_iId == WEAPON_MP5 && pPlayer->m_flNextBackpackGrenade < gpGlobals->time)
+		{
+			pPlayer->GiveAmmo(1, "ARgrenades", M203_GRENADE_MAX_CARRY);
+			pPlayer->m_flNextBackpackGrenade = gpGlobals->time + 10;
+		}
+		pPlayer->m_flNextAmmoCharge = gpGlobals->time + 0.75;
+	}
+
 	const auto vecSrc = pPlayer->GetGunPosition();
 
 	UTIL_MakeVectors(pPlayer->pev->v_angle);
@@ -854,11 +965,11 @@ void CHalfLifeCTFplay::PlayerThink(CBasePlayer* pPlayer)
 		UTIL_TraceLine(vecSrc, vecSrc + 1280.0 * gpGlobals->v_forward, dont_ignore_monsters, pPlayer->edict(), &tr);
 	}
 
-	if (0 != gmsgPlayerBrowse && tr.flFraction < 1.0 && pPlayer->m_iLastPlayerTrace != g_engfuncs.pfnIndexOfEdict(tr.pHit))
+	if (0 != gmsgPlayerBrowse && tr.flFraction < 1.0 && tr.pHit && pPlayer->m_iLastPlayerTrace != g_engfuncs.pfnIndexOfEdict(tr.pHit))
 	{
 		auto pOther = CBaseEntity::Instance(tr.pHit);
 
-		if (!pOther->IsPlayer())
+		if (!pOther || !pOther->IsPlayer())
 		{
 			g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgPlayerBrowse, nullptr, pPlayer->edict());
 			g_engfuncs.pfnWriteByte(0);
@@ -1007,15 +1118,14 @@ void CHalfLifeCTFplay::PlayerKilled(CBasePlayer* pVictim, entvars_t* pKiller, en
 		{
 			if (v5 && v5->IsPlayer() && pVictim->m_iTeamNum != v5->m_iTeamNum)
 			{
-				++v5->m_iCTFScore;
+				// Preserve the reference's two points, but send the final score.
+				v5->m_iCTFScore += 2;
 				++v5->m_iDefense;
 
 				MESSAGE_BEGIN(MSG_ALL, gmsgCTFScore);
 				g_engfuncs.pfnWriteByte(v5->entindex());
-				g_engfuncs.pfnWriteByte(v5->m_iCTFScore);
+				g_engfuncs.pfnWriteByte((v5->m_iCTFScore > 255) ? 255 : ((v5->m_iCTFScore < 0) ? 0 : v5->m_iCTFScore));
 				g_engfuncs.pfnMessageEnd();
-
-				++v5->m_iCTFScore;
 
 				ClientPrint(v5->pev, HUD_PRINTTALK, "#CTFScorePoint");
 
@@ -1099,7 +1209,7 @@ void CHalfLifeCTFplay::PlayerKilled(CBasePlayer* pVictim, entvars_t* pKiller, en
 
 						MESSAGE_BEGIN(MSG_ALL, gmsgCTFScore);
 						g_engfuncs.pfnWriteByte(v5->entindex());
-						g_engfuncs.pfnWriteByte(v5->m_iCTFScore);
+						g_engfuncs.pfnWriteByte((v5->m_iCTFScore > 255) ? 255 : ((v5->m_iCTFScore < 0) ? 0 : v5->m_iCTFScore));
 						g_engfuncs.pfnMessageEnd();
 
 						ClientPrint(v5->pev, HUD_PRINTTALK, "#CTFScorePoint");
@@ -1127,18 +1237,18 @@ void CHalfLifeCTFplay::PlayerKilled(CBasePlayer* pVictim, entvars_t* pKiller, en
 
 					if (pFlag)
 					{
-						if (pPlayer->m_nLastShotBy == pVictim->entindex() && g_flDefendCarrierTime > gpGlobals->time - pPlayer->m_flLastShotTime)
+						if (pPlayer->m_iTeamNum == v5->m_iTeamNum && pVictim->m_iTeamNum != v5->m_iTeamNum && pPlayer->m_nLastShotBy == pVictim->entindex() && g_flDefendCarrierTime > gpGlobals->time - pPlayer->m_flLastShotTime)
 						{
-							++pPlayer->m_iCTFScore;
-							++pPlayer->m_iDefense;
+							++v5->m_iCTFScore;
+							++v5->m_iDefense;
 
 							MESSAGE_BEGIN(MSG_ALL, gmsgCTFScore);
-							g_engfuncs.pfnWriteByte(pPlayer->entindex());
-							g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
+							g_engfuncs.pfnWriteByte(v5->entindex());
+							g_engfuncs.pfnWriteByte((v5->m_iCTFScore > 255) ? 255 : ((v5->m_iCTFScore < 0) ? 0 : v5->m_iCTFScore));
 							g_engfuncs.pfnMessageEnd();
 
-							ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
-							UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(pPlayer->pev->netname)));
+							ClientPrint(v5->pev, HUD_PRINTTALK, "#CTFScorePoint");
+							UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(v5->pev->netname)));
 
 							if (pVictim->m_iTeamNum == (int)CTFTeam::BlackMesa)
 							{
@@ -1466,7 +1576,7 @@ const char* CHalfLifeCTFplay::SetDefaultPlayerTeam(CBasePlayer* pPlayer)
 	auto pszTeamName = TeamWithFewestPlayers();
 	auto teamIndex = GetTeamIndex(pszTeamName);
 
-	const auto character = g_engfuncs.pfnRandomLong(0, team_chars.size() / 2);
+	const auto character = g_engfuncs.pfnRandomLong(0, static_cast<int>(team_chars.size() / 2) - 1);
 
 	auto pszCharacter = team_chars[(character + team_chars.size() / 2 * teamIndex)];
 
@@ -1479,7 +1589,7 @@ const char* CHalfLifeCTFplay::SetDefaultPlayerTeam(CBasePlayer* pPlayer)
 
 const char* CHalfLifeCTFplay::GetCharacterType(int iTeamNum, int iCharNum)
 {
-	if (iCharNum < (int)(team_chars.size() / 2))
+	if (iTeamNum >= 0 && iTeamNum < MaxTeams && iCharNum >= 0 && iCharNum < (int)(team_chars.size() / 2))
 		return team_chars[iCharNum + (team_chars.size() / 2 * iTeamNum)];
 
 	return "";

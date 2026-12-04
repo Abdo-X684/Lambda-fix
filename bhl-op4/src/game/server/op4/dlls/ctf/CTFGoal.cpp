@@ -27,7 +27,7 @@ void CTFGoal::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("goal_no", pkvd->szKeyName))
 	{
 		m_iGoalNum = strtol(pkvd->szValue, 0, 10);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("goal_min", pkvd->szKeyName))
 	{
@@ -36,7 +36,7 @@ void CTFGoal::KeyValue(KeyValueData* pkvd)
 		if (tmp != g_vecZero)
 			m_GoalMin = tmp;
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("goal_max", pkvd->szKeyName))
 	{
@@ -45,7 +45,7 @@ void CTFGoal::KeyValue(KeyValueData* pkvd)
 		if (tmp != g_vecZero)
 			m_GoalMax = tmp;
 
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return;

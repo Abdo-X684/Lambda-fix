@@ -62,6 +62,6 @@ public:
 
 	unsigned int drop_time;
 	Vector m_OriginalAngles;
-	int m_nReturnPlayer;
+	EHANDLE m_hReturnPlayer;
 	float m_flReturnTime;
 };

@@ -1,0 +1,46 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index b453f9b..75f9245 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -5094,6 +5094,41 @@ void CBasePlayer ::UpdateClientData(void)
+ 	m_pClientActiveItem = pPlayer->m_pActiveItem;
+ 	m_iClientFOV = pPlayer->m_iFOV;
+ 
++	// OP4 CTF item changes drive the local status icons and player icon messages.
++	if (g_pGameRules->IsCTF() && gmsgPlayerIcon && gmsgStatusIcon && m_iItems != m_iClientItems)
++	{
++		const unsigned int changed = m_iItems ^ m_iClientItems;
++		m_iClientItems = m_iItems;
++		struct CTFHudItem { unsigned int bit; const char *icon; int r, g, b; };
++		static const CTFHudItem items[] = {
++			{CTFItem::LongJump, "item_ctfljump", 255, 160, 0},
++			{CTFItem::PortableHEV, "item_ctfphev", 128, 160, 255},
++			{CTFItem::Backpack, "item_ctfbpack", 255, 255, 0},
++			{CTFItem::Acceleration, "item_ctfaccel", 255, 0, 0},
++			{CTFItem::Regeneration, "item_ctfregen", 0, 255, 0},
++		};
++		for (const auto &item : items)
++		{
++			if (!(changed & item.bit)) continue;
++			const bool active = (m_iItems & item.bit) != 0;
++			MESSAGE_BEGIN(MSG_ONE, gmsgStatusIcon, NULL, pev);
++			WRITE_BYTE(active ? 1 : 0);
++			WRITE_STRING(item.icon);
++			if (active) { WRITE_BYTE(item.r); WRITE_BYTE(item.g); WRITE_BYTE(item.b); }
++			MESSAGE_END();
++			MESSAGE_BEGIN(MSG_ALL, gmsgPlayerIcon);
++			WRITE_BYTE(entindex()); WRITE_BYTE(active ? 1 : 0); WRITE_BYTE(0); WRITE_BYTE(item.bit);
++			MESSAGE_END();
++		}
++		for (unsigned int flag = CTFItem::BlackMesaFlag; flag <= CTFItem::OpposingForceFlag; flag <<= 1)
++		{
++			if (!(changed & flag)) continue;
++			MESSAGE_BEGIN(MSG_ALL, gmsgPlayerIcon);
++			WRITE_BYTE(entindex()); WRITE_BYTE((m_iItems & flag) ? 1 : 0); WRITE_BYTE(1); WRITE_BYTE(flag);
++			MESSAGE_END();
++		}
++	}
++
+ 	// Update Status Bar
+ 	if (m_flNextSBarUpdateTime < gpGlobals->time)
+ 	{

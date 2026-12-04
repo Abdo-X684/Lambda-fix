@@ -80,22 +80,22 @@ void CBlowerCannon::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "delay"))
 	{
 		m_flDelay = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "weaptype"))
 	{
 		m_iWeaponType = static_cast<WeaponType>(atoi(pkvd->szValue));
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "firetype"))
 	{
 		m_iFireType = static_cast<FireType>(atoi(pkvd->szValue));
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "zoffset"))
 	{
 		m_iZOffset = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	//TODO: should call base

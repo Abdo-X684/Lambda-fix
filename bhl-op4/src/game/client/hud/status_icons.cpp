@@ -34,6 +34,7 @@ void CHudStatusIcons::Init(void)
 	BaseHudClass::Init();
 
 	HookMessage<&CHudStatusIcons::MsgFunc_StatusIcon>("StatusIcon");
+	HookMessage<&CHudStatusIcons::MsgFunc_CustomIcon>("CustomIcon");
 
 	Reset();
 }
@@ -45,6 +46,7 @@ void CHudStatusIcons::VidInit(void)
 void CHudStatusIcons::Reset(void)
 {
 	memset(m_IconList, 0, sizeof m_IconList);
+	memset(m_CustomList, 0, sizeof m_CustomList);
 	m_iFlags &= ~HUD_ACTIVE;
 }
 
@@ -67,6 +69,18 @@ void CHudStatusIcons::Draw(float flTime)
 			SPR_Set(m_IconList[i].spr, m_IconList[i].r, m_IconList[i].g, m_IconList[i].b);
 			SPR_DrawAdditive(0, x, y, &m_IconList[i].rc);
 		}
+	}
+
+	y = ScreenHeight / 2;
+	for (int i = 0; i < MAX_CUSTOMSPRITES; ++i)
+	{
+		if (i == MAX_CUSTOMSPRITES / 2) y = ScreenHeight / 2;
+		const auto &icon = m_CustomList[i];
+		if (!icon.spr) continue;
+		const int xPos = i < MAX_CUSTOMSPRITES / 2 ? 100 : ScreenWidth - 100;
+		SPR_Set(icon.spr, icon.r, icon.g, icon.b);
+		SPR_DrawAdditive(0, xPos, y, &icon.rc);
+		y += icon.rc.bottom - icon.rc.top + 5;
 	}
 }
 
@@ -96,6 +110,35 @@ int CHudStatusIcons::MsgFunc_StatusIcon(const char *pszName, int iSize, void *pb
 		DisableIcon(pszIconName);
 	}
 
+	return 1;
+}
+
+// OP4 ctf_hudicon message: state, slot, then sprite/color/rectangle when active.
+int CHudStatusIcons::MsgFunc_CustomIcon(const char *pszName, int iSize, void *pbuf)
+{
+	BEGIN_READ(pbuf, iSize);
+	const bool active = READ_BYTE() != 0;
+	const int index = READ_BYTE();
+	if (!active)
+	{
+		if (index >= 0 && index < MAX_CUSTOMSPRITES)
+			memset(&m_CustomList[index], 0, sizeof m_CustomList[index]);
+		return 1;
+	}
+	const char *name = READ_STRING();
+	const int r = READ_BYTE(), g = READ_BYTE(), b = READ_BYTE();
+	wrect_t rect;
+	rect.left = READ_BYTE(); rect.top = READ_BYTE();
+	rect.right = READ_BYTE(); rect.bottom = READ_BYTE();
+	if (index < 0 || index >= MAX_CUSTOMSPRITES) return 1;
+	char path[256];
+	if (snprintf(path, sizeof path, "sprites/%s.spr", name) >= (int)sizeof path) return 1;
+	auto &icon = m_CustomList[index];
+	icon.spr = SPR_Load(path);
+	icon.rc = rect;
+	icon.r = r; icon.g = g; icon.b = b;
+	V_strcpy_safe(icon.szSpriteName, name);
+	m_iFlags |= HUD_ACTIVE;
 	return 1;
 }
 

@@ -23,6 +23,10 @@ private:
 public:
 	using BaseClass = CBaseEntity;
 
+	int Save(CSave& save) override;
+	int Restore(CRestore& restore) override;
+	static TYPEDESCRIPTION m_SaveData[];
+
 	void Precache() override;
 
 	void Spawn() override;

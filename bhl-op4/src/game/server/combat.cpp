@@ -30,6 +30,7 @@
 #include "weapons.h"
 #include "func_break.h"
 #include "game.h"
+#include "op4/op4_compat.h"
 
 extern DLL_GLOBAL Vector g_vecAttackDir;
 extern DLL_GLOBAL int g_iSkillLevel;
@@ -253,7 +254,7 @@ BOOL CBaseMonster ::HasHumanGibs(void)
 {
 	int myClass = Classify();
 
-	if (myClass == CLASS_HUMAN_MILITARY || myClass == CLASS_PLAYER_ALLY || myClass == CLASS_HUMAN_PASSIVE || myClass == CLASS_PLAYER)
+	if (myClass == CLASS_HUMAN_MILITARY || myClass == CLASS_PLAYER_ALLY || myClass == CLASS_HUMAN_PASSIVE || myClass == CLASS_PLAYER || myClass == CLASS_HUMAN_MILITARY_FRIENDLY)
 
 		return TRUE;
 
@@ -264,7 +265,7 @@ BOOL CBaseMonster ::HasAlienGibs(void)
 {
 	int myClass = Classify();
 
-	if (myClass == CLASS_ALIEN_MILITARY || myClass == CLASS_ALIEN_MONSTER || myClass == CLASS_ALIEN_PASSIVE || myClass == CLASS_INSECT || myClass == CLASS_ALIEN_PREDATOR || myClass == CLASS_ALIEN_PREY)
+	if (myClass == CLASS_ALIEN_MILITARY || myClass == CLASS_ALIEN_MONSTER || myClass == CLASS_ALIEN_PASSIVE || myClass == CLASS_INSECT || myClass == CLASS_ALIEN_PREDATOR || myClass == CLASS_ALIEN_PREY || myClass == CLASS_ALIEN_RACE_X)
 
 		return TRUE;
 
@@ -581,6 +582,7 @@ void CBaseMonster ::Killed(entvars_t *pevAttacker, int iGib)
 	}
 
 	Remember(bits_MEMORY_KILLED);
+	ClearShockEffect();
 
 	// clear the deceased's sound channels.(may have been firing or reloading when killed)
 	EMIT_SOUND(ENT(pev), CHAN_WEAPON, "common/null.wav", 1, ATTN_NORM);

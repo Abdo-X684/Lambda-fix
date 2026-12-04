@@ -180,7 +180,7 @@ public:
 
 TYPEDESCRIPTION COFNuclearBomb::m_SaveData[] =
 	{
-		DEFINE_FIELD(COFNuclearBomb, m_fOn, FIELD_BOOLEAN),
+		DEFINE_FIELD(COFNuclearBomb, m_fOn, FIELD_CHARACTER),
 		DEFINE_FIELD(COFNuclearBomb, m_flLastPush, FIELD_TIME),
 		DEFINE_FIELD(COFNuclearBomb, m_iPushCount, FIELD_INTEGER),
 };
@@ -194,12 +194,12 @@ void COFNuclearBomb::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("initialstate", pkvd->szKeyName))
 	{
 		m_fOn = atoi(pkvd->szValue) != 0;
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("wait", pkvd->szKeyName))
 	{
 		m_flWait = atof(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseToggle::KeyValue(pkvd);

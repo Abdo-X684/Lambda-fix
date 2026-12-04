@@ -2239,6 +2239,7 @@ void CTriggerCamera::Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
 	}
 
 	SET_VIEW(pActivator->edict(), edict());
+	((CBasePlayer *)pActivator)->m_hViewEntity = this;
 
 	SET_MODEL(ENT(pev), STRING(pActivator->pev->model));
 
@@ -2262,6 +2263,9 @@ void CTriggerCamera::FollowTarget()
 			SET_VIEW(m_hPlayer->edict(), m_hPlayer->edict());
 			((CBasePlayer *)((CBaseEntity *)m_hPlayer))->EnableControl(TRUE);
 		}
+		CBasePlayer *player = (CBasePlayer *)((CBaseEntity *)m_hPlayer);
+		player->m_hViewEntity = NULL;
+		player->m_bResetViewEntity = false;
 		SUB_UseTargets(this, USE_TOGGLE, 0);
 		pev->avelocity = Vector(0, 0, 0);
 		m_state = 0;
@@ -2466,6 +2470,13 @@ void CTriggerXenReturn::ReturnTouch(CBaseEntity *pOther)
 		pPlayer->pev->gravity = 1.0;
 
 		pPlayer->m_SndRoomtype = pPlayer->m_DisplacerSndRoomtype;
+		// BHL sends room type directly rather than through UpdateClientData.
+		pPlayer->m_pentSndLast = NULL;
+		pPlayer->m_flSndRange = 0;
+		pPlayer->m_flSndRoomtype = static_cast<float>(pPlayer->m_SndRoomtype);
+		MESSAGE_BEGIN(MSG_ONE, SVC_ROOMTYPE, NULL, pPlayer->edict());
+		WRITE_SHORT(pPlayer->m_SndRoomtype);
+		MESSAGE_END();
 
 		EMIT_SOUND(pPlayer->edict(), CHAN_WEAPON, "weapons/displacer_self.wav", RANDOM_FLOAT(0.8, 0.9), ATTN_NORM);
 	}
@@ -2476,6 +2487,9 @@ void CTriggerXenReturn::ReturnTouch(CBaseEntity *pOther)
 class CTriggerPlayerFreeze : public CBaseDelay
 {
 public:
+	int Save(CSave &save) override;
+	int Restore(CRestore &restore) override;
+	static TYPEDESCRIPTION m_SaveData[];
 	void Spawn() override;
 
 	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
@@ -2483,6 +2497,11 @@ public:
 public:
 	bool m_bUnFrozen;
 };
+
+TYPEDESCRIPTION CTriggerPlayerFreeze::m_SaveData[] = {
+	DEFINE_FIELD(CTriggerPlayerFreeze, m_bUnFrozen, FIELD_CHARACTER),
+};
+IMPLEMENT_SAVERESTORE(CTriggerPlayerFreeze, CBaseDelay);
 
 LINK_ENTITY_TO_CLASS(trigger_playerfreeze, CTriggerPlayerFreeze);
 
@@ -2743,12 +2762,12 @@ void CTriggerCTFGeneric::Touch(CBaseEntity* pOther)
 			pOtherPlayer->m_iOffense += score;
 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
-			g_engfuncs.pfnWriteByte(pOtherPlayer->m_iCTFScore);
+			g_engfuncs.pfnWriteByte((pOtherPlayer->m_iCTFScore > 255) ? 255 : ((pOtherPlayer->m_iCTFScore < 0) ? 0 : pOtherPlayer->m_iCTFScore));
 			g_engfuncs.pfnMessageEnd();
 
 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgScoreInfo, 0, 0);
 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
-			g_engfuncs.pfnWriteShort(pev->frags);
+			g_engfuncs.pfnWriteShort(pOtherPlayer->pev->frags);
 			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
 			g_engfuncs.pfnMessageEnd();
 

@@ -272,9 +272,9 @@ TYPEDESCRIPTION CHGruntAlly::m_SaveData[] =
 		DEFINE_FIELD(CHGruntAlly, m_flNextPainTime, FIELD_TIME),
 		//	DEFINE_FIELD( CHGruntAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
 		DEFINE_FIELD(CHGruntAlly, m_vecTossVelocity, FIELD_VECTOR),
-		DEFINE_FIELD(CHGruntAlly, m_fThrowGrenade, FIELD_BOOLEAN),
-		DEFINE_FIELD(CHGruntAlly, m_fStanding, FIELD_BOOLEAN),
-		DEFINE_FIELD(CHGruntAlly, m_fFirstEncounter, FIELD_BOOLEAN),
+		DEFINE_FIELD(CHGruntAlly, m_fThrowGrenade, FIELD_CHARACTER),
+		DEFINE_FIELD(CHGruntAlly, m_fStanding, FIELD_CHARACTER),
+		DEFINE_FIELD(CHGruntAlly, m_fFirstEncounter, FIELD_CHARACTER),
 		DEFINE_FIELD(CHGruntAlly, m_cClipSize, FIELD_INTEGER),
 		//	DEFINE_FIELD( CHGruntAlly, m_voicePitch, FIELD_INTEGER ),
 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
@@ -2883,7 +2883,7 @@ void CHGruntAlly::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "head"))
 	{
 		m_iGruntHead = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return COFSquadTalkMonster::KeyValue(pkvd);
@@ -2955,17 +2955,17 @@ void CHGruntAllyRepel::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "head"))
 	{
 		m_iGruntHead = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UseSentence"))
 	{
 		m_iszUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "UnUseSentence"))
 	{
 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);
@@ -3054,12 +3054,12 @@ void CDeadHGruntAlly::KeyValue(KeyValueData* pkvd)
 	if (FStrEq(pkvd->szKeyName, "pose"))
 	{
 		m_iPose = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq(pkvd->szKeyName, "head"))
 	{
 		m_iGruntHead = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseMonster::KeyValue(pkvd);

@@ -27,7 +27,8 @@
 #include "animation.h"
 #include "soundent.h"
 
-#define NUM_SCIENTIST_HEADS 4 // four heads available for scientist model
+#define NUM_SCIENTIST_HEADS 4 // four heads available for random selection
+#define NUM_SCIENTIST_HEADS_TOTAL 6 // OP4 model includes two additional special heads
 enum
 {
 	HEAD_GLASSES = 0,
@@ -560,13 +561,13 @@ void CScientist ::HandleAnimEvent(MonsterEvent_t *pEvent)
 	case SCIENTIST_AE_NEEDLEON:
 	{
 		int oldBody = pev->body;
-		pev->body = (oldBody % NUM_SCIENTIST_HEADS) + NUM_SCIENTIST_HEADS * 1;
+		pev->body = (oldBody % NUM_SCIENTIST_HEADS_TOTAL) + NUM_SCIENTIST_HEADS_TOTAL * 1;
 	}
 	break;
 	case SCIENTIST_AE_NEEDLEOFF:
 	{
 		int oldBody = pev->body;
-		pev->body = (oldBody % NUM_SCIENTIST_HEADS) + NUM_SCIENTIST_HEADS * 0;
+		pev->body = (oldBody % NUM_SCIENTIST_HEADS_TOTAL) + NUM_SCIENTIST_HEADS_TOTAL * 0;
 	}
 	break;
 
@@ -669,7 +670,7 @@ void CScientist ::TalkInit()
 	m_szGrp[TLK_MORTAL] = "SC_MORTAL";
 
 	// get voice for head
-	switch (pev->body % 3)
+	switch (pev->body % NUM_SCIENTIST_HEADS)
 	{
 	default:
 	case HEAD_GLASSES:

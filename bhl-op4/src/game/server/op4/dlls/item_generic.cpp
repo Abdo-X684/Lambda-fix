@@ -43,17 +43,17 @@ void CGenericItem::KeyValue(KeyValueData* pkvd)
 	if (FStrEq("sequencename", pkvd->szKeyName))
 	{
 		m_iSequence = ALLOC_STRING(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("skin", pkvd->szKeyName))
 	{
 		pev->skin = static_cast<int>(atof(pkvd->szValue));
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("body", pkvd->szKeyName))
 	{
 		pev->body = atoi(pkvd->szValue);
-		return;
+		{ pkvd->fHandled = TRUE; return; }
 	}
 
 	return CBaseDelay::KeyValue(pkvd);

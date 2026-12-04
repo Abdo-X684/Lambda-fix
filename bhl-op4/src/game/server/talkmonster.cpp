@@ -41,6 +41,7 @@ TYPEDESCRIPTION CTalkMonster::m_SaveData[] = {
 	DEFINE_FIELD(CTalkMonster, m_useTime, FIELD_TIME),
 	DEFINE_FIELD(CTalkMonster, m_iszUse, FIELD_STRING),
 	DEFINE_FIELD(CTalkMonster, m_iszUnUse, FIELD_STRING),
+	DEFINE_FIELD(CTalkMonster, m_fStartSuspicious, FIELD_CHARACTER),
 	DEFINE_FIELD(CTalkMonster, m_flLastSaidSmelled, FIELD_TIME),
 	DEFINE_FIELD(CTalkMonster, m_flStopTalkTime, FIELD_TIME),
 	DEFINE_FIELD(CTalkMonster, m_hTalkTarget, FIELD_EHANDLE),
@@ -1216,6 +1217,8 @@ void CTalkMonster ::PrescheduleThink(void)
 	{
 		SetConditions(bits_COND_CLIENT_UNSEEN);
 	}
+	if (m_fStartSuspicious && !HasMemory(bits_MEMORY_PROVOKED))
+		Remember(bits_MEMORY_PROVOKED);
 }
 
 // try to smell something
@@ -1338,6 +1341,11 @@ void CTalkMonster::KeyValue(KeyValueData *pkvd)
 	else if (FStrEq(pkvd->szKeyName, "UnUseSentence"))
 	{
 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
+		pkvd->fHandled = TRUE;
+	}
+	else if (FStrEq(pkvd->szKeyName, "suspicious"))
+	{
+		m_fStartSuspicious = atoi(pkvd->szValue) != 0;
 		pkvd->fHandled = TRUE;
 	}
 	else

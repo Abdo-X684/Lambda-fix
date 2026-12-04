@@ -1,0 +1,14 @@
+diff --git a/src/game/client/hud/health.cpp b/src/game/client/hud/health.cpp
+index f8ca9b8..9081ef7 100644
+--- a/src/game/client/hud/health.cpp
++++ b/src/game/client/hud/health.cpp
+@@ -399,7 +399,8 @@ void CHudHealth::DrawDamage(float flTime)
+ 	if (!m_bitsDamage)
+ 		return;
+ 
+-	UnpackRGB(r, g, b, RGB_YELLOWISH);
++	// Green OP4 suit warning icons, independently of health and HUD colors.
++	UnpackRGB(r, g, b, RGB_GREENISH);
+ 
+ 	a = (int)(fabs(sin(flTime * 2)) * 256.0);
+ 

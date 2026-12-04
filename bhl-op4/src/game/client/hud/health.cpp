@@ -399,7 +399,8 @@ void CHudHealth::DrawDamage(float flTime)
 	if (!m_bitsDamage)
 		return;
 
-	UnpackRGB(r, g, b, RGB_YELLOWISH);
+	// Green OP4 suit warning icons, independently of health and HUD colors.
+	UnpackRGB(r, g, b, RGB_GREENISH);
 
 	a = (int)(fabs(sin(flTime * 2)) * 256.0);
 

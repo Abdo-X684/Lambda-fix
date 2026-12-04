@@ -1,0 +1,55 @@
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+index 77dc2d5..8829b68 100644
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -95,9 +95,12 @@ const char* GetTeamName(edict_t* pEntity)
+ {
+ 	if (g_pGameRules->IsCTF())
+ 	{
+-		auto pPlayer = static_cast<CBasePlayer*>(CBaseEntity::Instance(pEntity));
+-
+-		return team_names[(int)pPlayer->m_iTeamNum - 1];
++		auto pEntityInstance = pEntity ? CBaseEntity::Instance(pEntity) : nullptr;
++		if (!pEntityInstance || !pEntityInstance->IsPlayer())
++			return "Unassigned";
++		const auto pPlayer = static_cast<CBasePlayer*>(pEntityInstance);
++		const int index = pPlayer->m_iTeamNum - 1;
++		return index >= 0 && index < MaxTeams ? team_names[index] : "Unassigned";
+ 	}
+ 	else
+ 	{
+@@ -691,6 +694,7 @@ void CHalfLifeCTFplay::ClientDisconnected(edict_t* pClient)
+ 				if ((v2->m_iItems & CTFItem::ItemsMask) != 0)
+ 					ScatterPlayerCTFPowerups(v2);
+ 			}
++			const char* disconnectedTeam = GetTeamName(v2->edict());
+ 			v2->m_iTeamNum = CTFTeam::None;
+ 			v2->m_iNewTeamNum = CTFTeam::None;
+ 			FireTargets("game_playerleave", v2, v2, USE_TOGGLE, 0.0);
+@@ -700,7 +704,7 @@ void CHalfLifeCTFplay::ClientDisconnected(edict_t* pClient)
+ 				STRING(v2->pev->netname),
+ 				g_engfuncs.pfnGetPlayerUserId(v2->edict()),
+ 				g_engfuncs.pfnGetPlayerWONId(v2->edict()),
+-				GetTeamName(v2->edict()));
++				disconnectedTeam);
+ 
+ 			//TODO: doesn't seem to be used
+ 			//free( v2->ip );
+@@ -1562,7 +1566,7 @@ const char* CHalfLifeCTFplay::SetDefaultPlayerTeam(CBasePlayer* pPlayer)
+ 	auto pszTeamName = TeamWithFewestPlayers();
+ 	auto teamIndex = GetTeamIndex(pszTeamName);
+ 
+-	const auto character = g_engfuncs.pfnRandomLong(0, team_chars.size() / 2);
++	const auto character = g_engfuncs.pfnRandomLong(0, static_cast<int>(team_chars.size() / 2) - 1);
+ 
+ 	auto pszCharacter = team_chars[(character + team_chars.size() / 2 * teamIndex)];
+ 
+@@ -1575,7 +1579,7 @@ const char* CHalfLifeCTFplay::SetDefaultPlayerTeam(CBasePlayer* pPlayer)
+ 
+ const char* CHalfLifeCTFplay::GetCharacterType(int iTeamNum, int iCharNum)
+ {
+-	if (iCharNum < (int)(team_chars.size() / 2))
++	if (iTeamNum >= 0 && iTeamNum < MaxTeams && iCharNum >= 0 && iCharNum < (int)(team_chars.size() / 2))
+ 		return team_chars[iCharNum + (team_chars.size() / 2 * iTeamNum)];
+ 
+ 	return "";

@@ -1,0 +1,58 @@
+diff --git a/src/game/server/op4/dlls/weapons/CDisplacerBall.h b/src/game/server/op4/dlls/weapons/CDisplacerBall.h
+index a403aa6..6d925cc 100644
+--- a/src/game/server/op4/dlls/weapons/CDisplacerBall.h
++++ b/src/game/server/op4/dlls/weapons/CDisplacerBall.h
+@@ -23,6 +23,10 @@ private:
+ public:
+ 	using BaseClass = CBaseEntity;
+ 
++	int Save(CSave& save) override;
++	int Restore(CRestore& restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
++
+ 	void Precache() override;
+ 
+ 	void Spawn() override;
+diff --git a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+index a10d544..3761eb4 100644
+--- a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
++++ b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+@@ -75,6 +75,29 @@ const char* const displace[] =
+ 		"monster_shocktrooper"};
+ }
+ 
++TYPEDESCRIPTION CDisplacerBall::m_SaveData[] =
++{
++	DEFINE_FIELD(CDisplacerBall, m_hDisplacedTarget, FIELD_EHANDLE),
++};
++
++int CDisplacerBall::Save(CSave& save)
++{
++	if (!BaseClass::Save(save)) return 0;
++	return save.WriteFields("CDisplacerBall", this, m_SaveData, ARRAYSIZE(m_SaveData));
++}
++
++int CDisplacerBall::Restore(CRestore& restore)
++{
++	if (!BaseClass::Restore(restore)) return 0;
++	// Old saves have no derived block. Temporary beam references cannot be
++	// reconstructed from them; reset the ring before the next FlyThink.
++	memset(m_pBeam, 0, sizeof(m_pBeam));
++	m_uiBeams = 0;
++	m_hDisplacedTarget = nullptr;
++	restore.ReadFields("CDisplacerBall", this, m_SaveData, ARRAYSIZE(m_SaveData));
++	return 1;
++}
++
+ LINK_ENTITY_TO_CLASS(displacer_ball, CDisplacerBall);
+ 
+ void CDisplacerBall::Precache()
+@@ -385,6 +408,8 @@ void CDisplacerBall::ArmBeam(int iSide)
+ 
+ 	if (!m_pBeam[m_uiBeams])
+ 		return;
++	// These effects are reconstructed by FlyThink after a restore.
++	m_pBeam[m_uiBeams]->pev->spawnflags |= SF_BEAM_TEMPORARY;
+ 
+ 	auto pHit = Instance(tr.pHit);
+ 

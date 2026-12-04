@@ -106,10 +106,10 @@ LINK_ENTITY_TO_CLASS(monster_recruit, CRecruit);
 
 TYPEDESCRIPTION CRecruit::m_SaveData[] =
 	{
-		DEFINE_FIELD(CRecruit, m_fGunDrawn, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRecruit, m_fGunDrawn, FIELD_CHARACTER),
 		DEFINE_FIELD(CRecruit, m_painTime, FIELD_TIME),
 		DEFINE_FIELD(CRecruit, m_checkAttackTime, FIELD_TIME),
-		DEFINE_FIELD(CRecruit, m_lastAttackCheck, FIELD_BOOLEAN),
+		DEFINE_FIELD(CRecruit, m_lastAttackCheck, FIELD_CHARACTER),
 		DEFINE_FIELD(CRecruit, m_flPlayerDamage, FIELD_FLOAT),
 };
 

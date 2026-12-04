@@ -389,7 +389,7 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 
 				g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
-				g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
+				g_engfuncs.pfnWriteByte((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
 				g_engfuncs.pfnMessageEnd();
 
 				ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoints");
@@ -404,19 +404,24 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamOF");
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs(": %d\n", teamscores[1]));
 
-				if (m_nReturnPlayer > 0 && g_flCaptureAssistTime > gpGlobals->time - m_flReturnTime)
+				if (m_hReturnPlayer && g_flCaptureAssistTime > gpGlobals->time - m_flReturnTime)
 				{
-					auto returnPlayer = UTIL_PlayerByIndex(m_nReturnPlayer);
-					++pPlayer->m_iCTFScore;
-					++pPlayer->m_iOffense;
-					g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
-					g_engfuncs.pfnWriteByte(pPlayer->entindex());
-					g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
-					g_engfuncs.pfnMessageEnd();
+					auto returnPlayer = static_cast<CBasePlayer*>(static_cast<CBaseEntity*>(m_hReturnPlayer));
+					if (!returnPlayer || !returnPlayer->IsPlayer() || returnPlayer->m_iTeamNum != pPlayer->m_iTeamNum)
+						returnPlayer = nullptr;
+					if (returnPlayer)
+					{
+						++returnPlayer->m_iCTFScore;
+						++returnPlayer->m_iOffense;
+						g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
+						g_engfuncs.pfnWriteByte(returnPlayer->entindex());
+						g_engfuncs.pfnWriteByte((returnPlayer->m_iCTFScore > 255) ? 255 : ((returnPlayer->m_iCTFScore < 0) ? 0 : returnPlayer->m_iCTFScore));
+						g_engfuncs.pfnMessageEnd();
 
-					ClientPrint(returnPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
-					UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(returnPlayer->pev->netname)));
-					UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFFlagAssistBM");
+						ClientPrint(returnPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
+						UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(returnPlayer->pev->netname)));
+						UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFFlagAssistBM");
+					}
 				}
 			}
 			else
@@ -454,7 +459,7 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 
 				g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
-				g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
+				g_engfuncs.pfnWriteByte((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
 				g_engfuncs.pfnMessageEnd();
 
 				ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoints");
@@ -470,21 +475,26 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamOF");
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs(": %d\n", teamscores[1]));
 
-				if (m_nReturnPlayer > 0 && g_flCaptureAssistTime > gpGlobals->time - m_flReturnTime)
+				if (m_hReturnPlayer && g_flCaptureAssistTime > gpGlobals->time - m_flReturnTime)
 				{
-					auto returnPlayer = UTIL_PlayerByIndex(m_nReturnPlayer);
+					auto returnPlayer = static_cast<CBasePlayer*>(static_cast<CBaseEntity*>(m_hReturnPlayer));
+					if (!returnPlayer || !returnPlayer->IsPlayer() || returnPlayer->m_iTeamNum != pPlayer->m_iTeamNum)
+						returnPlayer = nullptr;
+					if (returnPlayer)
+					{
 
-					++pPlayer->m_iCTFScore;
-					++pPlayer->m_iOffense;
+						++returnPlayer->m_iCTFScore;
+						++returnPlayer->m_iOffense;
 
-					g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
-					g_engfuncs.pfnWriteByte(pPlayer->entindex());
-					g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
-					g_engfuncs.pfnMessageEnd();
+						g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
+						g_engfuncs.pfnWriteByte(returnPlayer->entindex());
+						g_engfuncs.pfnWriteByte((returnPlayer->m_iCTFScore > 255) ? 255 : ((returnPlayer->m_iCTFScore < 0) ? 0 : returnPlayer->m_iCTFScore));
+						g_engfuncs.pfnMessageEnd();
 
-					ClientPrint(returnPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
-					UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(returnPlayer->pev->netname)));
-					UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFFlagAssistOF");
+						ClientPrint(returnPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
+						UTIL_ClientPrintAll(HUD_PRINTNOTIFY, UTIL_VarArgs("%s", STRING(returnPlayer->pev->netname)));
+						UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFFlagAssistOF");
+					}
 				}
 			}
 			else
@@ -592,7 +602,7 @@ void CTFGoalFlag::GiveFlagToPlayer(CBasePlayer* pPlayer)
 
 	g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
-	g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
+	g_engfuncs.pfnWriteByte((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
 	g_engfuncs.pfnMessageEnd();
 
 	ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
@@ -703,7 +713,7 @@ void CTFGoalFlag::goal_item_touch(CBaseEntity* pOther)
 
 	g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
-	g_engfuncs.pfnWriteByte(pPlayer->m_iCTFScore);
+	g_engfuncs.pfnWriteByte((pPlayer->m_iCTFScore > 255) ? 255 : ((pPlayer->m_iCTFScore < 0) ? 0 : pPlayer->m_iCTFScore));
 	g_engfuncs.pfnMessageEnd();
 
 	ClientPrint(pPlayer->pev, HUD_PRINTTALK, "#CTFScorePoint");
@@ -716,7 +726,7 @@ void CTFGoalFlag::goal_item_touch(CBaseEntity* pOther)
 
 	ReturnFlag();
 
-	m_nReturnPlayer = pPlayer->entindex();
+	m_hReturnPlayer = pPlayer;
 	m_flReturnTime = gpGlobals->time;
 }
 

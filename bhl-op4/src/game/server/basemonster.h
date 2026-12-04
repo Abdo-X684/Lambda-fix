@@ -97,6 +97,7 @@ public:
 	float m_flDistTooFar; // if enemy farther away than this, bits_COND_ENEMY_TOOFAR set in CheckEnemy
 	float m_flDistLook; // distance monster sees (Default 2048)
 
+	bool m_DisallowItemDropping = false; // Inverted so old saves preserve the default.
 	int m_iTriggerCondition; // for scripted AI, this is the condition that will cause the activation of the monster's TriggerTarget
 	string_t m_iszTriggerTarget; // name of target that should be fired.
 

@@ -20,6 +20,10 @@ class CBasePlayer;
 class CHUDIconTrigger : public CBaseToggle
 {
 public:
+	int Save(CSave& save) override;
+	int Restore(CRestore& restore) override;
+	static TYPEDESCRIPTION m_SaveData[];
+
 	void Spawn() override;
 
 	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
