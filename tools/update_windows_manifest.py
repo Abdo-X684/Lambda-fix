@@ -26,6 +26,16 @@ def sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _git_head() -> str:
+    import subprocess
+    try:
+        out = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT,
+                             capture_output=True, text=True, check=True)
+    except (OSError, subprocess.CalledProcessError):
+        return ""
+    return out.stdout.strip()
+
+
 def main() -> int:
     refresh(EVIDENCE / "SOURCES.sha256")
     manifest_path = EVIDENCE / "MANIFEST.json"
@@ -45,6 +55,25 @@ def main() -> int:
         "All ten OP4 weapons remain wired for client prediction. NOT tested in-game here.")
     manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n")
     print(f"updated {manifest_path.relative_to(ROOT)} and SOURCES.sha256")
+
+    # The packaging scripts read WINDOWS_MANIFEST.json to bind a package to one
+    # exact build. Keep it in step with the binaries that were just published.
+    windows_manifest_path = EVIDENCE / "WINDOWS_MANIFEST.json"
+    windows_manifest = json.loads(windows_manifest_path.read_text())
+    run_id = os.environ.get("GITHUB_RUN_ID", "workflow_dispatch")
+    source_commit = os.environ.get("GITHUB_SHA") or _git_head()
+    server = EVIDENCE / "hl.dll"
+    client = EVIDENCE / "client.dll"
+    windows_manifest["build_run"] = run_id
+    windows_manifest["source_commit"] = source_commit
+    windows_manifest["sha256"] = sha256(server)
+    windows_manifest["bytes"] = server.stat().st_size
+    windows_manifest["client"]["sha256"] = sha256(client)
+    windows_manifest["client"]["bytes"] = client.stat().st_size
+    windows_manifest["runtime_tested"] = False
+    windows_manifest_path.write_text(
+        json.dumps(windows_manifest, indent=2, sort_keys=True) + "\n")
+    print(f"updated {windows_manifest_path.relative_to(ROOT)}")
     return 0
 
 
