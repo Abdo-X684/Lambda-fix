@@ -42,7 +42,7 @@ assert 'gearbox_addon/liblist.gam' in files
 del files['gearbox_addon/liblist.gam']
 for name in ('HudSubOptionsColors.res','HudSubOptions.res','GeneralSubOptions.res','MoreSubOptions.res'):
  files['gearbox_addon/ui/resource/options/'+name]=(R/'bhl-op4/gamedir/ui/resource/options'/name).read_bytes()
-for name in ('OP4_RUN_TIMER_AR.md','OP4_SHOW_TRIGGERS_AR.md','OP4_WEAPONS_HEALTH_AUDIT_AR.md','OP4_GAME_IDENTITY_AR.md'):
+for name in ('OP4_RUN_TIMER_AR.md','OP4_SHOW_TRIGGERS_AR.md','OP4_WEAPONS_HEALTH_AUDIT_AR.md','OP4_GAME_IDENTITY_AR.md','OP4_USER_MESSAGE_SIZES_AR.md'):
  files['docs/'+name]=(R/'docs'/name).read_bytes()
 files['docs/README.md']=('''# Lambda-fix experimental Windows build
 
