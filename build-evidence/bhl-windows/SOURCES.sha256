@@ -228,7 +228,7 @@ e5332d7b903d6bb319a235064ad662e8c7d5c0c38aa77b75c2321779d7e73e77  bhl-op4/src/ga
 209684539609f31075e669a6158ca7f7152927752cfd1421c99006adc11968ff  bhl-op4/src/game/server/op4/dlls/blkop_osprey.cpp
 619fc8b13ccf03aca8775d8dd4c2398821abcd964bfca0f64d77a153dd496368  bhl-op4/src/game/server/op4/dlls/blowercannon.cpp
 37ed1cfd746e17d4b6f8f1002076e2783ec1ee8b3c7b39990f753196b8943e2e  bhl-op4/src/game/server/op4/dlls/cleansuit_scientist.cpp
-2914337ca85e22816859c5edb17d25cb28e8cabe289083bd913312fda1541f69  bhl-op4/src/game/server/op4/dlls/coopplay_gamerules.cpp
+48fd30b24ebae2fc09205e95c7d8efe86a07676d380d2bdea329668dd914715b  bhl-op4/src/game/server/op4/dlls/coopplay_gamerules.cpp
 4e122da3cfc50414371743af3f8cdf7fd16f1647c46ec73f944e1dd2e26de0eb  bhl-op4/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
 cf1580a6fb0504d8c0c2951c184e5f14ff8732bb4376d5ec4275ba13555ae563  bhl-op4/src/game/server/op4/dlls/ctf/CItemAcceleratorCTF.cpp
 ba66dd79093631ba12251d1f4283d4c998e7cbc3cfad80177113516e16ed85dd  bhl-op4/src/game/server/op4/dlls/ctf/CItemBackpackCTF.cpp
@@ -240,9 +240,9 @@ ba66dd79093631ba12251d1f4283d4c998e7cbc3cfad80177113516e16ed85dd  bhl-op4/src/ga
 4384a3f1aec573ceff3d2f0e1f0b5a98604ccafad0b64aad9bd62c3dcf53045a  bhl-op4/src/game/server/op4/dlls/ctf/CTFDetect.cpp
 a5a6e13f6f7dc2a23fb0d810c137de358f27181830e845b57849f0062160b4e3  bhl-op4/src/game/server/op4/dlls/ctf/CTFGoal.cpp
 3569c3a55ad0adbf3b9759292ecf593dd0f0ae85c8ca572599d88b05b67899d1  bhl-op4/src/game/server/op4/dlls/ctf/CTFGoalBase.cpp
-ab667fa4920c75cd5cb0bb98efeb9296e91c4fd799662cab806670d5f1f55049  bhl-op4/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp
+23ea28cfd106fb79d5ce34037bbc8c7f5ebbc3f0370b1617590df8b7c645a39a  bhl-op4/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp
 2095da01221bcb6ca5d3e0951a9976c8071e9b37cea24413e3c1113373631019  bhl-op4/src/game/server/op4/dlls/ctf/CTFSpawn.cpp
-9b05ad561802ad77c29f39b806a61f7ddb14ee79052d2d73361dd03f75424616  bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+dbcb40fe1b2d5ace21b71c2f03b9d21b174d8af81218d0cd447c9650bd350499  bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
 5694042d5bb3395ecdf5d63a8af234b6590d8ef4efd6b808259c944fa3c8bc84  bhl-op4/src/game/server/op4/dlls/func_tank_of.cpp
 09e57daddf5f549491ada3bdded1f2f8e4527933df9a9975b341fe5d5890d3a3  bhl-op4/src/game/server/op4/dlls/geneworm.cpp
 140e2fcbe59a2fa5b50cea70da952809161a2fa4911ae8665ffe0a642ba95ee2  bhl-op4/src/game/server/op4/dlls/gonome.cpp
@@ -312,7 +312,7 @@ eb2de8e4d45dac68c41116b9f07fcf050cd3eec7a117da72528751e6a9670765  bhl-op4/src/ga
 f594bc138a761b2e94cef8dd69beee4aca2d1711616198298da5db5a7d4862d1  bhl-op4/src/game/server/teamplay_gamerules.cpp
 73387866e7f51e986697bb2efe74889d336eea9c15848c7147c460b024251cfc  bhl-op4/src/game/server/tempmonster.cpp
 5f8ba70c4709b4ce85e64fa4ddb04d4ff16d61a0ed107215936c1dc8a75b1042  bhl-op4/src/game/server/tentacle.cpp
-97ad97d0218fbd4748347b7a8de322e54dd93159463d69d7bf01f0562440448f  bhl-op4/src/game/server/triggers.cpp
+fea7ed4765674ddec1644bcbe3c7555fbc4eaef6ba15207bc1840cdf2ca99d9e  bhl-op4/src/game/server/triggers.cpp
 3421b90f170d635cee3b9305288ec965895ed172ea95b0606a44ea914eacb135  bhl-op4/src/game/server/tripmine.cpp
 ba9ee10a0f02051eeccc728b1dc2bdb26e4980a3980af1488362f1929e59ff84  bhl-op4/src/game/server/turret.cpp
 3807a45b0e596f74e3fa325a43822b888f74701fc64e7540263e8308715e9ee2  bhl-op4/src/game/server/util.cpp
