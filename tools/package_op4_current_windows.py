@@ -14,9 +14,12 @@ Because the folder is only a content folder, it must not contain a
 ``liblist.gam``: a liblist there would either be ignored or, worse, declare a
 second game directory.
 """
-import argparse, hashlib, json, zipfile
+import argparse, hashlib, json, sys, zipfile
 from pathlib import Path
 R=Path(__file__).resolve().parents[1]
+if str(R) not in sys.path:
+    sys.path.insert(0, str(R))
+from tools.package_release import licenses_text
 B=R/'downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip'
 parser = argparse.ArgumentParser()
 parser.add_argument('--evidence', default='build-evidence/op4-weapon-prediction')
@@ -44,6 +47,10 @@ for name in ('HudSubOptionsColors.res','HudSubOptions.res','GeneralSubOptions.re
  files['gearbox_addon/ui/resource/options/'+name]=(R/'bhl-op4/gamedir/ui/resource/options'/name).read_bytes()
 for name in ('OP4_RUN_TIMER_AR.md','OP4_SHOW_TRIGGERS_AR.md','OP4_WEAPONS_HEALTH_AUDIT_AR.md','OP4_GAME_IDENTITY_AR.md','OP4_USER_MESSAGE_SIZES_AR.md'):
  files['docs/'+name]=(R/'docs'/name).read_bytes()
+# The license notice is regenerated here so the shipped copy always matches
+# tools/package_release.py:licenses_text(), including the BXT attribution.
+files['docs/LICENSES.md']=licenses_text('windows').encode('utf-8')
+files['docs/licenses/BXT-MIT.txt']=(R/'licenses'/'BXT-MIT.txt').read_bytes()
 files['docs/README.md']=('''# Lambda-fix experimental Windows build
 
 Requires a legitimate Half-Life and Opposing Force installation. This is an experimental build, not tested in game. It includes the current timer, display settings, trigger visualization, OP4 audit fixes and weapon prediction changes. No retail maps or other retail game assets are included. Back up saves and any existing gearbox_addon folder. See INSTALL.md and the Arabic feature documents for details.

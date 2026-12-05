@@ -143,6 +143,7 @@ This notice applies to the **{platform.title()} archive only**. Components retai
 | TWHL OP4 source contributions | Upstream notices and the included Half-Life 1 SDK license | See the pinned upstream revision in `SOURCE_CODE.md`. |
 | Adrenaline Gamer CTF sprites | Redistribution license not confirmed | `ag_ctf.spr` and `ag_ctf_score.spr` are **not included**. |
 | Half-Life / Opposing Force game assets | Valve/Gearbox rights and game terms | Retail maps, models, sounds, music, DLLs, and `vgui.so` are not included. |
+| BunnymodXT (BXT) behavioral reference | MIT — Copyright (c) 2014-2020 Ivan Molodetskikh, Copyright (c) 2015-2018 Chong Jiang Wei | **No BXT source code or binary is included.** Two behaviors intentionally match its documented defaults: the trigger-visibility colour table and the run-timer HUD anchor. |
 
 ## Redistribution
 
@@ -318,6 +319,10 @@ def _archive(platform: str, out_dir: Path, mod_dir: Path,
     (lic_dir / "GPL-3.0.txt").write_bytes(read_upstream_license("bugfixhl"))
     (lic_dir / "Half-Life-1-SDK-LICENSE.txt").write_bytes(read_upstream_license("op4"))
     (lic_dir / "Source-1-SDK-LICENSE.txt").write_bytes(read_upstream_license("hl1_source_sdk"))
+    # BunnymodXT is not a build input and no BXT code is shipped, but two
+    # behaviors reproduce its documented defaults, so its MIT notice travels
+    # with the package.
+    shutil.copy2(ROOT / "licenses" / "BXT-MIT.txt", lic_dir / "BXT-MIT.txt")
 
     source_audit = mod_dir / "SOURCE_AUDIT.md"
     if source_audit.is_file():
