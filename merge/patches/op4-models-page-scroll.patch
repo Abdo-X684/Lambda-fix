@@ -1,0 +1,211 @@
+diff --git a/bhl-op4/src/game/client/gameui/options/options_models.cpp b/bhl-op4/src/game/client/gameui/options/options_models.cpp
+index 7030092..a1c94d9 100644
+--- a/bhl-op4/src/game/client/gameui/options/options_models.cpp
++++ b/bhl-op4/src/game/client/gameui/options/options_models.cpp
+@@ -1,7 +1,10 @@
++#include <algorithm>
+ #include <string>
+ #include <vector>
+ #include <vgui_controls/Button.h>
+ #include <vgui_controls/ListPanel.h>
++#include <vgui_controls/Panel.h>
++#include <vgui_controls/ScrollBar.h>
+ #include <vgui_controls/TextEntry.h>
+ #include <KeyValues.h>
+ #include "client_vgui.h"
+@@ -13,6 +16,16 @@
+ 
+ extern ConVar cl_forceenemymodels;
+ 
++namespace
++{
++// Width of the vertical scroll bar, matching the "ScrollBar.Wide" scheme value.
++constexpr int SCROLL_BAR_WIDE = 17;
++// Distance one mouse wheel notch moves the page.
++constexpr int SCROLL_WHEEL_STEP = 30;
++// Space kept below the lowest control so it does not touch the page border.
++constexpr int SCROLL_BOTTOM_MARGIN = 8;
++}
++
+ CModelSubOptions::CModelSubOptions(vgui2::Panel *parent)
+     : BaseClass(parent, "CModelSubOptions")
+ {
+@@ -38,6 +51,116 @@ CModelSubOptions::CModelSubOptions(vgui2::Panel *parent)
+ 	m_pNoViewModel = new CCvarCheckButton(this, "NoViewModel", "#BHL_AdvOptions_Models_NoViewmodel", "r_drawviewmodel", true);
+ 
+ 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/ModelSubOptions.res");
++
++	SetupScroll();
++}
++
++void CModelSubOptions::SetupScroll()
++{
++	// The property sheet gives the page a fixed height, so the controls near
++	// the bottom of the page can end up outside the visible area. Remember
++	// every control of the page so the whole block can be moved up when the
++	// player scrolls.
++	const int childCount = GetChildCount();
++	for (int i = 0; i < childCount; i++)
++	{
++		vgui2::Panel *child = GetChild(i);
++		if (!child)
++			continue;
++
++		// The build mode editor is parked outside the page and is not part
++		// of the visible block.
++		if (!Q_stricmp(child->GetName(), "BuildModeDialog"))
++			continue;
++
++		SScrollableControl control;
++		control.m_pPanel = child;
++		int wide = 0;
++		int tall = 0;
++		child->GetBounds(control.m_iX, control.m_iY, wide, tall);
++		m_ScrollableControls.push_back(control);
++
++		m_iContentHeight = std::max(m_iContentHeight, control.m_iY + tall);
++	}
++	m_iContentHeight += SCROLL_BOTTOM_MARGIN;
++
++	// The scroll bar itself is not part of the scrollable block.
++	m_pScrollBar = new vgui2::ScrollBar(this, "ModelsScrollBar", true);
++	m_pScrollBar->AddActionSignalTarget(this);
++	m_pScrollBar->SetButtonPressedScrollValue(SCROLL_WHEEL_STEP);
++
++	UpdateScrollRange();
++}
++
++void CModelSubOptions::PerformLayout()
++{
++	BaseClass::PerformLayout();
++
++	if (m_pScrollBar)
++	{
++		m_pScrollBar->SetBounds(GetWide() - SCROLL_BAR_WIDE - 4, 0, SCROLL_BAR_WIDE, GetTall());
++	}
++
++	UpdateScrollRange();
++	ApplyScrollOffset();
++}
++
++void CModelSubOptions::UpdateScrollRange()
++{
++	if (!m_pScrollBar)
++		return;
++
++	const int visibleHeight = GetTall();
++	m_iMaxScroll = m_iContentHeight > visibleHeight ? m_iContentHeight - visibleHeight : 0;
++
++	// Hide the scroll bar when all content fits within the page.
++	m_pScrollBar->SetVisible(m_iMaxScroll > 0);
++
++	// The scroll bar value is the number of pixels the content is moved up.
++	// The range window keeps the value inside [0, content - visible].
++	m_pScrollBar->SetRangeWindow(visibleHeight);
++	m_pScrollBar->SetRange(0, m_iContentHeight);
++
++	if (m_iScrollOffset > m_iMaxScroll)
++		m_iScrollOffset = m_iMaxScroll;
++	m_pScrollBar->SetValue(m_iScrollOffset);
++}
++
++void CModelSubOptions::OnScrollSliderMoved(int position)
++{
++	SetScrollOffset(position);
++}
++
++void CModelSubOptions::OnMouseWheeled(int delta)
++{
++	if (m_iMaxScroll <= 0)
++		return;
++
++	// A positive delta scrolls up, like in the enemy model list.
++	SetScrollOffset(m_iScrollOffset - delta * SCROLL_WHEEL_STEP);
++}
++
++void CModelSubOptions::SetScrollOffset(int offset)
++{
++	if (offset < 0)
++		offset = 0;
++	if (offset > m_iMaxScroll)
++		offset = m_iMaxScroll;
++
++	if (offset == m_iScrollOffset)
++		return;
++
++	m_iScrollOffset = offset;
++	ApplyScrollOffset();
++}
++
++void CModelSubOptions::ApplyScrollOffset()
++{
++	for (const SScrollableControl &control : m_ScrollableControls)
++	{
++		if (control.m_pPanel)
++			control.m_pPanel->SetPos(control.m_iX, control.m_iY - m_iScrollOffset);
++	}
+ }
+ 
+ void CModelSubOptions::OnCommand(const char *cmd)
+diff --git a/bhl-op4/src/game/client/gameui/options/options_models.h b/bhl-op4/src/game/client/gameui/options/options_models.h
+index 1e8eaa7..ea4a799 100644
+--- a/bhl-op4/src/game/client/gameui/options/options_models.h
++++ b/bhl-op4/src/game/client/gameui/options/options_models.h
+@@ -1,11 +1,14 @@
+ #ifndef OPTIONS_MODELS_H
+ #define OPTIONS_MODELS_H
++#include <vector>
+ #include <vgui_controls/PropertyPage.h>
+ 
+ namespace vgui2
+ {
+ class Button;
+ class ListPanel;
++class Panel;
++class ScrollBar;
+ class TextEntry;
+ }
+ 
+@@ -23,6 +26,13 @@ public:
+ 	void OnResetData() override;
+ 	void OnApplyChanges() override;
+ 
++	// Layout overrides
++	virtual void PerformLayout() override;
++	virtual void OnMouseWheeled(int delta) override;
++
++	// Sent by the vertical scroll bar when the player moves its slider.
++	MESSAGE_FUNC_INT(OnScrollSliderMoved, "ScrollBarSliderMoved", position);
++
+ private:
+ 	vgui2::ListPanel *m_pEnemyModels = nullptr;
+ 	vgui2::Button *m_pAddEnemyModel = nullptr;
+@@ -41,6 +51,28 @@ private:
+ 
+ 	int m_iNewItemIdx = 0;
+ 
++	// The property sheet gives the page a fixed height, so the lower
++	// controls can end up outside the visible area. Every control of the
++	// page is remembered here so the whole block can be moved up when the
++	// player scrolls with the side scroll bar or the mouse wheel.
++	struct SScrollableControl
++	{
++		vgui2::Panel *m_pPanel = nullptr;
++		int m_iX = 0;
++		int m_iY = 0;
++	};
++
++	std::vector<SScrollableControl> m_ScrollableControls;
++	vgui2::ScrollBar *m_pScrollBar = nullptr;
++	int m_iContentHeight = 0;
++	int m_iScrollOffset = 0;
++	int m_iMaxScroll = 0;
++
++	void SetupScroll();
++	void UpdateScrollRange();
++	void SetScrollOffset(int offset);
++	void ApplyScrollOffset();
++
+ 	void ParseEnemyModels();
+ 	void ApplyEnemyModels();
+ };

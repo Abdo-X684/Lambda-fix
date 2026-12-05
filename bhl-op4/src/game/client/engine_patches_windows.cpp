@@ -211,6 +211,8 @@ void CEnginePatchesWindows::HookSvcHandlers(SvcParseFunc array[SVC_MSG_COUNT])
 
 void CEnginePatchesWindows::PlatformPatchesInit()
 {
+	gEngfuncs.Con_DPrintf("Engine patch: Initializing platform patches\n");
+
 	if (!GetEngineModule())
 	{
 		ConPrintf(ConColor::Red, "Engine patch: Failed to get engine base address.\n");
@@ -233,9 +235,16 @@ void CEnginePatchesWindows::PlatformPatchesInit()
 		}
 	}
 
+	gEngfuncs.Con_DPrintf("Engine patch: Applying FPS bug fix\n");
 	PatchFPSBug(true);
+
+	gEngfuncs.Con_DPrintf("Engine patch: Applying connectionless packet handler\n");
 	PatchConnectionlessPacketHandler(true);
+
+	gEngfuncs.Con_DPrintf("Engine patch: Setting CPU affinity\n");
 	SetAffinity();
+
+	gEngfuncs.Con_DPrintf("Engine patch: Platform patches initialized successfully\n");
 }
 
 void CEnginePatchesWindows::PlatformPatchesShutdown()
@@ -870,7 +879,7 @@ public:
 			DWORD exceptionCode = pExceptionInfo->ExceptionRecord->ExceptionCode;
 			DWORD exceptionAddress = (DWORD)pExceptionInfo->ExceptionRecord->ExceptionAddress;
 
-			fprintf(file, "BugfixedHL Crash Log\n");
+			fprintf(file, "Lambda-fix Crash Log\n");
 			fprintf(file, "  Exception %s (0x%08X) at address 0x%08X (%s).\n",
 			    ExceptionCodeString(exceptionCode),
 			    exceptionCode,
@@ -969,10 +978,48 @@ public:
 	void PrintStackTrace(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept
 	{
 		fprintf(file, "Stack trace (may be incorrect since no engine PDBs are available):\n");
+		fflush(file);
 
-		int options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;
-		StackWalkerToFile sw(file, StackWalker::OptionsAll, nullptr, GetCurrentProcessId(), GetCurrentProcess());
-		sw.ShowCallstack(GetCurrentThread(), pExceptionInfo->ContextRecord);
+		// Try full stack trace with symbols, but catch any exceptions (especially in Wine)
+		bool stackWalkerSucceeded = false;
+		__try
+		{
+			int options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;
+			StackWalkerToFile sw(file, StackWalker::OptionsAll, nullptr, GetCurrentProcessId(), GetCurrentProcess());
+			sw.ShowCallstack(GetCurrentThread(), pExceptionInfo->ContextRecord);
+			stackWalkerSucceeded = true;
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			fprintf(file, "  [StackWalker failed with exception code 0x%08X]\n", GetExceptionCode());
+			fflush(file);
+		}
+
+		// If StackWalker failed, at least log register values for manual analysis
+		if (!stackWalkerSucceeded)
+		{
+			fprintf(file, "  Fallback register dump:\n");
+#ifdef _M_IX86
+			fprintf(file, "    EAX=%08X  EBX=%08X  ECX=%08X  EDX=%08X\n",
+			        pExceptionInfo->ContextRecord->Eax,
+			        pExceptionInfo->ContextRecord->Ebx,
+			        pExceptionInfo->ContextRecord->Ecx,
+			        pExceptionInfo->ContextRecord->Edx);
+			fprintf(file, "    ESI=%08X  EDI=%08X  EBP=%08X  ESP=%08X\n",
+			        pExceptionInfo->ContextRecord->Esi,
+			        pExceptionInfo->ContextRecord->Edi,
+			        pExceptionInfo->ContextRecord->Ebp,
+			        pExceptionInfo->ContextRecord->Esp);
+			fprintf(file, "    EIP=%08X\n",
+			        pExceptionInfo->ContextRecord->Eip);
+#elif defined(_M_X64)
+			fprintf(file, "    RIP=%016llX  RSP=%016llX  RBP=%016llX\n",
+			        pExceptionInfo->ContextRecord->Rip,
+			        pExceptionInfo->ContextRecord->Rsp,
+			        pExceptionInfo->ContextRecord->Rbp);
+#endif
+			fflush(file);
+		}
 
 		fprintf(file, "\n");
 	}
@@ -982,41 +1029,59 @@ public:
 		DWORD exceptionCode = pExceptionInfo->ExceptionRecord->ExceptionCode;
 		DWORD exceptionAddress = (DWORD)pExceptionInfo->ExceptionRecord->ExceptionAddress;
 
-		// Get modules info
-		HMODULE hMods[1024];
-		HANDLE hProcess = GetCurrentProcess();
-		MODULEINFO moduleInfo;
-		DWORD cbNeeded;
-		EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded);
-		int count = cbNeeded / sizeof(HMODULE);
-
-		fprintf(file, "Modules:\n");
-		fprintf(file, "  Base     Size     Path (Exception Offset)\n");
-		for (int i = 0; i < count; i++)
+		// Get modules info with exception protection (Wine compatibility)
+		__try
 		{
-			GetModuleInformation(hProcess, hMods[i], &moduleInfo, sizeof(moduleInfo));
-			DWORD moduleBase = (DWORD)moduleInfo.lpBaseOfDll;
-			DWORD moduleSize = (DWORD)moduleInfo.SizeOfImage;
+			HMODULE hMods[1024];
+			HANDLE hProcess = GetCurrentProcess();
+			MODULEINFO moduleInfo;
+			DWORD cbNeeded;
+			if (!EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded))
+			{
+				fprintf(file, "Modules:\n  [EnumProcessModules failed]\n\n");
+				fflush(file);
+				return;
+			}
+			int count = cbNeeded / sizeof(HMODULE);
 
-			// Get the full path to the module's file.
-			TCHAR szModName[MAX_PATH];
-			if (GetModuleFileNameEx(hProcess, hMods[i], szModName, sizeof(szModName) / sizeof(TCHAR)))
+			fprintf(file, "Modules:\n");
+			fprintf(file, "  Base     Size     Path (Exception Offset)\n");
+			fflush(file);
+
+			for (int i = 0; i < count; i++)
 			{
-				if (moduleBase <= exceptionAddress && exceptionAddress <= (moduleBase + moduleSize))
-					fprintf(file, "=>%08X %08X %s  <==  %08X\n", moduleBase, moduleSize, szModName, exceptionAddress - moduleBase);
+				if (!GetModuleInformation(hProcess, hMods[i], &moduleInfo, sizeof(moduleInfo)))
+					continue;
+
+				DWORD moduleBase = (DWORD)moduleInfo.lpBaseOfDll;
+				DWORD moduleSize = (DWORD)moduleInfo.SizeOfImage;
+
+				// Get the full path to the module's file.
+				TCHAR szModName[MAX_PATH];
+				if (GetModuleFileNameEx(hProcess, hMods[i], szModName, sizeof(szModName) / sizeof(TCHAR)))
+				{
+					if (moduleBase <= exceptionAddress && exceptionAddress <= (moduleBase + moduleSize))
+						fprintf(file, "=>%08X %08X %s  <==  %08X\n", moduleBase, moduleSize, szModName, exceptionAddress - moduleBase);
+					else
+						fprintf(file, "  %08X %08X %s\n", moduleBase, moduleSize, szModName);
+				}
 				else
-					fprintf(file, "  %08X %08X %s\n", moduleBase, moduleSize, szModName);
+				{
+					if (moduleBase <= exceptionAddress && exceptionAddress <= (moduleBase + moduleSize))
+						fprintf(file, "=>%08X %08X  <==  %08X\n", moduleBase, moduleSize, exceptionAddress - moduleBase);
+					else
+						fprintf(file, "  %08X %08X\n", moduleBase, moduleSize);
+				}
+				fflush(file); // Flush after each module in case of crash
 			}
-			else
-			{
-				if (moduleBase <= exceptionAddress && exceptionAddress <= (moduleBase + moduleSize))
-					fprintf(file, "=>%08X %08X  <==  %08X\n", moduleBase, moduleSize, exceptionAddress - moduleBase);
-				else
-					fprintf(file, "  %08X %08X\n", moduleBase, moduleSize);
-			}
+
+			fprintf(file, "\n");
 		}
-
-		fprintf(file, "\n");
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			fprintf(file, "  [PrintModuleList failed with exception code 0x%08X]\n\n", GetExceptionCode());
+			fflush(file);
+		}
 	}
 
 	void ValidateHeap(FILE *file)
@@ -1030,17 +1095,48 @@ public:
 	{
 		char filename[MAX_PATH];
 		snprintf(filename, sizeof(filename), "%s.dmp", m_szCrashFileName);
-		HANDLE hProcess = GetCurrentProcess();
-		HANDLE hMiniDumpFile = CreateFile(filename, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, NULL);
-
-		if (hMiniDumpFile != INVALID_HANDLE_VALUE)
+		
+		__try
 		{
-			MINIDUMP_EXCEPTION_INFORMATION eInfo;
-			eInfo.ThreadId = GetCurrentThreadId();
-			eInfo.ExceptionPointers = pExceptionInfo;
-			eInfo.ClientPointers = FALSE;
-			MiniDumpWriteDump(hProcess, GetCurrentProcessId(), hMiniDumpFile, MiniDumpNormal, &eInfo, NULL, NULL);
-			CloseHandle(hMiniDumpFile);
+			HANDLE hProcess = GetCurrentProcess();
+			HANDLE hMiniDumpFile = CreateFile(filename, GENERIC_WRITE, 0, NULL, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL | FILE_FLAG_WRITE_THROUGH, NULL);
+
+			if (hMiniDumpFile != INVALID_HANDLE_VALUE)
+			{
+				MINIDUMP_EXCEPTION_INFORMATION eInfo;
+				eInfo.ThreadId = GetCurrentThreadId();
+				eInfo.ExceptionPointers = pExceptionInfo;
+				eInfo.ClientPointers = FALSE;
+				
+				BOOL success = MiniDumpWriteDump(hProcess, GetCurrentProcessId(), hMiniDumpFile, MiniDumpNormal, &eInfo, NULL, NULL);
+				CloseHandle(hMiniDumpFile);
+				
+				if (!success)
+				{
+					// If MiniDumpWriteDump failed, at least we have the text log
+					FILE* errFile = fopen(filename, "w");
+					if (errFile)
+					{
+						fprintf(errFile, "MiniDumpWriteDump failed with error 0x%08X\n", GetLastError());
+						fclose(errFile);
+					}
+				}
+			}
+			else
+			{
+				// CreateFile failed, log it
+				FILE* errFile = fopen(filename, "w");
+				if (errFile)
+				{
+					fprintf(errFile, "CreateFile failed with error 0x%08X\n", GetLastError());
+					fclose(errFile);
+				}
+			}
+		}
+		__except (EXCEPTION_EXECUTE_HANDLER)
+		{
+			// If even creating the dump file crashes, we have no choice but to continue
+			// The text log should still have some information
 		}
 	}
 

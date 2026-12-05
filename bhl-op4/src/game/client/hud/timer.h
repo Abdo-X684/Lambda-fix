@@ -35,6 +35,14 @@ private:
 	int m_runTimeMS = 0;
 	bool m_hasRunTime = false;
 	bool m_runTimerRunning = false;
+	// True once the current session sent us a run timer message. A server
+	// that runs the campaign (story mode) drives the timer itself, a plain
+	// multiplayer server never does, so a stale single-player run is not
+	// shown after joining one.
+	bool m_bRunTimerFromServer = false;
+	// Tracks the multiplayer state so the timer can be dropped the moment
+	// the player joins a server.
+	bool m_bWasMultiplayer = false;
 	enum
 	{
 		MAX_CUSTOM_TIMERS = 2,

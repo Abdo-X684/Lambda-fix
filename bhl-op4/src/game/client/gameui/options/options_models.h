@@ -1,11 +1,14 @@
 #ifndef OPTIONS_MODELS_H
 #define OPTIONS_MODELS_H
+#include <vector>
 #include <vgui_controls/PropertyPage.h>
 
 namespace vgui2
 {
 class Button;
 class ListPanel;
+class Panel;
+class ScrollBar;
 class TextEntry;
 }
 
@@ -22,6 +25,13 @@ public:
 	void OnCommand(const char *cmd) override;
 	void OnResetData() override;
 	void OnApplyChanges() override;
+
+	// Layout overrides
+	virtual void PerformLayout() override;
+	virtual void OnMouseWheeled(int delta) override;
+
+	// Sent by the vertical scroll bar when the player moves its slider.
+	MESSAGE_FUNC_INT(OnScrollSliderMoved, "ScrollBarSliderMoved", position);
 
 private:
 	vgui2::ListPanel *m_pEnemyModels = nullptr;
@@ -40,6 +50,28 @@ private:
 	CCvarCheckButton *m_pNoViewModel = nullptr;
 
 	int m_iNewItemIdx = 0;
+
+	// The property sheet gives the page a fixed height, so the lower
+	// controls can end up outside the visible area. Every control of the
+	// page is remembered here so the whole block can be moved up when the
+	// player scrolls with the side scroll bar or the mouse wheel.
+	struct SScrollableControl
+	{
+		vgui2::Panel *m_pPanel = nullptr;
+		int m_iX = 0;
+		int m_iY = 0;
+	};
+
+	std::vector<SScrollableControl> m_ScrollableControls;
+	vgui2::ScrollBar *m_pScrollBar = nullptr;
+	int m_iContentHeight = 0;
+	int m_iScrollOffset = 0;
+	int m_iMaxScroll = 0;
+
+	void SetupScroll();
+	void UpdateScrollRange();
+	void SetScrollOffset(int offset);
+	void ApplyScrollOffset();
 
 	void ParseEnemyModels();
 	void ApplyEnemyModels();

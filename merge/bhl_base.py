@@ -2740,6 +2740,41 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-game-description"})
         rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
 
+    # Give the Multiplayer > Models page a vertical scroll bar. The property
+    # sheet sizes the page to the visible area, so the controls below it
+    # could not be reached before.
+    models_scroll_patch = ROOT / "merge/patches/op4-models-page-scroll.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(models_scroll_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 models page scroll: " + result.stderr.strip())
+    for rel in ("src/game/client/gameui/options/options_models.cpp",
+                "src/game/client/gameui/options/options_models.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-models-page-scroll"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Hide the speedrun timer as soon as the player joins a server. The timer
+    # belongs to the single-player campaign; only a campaign server (story
+    # mode) keeps it, because that server sends the run timer itself.
+    run_timer_multiplayer_patch = ROOT / "merge/patches/op4-run-timer-multiplayer.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(run_timer_multiplayer_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 run timer multiplayer rule: " + result.stderr.strip())
+    for rel in ("src/game/client/hud/timer.cpp", "src/game/client/hud/timer.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer"})
+        rec["action"] = "bhl+op4-merge"
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only

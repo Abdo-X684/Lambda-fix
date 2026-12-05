@@ -124,6 +124,9 @@ int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)
 	m_runTimeMS = milliseconds;
 	m_runTimerRunning = running != 0;
 	m_hasRunTime = true;
+	// The message comes from the session we are in right now. Only a server
+	// that drives the run itself (story mode) sends it in multiplayer.
+	m_bRunTimerFromServer = true;
 	return 1;
 }
 
@@ -424,6 +427,22 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 void CHudTimer::Think(void)
 {
 	float flTime = gEngfuncs.GetClientTime();
+	// The speedrun timer belongs to the single-player campaign. Joining a
+	// server hides it right away and drops the stale local run, so it never
+	// follows the player into a multiplayer session. A campaign server
+	// (story mode) sends its own run timer messages, which re-enable it.
+	const bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;
+	if (bMultiplayer != m_bWasMultiplayer)
+	{
+		m_bWasMultiplayer = bMultiplayer;
+		if (bMultiplayer)
+		{
+			m_hasRunTime = false;
+			m_runTimerRunning = false;
+			m_runTimeMS = 0;
+			m_bRunTimerFromServer = false;
+		}
+	}
 	// Check for time reset (can it happen?)
 	if (m_flNextSyncTime - flTime > 60)
 		m_flNextSyncTime = flTime;
@@ -590,7 +609,10 @@ void CHudTimer::Draw(float fTime)
 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)
 		return;
 
-	if (hud_run_timer.GetBool() && m_hasRunTime)
+	// Only a single-player session or a campaign server (story mode) shows
+	// the speedrun timer; a plain multiplayer server never does.
+	const bool bMultiplayerSession = gEngfuncs.GetMaxClients() > 1;
+	if (hud_run_timer.GetBool() && m_hasRunTime && (!bMultiplayerSession || m_bRunTimerFromServer))
 	{
 		const int ms = m_runTimeMS % 1000;
 		const int total = m_runTimeMS / 1000;

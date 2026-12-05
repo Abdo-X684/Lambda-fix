@@ -143,7 +143,7 @@ ConVar cl_viewmodel_fov("cl_viewmodel_fov", "0", FCVAR_BHL_ARCHIVE, "Sets the fi
 ConVar showtriggers("showtriggers", "0", 0, "Shows trigger brushes");
 ConVar cl_show_triggers("cl_show_triggers", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Show trigger and ladder brushes in single player");
 
-ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
+ConVar aghl_version("aghl_version", APP_VERSION, 0, "Lambda-fix version");
 ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");
 ConVar cl_enable_html_motd("cl_enable_html_motd", "1", FCVAR_BHL_ARCHIVE, "Enables/disables support for HTML MOTDs");
 
@@ -195,8 +195,8 @@ void HookHudMessage(const char *name)
 
 static void AboutCommand(void)
 {
-	ConPrintf("BugfixedHL-Rebased\n");
-	ConPrintf("Bugfixed and improved Half-Life Client\n");
+	ConPrintf("Lambda-fix\n");
+	ConPrintf("OP4 mod based on BugfixedHL\n");
 	ConPrintf("Version: " APP_VERSION "%s\n", IsDebug() ? " [Debug Build]" : "");
 	ConPrintf("Engine: %s\n", gHUD.GetEngineVersion());
 	ConPrintf("\n");
@@ -906,7 +906,7 @@ EHudScale CHud::DetectMaxHudScale()
 
 	if (!pMaxScaleInfo)
 	{
-		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BugfixedHL Error", "HUD sprites are missing. Verify game files.");
+		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Lambda-fix Error", "HUD sprites are missing. Verify game files.");
 		std::abort();
 	}
 
