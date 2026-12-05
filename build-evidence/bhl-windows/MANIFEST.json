@@ -3,18 +3,18 @@
   "compile_units": 462,
   "libraries": {
     "client.dll": {
-      "bytes": 2471936,
+      "bytes": 2473984,
       "is_windows_dll": true,
       "path": "build-evidence/bhl-windows/client.dll",
       "pe32_i386": true,
-      "sha256": "162cfa57e8033b403050cdee2ef491ec991d3a0a8a58db69dfd99b547056e55d"
+      "sha256": "8edcc85d1dd910aee57a27c41fb32da02c2bd2da633014ec517de92ad4c0ae49"
     },
     "hl.dll": {
       "bytes": 1718272,
       "is_windows_dll": true,
       "path": "build-evidence/bhl-windows/hl.dll",
       "pe32_i386": true,
-      "sha256": "663886a0479d7b11d9d4e75e59c60e3ac940ec26190cc266c3072d651599ae25"
+      "sha256": "fac8bf550e11663ca6ed77d7f52b95972e977e8946d2ffe5a7b0bc239c28635f"
     }
   },
   "note": "Built from the BHL-based bhl-op4 tree with Visual Studio 2022 MSVC / Win32 and the static MSVC runtime. The target-only /Zc:threadSafeInit- rule removes pre-DllMain TLS callbacks; no post-hoc binary zeroing is needed. The BHL client reads OP4's 64-bit Weapons user message and transfers 64 weapon prediction slots. All ten OP4 weapons remain wired for client prediction. NOT tested in-game here.",
@@ -27,5 +27,5 @@
   "toolchain": "MSVC 19.44 / Visual Studio 2022 / CMake 3.30.9 / vcpkg x86-windows-static",
   "tree": "bhl-op4 (same generated tree as the Linux build)",
   "weapon_prediction": "all ten OP4 weapons retained",
-  "workflow_run": "47533516627"
+  "workflow_run": "47579308553"
 }
