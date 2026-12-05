@@ -1431,6 +1431,8 @@ void CHalfLifeCTFplay::ChangePlayerTeam(CBasePlayer* pPlayer, const char* pCharN
 		g_engfuncs.pfnWriteByte(v5);
 		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
 		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+		g_engfuncs.pfnWriteShort(0); // TFC player class
+		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 		g_engfuncs.pfnMessageEnd();
 
 		MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo);
@@ -1490,7 +1492,7 @@ void CHalfLifeCTFplay::ChangePlayerTeam(CBasePlayer* pPlayer, const char* pCharN
 		pPlayer->m_iClientHealth = 100;
 
 		g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgHealth, nullptr, pPlayer->edict());
-		g_engfuncs.pfnWriteShort(pPlayer->m_iClientHealth);
+		g_engfuncs.pfnWriteByte(pPlayer->m_iClientHealth);
 		g_engfuncs.pfnMessageEnd();
 
 		g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgCurWeapon, nullptr, pPlayer->edict());
@@ -1546,6 +1548,8 @@ void CHalfLifeCTFplay::ChangePlayerTeam(CBasePlayer* pPlayer, const char* pCharN
 		g_engfuncs.pfnWriteByte(pPlayer->entindex());
 		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
 		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+		g_engfuncs.pfnWriteShort(0); // TFC player class
+		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 		g_engfuncs.pfnMessageEnd();
 
 		pPlayer->m_szTeamName[0] = 0;

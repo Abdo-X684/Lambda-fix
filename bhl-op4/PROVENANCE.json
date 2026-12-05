@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 73,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "a3976cca26a794a2c6d75775b83b9cf8e83e6d32187c5f57964151c9dc05f153",
+    "tree_sha256": "2bb26a19d1327192a8be00780880eae7b4ed86d882a15a2634d43a1ac758f358",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 621
   },
@@ -4908,6 +4908,11 @@
     "src/game/server/op4/dlls/coopplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-scoreinfo-size"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -4927,7 +4932,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "b32ed357fe59a250263910c2b64ac2f67ce672c8c4482440f0b5062c87ce8bef",
+      "sha256": "6ed4631280dc9012ef3b50294c18e6a85e3be11119dc6067ae009f0c00e29688",
       "upstream_path": "dlls/coopplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/coopplay_gamerules.h": {
@@ -5371,6 +5376,9 @@
       "merge_rules": [
         {
           "rule": "op4-ctf-score-corrections"
+        },
+        {
+          "rule": "op4-scoreinfo-size"
         }
       ],
       "origin": "op4",
@@ -5392,7 +5400,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "2351b8daf4022934c5c160cb292e0b16d42288382c104ab4ffb1fae27361e580",
+      "sha256": "be6526cf0a08e401e37944c32aff413f72a99ce1ee5b7d787f555f9838986d58",
       "upstream_path": "dlls/ctf/CTFGoalFlag.cpp"
     },
     "src/game/server/op4/dlls/ctf/CTFGoalFlag.h": {
@@ -5471,6 +5479,9 @@
         },
         {
           "rule": "op4-ctf-score-corrections"
+        },
+        {
+          "rule": "op4-scoreinfo-size"
         }
       ],
       "origin": "op4",
@@ -5508,7 +5519,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "c44478c8c2feb0e90e7cf4b7f9e31d1171ef8633ff05cb3fcfd86adeeb8b1813",
+      "sha256": "f839fcc62d362c7f90009c08adaa8b271e4db268f4c5658082e25f194adea6f2",
       "upstream_path": "dlls/ctf/ctfplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.h": {
@@ -8168,6 +8179,9 @@
         },
         {
           "rule": "op4-ctf-wire-scores"
+        },
+        {
+          "rule": "op4-scoreinfo-size"
         }
       ],
       "origin": "bugfixhl",
@@ -8177,7 +8191,7 @@
           "rule": "op4-map-trigger-ports"
         }
       ],
-      "sha256": "76fede468f2b439f833ee4592fb45852ff0c043a518a4a47828c138cb698250b"
+      "sha256": "d8810743a39fbd6586b7a9ebedebe8bd9fe74dc61a0c75ca21e95a56391e56be"
     },
     "src/game/server/tripmine.cpp": {
       "action": "verbatim",

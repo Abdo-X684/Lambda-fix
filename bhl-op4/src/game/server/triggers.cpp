@@ -2769,6 +2769,8 @@ void CTriggerCTFGeneric::Touch(CBaseEntity* pOther)
 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
 			g_engfuncs.pfnWriteShort(pOtherPlayer->pev->frags);
 			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
+			g_engfuncs.pfnWriteShort(0); // TFC player class
+			g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pOtherPlayer->m_szTeamName) + 1); // team index
 			g_engfuncs.pfnMessageEnd();
 
 			UTIL_LogPrintf(

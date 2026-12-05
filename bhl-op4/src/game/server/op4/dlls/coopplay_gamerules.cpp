@@ -61,6 +61,8 @@ void CHalfLifeCoopplay::MonsterKilled(CBaseMonster* pVictim, entvars_t* pKiller,
 		g_engfuncs.pfnWriteByte(killerPlayer->entindex());
 		g_engfuncs.pfnWriteShort(killerPlayer->pev->frags);
 		g_engfuncs.pfnWriteShort(killerPlayer->m_iDeaths);
+		g_engfuncs.pfnWriteShort(0); // TFC player class
+		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(killerPlayer->m_szTeamName) + 1); // team index
 		g_engfuncs.pfnMessageEnd();
 	}
 }

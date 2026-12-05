@@ -397,6 +397,8 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
 				g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
 				g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+				g_engfuncs.pfnWriteShort(0); // TFC player class
+				g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 				g_engfuncs.pfnMessageEnd();
 
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamBM");
@@ -468,6 +470,8 @@ void CTFGoalFlag::ScoreFlagTouch(CBasePlayer* pPlayer)
 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
 				g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
 				g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+				g_engfuncs.pfnWriteShort(0); // TFC player class
+				g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 				g_engfuncs.pfnMessageEnd();
 
 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamBM");
@@ -611,6 +615,8 @@ void CTFGoalFlag::GiveFlagToPlayer(CBasePlayer* pPlayer)
 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
 	g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
 	g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+	g_engfuncs.pfnWriteShort(0); // TFC player class
+	g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 	g_engfuncs.pfnMessageEnd();
 
 	DisplayTeamFlags(nullptr);
@@ -722,6 +728,8 @@ void CTFGoalFlag::goal_item_touch(CBaseEntity* pOther)
 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
 	g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
 	g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
+	g_engfuncs.pfnWriteShort(0); // TFC player class
+	g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
 	g_engfuncs.pfnMessageEnd();
 
 	ReturnFlag();

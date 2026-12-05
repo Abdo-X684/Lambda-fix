@@ -1,0 +1,97 @@
+diff --git a/src/game/server/op4/dlls/coopplay_gamerules.cpp b/src/game/server/op4/dlls/coopplay_gamerules.cpp
+index 31cad4f..a6a6db5 100644
+--- a/src/game/server/op4/dlls/coopplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/coopplay_gamerules.cpp
+@@ -61,6 +61,8 @@
+ 		g_engfuncs.pfnWriteByte(killerPlayer->entindex());
+ 		g_engfuncs.pfnWriteShort(killerPlayer->pev->frags);
+ 		g_engfuncs.pfnWriteShort(killerPlayer->m_iDeaths);
++		g_engfuncs.pfnWriteShort(0); // TFC player class
++		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(killerPlayer->m_szTeamName) + 1); // team index
+ 		g_engfuncs.pfnMessageEnd();
+ 	}
+ }
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+index 3ca0010..cc6dcd8 100644
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -1431,6 +1431,8 @@
+ 		g_engfuncs.pfnWriteByte(v5);
+ 		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
+ 		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++		g_engfuncs.pfnWriteShort(0); // TFC player class
++		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 		g_engfuncs.pfnMessageEnd();
+ 
+ 		MESSAGE_BEGIN(MSG_ALL, gmsgTeamInfo);
+@@ -1490,7 +1492,7 @@
+ 		pPlayer->m_iClientHealth = 100;
+ 
+ 		g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgHealth, nullptr, pPlayer->edict());
+-		g_engfuncs.pfnWriteShort(pPlayer->m_iClientHealth);
++		g_engfuncs.pfnWriteByte(pPlayer->m_iClientHealth);
+ 		g_engfuncs.pfnMessageEnd();
+ 
+ 		g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgCurWeapon, nullptr, pPlayer->edict());
+@@ -1546,6 +1548,8 @@
+ 		g_engfuncs.pfnWriteByte(pPlayer->entindex());
+ 		g_engfuncs.pfnWriteShort((int)pPlayer->pev->frags);
+ 		g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++		g_engfuncs.pfnWriteShort(0); // TFC player class
++		g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 		g_engfuncs.pfnMessageEnd();
+ 
+ 		pPlayer->m_szTeamName[0] = 0;
+diff --git a/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp b/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp
+index 3106247..04c74b7 100644
+--- a/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp
++++ b/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp
+@@ -397,6 +397,8 @@
+ 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
+ 				g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
+ 				g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++				g_engfuncs.pfnWriteShort(0); // TFC player class
++				g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 				g_engfuncs.pfnMessageEnd();
+ 
+ 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamBM");
+@@ -468,6 +470,8 @@
+ 				g_engfuncs.pfnWriteByte(pPlayer->entindex());
+ 				g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
+ 				g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++				g_engfuncs.pfnWriteShort(0); // TFC player class
++				g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 				g_engfuncs.pfnMessageEnd();
+ 
+ 				UTIL_ClientPrintAll(HUD_PRINTNOTIFY, "#CTFTeamBM");
+@@ -611,6 +615,8 @@
+ 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
+ 	g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
+ 	g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++	g_engfuncs.pfnWriteShort(0); // TFC player class
++	g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 	g_engfuncs.pfnMessageEnd();
+ 
+ 	DisplayTeamFlags(nullptr);
+@@ -722,6 +728,8 @@
+ 	g_engfuncs.pfnWriteByte(pPlayer->entindex());
+ 	g_engfuncs.pfnWriteShort(pPlayer->pev->frags);
+ 	g_engfuncs.pfnWriteShort(pPlayer->m_iDeaths);
++	g_engfuncs.pfnWriteShort(0); // TFC player class
++	g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pPlayer->m_szTeamName) + 1); // team index
+ 	g_engfuncs.pfnMessageEnd();
+ 
+ 	ReturnFlag();
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+index 5906cf3..a24d5d1 100644
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -2769,6 +2769,8 @@
+ 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
+ 			g_engfuncs.pfnWriteShort(pOtherPlayer->pev->frags);
+ 			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
++			g_engfuncs.pfnWriteShort(0); // TFC player class
++			g_engfuncs.pfnWriteShort(g_pGameRules->GetTeamIndex(pOtherPlayer->m_szTeamName) + 1); // team index
+ 			g_engfuncs.pfnMessageEnd();
+ 
+ 			UTIL_LogPrintf(

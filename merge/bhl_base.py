@@ -2703,6 +2703,26 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-ctf-wire-scores"})
         rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
 
+    # Send the registered ScoreInfo size everywhere. The engine validates the
+    # bytes written against the size the message was registered with, and the
+    # client reads the Half-Life layout (index, frags, deaths, class, team).
+    scoreinfo_patch = ROOT / "merge/patches/op4-scoreinfo-size.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(scoreinfo_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying ScoreInfo size fix: " + result.stderr.strip())
+    for rel in ("src/game/server/op4/dlls/coopplay_gamerules.cpp",
+                "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp",
+                "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp",
+                "src/game/server/triggers.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-scoreinfo-size"})
+        rec["action"] = "op4+compat-patch" if rec.get("origin") == "op4" else "bhl+op4-merge"
+
     # Announce the server as Opposing Force. The engine copies this string into
     # the A2S_INFO reply and into the Steam master server registration, so a
     # stock Opposing Force client no longer sees a different game.
