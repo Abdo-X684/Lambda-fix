@@ -10,9 +10,9 @@ import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-VERSION = "0.1.8-beta-rc1"
-SOURCE_COMMIT = "f26b962f9afac8c52dd13535213bfc74475f31b9"
-WINDOWS_RUN = "46851430981"  # BHL VGUI2 client DLL
+VERSION = "0.1.9-beta-rc1"
+SOURCE_COMMIT = "ecc3c3894d2330c0ae9cd3ecab45390389a029b4"
+WINDOWS_RUN = "47579308553"  # BHL VGUI2 client DLL with crash handler improvements
 OPFOR_SOURCE_COMMIT = "b244da8957e72acb8c428c2dfd59884af87e9ee0"
 OPFOR_RUN = "46846864120"  # Full OP4 SDK server with addon-directory check fix
 WINDOWS_OPFOR = ROOT / "build-evidence/bhl-windows/opfor.dll"
