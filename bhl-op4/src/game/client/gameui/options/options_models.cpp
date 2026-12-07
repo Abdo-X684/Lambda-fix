@@ -4,7 +4,6 @@
 #include <vgui_controls/Button.h>
 #include <vgui_controls/ListPanel.h>
 #include <vgui_controls/Panel.h>
-#include <vgui_controls/ScrollBar.h>
 #include <vgui_controls/TextEntry.h>
 #include <KeyValues.h>
 #include "client_vgui.h"
@@ -15,16 +14,6 @@
 #include "cl_util.h"
 
 extern ConVar cl_forceenemymodels;
-
-namespace
-{
-// Width of the vertical scroll bar, matching the "ScrollBar.Wide" scheme value.
-constexpr int SCROLL_BAR_WIDE = 17;
-// Distance one mouse wheel notch moves the page.
-constexpr int SCROLL_WHEEL_STEP = 30;
-// Space kept below the lowest control so it does not touch the page border.
-constexpr int SCROLL_BOTTOM_MARGIN = 8;
-}
 
 CModelSubOptions::CModelSubOptions(vgui2::Panel *parent)
     : BaseClass(parent, "CModelSubOptions")
@@ -51,121 +40,11 @@ CModelSubOptions::CModelSubOptions(vgui2::Panel *parent)
 	m_pNoViewModel = new CCvarCheckButton(this, "NoViewModel", "#BHL_AdvOptions_Models_NoViewmodel", "r_drawviewmodel", true);
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/ModelSubOptions.res");
-
-	// SetupScroll() is deferred to the first PerformLayout() so that
-	// LoadControlSettings() has already applied the real coordinates.
-	m_bScrollSetupDone = false;
-}
-
-void CModelSubOptions::SetupScroll()
-{
-	// The property sheet gives the page a fixed height, so the controls near
-	// the bottom of the page can end up outside the visible area. Remember
-	// every control of the page so the whole block can be moved up when the
-	// player scrolls.
-	// CRITICAL: Record original positions ONCE. These must never be updated.
-	const int childCount = GetChildCount();
-	for (int i = 0; i < childCount; i++)
-	{
-		vgui2::Panel *child = GetChild(i);
-		if (!child)
-			continue;
-
-		// The build mode editor is parked outside the page and is not part
-		// of the visible block.
-		if (!Q_stricmp(child->GetName(), "BuildModeDialog"))
-			continue;
-
-		SScrollableControl control;
-		control.m_pPanel = child;
-		int wide = 0;
-		int tall = 0;
-		child->GetBounds(control.m_iOriginalX, control.m_iOriginalY, wide, tall);
-		m_ScrollableControls.push_back(control);
-
-		m_iContentHeight = std::max(m_iContentHeight, control.m_iOriginalY + tall);
-	}
-	m_iContentHeight += SCROLL_BOTTOM_MARGIN;
-
-	// The scroll bar itself is not part of the scrollable block.
-	m_pScrollBar = new vgui2::ScrollBar(this, "ModelsScrollBar", true);
-	m_pScrollBar->AddActionSignalTarget(this);
-	m_pScrollBar->SetButtonPressedScrollValue(SCROLL_WHEEL_STEP);
-
-	UpdateScrollRange();
 }
 
 void CModelSubOptions::PerformLayout()
 {
 	BaseClass::PerformLayout();
-
-	// Defer SetupScroll() to the first PerformLayout() so that
-	// LoadControlSettings() has applied the real coordinates.
-	if (!m_bScrollSetupDone)
-	{
-		SetupScroll();
-		m_bScrollSetupDone = true;
-	}
-
-	if (m_pScrollBar)
-	{
-		m_pScrollBar->SetBounds(GetWide() - SCROLL_BAR_WIDE - 4, 0, SCROLL_BAR_WIDE, GetTall());
-	}
-
-	UpdateScrollRange();
-	ApplyScrollOffset();
-}
-
-void CModelSubOptions::UpdateScrollRange()
-{
-	if (!m_pScrollBar)
-		return;
-
-	const int visibleHeight = GetTall();
-	m_iMaxScroll = m_iContentHeight > visibleHeight ? m_iContentHeight - visibleHeight : 0;
-
-	// Hide the scroll bar when all content fits within the page.
-	m_pScrollBar->SetVisible(m_iMaxScroll > 0);
-
-	// The scroll bar value is the number of pixels the content is moved up.
-	// The range window keeps the value inside [0, content - visible].
-	m_pScrollBar->SetRangeWindow(visibleHeight);
-	m_pScrollBar->SetRange(0, m_iContentHeight);
-
-	if (m_iScrollOffset > m_iMaxScroll)
-		m_iScrollOffset = m_iMaxScroll;
-	m_pScrollBar->SetValue(m_iScrollOffset);
-}
-
-void CModelSubOptions::OnScrollSliderMoved(int position)
-{
-	SetScrollOffset(position);
-}
-
-void CModelSubOptions::SetScrollOffset(int offset)
-{
-	if (offset < 0)
-		offset = 0;
-	if (offset > m_iMaxScroll)
-		offset = m_iMaxScroll;
-
-	if (offset == m_iScrollOffset)
-		return;
-
-	m_iScrollOffset = offset;
-	ApplyScrollOffset();
-}
-
-void CModelSubOptions::ApplyScrollOffset()
-{
-	// Always use the ORIGINAL positions saved in SetupScroll().
-	// This is the key invariant that prevents cumulative drift: even if
-	// PerformLayout() runs many times, the reference positions never change.
-	for (const SScrollableControl &control : m_ScrollableControls)
-	{
-		if (control.m_pPanel)
-			control.m_pPanel->SetPos(control.m_iOriginalX, control.m_iOriginalY - m_iScrollOffset);
-	}
 }
 
 void CModelSubOptions::OnCommand(const char *cmd)
