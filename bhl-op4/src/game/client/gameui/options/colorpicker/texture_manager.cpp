@@ -25,14 +25,6 @@ void colorpicker::CTextureManager::Init()
 	}
 
 	m_Worker.StartThread();
-
-	// Print VRAM usage
-	int texwide = GetTextureWide();
-	int textall = GetTextureTall();
-	int barPixels = texwide * 1;
-	int pickerPixels = texwide * textall;
-	int totalPixels = barPixels + pickerPixels * texwide;
-	gEngfuncs.Con_DPrintf("Color Picker textures: %.2f MB\n", totalPixels * 4 / 1024.0 / 1024.0);
 }
 
 void colorpicker::CTextureManager::RunFrame()
@@ -40,7 +32,6 @@ void colorpicker::CTextureManager::RunFrame()
 	if (!m_bIsReady && !m_bIsError && m_bIsThreadReady)
 	{
 		m_Worker.StopThread();
-		gEngfuncs.Con_DPrintf("ColorPicker: Textures ready at %.3f s\n", gEngfuncs.GetAbsoluteTime());
 
 		int texwide = GetTextureWide();
 		int textall = GetTextureTall();
