@@ -28,7 +28,6 @@ public:
 
 	// Layout overrides
 	virtual void PerformLayout() override;
-	virtual void OnMouseWheeled(int delta) override;
 
 	// Sent by the vertical scroll bar when the player moves its slider.
 	MESSAGE_FUNC_INT(OnScrollSliderMoved, "ScrollBarSliderMoved", position);

@@ -142,15 +142,6 @@ void CModelSubOptions::OnScrollSliderMoved(int position)
 	SetScrollOffset(position);
 }
 
-void CModelSubOptions::OnMouseWheeled(int delta)
-{
-	if (m_iMaxScroll <= 0)
-		return;
-
-	// A positive delta scrolls up, like in the enemy model list.
-	SetScrollOffset(m_iScrollOffset - delta * SCROLL_WHEEL_STEP);
-}
-
 void CModelSubOptions::SetScrollOffset(int offset)
 {
 	if (offset < 0)
