@@ -826,11 +826,6 @@ void CL_DLLEXPORT CL_CreateMove(float frametime, struct usercmd_s *cmd, int acti
 	else
 	{
 		// In multiplayer: only apply non-controversial movement handling
-		if (!cl_autojump_priority.GetBool())
-		{
-			// No auto features in multiplayer
-		}
-	}
 	}
 
 	// Using joystick?
