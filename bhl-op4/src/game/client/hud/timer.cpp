@@ -132,6 +132,8 @@ int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)
 
 int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
 {
+	if (iSize < 8)
+		return 0;
 	BEGIN_READ(pbuf, iSize);
 	int timelimit = READ_LONG();
 	int effectiveTime = READ_LONG();
@@ -334,6 +336,8 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 			return; // strange split packet
 		// Copy into merge buffer
 		int pos = (1400 - 9) * currentPacket;
+		if (pos + (len - 9) > (int)sizeof(m_szPacketBuffer))
+			return; // overflow protection
 		memcpy(m_szPacketBuffer + pos, buffer + 9, len - 9);
 		m_iReceivedSize += len - 9;
 		m_iReceivedPackets |= (1 << currentPacket);
@@ -344,6 +348,8 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 	}
 	else if (*(int *)buffer == -1 /*0xFFFFFFFF*/)
 	{
+		if (len > (int)sizeof(m_szPacketBuffer))
+			return; // overflow protection
 		memcpy(m_szPacketBuffer, buffer, len);
 		m_iReceivedSize += len;
 	}

@@ -139,13 +139,20 @@ colorpicker::CTextureManager::CWorker::CWorker(colorpicker::CTextureManager *pPa
 
 void colorpicker::CTextureManager::CWorker::StartThread()
 {
+	// Only start if not already running
+	if (m_Thread.joinable())
+		return;
 	m_Thread = std::thread([this]() { (*this)(); });
 }
 
 void colorpicker::CTextureManager::CWorker::StopThread()
 {
 	if (m_Thread.joinable())
+	{
 		m_Thread.join();
+		// Reset to default-constructed state so StartThread can be called again
+		m_Thread = std::thread();
+	}
 }
 
 std::vector<unsigned char> &colorpicker::CTextureManager::CWorker::GetBarRgba()

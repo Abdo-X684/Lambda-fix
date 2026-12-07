@@ -43,6 +43,7 @@ public:
 	CTextureManager(int wide, int tall);
 	CTextureManager(CTextureManager &) = delete;
 	CTextureManager(CTextureManager &&) = delete;
+	~CTextureManager() { Shutdown(); }
 
 	void Init();
 	void RunFrame();
