@@ -808,6 +808,7 @@ void CL_DLLEXPORT CL_CreateMove(float frametime, struct usercmd_s *cmd, int acti
 	cmd->buttons = CL_ButtonBits(1);
 
 	// Disable autojump and ducktap in multiplayer to reduce VAC risk
+	bool isMultiplayer = (gEngfuncs.GetMaxClients() > 1);
 	if (!isMultiplayer)
 	{
 		if (cl_autojump_priority.GetBool())
