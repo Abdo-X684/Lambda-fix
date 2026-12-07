@@ -61,6 +61,7 @@ void CModelSubOptions::SetupScroll()
 	// the bottom of the page can end up outside the visible area. Remember
 	// every control of the page so the whole block can be moved up when the
 	// player scrolls.
+	// CRITICAL: Record original positions ONCE. These must never be updated.
 	const int childCount = GetChildCount();
 	for (int i = 0; i < childCount; i++)
 	{
@@ -77,10 +78,10 @@ void CModelSubOptions::SetupScroll()
 		control.m_pPanel = child;
 		int wide = 0;
 		int tall = 0;
-		child->GetBounds(control.m_iX, control.m_iY, wide, tall);
+		child->GetBounds(control.m_iOriginalX, control.m_iOriginalY, wide, tall);
 		m_ScrollableControls.push_back(control);
 
-		m_iContentHeight = std::max(m_iContentHeight, control.m_iY + tall);
+		m_iContentHeight = std::max(m_iContentHeight, control.m_iOriginalY + tall);
 	}
 	m_iContentHeight += SCROLL_BOTTOM_MARGIN;
 
@@ -156,10 +157,13 @@ void CModelSubOptions::SetScrollOffset(int offset)
 
 void CModelSubOptions::ApplyScrollOffset()
 {
+	// Always use the ORIGINAL positions saved in SetupScroll().
+	// This is the key invariant that prevents cumulative drift: even if
+	// PerformLayout() runs many times, the reference positions never change.
 	for (const SScrollableControl &control : m_ScrollableControls)
 	{
 		if (control.m_pPanel)
-			control.m_pPanel->SetPos(control.m_iX, control.m_iY - m_iScrollOffset);
+			control.m_pPanel->SetPos(control.m_iOriginalX, control.m_iOriginalY - m_iScrollOffset);
 	}
 }
 

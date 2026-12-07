@@ -55,11 +55,14 @@ private:
 	// controls can end up outside the visible area. Every control of the
 	// page is remembered here so the whole block can be moved up when the
 	// player scrolls with the side scroll bar or the mouse wheel.
+	// CRITICAL: m_iOriginalX/m_iOriginalY are recorded ONCE in SetupScroll()
+	// and never updated. This prevents cumulative drift across repeated
+	// PerformLayout() calls.
 	struct SScrollableControl
 	{
 		vgui2::Panel *m_pPanel = nullptr;
-		int m_iX = 0;
-		int m_iY = 0;
+		int m_iOriginalX = 0;
+		int m_iOriginalY = 0;
 	};
 
 	std::vector<SScrollableControl> m_ScrollableControls;

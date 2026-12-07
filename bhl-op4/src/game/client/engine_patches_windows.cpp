@@ -211,8 +211,6 @@ void CEnginePatchesWindows::HookSvcHandlers(SvcParseFunc array[SVC_MSG_COUNT])
 
 void CEnginePatchesWindows::PlatformPatchesInit()
 {
-	gEngfuncs.Con_DPrintf("Engine patch: Initializing platform patches\n");
-
 	if (!GetEngineModule())
 	{
 		ConPrintf(ConColor::Red, "Engine patch: Failed to get engine base address.\n");
@@ -226,25 +224,16 @@ void CEnginePatchesWindows::PlatformPatchesInit()
 		if (hSDL)
 		{
 			m_bIsSDLEngine = true;
-			gEngfuncs.Con_DPrintf("Engine patch: SteamPipe (SDL2) engine\n");
 		}
 		else
 		{
 			m_bIsSDLEngine = false;
-			gEngfuncs.Con_DPrintf("Engine patch: pre-SteamPipe engine\n");
 		}
 	}
 
-	gEngfuncs.Con_DPrintf("Engine patch: Applying FPS bug fix\n");
 	PatchFPSBug(true);
-
-	gEngfuncs.Con_DPrintf("Engine patch: Applying connectionless packet handler\n");
 	PatchConnectionlessPacketHandler(true);
-
-	gEngfuncs.Con_DPrintf("Engine patch: Setting CPU affinity\n");
 	SetAffinity();
-
-	gEngfuncs.Con_DPrintf("Engine patch: Platform patches initialized successfully\n");
 }
 
 void CEnginePatchesWindows::PlatformPatchesShutdown()
