@@ -143,7 +143,7 @@ static void HandleAutojump(usercmd_t *cmd)
 
 	// Disable autojump in multiplayer to reduce VAC risk and avoid interference
 	// with server-side movement prediction.
-	bool isMultiplayer = (gEngfuncs.pfnGetMaxClients() > 1);
+	bool isMultiplayer = (gEngfuncs.GetMaxClients() > 1);
 
 	if (cl_autojump.GetBool() && !isMultiplayer)
 	{
