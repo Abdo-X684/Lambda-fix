@@ -70,6 +70,7 @@ private:
 	int m_iContentHeight = 0;
 	int m_iScrollOffset = 0;
 	int m_iMaxScroll = 0;
+	bool m_bScrollSetupDone = false;
 
 	void SetupScroll();
 	void UpdateScrollRange();

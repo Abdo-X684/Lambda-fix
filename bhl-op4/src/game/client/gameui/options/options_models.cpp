@@ -52,7 +52,9 @@ CModelSubOptions::CModelSubOptions(vgui2::Panel *parent)
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/ModelSubOptions.res");
 
-	SetupScroll();
+	// SetupScroll() is deferred to the first PerformLayout() so that
+	// LoadControlSettings() has already applied the real coordinates.
+	m_bScrollSetupDone = false;
 }
 
 void CModelSubOptions::SetupScroll()
@@ -96,6 +98,14 @@ void CModelSubOptions::SetupScroll()
 void CModelSubOptions::PerformLayout()
 {
 	BaseClass::PerformLayout();
+
+	// Defer SetupScroll() to the first PerformLayout() so that
+	// LoadControlSettings() has applied the real coordinates.
+	if (!m_bScrollSetupDone)
+	{
+		SetupScroll();
+		m_bScrollSetupDone = true;
+	}
 
 	if (m_pScrollBar)
 	{
