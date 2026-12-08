@@ -44,7 +44,7 @@ d96e1a2502b9a0cc1766cd7a03162ef2d0730b08cbd8fa13cccbe1b69d059a15  bhl-op4/src/ga
 5db94ab8eec2050a4db2aa6b635c9746af77baac28f6bdcaf91458617f920def  bhl-op4/src/game/client/hl/hl_baseentity.cpp
 ff5a8bc592cb065ccc283e4a10095971f14975aaa5fee62ee12f2e1befcd27a8  bhl-op4/src/game/client/hl/hl_events.cpp
 4223fdaa2ea62ea2d7fbc98dc7a09eee8e81db0639abc8413e0ddfab190aa54a  bhl-op4/src/game/client/hl/hl_objects.cpp
-3ffcd6e9507a784a2c7967bd7ec6c31b453cbd849e6ac436ad9501f0ca9ce7eb  bhl-op4/src/game/client/hl/hl_weapons.cpp
+468c235c063034d30db40976a24ae4889b809d55627d23b21aba4e39fb3fce36  bhl-op4/src/game/client/hl/hl_weapons.cpp
 6f9a9b1b1ad205da38a8259b1dad100a28cdcb0257dcc2c5dc14646d66c9a696  bhl-op4/src/game/client/hud/ag/ag_countdown.cpp
 e2cd330ecd06ec78dce49f540367d494e33baec8bc94b1d33e761fe63d8a5716  bhl-op4/src/game/client/hud/ag/ag_ctf.cpp
 5a5ba4a153078e963fe94d6240c03014c5ce64465be27f6cd11a7cd62a995632  bhl-op4/src/game/client/hud/ag/ag_global.cpp
