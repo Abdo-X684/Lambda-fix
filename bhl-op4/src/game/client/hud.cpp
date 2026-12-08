@@ -352,11 +352,6 @@ void CHud::Init(void)
 
 	cl_lw = gEngfuncs.pfnGetCvarPointer("cl_lw");
 
-	// OP4 weapon events have incorrect client-side prediction (wrong sounds/effects).
-	// Force cl_lw=0 to disable weapon prediction and rely on server-sent events.
-	if (cl_lw)
-		cl_lw->value = 0.0f;
-
 	m_pSpriteList = NULL;
 
 	// In case we get messages before the first update -- time will be valid
