@@ -108,6 +108,9 @@ called when a player connects to a server
 */
 BOOL ClientConnect(edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[128])
 {
+	if (!pEntity || !g_pGameRules)
+		return FALSE;
+
 	bool ret = g_pGameRules->ClientConnected(pEntity, pszName, pszAddress, szRejectReason);
 	serverapi()->ClientConnect(pEntity);
 	return ret;
@@ -127,7 +130,7 @@ GLOBALS ASSUMED SET:  g_fGameOver
 */
 void ClientDisconnect(edict_t *pEntity)
 {
-	if (g_fGameOver)
+	if (g_fGameOver || !pEntity)
 		return;
 
 	CSound *pSound;
@@ -146,14 +149,19 @@ void ClientDisconnect(edict_t *pEntity)
 	pEntity->v.flags = 0; // clear client flags, because engine doesn't clear them before calling ClientConnect, but only before ClientPutInServer, on next connection to this slot
 	UTIL_SetOrigin(&pEntity->v, pEntity->v.origin);
 
-	g_pGameRules->ClientDisconnected(pEntity);
+	if (g_pGameRules)
+		g_pGameRules->ClientDisconnected(pEntity);
 
 	// Mark player as disconnected
 	entvars_t *pev = &pEntity->v;
 	CBasePlayer *pl = (CBasePlayer *)CBasePlayer::Instance(pev);
 	if (pl)
+	{
 		pl->Disconnect();
-	g_checkedPlayerModels[pl->entindex() - 1][0] = 0;
+		int idx = pl->entindex() - 1;
+		if (idx >= 0 && idx < MAX_PLAYERS)
+			g_checkedPlayerModels[idx][0] = 0;
+	}
 }
 
 // Checks player model for validity
@@ -306,6 +314,9 @@ extern CVoiceGameMgr g_VoiceGameMgr;
 //
 void Host_Say(edict_t *pEntity, int teamonly)
 {
+	if (!pEntity || !pEntity->pvPrivateData)
+		return;
+
 	CBasePlayer *client;
 	int j;
 	char *p;
@@ -506,14 +517,14 @@ extern float g_flWeaponCheat;
 // Use CMD_ARGV,  CMD_ARGV, and CMD_ARGC to get pointers the character string command.
 void ClientCommand(edict_t *pEntity)
 {
+	if (!pEntity || !pEntity->pvPrivateData)
+		return;
+
 	const char *pcmd = CMD_ARGV(0);
 	const char *pstr;
 
 	entvars_t *pev = &pEntity->v;
 
-	// Is the client spawned yet?
-	if (!pEntity->pvPrivateData)
-		return;
 	// PrivateData is never deleted after it was created on first PutInServer so we will check for IsConnected flag too
 	CBasePlayer *pPlayer = (CBasePlayer *)CBasePlayer::Instance(pev);
 	if (!pPlayer || !pPlayer->IsConnected())
@@ -855,6 +866,9 @@ Called every frame before physics are run
 */
 void PlayerPreThink(edict_t *pEntity)
 {
+	if (!pEntity || !pEntity->pvPrivateData)
+		return;
+
 	entvars_t *pev = &pEntity->v;
 	CBasePlayer *pPlayer = (CBasePlayer *)GET_PRIVATE(pEntity);
 
@@ -871,6 +885,9 @@ Called every frame after physics are run
 */
 void PlayerPostThink(edict_t *pEntity)
 {
+	if (!pEntity || !pEntity->pvPrivateData)
+		return;
+
 	entvars_t *pev = &pEntity->v;
 	CBasePlayer *pPlayer = (CBasePlayer *)GET_PRIVATE(pEntity);
 
@@ -1216,6 +1233,9 @@ NOTE:  Do not cache the values of pas and pvs, as they depend on reusable memory
 */
 void SetupVisibility(edict_t *pViewEntity, edict_t *pClient, unsigned char **pvs, unsigned char **pas)
 {
+	if (!pClient)
+		return;
+
 	Vector org;
 	edict_t *pView = pClient;
 
@@ -1881,12 +1901,15 @@ engine sets cd to 0 before calling.
 */
 void UpdateClientData(const struct edict_s *ent, int sendweapons, struct clientdata_s *cd)
 {
+	if (!ent || !cd)
+		return;
+
 	entvars_t *pev = (entvars_t *)&ent->v;
 
 	if (pev->iuser1 == OBS_IN_EYE)
 	{
 		CBasePlayer *pl = (CBasePlayer *)CBasePlayer::Instance(pev);
-		if (pl && pl->m_hObserverTarget)
+		if (pl && pl->m_hObserverTarget && pl->m_hObserverTarget->edict())
 		{
 			pev = &(pl->m_hObserverTarget->edict()->v);
 		}
