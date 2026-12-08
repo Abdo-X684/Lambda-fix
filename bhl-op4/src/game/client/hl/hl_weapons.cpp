@@ -53,7 +53,6 @@
 
 extern globalvars_t *gpGlobals;
 extern int g_iUser1;
-extern int g_iServerWeaponFOV;
 
 // Pool of client side entities/entvars_t
 static entvars_t ev[MAX_WEAPONS + 1];
