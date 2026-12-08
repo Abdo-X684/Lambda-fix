@@ -154,7 +154,7 @@ bf113282770f9651d9ec2d09370c8eb40bb92edb00bbba29ad2efb9c2ba11541  build-evidence
 70cdc0d2a49730ab28958b0259975f19c089178740766ab1fcd03c67e9f5255a  build-evidence/bhl-windows/compat/win_support.cpp
 54964a474c45df97e7819820f00a587ca33f4c823bf91274c92cb9424b8188f0  bhl-op4/src/common/convar.cpp
 89625125b18b9235cd81c2538f46000f760fb2dcde5fa785cc9682fc70189591  bhl-op4/src/common/parsemsg.cpp
-6d059c7cba3ac9d047105368f6b4dc7f95b6e8df93a7900902dc854ff3f26283  bhl-op4/src/game/server/CBugfixedServer.cpp
+7195d6b78d0d8f9f60671704dc1d26b9c94a12cf60ee179988d202b53c3ad276  bhl-op4/src/game/server/CBugfixedServer.cpp
 b3726ef5181d55050ebc1d1930950d76efc8fb798b8d51e50eb91e16b96e01da  bhl-op4/src/game/server/aflock.cpp
 6dbf8e8c33631e89b8294c5dfe3414f31aff0b23551f276fa39a4facf749ee68  bhl-op4/src/game/server/agrunt.cpp
 8a535cf48a27666530a697c66ebf3c77de412a6204e5a739446507e81033b5d4  bhl-op4/src/game/server/airtank.cpp
@@ -169,7 +169,7 @@ e7016b0c8de3bf5f00ed597dd91c9e108dd493a343616da58c56d6a9f3f55989  bhl-op4/src/ga
 5da69714d426802a4071ff21b891d0549ffdf8e133c13a19a58b3f527fd0dc6f  bhl-op4/src/game/server/bullsquid.cpp
 e010d06de44676da8a025cbef7d274b0c3fcb884104c50825d76254c81659e40  bhl-op4/src/game/server/buttons.cpp
 515db52ac8aa1c59a87cec6131892db3ef950766111cd7116857c89f7e6dd6b1  bhl-op4/src/game/server/cbase.cpp
-7e8ebe5d468f42763cc75e76a440998c1d9979990484d8a476035a5b7b984bc0  bhl-op4/src/game/server/client.cpp
+824c2efc04c572bb42d8554c78c683252f6f6087af9a56393a3c0b00551ee938  bhl-op4/src/game/server/client.cpp
 39f9651769b61d28d6dd2a3e4ce9454d7aacd5af2f9cd872774273f5a3c20130  bhl-op4/src/game/server/com_utils.cpp
 2dae770f539d8729b3457e7987dc4ef414da92af8bbcda6d6403789898af0dfe  bhl-op4/src/game/server/combat.cpp
 7ddc877c7b98ef06070e51b66df90b3402ecb243f6e468352f4dc13c9f7e6036  bhl-op4/src/game/server/controller.cpp
