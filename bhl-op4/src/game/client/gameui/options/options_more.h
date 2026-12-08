@@ -23,7 +23,6 @@ public:
 	virtual void OnApplyChanges();
 
 private:
-	// KillSnd is in General tab, not here
 	CCvarCheckButton *m_pMOTD = nullptr;
 	vgui2::Label *m_pMOTDLabel = nullptr;
 
