@@ -196,7 +196,7 @@ void HookHudMessage(const char *name)
 static void AboutCommand(void)
 {
 	ConPrintf("Lambda-fix\n");
-	ConPrintf("OP4 mod based on BugfixedHL\n");
+	ConPrintf("OP4 mod based on Lambda-fix\n");
 	ConPrintf("Version: " APP_VERSION "%s\n", IsDebug() ? " [Debug Build]" : "");
 	ConPrintf("Engine: %s\n", gHUD.GetEngineVersion());
 	ConPrintf("\n");
