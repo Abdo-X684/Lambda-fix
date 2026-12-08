@@ -50,7 +50,7 @@ extern int gmsgFlagIcon;
 
 /* ===== dlls/game.cpp:588-589,592 (verbatim) ============================== */
 cvar_t oldgrapple = {"sv_oldgrapple", "0", FCVAR_SERVER};
-cvar_t oldweapons = {"sv_oldweapons", "1", FCVAR_SERVER};
+cvar_t oldweapons = {"sv_oldweapons", "0", FCVAR_SERVER};
 cvar_t multipower = {"mp_multipower", "0", FCVAR_SERVER};
 
 /* ===== dlls/game.cpp:1189-1190,1193 (verbatim registrations) ============ *

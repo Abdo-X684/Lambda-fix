@@ -690,17 +690,20 @@ void HUD_InitClientWeapons(void)
 	HUD_PrepEntity(&g_Tripmine, &player);
 	HUD_PrepEntity(&g_Snark, &player);
 
-	/* OP4-MERGE: register the OP4 weapons into g_pWpns[] */
-	HUD_PrepEntity(&g_Displacer, &player);
+	/* OP4-MERGE: register the OP4 weapons into g_pWpns[]
+	 * ORDER MUST MATCH server's W_Precache() to ensure event indices
+	 * are consistent between client prediction and server authority.
+	 * See weapons.cpp:W_Precache() for the canonical order. */
 	HUD_PrepEntity(&g_Eagle, &player);
-	HUD_PrepEntity(&g_Grapple, &player);
-	HUD_PrepEntity(&g_Knife, &player);
-	HUD_PrepEntity(&g_M249, &player);
-	HUD_PrepEntity(&g_Penguin, &player);
 	HUD_PrepEntity(&g_Pipewrench, &player);
+	HUD_PrepEntity(&g_M249, &player);
+	HUD_PrepEntity(&g_Displacer, &player);
 	HUD_PrepEntity(&g_ShockRifle, &player);
-	HUD_PrepEntity(&g_SniperRifle, &player);
 	HUD_PrepEntity(&g_SporeLauncher, &player);
+	HUD_PrepEntity(&g_SniperRifle, &player);
+	HUD_PrepEntity(&g_Knife, &player);
+	HUD_PrepEntity(&g_Penguin, &player);
+	HUD_PrepEntity(&g_Grapple, &player);
 
 }
 
