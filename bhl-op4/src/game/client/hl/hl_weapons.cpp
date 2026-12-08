@@ -690,20 +690,17 @@ void HUD_InitClientWeapons(void)
 	HUD_PrepEntity(&g_Tripmine, &player);
 	HUD_PrepEntity(&g_Snark, &player);
 
-	/* OP4-MERGE: register the OP4 weapons into g_pWpns[]
-	 * ORDER MUST MATCH server's W_Precache() to ensure event indices
-	 * are consistent between client prediction and server authority.
-	 * See weapons.cpp:W_Precache() for the canonical order. */
-	HUD_PrepEntity(&g_Eagle, &player);
-	HUD_PrepEntity(&g_Pipewrench, &player);
-	HUD_PrepEntity(&g_M249, &player);
+	/* OP4-MERGE: register the OP4 weapons into g_pWpns[] */
 	HUD_PrepEntity(&g_Displacer, &player);
-	HUD_PrepEntity(&g_ShockRifle, &player);
-	HUD_PrepEntity(&g_SporeLauncher, &player);
-	HUD_PrepEntity(&g_SniperRifle, &player);
-	HUD_PrepEntity(&g_Knife, &player);
-	HUD_PrepEntity(&g_Penguin, &player);
+	HUD_PrepEntity(&g_Eagle, &player);
 	HUD_PrepEntity(&g_Grapple, &player);
+	HUD_PrepEntity(&g_Knife, &player);
+	HUD_PrepEntity(&g_M249, &player);
+	HUD_PrepEntity(&g_Penguin, &player);
+	HUD_PrepEntity(&g_Pipewrench, &player);
+	HUD_PrepEntity(&g_ShockRifle, &player);
+	HUD_PrepEntity(&g_SniperRifle, &player);
+	HUD_PrepEntity(&g_SporeLauncher, &player);
 
 }
 
@@ -889,7 +886,7 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 	}
 
 	// We are not predicting the current weapon, just bow out here.
-	if (!pWeapon || from->client.m_iId <= 0 || from->client.m_iId >= MAX_WEAPONS || !g_pWpns[from->client.m_iId])
+	if (!pWeapon)
 		return;
 
 	for (i = 0; i < MAX_WEAPONS; i++)
@@ -916,15 +913,23 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 		pCurrent->m_fInAttack = pfrom->iuser2;
 		pCurrent->m_fireState = pfrom->iuser3;
 
-		pCurrent->m_iSecondaryAmmoType = (int)from->client.vuser3[2];
-		pCurrent->m_iPrimaryAmmoType = (int)from->client.vuser4[0];
+		// The server sends ammo type and count for the ACTIVE weapon only
+		// (client.cpp: vuser3.z / vuser4.xyz from pl->m_pActiveItem). Copying
+		// them into every weapon object made each weapon predict with the
+		// active weapon's ammo, so keep them on pWeapon only.
+		if (pCurrent == pWeapon)
+		{
+			pCurrent->m_iSecondaryAmmoType = (int)from->client.vuser3[2];
+			pCurrent->m_iPrimaryAmmoType = (int)from->client.vuser4[0];
 
-		if (pCurrent->m_iPrimaryAmmoType > 0 && pCurrent->m_iPrimaryAmmoType < MAX_AMMO_SLOTS)
-			player.m_rgAmmo[pCurrent->m_iPrimaryAmmoType] = (int)from->client.vuser4[1];
+			if (pCurrent->m_iPrimaryAmmoType > 0 && pCurrent->m_iPrimaryAmmoType < MAX_AMMO_SLOTS)
+				player.m_rgAmmo[pCurrent->m_iPrimaryAmmoType] = (int)from->client.vuser4[1];
 
-		if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
-			player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] = (int)from->client.vuser4[2];
+			if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
+				player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] = (int)from->client.vuser4[2];
+		}
 
+		// Restore the weapon's own state (e.g. Spore reload state), as OP4 does.
 		pCurrent->SetWeaponData(*pfrom);
 	}
 
@@ -1000,7 +1005,7 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 	to->client.m_iId = from->client.m_iId;
 
 	// Now see if we issued a changeweapon command ( and we're not dead )
-	if (cmd->weaponselect > 0 && cmd->weaponselect < MAX_WEAPONS && (player.pev->deadflag != (DEAD_DISCARDBODY + 1)))
+	if (cmd->weaponselect && (player.pev->deadflag != (DEAD_DISCARDBODY + 1)))
 	{
 		// Switched to a different weapon?
 		if (from->weapondata[cmd->weaponselect].m_iId == cmd->weaponselect)
@@ -1108,16 +1113,21 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 		pto->m_flTimeWeaponIdle -= cmd->msec / 1000.0;
 		pto->fuser1 -= cmd->msec / 1000.0;
 
-		to->client.vuser3[2] = pCurrent->m_iSecondaryAmmoType;
-		to->client.vuser4[0] = pCurrent->m_iPrimaryAmmoType;
-
-		if (pCurrent->m_iPrimaryAmmoType > 0 && pCurrent->m_iPrimaryAmmoType < MAX_AMMO_SLOTS)
-			to->client.vuser4[1] = player.m_rgAmmo[pCurrent->m_iPrimaryAmmoType];
-
-		if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
-			to->client.vuser4[2] = player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType];
-
+		// Let the weapon write its own state into the prediction output, as OP4 does.
 		pCurrent->GetWeaponData(*pto);
+
+		// Ammo fields describe the active weapon only (see the read side above).
+		if (pCurrent == static_cast<CBasePlayerItem *>(player.m_pActiveItem))
+		{
+			to->client.vuser3[2] = pCurrent->m_iSecondaryAmmoType;
+			to->client.vuser4[0] = pCurrent->m_iPrimaryAmmoType;
+
+			if (pCurrent->m_iPrimaryAmmoType > 0 && pCurrent->m_iPrimaryAmmoType < MAX_AMMO_SLOTS)
+				to->client.vuser4[1] = player.m_rgAmmo[pCurrent->m_iPrimaryAmmoType];
+
+			if (pCurrent->m_iSecondaryAmmoType > 0 && pCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)
+				to->client.vuser4[2] = player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType];
+		}
 
 		/*		if ( pto->m_flPumpTime != -9999 )
 		{
@@ -1218,13 +1228,6 @@ void CL_DLLEXPORT HUD_PostRunCmd(struct local_state_s *from, struct local_state_
 		to->client.velocity = to->client.velocity - forward * g_flApplyVel * 5;
 		g_irunninggausspred = false;
 	}
-
-	// The OP4 sniper server sends SetFOV on zoom transitions. Keep the
-	// authoritative value for this weapon even with cl_lw prediction enabled;
-	// other weapons and non-predicted play retain their existing behavior.
-	if (cl_lw && cl_lw->value && g_iServerWeaponFOV >= 0 &&
-		to->client.m_iId == WEAPON_SNIPERRIFLE)
-		to->client.fov = g_iServerWeaponFOV;
 
 	// All games can use FOV state
 	g_lastFOV = to->client.fov;
