@@ -32,6 +32,12 @@ CBugfixedServer::CBugfixedServer()
 
 void CBugfixedServer::Init()
 {
+	// Reset all client info to prevent stale data from previous server sessions
+	memset(m_pClientInfo, 0, sizeof(m_pClientInfo));
+	for (int i = 0; i <= MAX_PLAYERS; i++)
+	{
+		m_pClientInfo[i] = bhl_client_info_t();
+	}
 }
 
 void CBugfixedServer::ClientConnect(edict_t *pEntity)
@@ -128,7 +134,10 @@ bool CBugfixedServer::IsClientSupportsReceived(int index)
 
 void CBugfixedServer::ResetPlayerData(int idx)
 {
-	m_pClientInfo[idx] = bhl_client_info_t();
+	if (idx >= 1 && idx <= MAX_PLAYERS)
+	{
+		m_pClientInfo[idx] = bhl_client_info_t();
+	}
 }
 
 void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)

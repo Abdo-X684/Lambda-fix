@@ -798,8 +798,12 @@ void ServerDeactivate(void)
 
 	g_serveractive = 0;
 
-	// Peform any shutdown operations here...
-	//
+	// Reset run timer state to prevent issues when creating a new server
+	g_runTimerSeconds = 0.0;
+	g_runTimerRunning = false;
+	g_runTimerStarted = false;
+	g_runTimerAutoStartUsed = false;
+	g_runTimerLastMap[0] = '\0';
 }
 
 void ServerActivate(edict_t *pEdictList, int edictCount, int clientMax)
@@ -808,7 +812,12 @@ void ServerActivate(edict_t *pEdictList, int edictCount, int clientMax)
 	CBaseEntity *pClass;
 
 	// Every call to ServerActivate should be matched by a call to ServerDeactivate
-	ASSERT(g_serveractive == 0);
+	// But be safe and handle cases where it wasn't properly deactivated
+	if (g_serveractive != 0)
+	{
+		ALERT(at_console, "ServerActivate called while server was still active! Forcing deactivation.\n");
+		g_serveractive = 0;
+	}
 	g_serveractive = 1;
 
 	// Clients have not been initialized yet
