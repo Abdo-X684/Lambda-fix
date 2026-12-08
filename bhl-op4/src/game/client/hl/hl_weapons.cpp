@@ -1113,10 +1113,7 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 		pto->m_flTimeWeaponIdle -= cmd->msec / 1000.0;
 		pto->fuser1 -= cmd->msec / 1000.0;
 
-<<<<<<< HEAD
-=======
 		// Let the weapon write its own state into the prediction output, as OP4 does.
->>>>>>> 68e6f9910d22594c7e1f5e6da90846501374a89b
 		pCurrent->GetWeaponData(*pto);
 
 		// Ammo fields describe the active weapon only (see the read side above).
