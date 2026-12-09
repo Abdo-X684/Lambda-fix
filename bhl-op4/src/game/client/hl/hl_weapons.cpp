@@ -53,6 +53,7 @@
 
 extern globalvars_t *gpGlobals;
 extern int g_iUser1;
+extern int g_iServerWeaponFOV;
 
 // Pool of client side entities/entvars_t
 static entvars_t ev[MAX_WEAPONS + 1];
@@ -690,17 +691,16 @@ void HUD_InitClientWeapons(void)
 	HUD_PrepEntity(&g_Snark, &player);
 
 	/* OP4-MERGE: register the OP4 weapons into g_pWpns[] */
-	/* IMPORTANT: Order MUST match server's W_Precache() in weapons.cpp */
-	HUD_PrepEntity(&g_Eagle, &player);
-	HUD_PrepEntity(&g_Pipewrench, &player);
-	HUD_PrepEntity(&g_M249, &player);
 	HUD_PrepEntity(&g_Displacer, &player);
-	HUD_PrepEntity(&g_ShockRifle, &player);
-	HUD_PrepEntity(&g_SporeLauncher, &player);
-	HUD_PrepEntity(&g_SniperRifle, &player);
-	HUD_PrepEntity(&g_Knife, &player);
-	HUD_PrepEntity(&g_Penguin, &player);
+	HUD_PrepEntity(&g_Eagle, &player);
 	HUD_PrepEntity(&g_Grapple, &player);
+	HUD_PrepEntity(&g_Knife, &player);
+	HUD_PrepEntity(&g_M249, &player);
+	HUD_PrepEntity(&g_Penguin, &player);
+	HUD_PrepEntity(&g_Pipewrench, &player);
+	HUD_PrepEntity(&g_ShockRifle, &player);
+	HUD_PrepEntity(&g_SniperRifle, &player);
+	HUD_PrepEntity(&g_SporeLauncher, &player);
 
 }
 
@@ -1230,5 +1230,12 @@ void CL_DLLEXPORT HUD_PostRunCmd(struct local_state_s *from, struct local_state_
 	}
 
 	// All games can use FOV state
+	// The OP4 sniper server sends SetFOV on zoom transitions. Keep the
+	// authoritative value for this weapon even with cl_lw prediction enabled;
+	// other weapons and non-predicted play retain their existing behavior.
+	if (cl_lw && cl_lw->value && g_iServerWeaponFOV >= 0 &&
+		to->client.m_iId == WEAPON_SNIPERRIFLE)
+		to->client.fov = g_iServerWeaponFOV;
+
 	g_lastFOV = to->client.fov;
 }
