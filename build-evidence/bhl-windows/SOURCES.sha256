@@ -44,7 +44,7 @@ d96e1a2502b9a0cc1766cd7a03162ef2d0730b08cbd8fa13cccbe1b69d059a15  bhl-op4/src/ga
 5db94ab8eec2050a4db2aa6b635c9746af77baac28f6bdcaf91458617f920def  bhl-op4/src/game/client/hl/hl_baseentity.cpp
 ff5a8bc592cb065ccc283e4a10095971f14975aaa5fee62ee12f2e1befcd27a8  bhl-op4/src/game/client/hl/hl_events.cpp
 4223fdaa2ea62ea2d7fbc98dc7a09eee8e81db0639abc8413e0ddfab190aa54a  bhl-op4/src/game/client/hl/hl_objects.cpp
-e86879bb440848d974ba0e0cf8371bc2c3af6c0283f572fc00c94d58a8c0d4bb  bhl-op4/src/game/client/hl/hl_weapons.cpp
+67a222e845ecf4be7188439351b13abfc8ed37ceddd87bed05e68de04b16499e  bhl-op4/src/game/client/hl/hl_weapons.cpp
 6f9a9b1b1ad205da38a8259b1dad100a28cdcb0257dcc2c5dc14646d66c9a696  bhl-op4/src/game/client/hud/ag/ag_countdown.cpp
 e2cd330ecd06ec78dce49f540367d494e33baec8bc94b1d33e761fe63d8a5716  bhl-op4/src/game/client/hud/ag/ag_ctf.cpp
 5a5ba4a153078e963fe94d6240c03014c5ce64465be27f6cd11a7cd62a995632  bhl-op4/src/game/client/hud/ag/ag_global.cpp
@@ -320,7 +320,7 @@ ba9ee10a0f02051eeccc728b1dc2bdb26e4980a3980af1488362f1929e59ff84  bhl-op4/src/ga
 5ace09d3bdf5aa9d67e2009495ab29843f5509d9d56ef707ad14a0911ca72771  bhl-op4/src/game/server/vehicle.cpp
 2940edc97bad135125ec6aa64ce6130b4fa307b840f4c589c403e9da8f278261  bhl-op4/src/game/server/voice_gamemgr.cpp
 322a81b27e734eab83b41180f9ddd964b61d01d76e6e2daae6e84d21d4bfb408  bhl-op4/src/game/server/weapons.cpp
-bffaac6834502d840d9baf0eb019e8bd19f48f97e9924a33edc1474916b3bd16  bhl-op4/src/game/server/world.cpp
+5f7db53710b48c3f34aa729c07204f9c2cce359e631676259edcf25323f89637  bhl-op4/src/game/server/world.cpp
 a8a344c509b75e6eba3718542600221df4b1da510c4d5d61ad8ea70f8101d9f0  bhl-op4/src/game/server/wpn_shared/hl_wpn_glock.cpp
 951aa7b6404df05885279f3746a525e08e6cf37a2aca14d7a939175ffadde039  bhl-op4/src/game/server/xen.cpp
 50d924fcb85a5e8a52c0cc7e42c97489e4dcb37ef1bde7ed7c2d31473e9320a5  bhl-op4/src/game/server/zombie.cpp
