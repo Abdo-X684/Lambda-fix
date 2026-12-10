@@ -3,7 +3,7 @@
 70a72c65e7a829200d705ac7a8d17558a6047f25a51085e138b290f264febf31  bhl-op4/src/game/client/GameStudioModelRenderer.cpp
 cfc433fe20eda38453736e1928e3a76363c032d0573d429bb1e8db80cd4c5fa2  bhl-op4/src/game/client/StudioModelRenderer.cpp
 6861e3998c238e7e7efa1b48600a5a3dbf8c184423036542344153b2f8108bbc  bhl-op4/src/game/client/bhlcfg.cpp
-fa347abee2d7c6f414f612cf906700dd5ed8d01b25fd9b559d99b0e83b51229c  bhl-op4/src/game/client/cdll_int.cpp
+1836fadd800c5d003c454202c3711535de8e0bf9d8ea1baee72090f9763db802  bhl-op4/src/game/client/cdll_int.cpp
 86c7857a8571da07a1ca44f8b5be20980a01cdb96a3d9fdab72782d532f885a4  bhl-op4/src/game/client/cl_util.cpp
 9b10ebd01ea7c75ed1fd019e2252433d1d53fbd3c596324c17fbfba36e9fab53  bhl-op4/src/game/client/cl_voice_status.cpp
 1763181f5fffcd85726122f6e8ef4e16d97460997b689625eaaaa285b251ba31  bhl-op4/src/game/client/client_steam_context.cpp
@@ -33,11 +33,11 @@ b306db6fbd6c7d4843b2ee2d71bf1b604713d7226df7726502eff7e1c5924cb8  bhl-op4/src/ga
 7c05328bcb4920e174f5e8b86d75f7edbbcdb3d15cc674600b208643bb4e3b5f  bhl-op4/src/game/client/gameui/options/cvar_slider.cpp
 913636ad2f7dc151967022a01f92c7934ebdc3c142260792ffe751ab42856214  bhl-op4/src/game/client/gameui/options/cvar_text_entry.cpp
 8e519045f90ad1b5f626b32a64a8c7d47ce2fe8e3902b78b28af5e498f751228  bhl-op4/src/game/client/gameui/options/options_about.cpp
-9d8aa16b12ebf5516b5957adc0372c03c7ce9cf8c9a3c0865923328704521b9a  bhl-op4/src/game/client/gameui/options/options_chat.cpp
-d96e1a2502b9a0cc1766cd7a03162ef2d0730b08cbd8fa13cccbe1b69d059a15  bhl-op4/src/game/client/gameui/options/options_crosshair.cpp
-9250af1a403677efbbff13dfecb5462e765eea7d9c4bdbe2defdf9f887399d33  bhl-op4/src/game/client/gameui/options/options_general.cpp
+373c07e1687af08793b881483cf481e0e588fa6bf62b02f44977e6e56f8b7482  bhl-op4/src/game/client/gameui/options/options_chat.cpp
+85110f49a6ccbafd1943b4a8e1e7de75b3338028560536d9144ba42ab8b07c7c  bhl-op4/src/game/client/gameui/options/options_crosshair.cpp
+2977a7228ed0b9416a1a7eb9dbc252222bc8d6968a191a1045d42e59721ad366  bhl-op4/src/game/client/gameui/options/options_general.cpp
 9b1e01c2720ef1797e38d02b9f1e7efc2177c2a7bed750777a59dbf671cf83c6  bhl-op4/src/game/client/gameui/options/options_hud.cpp
-4e072e3da073a232eff550179f371f1aee2bb2213ed98787ff40fc4c058b2c42  bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp
+8336ca1b34ff8b3955a17af3b2d1c25530ed9f638814904742d020028e1f74db  bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp
 0fbd8dc6f9faa11664f3782010d140be9cfe0992736b28a7bdf829f5dc5b6ce7  bhl-op4/src/game/client/gameui/options/options_hud_root.cpp
 6ade3a241504693f5cdfdfeaf6175a4c24a196786ac0aac52f2ce4d757a60e15  bhl-op4/src/game/client/gameui/options/options_models.cpp
 3051b32d96053ebcb5dc5706b567273c6adb0b4c71dc63d90cd4b61a6040607e  bhl-op4/src/game/client/gameui/options/options_scoreboard.cpp
@@ -82,7 +82,7 @@ e7956b80a88322869a0fb7176bb2bbbae3ae76c91722427fb03e00ee9ac43de0  bhl-op4/src/ga
 5df4f4c7c64fa90d962144a1f2a7f9a08a5b8b1adec55d489af4dc46ed3eed1d  bhl-op4/src/game/client/hud/train.cpp
 d234f44d4bd321eec4063ed19dd759b7de66a2c629b609fa31b6ff5724bef86b  bhl-op4/src/game/client/hud/voice_status.cpp
 e1ca7e7615e796178717edbc4eb77fa076af21f72ed5a323cad621350292981a  bhl-op4/src/game/client/hud/voice_status_self.cpp
-117873567a3e53dfd066e7569dc205996b30bce8fa6e3956658090b97ae6cbc7  bhl-op4/src/game/client/hud.cpp
+efd0e3e807f7ee3bf2b1f7a54e714fda0cab28d1fb8e7e6f02aac500a1a25299  bhl-op4/src/game/client/hud.cpp
 60876851e25756da74ba8255e773f8593365b45dec25e464c6756d822ed63028  bhl-op4/src/game/client/hud_msg.cpp
 7cc4efee2b92dfb82db12ce6d86bddc976722ae4e8a4724000668501423cb98b  bhl-op4/src/game/client/hud_redraw.cpp
 e8aa735d817ebc6958f1da4df4991513665106333dd549ddaebebc33163b888e  bhl-op4/src/game/client/hud_renderer.cpp
