@@ -184,6 +184,7 @@
          U strcmp
          U strcoll_l
          U strcpy
+         U strcspn
          U strdup
          U strerror
          U strerror_r

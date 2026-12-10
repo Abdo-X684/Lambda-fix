@@ -27,6 +27,8 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
+import tempfile
 import posixpath
 import re
 import shutil
@@ -1644,8 +1646,8 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": (
             "localization-viewmodel-token-alias",
             "Add the case-matched #BHL alias used by ModelSubOptions.res."),
-        "CMakeLists.txt": ("version-0.1.8-beta", "Align CMake/PE version resources with 0.1.8-beta."),
-        "src/common/appversion.h.in": ("appversion-0.1.8-beta", "Set the application version to 0.1.8-beta."),
+        "CMakeLists.txt": ("version-0.1.9-beta-rc2", "Align CMake/PE version resources with 0.1.9-beta-rc2."),
+        "src/common/appversion.h.in": ("appversion-0.1.9-beta-rc2", "Set the application version to 0.1.9-beta-rc2."),
         "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD."),
         "src/game/client/hud/ag/ag_ctf.h": ("op4-ctf-client-hud-state", "Track OP4 CTF client HUD state in the BHL HUD element."),
         "src/game/client/player_info.cpp": ("op4-ctf-player-score-display", "Include separately networked OP4 CTF points in displayed player frags."),
@@ -1655,7 +1657,7 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "src/game/server/singleplay_gamerules.cpp": ("singleplayer-empty-weapon-switch", "Use the established HL best-weapon fallback for empty weapons."),
         "src/game/server/subs.cpp": ("coop-player-start-registration", "Register info_player_coop for co-op spawn selection."),
         "src/game/server/triggers.cpp": ("op4-map-trigger-ports", "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing."),
-        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.8-beta build banner."),
+        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner."),
     }
     for rel, (rule, description) in edited.items():
         path = tree / rel
@@ -1833,7 +1835,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rules.append(rule)
 
 
-def build(out: Path) -> dict:
+def _build_into(out: Path) -> dict:
     if not BHL.is_dir() or not OP4.is_dir():
         raise SystemExit("missing pinned upstreams: run `make fetch` first")
     if out.exists():
@@ -2081,10 +2083,7 @@ def build(out: Path) -> dict:
     if result.returncode:
         raise SystemExit("failed applying OP4 preferences patch: " + result.stderr.strip())
     for rel in ("src/game/server/player.cpp", "src/game/client/hud/speedometer.cpp",
-                "src/game/client/hud.cpp", "src/game/client/hud/flashlight.cpp",
-                "src/game/client/gameui/options/options_general.cpp",
-                "src/game/client/gameui/options/options_general.h",
-                "gamedir/ui/resource/options/GeneralSubOptions.res"):
+                "src/game/client/hud.cpp", "src/game/client/hud/flashlight.cpp"):
         rec = prov[rel]
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-preferences-impulse"})
@@ -2210,6 +2209,8 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-prediction-state"})
         rec["action"] = "bhl+op4-merge"
 
+    apply_weapon_prediction_timer_fixes(out, prov)
+
     # Per-player automatic start choices for the single-player run timer.
     timer_start_patch = ROOT / "merge/patches/op4-run-timer-autostart.patch"
     command = ["git", "apply", "--no-index", "--recount"]
@@ -2219,7 +2220,7 @@ def build(out: Path) -> dict:
     result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("failed applying OP4 run timer autostart patch: " + result.stderr.strip())
-    for rel in ("src/game/server/client.cpp", "src/game/client/hud/timer.cpp", "src/game/client/gameui/options/options_general.cpp", "src/game/client/gameui/options/options_general.h", "gamedir/ui/resource/options/GeneralSubOptions.res"):
+    for rel in ("src/game/server/client.cpp", "src/game/client/hud/timer.cpp"):
         if rel in prov:
             rec = prov[rel]
             rec["sha256"] = sha256(out / rel)
@@ -2235,7 +2236,7 @@ def build(out: Path) -> dict:
     result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("failed applying display options patch: " + result.stderr.strip())
-    for rel in ('src/game/client/hud_redraw.cpp', 'src/game/client/hud.h', 'src/game/client/hud_msg.cpp', 'src/game/client/hud/strafeguide.cpp', 'src/game/client/hud/spectator.cpp', 'src/game/client/StudioModelRenderer.cpp', 'src/game/client/gameui/options/options_general.cpp', 'src/game/client/gameui/options/options_general.h', 'src/game/client/gameui/options/options_more.cpp', 'src/game/client/gameui/options/options_more.h', 'gamedir/ui/resource/options/GeneralSubOptions.res', 'gamedir/ui/resource/options/MoreSubOptions.res'):
+    for rel in ('src/game/client/hud_redraw.cpp', 'src/game/client/hud.h', 'src/game/client/hud_msg.cpp', 'src/game/client/hud/strafeguide.cpp', 'src/game/client/hud/spectator.cpp', 'src/game/client/StudioModelRenderer.cpp'):
         if rel in prov:
             rec = prov[rel]
             rec["sha256"] = sha256(out / rel)
@@ -2775,6 +2776,8 @@ def build(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer"})
         rec["action"] = "bhl+op4-merge"
 
+    apply_settings_backup_overrides(out, prov)
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only
@@ -2822,6 +2825,437 @@ def build(out: Path) -> dict:
     }
     (out / "PROVENANCE.json").write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
     return report
+
+
+
+
+def apply_weapon_prediction_timer_fixes(tree: Path, provenance: dict) -> None:
+    """Restore missing fields in the client/server weapon prediction state.
+
+    BHL's inherited copy left pump-time transfer commented out. Pump time is an
+    absolute server-time deadline (see CShotgun::PrimaryAttack/ItemPostFrame),
+    unlike the relative weapon countdown fields, so transfer it unchanged and
+    do not apply client-side command-time decay. OP4's Spore Launcher has an
+    additional relative reload countdown that must travel with its state.
+    """
+    def replace_once(rel: str, old: str, new: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new and new in text:
+            return
+        if text.count(old) != 1:
+            marker = old.splitlines()[0].strip()
+            nearby = next((repr(line) for line in text.splitlines()
+                           if marker in line), "<marker absent>")
+            raise RuntimeError(
+                f"weapon prediction rule {rule}: anchor drift in {rel} "
+                f"(matches={text.count(old)}, nearby={nearby})")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": rule})
+        rec["action"] = "bhl+op4-merge"
+
+    replace_once(
+        "src/game/server/client.cpp",
+        "\t\t\t\t\t\titem->m_fInSpecialReload = gun->m_fInSpecialReload;\n",
+        "\t\t\t\t\t\titem->m_fInSpecialReload = gun->m_fInSpecialReload;\n"
+        "\t\t\t\t\t\titem->m_flPumpTime = max(gun->m_flPumpTime, -0.001f);\n",
+        "weapon-prediction-pump-time-server")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\tpCurrent->m_fInSpecialReload = pfrom->m_fInSpecialReload;\n",
+        "\t\tpCurrent->m_fInSpecialReload = pfrom->m_fInSpecialReload;\n"
+        "\t\tpCurrent->m_flPumpTime = pfrom->m_flPumpTime;\n",
+        "weapon-prediction-pump-time-client-in")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\tpto->m_fInSpecialReload = pCurrent->m_fInSpecialReload;\n",
+        "\t\tpto->m_fInSpecialReload = pCurrent->m_fInSpecialReload;\n"
+        "\t\tpto->m_flPumpTime = pCurrent->m_flPumpTime;\n",
+        "weapon-prediction-pump-time-client-out")
+    replace_once(
+        "src/game/server/client.cpp",
+        "\t\t\t\t\t\t//\t\t\t\t\t\titem->m_flPumpTime\t\t\t\t= max( gun->m_flPumpTime, -0.001 );\n",
+        "",
+        "weapon-prediction-remove-stale-pump-comment-server")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\t//\t\tpCurrent->m_flPumpTime\t\t\t= pfrom->m_flPumpTime;\n",
+        "",
+        "weapon-prediction-remove-stale-pump-comment-client-in")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\t//\t\tpto->m_flPumpTime\t\t\t\t= pCurrent->m_flPumpTime;\n",
+        "",
+        "weapon-prediction-remove-stale-pump-comment-client-out")
+    # Apply custom state before decrementing networked timers; otherwise a
+    # class override such as SporeLauncher::GetWeaponData would overwrite the
+    # just-decremented deadline with its stale value.
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\n\t\tpCurrent->GetWeaponData(*pto);\n",
+        "",
+        "weapon-prediction-custom-state-before-timer-decay")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\t// Decrement weapon counters, server does this at same time ( during post think, after doing everything else )\n",
+        "\t\tpCurrent->GetWeaponData(*pto);\n\n"
+        "\t\t// Decrement weapon counters, server does this at same time ( during post think, after doing everything else )\n",
+        "weapon-prediction-custom-state-before-timer-decay")
+
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
+        "\tdata.m_fInSpecialReload = static_cast<int>(m_ReloadState);\n",
+        "\tdata.m_fInSpecialReload = static_cast<int>(m_ReloadState);\n"
+        "\tdata.m_flNextReload = m_flNextReload;\n",
+        "weapon-prediction-spore-reload-out")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp",
+        "\tm_ReloadState = static_cast<ReloadState>(data.m_fInSpecialReload);\n",
+        "\tm_ReloadState = static_cast<ReloadState>(data.m_fInSpecialReload);\n"
+        "\tm_flNextReload = data.m_flNextReload;\n",
+        "weapon-prediction-spore-reload-in")
+
+
+    # Some OP4 weapons have additional state that changes their next predicted
+    # attack, reload, or firing animation. Store those values in spare fields of
+    # weapon_data_t; resource pointers and transient traces remain client-local.
+    def add_serializer(class_name: str, body: str) -> None:
+        header_rel = f"src/game/server/op4/dlls/weapons/{class_name}.h"
+        cpp_rel = f"src/game/server/op4/dlls/weapons/{class_name}.cpp"
+        cpp_path = tree / cpp_rel
+        cpp = cpp_path.read_text(errors="surrogateescape")
+        if f"void {class_name}::GetWeaponData" in cpp:
+            return
+        header_path = tree / header_rel
+        header = header_path.read_text(errors="surrogateescape")
+        anchor = "\tint GetItemInfo(ItemInfo* p) override;\n"
+        declaration = (anchor + "\n"
+                       "\tvoid GetWeaponData(weapon_data_t& data) override;\n"
+                       "\tvoid SetWeaponData(const weapon_data_t& data) override;\n")
+        if header.count(anchor) != 1:
+            raise RuntimeError(f"weapon serializer {class_name}: header anchor drift")
+        header_path.write_text(header.replace(anchor, declaration, 1),
+                               errors="surrogateescape")
+        hrec = provenance[header_rel]
+        hrec["sha256"] = sha256(header_path)
+        hrec.setdefault("merge_rules", []).append(
+            {"rule": f"op4-{class_name.lower()}-prediction-state"})
+        hrec["action"] = "bhl+op4-merge"
+
+        signature = f"int {class_name}::GetItemInfo("
+        start = cpp.find(signature)
+        brace = cpp.find("{", start)
+        if start < 0 or brace < 0:
+            raise RuntimeError(f"weapon serializer {class_name}: GetItemInfo missing")
+        depth = 0
+        end = None
+        for pos in range(brace, len(cpp)):
+            if cpp[pos] == "{":
+                depth += 1
+            elif cpp[pos] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = pos + 1
+                    break
+        if end is None:
+            raise RuntimeError(f"weapon serializer {class_name}: unbalanced GetItemInfo")
+        suffix = cpp[end:].lstrip("\n")
+        inserted = cpp[:end] + "\n\n" + body.rstrip("\n") + "\n"
+        if suffix:
+            inserted += "\n" + suffix
+        cpp_path.write_text(inserted, errors="surrogateescape")
+        crec = provenance[cpp_rel]
+        crec["sha256"] = sha256(cpp_path)
+        crec.setdefault("merge_rules", []).append(
+            {"rule": f"op4-{class_name.lower()}-prediction-state"})
+        crec["action"] = "bhl+op4-merge"
+
+    for class_name, body in {
+        "CDisplacer": """void CDisplacer::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.m_iWeaponState = static_cast<int>(m_Mode);
+    data.m_fAimedDamage = m_flStartTime;
+    data.m_fReloadTime = m_flSoundDelay;
+    data.iuser4 = m_iImplodeCounter;
+    data.m_fInZoom = m_iSoundState;
+}
+
+void CDisplacer::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_Mode = static_cast<DisplacerMode>(data.m_iWeaponState);
+    m_flStartTime = data.m_fAimedDamage;
+    m_flSoundDelay = data.m_fReloadTime;
+    m_iImplodeCounter = data.iuser4;
+    m_iSoundState = data.m_fInZoom;
+}
+""",
+        "CGrapple": """void CGrapple::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.m_iWeaponState = static_cast<int>(m_FireState);
+    data.m_fAimedDamage = m_flShootTime;
+    data.m_fReloadTime = m_flDamageTime;
+    data.iuser4 = (m_bGrappling ? 1 : 0) | (m_bMissed ? 2 : 0) |
+                  (m_bMomentaryStuck ? 4 : 0);
+}
+
+void CGrapple::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_FireState = static_cast<FireState>(data.m_iWeaponState);
+    m_flShootTime = data.m_fAimedDamage;
+    m_flDamageTime = data.m_fReloadTime;
+    m_bGrappling = (data.iuser4 & 1) != 0;
+    m_bMissed = (data.iuser4 & 2) != 0;
+    m_bMomentaryStuck = (data.iuser4 & 4) != 0;
+}
+""",
+        "CKnife": """void CKnife::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_iSwing;
+}
+
+void CKnife::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_iSwing = data.iuser4;
+}
+""",
+        "CPenguin": """void CPenguin::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_fJustThrown ? 1 : 0;
+}
+
+void CPenguin::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_fJustThrown = data.iuser4 != 0;
+}
+""",
+        "CShockRifle": """void CShockRifle::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.m_fAimedDamage = m_flRechargeTime;
+    data.m_fReloadTime = m_flSoundDelay;
+}
+
+void CShockRifle::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_flRechargeTime = data.m_fAimedDamage;
+    m_flSoundDelay = data.m_fReloadTime;
+}
+""",
+        "CSniperRifle": """void CSniperRifle::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_bReloading ? 1 : 0;
+    data.m_fReloadTime = m_flReloadStart;
+}
+
+void CSniperRifle::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_bReloading = data.iuser4 != 0;
+    m_flReloadStart = data.m_fReloadTime;
+}
+""",
+    }.items():
+        add_serializer(class_name, body)
+
+    # Extend the existing weapon-specific serializers with state that affects
+    # replay but was not included in their original network payload.
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CEagle.cpp",
+        "\tdata.iuser1 = static_cast<int>(m_bLaserActive);\n",
+        "\tdata.iuser1 = static_cast<int>(m_bLaserActive);\n"
+        "\tdata.iuser4 = m_bSpotVisible ? 1 : 0;\n",
+        "op4-eagle-prediction-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CEagle.cpp",
+        "\tm_bLaserActive = data.iuser1 != 0;\n",
+        "\tm_bLaserActive = data.iuser1 != 0;\n"
+        "\tm_bSpotVisible = data.iuser4 != 0;\n",
+        "op4-eagle-prediction-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CM249.cpp",
+        "\tdata.iuser1 = pev->body;\n",
+        "\tdata.iuser1 = pev->body;\n"
+        "\tdata.iuser4 = (m_bAlternatingEject ? 1 : 0) | (m_bReloading ? 2 : 0);\n"
+        "\tdata.m_fReloadTime = m_flReloadStart;\n",
+        "op4-m249-prediction-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CM249.cpp",
+        "\tpev->body = data.iuser1;\n",
+        "\tpev->body = data.iuser1;\n"
+        "\tm_bAlternatingEject = (data.iuser4 & 1) != 0;\n"
+        "\tm_bReloading = (data.iuser4 & 2) != 0;\n"
+        "\tm_flReloadStart = data.m_fReloadTime;\n",
+        "op4-m249-prediction-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "\tdata.m_fInSpecialReload = static_cast<int>(m_iSwingMode);\n",
+        "\tdata.m_fInSpecialReload = static_cast<int>(m_iSwingMode);\n"
+        "\tdata.iuser4 = m_iSwing;\n"
+        "\tdata.m_fAimedDamage = m_flBigSwingStart;\n",
+        "op4-pipewrench-prediction-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "\tm_iSwingMode = data.m_fInSpecialReload;\n",
+        "\tm_iSwingMode = data.m_fInSpecialReload;\n"
+        "\tm_iSwing = data.iuser4;\n"
+        "\tm_flBigSwingStart = data.m_fAimedDamage;\n",
+        "op4-pipewrench-prediction-state")
+
+def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
+    """Wire Lambda-fix's settings backup into the generated client tree.
+
+    This is a local feature, not part of either upstream. Keep its source under
+    merge/overrides and declare every include, lifecycle hook, menu-save hook,
+    and CMake source here so regeneration cannot silently drop it.
+    """
+    source_root = ROOT / "merge/overrides/settings-backup"
+    local_files = (
+        "src/game/client/settings_backup.cpp",
+        "src/game/client/settings_backup.h",
+        "gamedir/VAC_WARNING.txt",
+    )
+    for rel in local_files:
+        source = source_root / rel
+        target = tree / rel
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(source, target)
+        provenance[rel] = {
+            "origin": "this-repo", "commit": "local",
+            "action": "settings-backup-feature" if rel.endswith((".cpp", ".h"))
+                     else "restore-vac-warning", "sha256": sha256(target),
+        }
+
+    cmake_rel = "src/game/client/CMakeLists.txt"
+    cmake = tree / cmake_rel
+    text = cmake.read_text(errors="surrogateescape")
+    anchor = "\thud.cpp\n\thud.h\n"
+    replacement = anchor + "\tsettings_backup.cpp\n\tsettings_backup.h\n"
+    if "\tsettings_backup.cpp\n" not in text:
+        if text.count(anchor) != 1:
+            raise RuntimeError("settings backup: client CMake anchor drift")
+        cmake.write_text(text.replace(anchor, replacement, 1), errors="surrogateescape")
+    provenance[cmake_rel]["sha256"] = sha256(cmake)
+    provenance[cmake_rel].setdefault("merge_rules", []).append(
+        {"rule": "wire-settings-backup-client"})
+    provenance[cmake_rel]["action"] = "bhl+op4-merge"
+    provenance.setdefault("_cmake", {}).setdefault(cmake_rel, [])
+    if "settings_backup.cpp" not in provenance["_cmake"][cmake_rel]:
+        provenance["_cmake"][cmake_rel].append("settings_backup.cpp")
+
+    def edit(rel: str, old: str, new: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new in text:
+            return
+        if text.count(old) != 1:
+            raise RuntimeError(f"settings backup rule {rule}: anchor drift in {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": rule})
+        if rec.get("origin") == "bugfixhl":
+            rec["action"] = "bhl+op4-merge"
+
+    def include(rel: str, anchor: str, rule: str) -> None:
+        edit(rel, anchor, anchor + '#include "settings_backup.h"\n', rule)
+
+    def save_call(rel: str, signature: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if "SaveAdvancedSettings();" in text[text.find(signature):]:
+            return
+        match = re.search(re.escape(signature) + r"\s*\{", text)
+        if not match:
+            raise RuntimeError(f"settings backup rule {rule}: missing {signature} in {rel}")
+        depth = 0
+        end = None
+        for i in range(match.end() - 1, len(text)):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    end = i
+                    break
+        if end is None:
+            raise RuntimeError(f"settings backup rule {rule}: unbalanced body in {rel}")
+        text = text[:end] + "\n\tSaveAdvancedSettings();\n" + text[end:]
+        path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": rule})
+        if rec.get("origin") == "bugfixhl":
+            rec["action"] = "bhl+op4-merge"
+
+    include("src/game/client/hud.cpp", '#include "hud.h"\n',
+            "settings-backup-hud-include")
+    edit("src/game/client/hud.cpp", "void CHud::Init(void)\n{",
+         "void CHud::Init(void)\n{\n\tInitSettingsBackup();", "settings-backup-load-on-hud-init")
+    include("src/game/client/cdll_int.cpp", '#include "hud.h"\n',
+            "settings-backup-shutdown-include")
+    save_call("src/game/client/cdll_int.cpp", "void CL_DLLEXPORT HUD_Shutdown(void)",
+              "settings-backup-save-on-shutdown")
+
+    option_pages = (
+        ("src/game/client/gameui/options/options_general.cpp", "CGeneralSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_chat.cpp", "CChatSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_crosshair.cpp", "CCrosshairSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_hud.cpp", "CHudSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_hud_colors.cpp", "CHudSubOptionsColors::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_models.cpp", "CModelSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_more.cpp", "CMoreSubOptions::OnApplyChanges()"),
+        ("src/game/client/gameui/options/options_scoreboard.cpp", "CScoreboardSubOptions::OnApplyChanges()"),
+    )
+    for rel, signature in option_pages:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        match = re.search(r"#include \"options_[^\"]+\.h\"\n", text)
+        if not match:
+            raise RuntimeError(f"settings backup: options header missing in {rel}")
+        include(rel, match.group(0), "settings-backup-options-include")
+        save_call(rel, signature, "settings-backup-save-options")
+
+def build(out: Path) -> dict:
+    """Build into a staging directory and replace the destination on success.
+
+    A failed patch or upstream drift must never destroy the last known-good
+    generated tree. The staging directory lives beside the destination so
+    os.replace() stays on one filesystem.
+    """
+    out = out.resolve()
+    out.parent.mkdir(parents=True, exist_ok=True)
+    stage = Path(tempfile.mkdtemp(prefix=f".{out.name}.stage-", dir=out.parent))
+    backup = out.with_name(f".{out.name}.previous")
+    try:
+        report = _build_into(stage)
+        if backup.exists():
+            shutil.rmtree(backup)
+        if out.exists():
+            os.replace(out, backup)
+        try:
+            os.replace(stage, out)
+        except Exception:
+            if backup.exists() and not out.exists():
+                os.replace(backup, out)
+            raise
+        if backup.exists():
+            shutil.rmtree(backup)
+        return report
+    finally:
+        if stage.exists():
+            shutil.rmtree(stage)
 
 
 def check(out: Path) -> int:

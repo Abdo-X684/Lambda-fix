@@ -28,7 +28,7 @@
 TYPEDESCRIPTION CSniperRifle::m_SaveData[] =
 	{
 		DEFINE_FIELD(CSniperRifle, m_flReloadStart, FIELD_TIME),
-		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_BOOLEAN),
+		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CSniperRifle, CSniperRifle::BaseClass);
@@ -79,7 +79,7 @@ void CSniperRifle::Holster(int skiplocal)
 {
 	m_fInReload = false; // cancel any reload in progress.
 
-	if (m_pPlayer->m_iFOV != 0)
+	if (m_pPlayer->pev->fov != 0)
 	{
 		SecondaryAttack();
 	}
@@ -174,7 +174,7 @@ void CSniperRifle::Reload()
 {
 	if (m_pPlayer->ammo_762 > 0)
 	{
-		if (m_pPlayer->m_iFOV != 0)
+		if (m_pPlayer->pev->fov != 0)
 		{
 			ToggleZoom();
 		}
@@ -222,6 +222,20 @@ int CSniperRifle::GetItemInfo(ItemInfo* p)
 	return true;
 }
 
+void CSniperRifle::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_bReloading ? 1 : 0;
+    data.m_fReloadTime = m_flReloadStart;
+}
+
+void CSniperRifle::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_bReloading = data.iuser4 != 0;
+    m_flReloadStart = data.m_fReloadTime;
+}
+
 void CSniperRifle::IncrementAmmo(CBasePlayer* pPlayer)
 {
 	if (pPlayer->GiveAmmo(1, "762", SNIPERRIFLE_MAX_CARRY) >= 0)
@@ -232,14 +246,9 @@ void CSniperRifle::IncrementAmmo(CBasePlayer* pPlayer)
 
 void CSniperRifle::ToggleZoom()
 {
-	if (m_pPlayer->m_iFOV == 0)
-	{
-		m_pPlayer->m_iFOV = 18;
-	}
-	else
-	{
-		m_pPlayer->m_iFOV = 0;
-	}
+	// Both server updates and client-side weapon prediction must see the zoom.
+	// Prediction restores and exports pev->fov each frame, not m_iFOV.
+	m_pPlayer->pev->fov = m_pPlayer->m_iFOV = (m_pPlayer->pev->fov == 0) ? 18 : 0;
 }
 
 class CSniperRifleAmmo : public CBasePlayerAmmo

@@ -32,22 +32,11 @@ CBugfixedServer::CBugfixedServer()
 
 void CBugfixedServer::Init()
 {
-	// Reset all client info to prevent stale data from previous server sessions
-	memset(m_pClientInfo, 0, sizeof(m_pClientInfo));
-	for (int i = 0; i <= MAX_PLAYERS; i++)
-	{
-		m_pClientInfo[i] = bhl_client_info_t();
-	}
 }
 
 void CBugfixedServer::ClientConnect(edict_t *pEntity)
 {
-	if (!pEntity)
-		return;
-
 	int idx = ENTINDEX(pEntity);
-	if (idx < 1 || idx > MAX_PLAYERS)
-		return;
 
 	ResetPlayerData(idx);
 	const char *authId = GETPLAYERAUTHID(pEntity);
@@ -80,12 +69,7 @@ void CBugfixedServer::ClientConnect(edict_t *pEntity)
 
 void CBugfixedServer::PlayerPostThink(edict_t *pEntity)
 {
-	if (!pEntity)
-		return;
-
 	int idx = ENTINDEX(pEntity);
-	if (idx < 1 || idx > MAX_PLAYERS)
-		return;
 
 	if (sv_bhl_query_vars.GetBool()
 	    && !m_pClientInfo[idx].isAuthed
@@ -98,11 +82,8 @@ void CBugfixedServer::PlayerPostThink(edict_t *pEntity)
 
 void CBugfixedServer::CvarValueCallback(const edict_t *pEnt, int requestID, const char *cvarName, const char *value)
 {
-	if (!pEnt)
-		return;
-
 	int idx = ENTINDEX(pEnt);
-	if (idx < 1 || idx > MAX_PLAYERS)
+	if (idx < 1 || idx > gpGlobals->maxClients)
 		return; // Invalid pEnt
 
 	if (requestID == REQUESTID_VERSION)
@@ -134,10 +115,7 @@ bool CBugfixedServer::IsClientSupportsReceived(int index)
 
 void CBugfixedServer::ResetPlayerData(int idx)
 {
-	if (idx >= 1 && idx <= MAX_PLAYERS)
-	{
-		m_pClientInfo[idx] = bhl_client_info_t();
-	}
+	m_pClientInfo[idx] = bhl_client_info_t();
 }
 
 void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)

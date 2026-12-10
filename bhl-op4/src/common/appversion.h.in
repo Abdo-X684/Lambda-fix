@@ -15,7 +15,7 @@
  * 1.x. The old 1.0.2..1.1.8 packages were renumbered onto this line and the
  * 1.x numbers are retired; do not go back to them. The tag is part of the
  * string the About page prints, so it has to match exactly. */
-#define LF_VERSION "0.1.9-beta"
+#define LF_VERSION "0.1.9-beta-rc2"
 #define APP_VERSION LF_VERSION
 
 // For client.rc

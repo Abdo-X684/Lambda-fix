@@ -28,8 +28,8 @@
 #ifndef CLIENT_DLL
 TYPEDESCRIPTION CEagle::m_SaveData[] =
 	{
-		DEFINE_FIELD(CEagle, m_bSpotVisible, FIELD_BOOLEAN),
-		DEFINE_FIELD(CEagle, m_bLaserActive, FIELD_BOOLEAN),
+		DEFINE_FIELD(CEagle, m_bSpotVisible, FIELD_CHARACTER),
+		DEFINE_FIELD(CEagle, m_bLaserActive, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CEagle, CEagle::BaseClass);
@@ -355,6 +355,7 @@ void CEagle::GetWeaponData(weapon_data_t& data)
 	BaseClass::GetWeaponData(data);
 
 	data.iuser1 = static_cast<int>(m_bLaserActive);
+	data.iuser4 = m_bSpotVisible ? 1 : 0;
 }
 
 void CEagle::SetWeaponData(const weapon_data_t& data)
@@ -362,6 +363,7 @@ void CEagle::SetWeaponData(const weapon_data_t& data)
 	BaseClass::SetWeaponData(data);
 
 	m_bLaserActive = data.iuser1 != 0;
+	m_bSpotVisible = data.iuser4 != 0;
 }
 
 class CEagleAmmo : public CBasePlayerAmmo

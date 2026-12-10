@@ -7,7 +7,7 @@
   ],
   "libraries": {
     "client.so": {
-      "bytes": 10339804,
+      "bytes": 11143052,
       "elf32": true,
       "exported_game_entry_points": [
         "HUD_Frame",
@@ -21,7 +21,7 @@
         "Initialize",
         "V_CalcRefdef"
       ],
-      "exported_symbol_count": 5142,
+      "exported_symbol_count": 5171,
       "glibc_max": "GLIBC_2.17",
       "needed": [
         "libSDL2-2.0.so.0",
@@ -32,12 +32,12 @@
         "libdl.so.2"
       ],
       "path": "build-evidence/bhl-base/client.so",
-      "sha256": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
-      "undefined_symbol_count": 252,
+      "sha256": "0c2edd4461d88aae0259ee461a458d3ba7b77f1625801d235303b826a9c4fc92",
+      "undefined_symbol_count": 253,
       "unresolved_own_build_symbols": []
     },
     "hl.so": {
-      "bytes": 4697460,
+      "bytes": 4770076,
       "elf32": true,
       "exported_game_entry_points": [
         "GetEntityAPI",
@@ -45,7 +45,7 @@
         "GetNewDLLFunctions",
         "GiveFnptrsToDll"
       ],
-      "exported_symbol_count": 4539,
+      "exported_symbol_count": 4576,
       "glibc_max": "GLIBC_2.16",
       "needed": [
         "libm.so.6",
@@ -55,7 +55,7 @@
         "libdl.so.2"
       ],
       "path": "build-evidence/bhl-base/hl.so",
-      "sha256": "da2da5a7e5f7a40fb832a91def0a48fafebe3c9ecefe13845a7f3853cf4dbd19",
+      "sha256": "768e7eef7e46fc10800ba1c11357e71a158644a33f69c8eb9a39916b545bbef6",
       "undefined_symbol_count": 94,
       "unresolved_own_build_symbols": []
     }
@@ -63,9 +63,9 @@
   "note": "Built and ELF-verified only. NOT tested inside Opposing Force: this sandbox has no HL engine, real vgui.so or legitimate OP4 assets. See docs/BHL_BASE_BUILD.md.",
   "purpose": "real 32-bit build from the BugfixedHL-root bhl-op4/ tree",
   "source_lists": {
-    "client": 154,
+    "client": 155,
     "pcre": 21,
-    "server": 180,
+    "server": 181,
     "tier1": 35,
     "tier2": 3,
     "vgui_controls": 68

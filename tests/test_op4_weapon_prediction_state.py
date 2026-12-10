@@ -20,6 +20,52 @@ class WeaponPredictionStateTests(unittest.TestCase):
                 body = source[source.index('::' + method):]
                 self.assertIn(state, body[:450], filename + ' ' + method)
 
+    def test_client_weapon_prediction_transfers_pump_and_reload_timers(self):
+        server = (ROOT / 'server/client.cpp').read_text()
+        client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+        spore = (ROOT / 'server/op4/dlls/weapons/CSporeLauncher.cpp').read_text()
+
+        self.assertIn('item->m_flPumpTime = max(gun->m_flPumpTime, -0.001f);', server)
+        self.assertIn('pCurrent->m_flPumpTime = pfrom->m_flPumpTime;', client)
+        self.assertIn('pto->m_flPumpTime = pCurrent->m_flPumpTime;', client)
+        # PumpTime is compared with gpGlobals->time on the server, so it is an
+        # absolute deadline, not one of the countdown fields decayed per cmd.
+        shotgun = (ROOT / 'server/shotgun.cpp').read_text()
+        self.assertIn('m_flPumpTime = gpGlobals->time + 0.95;', shotgun)
+        self.assertIn('m_flPumpTime < gpGlobals->time', shotgun)
+        import re
+        client_without_comments = re.sub(r'/\*.*?\*/|//[^\n]*', '', client, flags=re.S)
+        self.assertNotIn('m_flPumpTime -=', client_without_comments)
+        self.assertIn('data.m_flNextReload = m_flNextReload;', spore)
+        self.assertIn('m_flNextReload = data.m_flNextReload;', spore)
+        self.assertLess(client.index('pCurrent->GetWeaponData(*pto);'),
+                        client.index('pto->m_flNextReload -= cmd->msec / 1000.0;'))
+
+    def test_stateful_op4_weapons_serialize_prediction_specific_state(self):
+        folder = ROOT / 'server/op4/dlls/weapons'
+        required = {
+            'CDisplacer.cpp': ('m_Mode', 'm_flStartTime', 'm_iImplodeCounter'),
+            'CEagle.cpp': ('m_bLaserActive', 'm_bSpotVisible'),
+            'CGrapple.cpp': ('m_FireState', 'm_bGrappling', 'm_bMissed', 'm_bMomentaryStuck'),
+            'CKnife.cpp': ('m_iSwing',),
+            'CM249.cpp': ('m_bAlternatingEject', 'm_bReloading', 'm_flReloadStart'),
+            'CPenguin.cpp': ('m_fJustThrown',),
+            'CPipewrench.cpp': ('m_iSwingMode', 'm_iSwing', 'm_flBigSwingStart'),
+            'CShockRifle.cpp': ('m_flRechargeTime', 'm_flSoundDelay'),
+            'CSniperRifle.cpp': ('m_bReloading', 'm_flReloadStart'),
+            'CSporeLauncher.cpp': ('m_ReloadState', 'm_flNextReload'),
+        }
+        for filename, fields in required.items():
+            source = (folder / filename).read_text()
+            self.assertIn('::GetWeaponData(', source, filename)
+            self.assertIn('::SetWeaponData(', source, filename)
+            get_body = source[source.index('::GetWeaponData('):source.index('::SetWeaponData(')]
+            set_body = source[source.index('::SetWeaponData('):]
+            for field in fields:
+                with self.subTest(weapon=filename, field=field):
+                    self.assertIn(field, get_body)
+                    self.assertIn(field, set_body)
+
     def test_wrench_retains_op4_attack_timing_and_damage(self):
         wrench = (ROOT / 'server/op4/dlls/weapons/CPipewrench.cpp').read_text()
         self.assertIn('GetNextAttackDelay(0.75)', wrench)

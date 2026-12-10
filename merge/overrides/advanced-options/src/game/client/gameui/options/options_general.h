@@ -34,8 +34,6 @@ private:
 	vgui2::ComboBox *m_pInputMethodBox = nullptr;
 	vgui2::Label *m_pRawInputLabel = nullptr;
 
-	CCvarCheckButton *m_pKillSnd = nullptr;
-	vgui2::Label *m_pKillSndLabel = nullptr;
 	CCvarCheckButton *m_pAutoJump = nullptr;
 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
 	CCvarCheckButton *m_pRunStartCampaign = nullptr;

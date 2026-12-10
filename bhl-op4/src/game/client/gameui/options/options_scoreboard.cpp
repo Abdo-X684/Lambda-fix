@@ -3,6 +3,7 @@
 #include <KeyValues.h>
 #include "client_vgui.h"
 #include "options_scoreboard.h"
+#include "settings_backup.h"
 #include "hud.h"
 #include "cvar_check_button.h"
 #include "cvar_text_entry.h"
@@ -71,6 +72,8 @@ void CScoreboardSubOptions::OnApplyChanges()
 	ApplyEffType();
 	ApplyMouse();
 	ApplySize();
+
+	SaveAdvancedSettings();
 }
 
 void CScoreboardSubOptions::ApplyEffType()

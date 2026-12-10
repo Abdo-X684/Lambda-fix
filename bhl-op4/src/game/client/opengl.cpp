@@ -209,11 +209,11 @@ void CClientOpenGL::Init()
 
 	if (m_bIsLoaded)
 	{
-		//gEngfuncs.Con_DPrintf("Loaded client OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
+		gEngfuncs.Con_DPrintf("Loaded client OpenGL %d.%d\n", GLVersion.major, GLVersion.minor);
 
 		if (GLAD_GL_VERSION_2_0)
 		{
-			//gEngfuncs.Con_DPrintf("GL_VERSION: %s\n", glGetString(GL_VERSION));
+			gEngfuncs.Con_DPrintf("GL_VERSION: %s\n", glGetString(GL_VERSION));
 
 #ifdef GLAD_DEBUG
 			glad_debug_glBegin = &glBeginDebug;
@@ -222,7 +222,7 @@ void CClientOpenGL::Init()
 
 			if (GLAD_GL_ARB_debug_output)
 			{
-				//gEngfuncs.Con_DPrintf("ARB_debug_output found\n");
+				gEngfuncs.Con_DPrintf("ARB_debug_output found\n");
 				glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS_ARB);
 				glDebugMessageCallbackARB(&OpenGLDebugCallback, nullptr);
 			}

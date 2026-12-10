@@ -113,7 +113,7 @@ void CheckWorkingDirectory()
 //! @returns Whether the build is supported.
 static bool CheckForInvalidBuilds(int buildNumber)
 {
-	constexpr char TITLE[] = "Lambda-fix - Unsupported game";
+	constexpr char TITLE[] = "BugfixedHL - Unsupported game";
 
 	if (buildNumber < ENGINE_BUILD_P48)
 	{
@@ -434,9 +434,6 @@ void CL_DLLEXPORT HUD_ChatInputPosition(int *x, int *y)
 //---------------------------------------------------
 void CL_DLLEXPORT HUD_Shutdown(void)
 {
-	// حفظ الإعدادات قبل الإغلاق
-	SaveAdvancedSettings();
-
 	//	RecClShutdown();
 
 	console::HudShutdown();
@@ -452,6 +449,8 @@ void CL_DLLEXPORT HUD_Shutdown(void)
 	void Win_ValidateHeap(const std::function<void(const char *)> &logfn);
 	Win_ValidateHeap([](const char *) {});
 #endif
+
+	SaveAdvancedSettings();
 }
 
 extern "C" CL_DLLEXPORT void *ClientFactory()
@@ -520,7 +519,7 @@ void HUD_FatalError(const char *fmt, ...)
 	vsnprintf(buf, sizeof(buf), fmt, va);
 	va_end(va);
 
-	GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Lambda-fix Fatal Error", buf);
+	GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BugfixedHL Fatal Error", buf);
 	std::abort();
 }
 

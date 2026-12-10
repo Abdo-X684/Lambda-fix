@@ -2,16 +2,18 @@
 tree   : /home/user/Lambda-fix/bhl-op4
 sdk    : /home/user/Lambda-fix/.cache/upstreams/hl1_source_sdk
 out    : /home/user/Lambda-fix/build-evidence/bhl-base
-zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-linux-gnu)
+zig    : /home/user/Lambda-fix/.cache/zig-python/ziglang/zig (clang for i386-unknown-linux-gnu)
+[deps] GET https://codeload.github.com/nlohmann/json/tar.gz/v3.11.3
 [deps] nlohmann: nlohmann-json-3.11.3.tar.gz sha256=0d8ef5af7f9794e3263480193c491549b2ba6cc74bb018906202ada498a79406
+[deps] GET https://codeload.github.com/luvit/pcre/tar.gz/master
 [deps] pcre: pcre-master.tar.gz sha256=5aa545145f0c5a584b54a34f04c2d61c01d31724d3fbae2ee20cd8e3c422594d
 [gen] appversion.h from bhl-op4/src/common/appversion.h.in
 [gen] PCRE1 config.h / pcre.h from pcre.h.generic, config.h.generic
 [compat] 3 build fixes written to /home/user/Lambda-fix/build-evidence/bhl-base/patches
 [cmake] note: condition 'MSVC' treated as false
-[cmake] client=154 server=180 common=8
-[compile] client: 154/154 clean
-[compile] server: 180/180 clean
+[cmake] client=155 server=181 common=8
+[compile] client: 155/155 clean
+[compile] server: 181/181 clean
 [cmake] tier1=35 tier2=3 vgui_controls=68
 [compile] tier1: 35/35 clean
 [compile] tier2: 3/3 clean
@@ -25,20 +27,20 @@ zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-
 [ar] libglad.a: 1 objects
 [ar] libsemver.a: 1 objects
 [ar] libpcre.a: 21 objects
-[link] client.so: 156 objects, 6 archives, 2 shared libs
-[link] client.so: OK (10339804 bytes)
-[link] hl.so: 180 objects, 1 archives, 0 shared libs
-[link] hl.so: OK (4697460 bytes)
+[link] client.so: 157 objects, 6 archives, 2 shared libs
+[link] client.so: OK (11143052 bytes)
+[link] hl.so: 181 objects, 1 archives, 0 shared libs
+[link] hl.so: OK (4770076 bytes)
 [audit] client.so: 0 unresolved symbols from our own build
 [audit] hl.so: 0 unresolved symbols from our own build
-[done] 264.7s
+[done] 308.4s
 {
   "client.so": {
     "path": "build-evidence/bhl-base/client.so",
-    "bytes": 10339804,
-    "sha256": "ad8412cb5a72c589edb83dd728485ce623737874d498f174b9ae1578bd08fd07",
+    "bytes": 11143052,
+    "sha256": "0c2edd4461d88aae0259ee461a458d3ba7b77f1625801d235303b826a9c4fc92",
     "elf32": true,
-    "exported_symbol_count": 5142,
+    "exported_symbol_count": 5171,
     "exported_game_entry_points": [
       "HUD_Frame",
       "HUD_Init",
@@ -51,7 +53,7 @@ zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-
       "Initialize",
       "V_CalcRefdef"
     ],
-    "undefined_symbol_count": 252,
+    "undefined_symbol_count": 253,
     "needed": [
       "libSDL2-2.0.so.0",
       "libm.so.6",
@@ -65,10 +67,10 @@ zig    : /home/user/Lambda-fix/.cache/zig17/ziglang/zig (clang for i386-unknown-
   },
   "hl.so": {
     "path": "build-evidence/bhl-base/hl.so",
-    "bytes": 4697460,
-    "sha256": "da2da5a7e5f7a40fb832a91def0a48fafebe3c9ecefe13845a7f3853cf4dbd19",
+    "bytes": 4770076,
+    "sha256": "768e7eef7e46fc10800ba1c11357e71a158644a33f69c8eb9a39916b545bbef6",
     "elf32": true,
-    "exported_symbol_count": 4539,
+    "exported_symbol_count": 4576,
     "exported_game_entry_points": [
       "GetEntityAPI",
       "GetEntityAPI2",

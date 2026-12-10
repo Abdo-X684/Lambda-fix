@@ -3,8 +3,8 @@
 
 Two jobs:
 
-    --compile   Compile every OP4 subsystem .cpp, every verbatim BHL server
-                .cpp, AND every generated client-side weapon-glue .cpp that is
+    --compile   Compile every OP4 subsystem .cpp, every BHL-origin server
+                .cpp (including files merged with OP4), AND every generated client-side weapon-glue .cpp that is
                 wired into the client CMake target, into real ELF32 objects
                 against the MERGED BugfixedHL headers (Zig clang). Writes
                 bhl-op4/PORT_STATUS.json with the honest per-file result.
@@ -192,7 +192,7 @@ def sources(tree: Path) -> list[Path]:
 
 
 def bhl_sources(tree: Path) -> list[Path]:
-      """Verbatim BugfixedHL server sources, i.e. the BASE tree itself.
+      """BugfixedHL-origin server sources, including files merged with OP4.
 
       Compiling these proves the merged tree is real BHL code, not just BHL
       headers with OP4 sources bolted on.
@@ -201,7 +201,6 @@ def bhl_sources(tree: Path) -> list[Path]:
       out = []
       for rel, rec in prov["files"].items():
           if (rec["origin"] == "bugfixhl"
-                  and rec["action"] in ("verbatim", "verbatim+edit")
                   and rel.startswith("src/game/server/")
                   and rel.endswith(".cpp")):
               out.append(tree / rel)

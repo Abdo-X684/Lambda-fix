@@ -5,13 +5,14 @@ from __future__ import annotations
 import hashlib
 import json
 import posixpath
+import re
 import subprocess
 import sys
 import tempfile
 import unittest
 from pathlib import Path
 
-from merge.bhl_base import apply_advanced_options_overrides
+from merge.bhl_base import apply_advanced_options_overrides, apply_settings_backup_overrides
 
 ROOT = Path(__file__).resolve().parent.parent
 TREE = ROOT / "bhl-op4"
@@ -41,9 +42,86 @@ class BhlBaseTreeTests(unittest.TestCase):
                          "twhl-community/halflife-op4-updated")
         self.assertGreaterEqual(self.prov["base"]["files"], 690)
         self.assertGreater(self.prov["op4"]["files"], 100)
-        self.assertEqual(len(self.prov["glue_files"]), 11)
+        self.assertEqual(len(self.prov["glue_files"]), 14)
         self.assertIn("src/game/client/op4/op4_client_prediction.cpp",
                       self.prov["glue_files"])
+
+    def test_settings_backup_is_generated_wired_and_covers_all_options(self):
+        client = TREE / "src/game/client"
+        settings_cpp = client / "settings_backup.cpp"
+        settings_h = client / "settings_backup.h"
+        self.assertTrue(settings_cpp.is_file())
+        self.assertTrue(settings_h.is_file())
+        self.assertEqual(self.prov["files"]["src/game/client/settings_backup.cpp"]["origin"],
+                         "this-repo")
+        self.assertIn("settings_backup.cpp", (client / "CMakeLists.txt").read_text())
+        self.assertIn('#include "settings_backup.h"', (client / "hud.cpp").read_text())
+        self.assertIn("InitSettingsBackup();", (client / "hud.cpp").read_text())
+        self.assertIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+
+        saved = set(re.findall(
+            r'^\s*"([A-Za-z_][A-Za-z0-9_]*)",\s*$', settings_cpp.read_text(), re.M))
+        option_cvars = set()
+        for page in (client / "gameui/options").glob("options_*.cpp"):
+            source = page.read_text()
+            for match in re.finditer(
+                    r'new CCvar(?:CheckButton|TextEntry|Color)\s*\((.*?)\);',
+                    source, re.S):
+                strings = re.findall(r'"([^"\\]*(?:\\.[^"\\]*)*)"', match.group(1))
+                if len(strings) >= 2 and re.fullmatch(r'[A-Za-z_][A-Za-z0-9_]*', strings[-1]):
+                    option_cvars.add(strings[-1])
+        self.assertTrue(option_cvars)
+        self.assertEqual(option_cvars - saved, set(),
+                         "settings backup misses options cvars")
+        self.assertTrue((TREE / "gamedir/VAC_WARNING.txt").is_file())
+
+    def test_settings_backup_override_wires_a_fresh_tree(self):
+        option_pages = (
+            ("options_general.cpp", "CGeneralSubOptions::OnApplyChanges()"),
+            ("options_chat.cpp", "CChatSubOptions::OnApplyChanges()"),
+            ("options_crosshair.cpp", "CCrosshairSubOptions::OnApplyChanges()"),
+            ("options_hud.cpp", "CHudSubOptions::OnApplyChanges()"),
+            ("options_hud_colors.cpp", "CHudSubOptionsColors::OnApplyChanges()"),
+            ("options_models.cpp", "CModelSubOptions::OnApplyChanges()"),
+            ("options_more.cpp", "CMoreSubOptions::OnApplyChanges()"),
+            ("options_scoreboard.cpp", "CScoreboardSubOptions::OnApplyChanges()"),
+        )
+        with tempfile.TemporaryDirectory(prefix="settings-backup-override-") as td:
+            tree = Path(td)
+            client = tree / "src/game/client"
+            options = client / "gameui/options"
+            options.mkdir(parents=True)
+            (client / "CMakeLists.txt").write_text("\thud.cpp\n\thud.h\n")
+            (client / "hud.cpp").write_text(
+                '#include "hud.h"\nvoid CHud::Init(void)\n{\n}\n')
+            (client / "cdll_int.cpp").write_text(
+                '#include "hud.h"\nvoid CL_DLLEXPORT HUD_Shutdown(void)\n{\n}\n')
+            provenance = {
+                "src/game/client/CMakeLists.txt": {"origin": "bugfixhl", "merge_rules": []},
+                "src/game/client/hud.cpp": {"origin": "bugfixhl", "merge_rules": []},
+                "src/game/client/cdll_int.cpp": {"origin": "bugfixhl", "merge_rules": []},
+            }
+            for name, signature in option_pages:
+                stem = name.removesuffix(".cpp")
+                rel = f"src/game/client/gameui/options/{name}"
+                (options / name).write_text(
+                    f'#include "{stem}.h"\nvoid {signature}\n{{\n}}\n')
+                provenance[rel] = {"origin": "bugfixhl", "merge_rules": []}
+
+            apply_settings_backup_overrides(tree, provenance)
+
+            self.assertIn("settings_backup.cpp", (client / "CMakeLists.txt").read_text())
+            self.assertIn("InitSettingsBackup();", (client / "hud.cpp").read_text())
+            self.assertIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+            self.assertTrue((client / "settings_backup.cpp").is_file())
+            self.assertTrue((tree / "gamedir/VAC_WARNING.txt").is_file())
+            for name, signature in option_pages:
+                content = (options / name).read_text()
+                body = content[content.index(signature):]
+                self.assertIn("SaveAdvancedSettings();", body, name)
+                rel = f"src/game/client/gameui/options/{name}"
+                self.assertIn("settings-backup-options-include",
+                              [rule["rule"] for rule in provenance[rel]["merge_rules"]])
 
     def test_advanced_options_override_restores_hierarchy_in_generated_tree(self):
         with tempfile.TemporaryDirectory(prefix="adv-options-override-") as td:
@@ -169,7 +247,7 @@ class BhlBaseTreeTests(unittest.TestCase):
         verbatim = [(rel, rec) for rel, rec in self.prov["files"].items()
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
-        self.assertGreaterEqual(len(verbatim), 621)  # intentional merged BHL files carry named provenance
+        self.assertGreaterEqual(len(verbatim), 617)  # BHL files touched by merge rules are not verbatim
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel

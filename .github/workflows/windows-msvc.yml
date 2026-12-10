@@ -95,7 +95,11 @@ jobs:
       - name: Preserve MSVC failure diagnostics on the branch
         if: ${{ failure() && inputs.publish_branch }}
         shell: pwsh
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
+          $branch = $env:BRANCH
+          if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") { throw "Cannot determine the dispatched branch" }
           $diagnostic = "build-evidence/msvc-failure-$env:GITHUB_RUN_ID.txt"
           $patterns = 'error [A-Z]+\d+|fatal error|Cannot open include file|LNK\d+|MSB\d+|FAILED:|CMake Error|unresolved external'
           $matches = Select-String -Path msvc-build.log -Pattern $patterns -Context 1,2 | Select-Object -Last 200
@@ -106,7 +110,7 @@ jobs:
           git config user.email "arena-bot@users.noreply.github.com"
           git add -f $diagnostic
           git commit -m "Record Windows build diagnostics for run $env:GITHUB_RUN_ID"
-          git push origin "HEAD:arena/4b36a45d-lambda-fix"
+          git push origin "HEAD:$branch"
 
       - name: Upload MSVC build log
         if: always()
@@ -121,6 +125,26 @@ jobs:
         run: |
           python -m pip install --quiet pefile
           python tools/check_msvc_pe.py build-msvc/src/game/client/Release/client.dll
+          python tools/check_msvc_pe.py build-msvc/src/game/server/Release/hl.dll
+
+      - name: Record this run's matching DLLs and build provenance
+        shell: pwsh
+        run: |
+          python tools/record_msvc_package_evidence.py `
+            --client build-msvc/src/game/client/Release/client.dll `
+            --server build-msvc/src/game/server/Release/hl.dll `
+            --run "$env:GITHUB_RUN_ID" `
+            --source-commit "$env:GITHUB_SHA" `
+            --out build-evidence/op4-weapon-prediction
+
+      - name: Build the versioned Windows release-candidate package
+        shell: pwsh
+        run: |
+          python tools/package_op4_weapon_prediction.py `
+            --evidence build-evidence/op4-weapon-prediction `
+            --version 0.1.9-beta-rc2 `
+            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc2/lambda-fix-windows-0.1.9-beta-rc2.zip
+          python tools/check_about_version.py
 
       - name: Upload MSVC-ABI DLLs
         uses: actions/upload-artifact@v4
@@ -131,11 +155,23 @@ jobs:
             build-msvc/src/game/server/Release/hl.dll
           if-no-files-found: error
 
-      - name: Publish rebuilt DLLs to the working branch
+      - name: Upload versioned Windows package and evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-fix-windows-0.1.9-beta-rc2
+          path: |
+            build-evidence/bhl-windows-mod/v0.1.9-beta-rc2/
+            build-evidence/op4-weapon-prediction/
+          if-no-files-found: error
+
+      - name: Publish rebuilt DLLs and package to the current branch
         if: ${{ inputs.publish_branch }}
         shell: pwsh
+        env:
+          BRANCH: ${{ github.ref_name }}
         run: |
-          $branch = 'arena/4b36a45d-lambda-fix'
+          $branch = $env:BRANCH
+          if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") { throw "Cannot determine the dispatched branch" }
           git config user.name "arena-bot"
           git config user.email "arena-bot@users.noreply.github.com"
           Copy-Item "build-msvc/src/game/client/Release/client.dll" "build-evidence/bhl-windows/client.dll" -Force
@@ -143,10 +179,12 @@ jobs:
           Copy-Item "build-msvc/src/game/client/Release/client.dll" "build-evidence/bhl-base/mod/cl_dlls/client.dll" -Force
           python tools/update_windows_manifest.py
           git add -f build-evidence/bhl-windows/client.dll build-evidence/bhl-windows/hl.dll build-evidence/bhl-windows/MANIFEST.json build-evidence/bhl-windows/WINDOWS_MANIFEST.json build-evidence/bhl-windows/SOURCES.sha256 build-evidence/bhl-base/mod/cl_dlls/client.dll
+          git add -f build-evidence/op4-weapon-prediction/client.dll build-evidence/op4-weapon-prediction/hl.dll build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
+          git add -f build-evidence/bhl-windows-mod/v0.1.9-beta-rc2
           if (git diff --cached --quiet) {
-            Write-Host "No DLL changes to publish"
+            Write-Host "No Windows DLL or package changes to publish"
           } else {
-            git commit -m "Replace Windows DLLs with MSVC-ABI build (VGUI2-compatible)"
+            git commit -m "Build Windows release candidate 0.1.9-beta-rc2"
             git pull --rebase origin $branch
             git push origin "HEAD:$branch"
           }

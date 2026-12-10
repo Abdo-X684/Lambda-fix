@@ -1,102 +1,187 @@
 #!/usr/bin/env python3
-"""Assemble an explicitly untested Windows mod ZIP from the matching MSVC build.
+"""Assemble a versioned, explicitly untested Windows OP4 build package.
 
-The pre-existing RC archive supplies the existing resources/licenses only; both
-DLLs come from the same verified unified build. This is not a release builder.
+The fixed, checksummed RC1 archive supplies existing UI/resources and licenses;
+client and merged BHL+OP4 server DLLs are replaced by a matching Windows
+Actions build. The output is a release-candidate package, not a claim of an
+in-game verified fix.
 """
 from __future__ import annotations
+
+import argparse
 import hashlib
 import json
+import re
+import struct
 import zipfile
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-BASE = ROOT / 'downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip'
-BUILD = ROOT / 'build-evidence/op4-weapon-prediction'
-OUT = ROOT / 'dist/lambda-fix-windows-op4-weapon-prediction.zip'
-BASE_SHA = 'c280fcd79118066233fdcfd159755c318354dcec0f886d9c0e391fcc23214479'
+BASE_DEFAULT = ROOT / "downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip"
+BASE_SHA256 = "c280fcd79118066233fdcfd159755c318354dcec0f886d9c0e391fcc23214479"
+VERSION_DEFAULT = "0.1.9-beta-rc2"
+EVIDENCE_DEFAULT = ROOT / "build-evidence/op4-weapon-prediction"
+OUTPUT_DEFAULT = ROOT / "build-evidence/bhl-windows-mod/v0.1.9-beta-rc2/lambda-fix-windows-0.1.9-beta-rc2.zip"
 
 
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
 
-def build() -> None:
-    if sha(BASE.read_bytes()) != BASE_SHA:
-        raise ValueError('base archive changed; inspect it before repackaging')
-    evidence = json.loads((BUILD / 'WINDOWS_MANIFEST.json').read_text())
-    server, client = (BUILD / 'hl.dll').read_bytes(), (BUILD / 'client.dll').read_bytes()
-    if sha(server) != evidence['sha256'] or sha(client) != evidence['client']['sha256']:
-        raise ValueError('MSVC build binaries do not match recorded evidence')
-    if evidence['source_commit'] != 'd50056e63430eeb5dc7558244492c88cc330dfa9':
-        raise ValueError('unexpected source build')
-    with zipfile.ZipFile(BASE) as base:
-        if base.testzip() is not None or len(set(base.namelist())) != len(base.namelist()):
-            raise ValueError('base zip has invalid or duplicate entries')
-        files = {n: base.read(n) for n in base.namelist() if n != 'MANIFEST.json'}
-    files['gearbox_addon/dlls/opfor.dll'] = server
-    files['gearbox_addon/cl_dlls/client.dll'] = client
-    files['gearbox_addon/ui/resource/options/HudSubOptionsColors.res'] = (ROOT / 'bhl-op4/gamedir/ui/resource/options/HudSubOptionsColors.res').read_bytes()
-    files['gearbox_addon/ui/resource/options/HudSubOptions.res'] = (ROOT / 'bhl-op4/gamedir/ui/resource/options/HudSubOptions.res').read_bytes()
-    files['gearbox_addon/ui/resource/options/GeneralSubOptions.res'] = (ROOT / 'bhl-op4/gamedir/ui/resource/options/GeneralSubOptions.res').read_bytes()
-    liblist = files['gearbox_addon/liblist.gam'].decode('utf-8')
+def verify_pe32_dll(data: bytes, label: str) -> None:
+    if len(data) < 0x40 or data[:2] != b"MZ":
+        raise ValueError(f"{label}: missing DOS header")
+    pe = struct.unpack_from("<I", data, 0x3C)[0]
+    if pe + 24 > len(data) or data[pe:pe + 4] != b"PE\0\0":
+        raise ValueError(f"{label}: invalid PE signature")
+    machine, _, _, _, _, _, characteristics = struct.unpack_from("<HHIIIHH", data, pe + 4)
+    if machine != 0x14C or not (characteristics & 0x2000):
+        raise ValueError(f"{label}: expected an i386 PE32 DLL")
+
+
+def build(base: Path, evidence_dir: Path, output: Path, version: str) -> Path:
+    if not re.fullmatch(r"0\.\d+\.\d+-(?:alpha|beta)(?:-rc\d+)?", version):
+        raise ValueError(f"not a prerelease version in the project's 0.x scheme: {version}")
+    base_bytes = base.read_bytes()
+    if sha(base_bytes) != BASE_SHA256:
+        raise ValueError("base archive checksum differs from the reviewed RC1 archive")
+
+    evidence_path = evidence_dir / "WINDOWS_MANIFEST.json"
+    evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    build_run = str(evidence.get("build_run", ""))
+    source_commit = str(evidence.get("source_commit", ""))
+    if not build_run.isdigit() or not re.fullmatch(r"[0-9a-f]{40}", source_commit):
+        raise ValueError("build evidence must name a numeric run ID and full source commit")
+    if evidence.get("architecture") != "PE32 i386 MSVC":
+        raise ValueError("build evidence is not for an MSVC Win32 build")
+    server_path, client_path = evidence_dir / "hl.dll", evidence_dir / "client.dll"
+    server, client = server_path.read_bytes(), client_path.read_bytes()
+    verify_pe32_dll(server, "hl.dll")
+    verify_pe32_dll(client, "client.dll")
+    if sha(server) != evidence["server"]["sha256"] or len(server) != evidence["server"]["bytes"]:
+        raise ValueError("server DLL does not match its build evidence")
+    if sha(client) != evidence["client"]["sha256"] or len(client) != evidence["client"]["bytes"]:
+        raise ValueError("client DLL does not match its build evidence")
+
+    with zipfile.ZipFile(base) as archive:
+        if archive.testzip() is not None:
+            raise ValueError("base ZIP has a CRC error")
+        names = archive.namelist()
+        if len(names) != len(set(names)):
+            raise ValueError("base ZIP has duplicate entries")
+        files = {name: archive.read(name) for name in names if name != "MANIFEST.json"}
+    files["gearbox_addon/dlls/opfor.dll"] = server
+    files["gearbox_addon/cl_dlls/client.dll"] = client
+
+    for name in ("HudSubOptionsColors.res", "HudSubOptions.res", "GeneralSubOptions.res"):
+        files[f"gearbox_addon/ui/resource/options/{name}"] = (
+            ROOT / "bhl-op4/gamedir/ui/resource/options" / name).read_bytes()
+    liblist_path = "gearbox_addon/liblist.gam"
+    liblist = files[liblist_path].decode("utf-8")
     if 'gamedll "dlls\\opfor.dll"' not in liblist or 'fallback_dir "gearbox"' not in liblist:
-        raise ValueError('unexpected mod configuration')
-    liblist = liblist.replace('version "0.1.8-beta-rc1"', 'version "0.1.8-op4-weapon-prediction"')
-    files['gearbox_addon/liblist.gam'] = liblist.encode()
-    files['docs/README.md'] = b'''# Lambda-fix: experimental unified Windows build
+        raise ValueError("base package has an unexpected game DLL or fallback directory")
+    liblist, count = re.subn(r'version "[^"]+"', f'version "{version}"', liblist)
+    if count != 1:
+        raise ValueError(f"expected one liblist version field, found {count}")
+    files[liblist_path] = liblist.encode("utf-8")
 
-This package is experimental and has NOT been tested in GoldSrc or Opposing Force. It is not a stable release. The client and merged BHL/OP4 server were built together with MSVC Win32 from source commit d50056e63430eeb5dc7558244492c88cc330dfa9 (GitHub Actions run BUILD_RUN_PLACEHOLDER). The existing five-section interface resources are retained.
+    files["docs/README.md"] = f"""# Lambda-fix {version} — Windows release candidate
 
-This build restores OP4 per-weapon prediction state synchronization for the wrench, Eagle, M249 and Spore Launcher. This has not been tested in game; the cause of unusual wrench behavior is not yet confirmed. It also adds an experimental single-player OP4 speedrun timer with HUD digits at the default BXT-style position, an Advanced HUD visibility checkbox, and an independent color picker in HUD Colors. The layout and menu have not been tested in game. Use lf_timer_start, lf_timer_stop and lf_timer_reset; hud_run_timer 0/1 controls visibility. It attempts to auto-start on of0a0 and stop at the Gene Worm death sequence; frame timing is an approximation and is not identical to BXT. See OP4_RUN_TIMER_AR.md for limitations. This build restores execution of skillopfor.cfg after skill.cfg, as in OP4. The guard encounter in of1a1 and skill configuration loading have not been tested in-game. It experimentally reconciles sniper zoom with server SetFOV while cl_lw prediction is enabled. The earlier sniper and shock changes were reported working by a tester; they have not been tested in-game by the developer. It also adds an embedded English fallback for missing localization tokens and displays all seven OP4 weapon buckets. It also includes OP4 green HUD defaults, the OP4 impulse 101 loadout, and a General settings toggle for the night-vision overlay. It restores OP4 skill values and cancels a stored object boost when the object moves out of range. Actual boost behavior, monster damage, night vision, game stability and campaign coverage have NOT been verified in game or against all retail maps.
+This is an experimental Windows package built from source `{source_commit}` by [GitHub Actions run {build_run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{build_run}). The Win32 client and merged BHL+OP4 game server were built together with MSVC. The server DLL is installed as `gearbox_addon/dlls/opfor.dll` for Opposing Force.
 
-Requires Half-Life with a legitimate Opposing Force installation. No retail maps, models, sounds, music or game binaries are included. The mod uses the installed gearbox directory as fallback. See INSTALL.md, RUNTIME_TESTS.md and LICENSES.md.
-'''
-    files['docs/INSTALL.md'] = b'''# Windows installation
+The build includes the current OP4 weapon-prediction state synchronization work. The source/build checks do **not** prove that the reported in-game weapon glitch is fixed: this package has **not been tested in GoldSrc/Opposing Force**. Keep it experimental and back up any existing `gearbox_addon` directory and saves.
 
-1. Install Half-Life and Opposing Force first. Back up or rename any existing gearbox_addon folder before testing.
-2. Extract the archive into the Half-Life folder, so gearbox_addon, gearbox and valve are sibling folders. Do not replace the original gearbox folder.
-3. Launch with: hl.exe -game gearbox_addon -console
-4. Optional: run tools/setup_op4_media.bat to copy music from your own installation.
+Requires a legitimate Half-Life and Opposing Force installation. No retail maps, models, sounds, music, or other game assets are included. See `INSTALL.md`, `RUNTIME_TESTS.md`, `SOURCE_CODE.md`, and `LICENSES.md`.
+""".encode("utf-8")
+    files["docs/INSTALL.md"] = b"""# Windows installation
 
-This is a Windows-only experimental build. It has not been tested in game. To revert, remove gearbox_addon and restore your backup.
-'''
-    files['docs/RUNTIME_TESTS.md'] = b'''# Runtime test status
+1. Install Half-Life and Opposing Force first. Back up or rename any existing `gearbox_addon` folder.
+2. Extract this archive into the Half-Life directory, so `gearbox_addon`, `gearbox`, and `valve` are sibling folders. Do not replace the retail `gearbox` folder.
+3. Launch with `hl.exe -game gearbox_addon -console`.
+4. To revert, remove `gearbox_addon` and restore your backup.
 
-Not tested inside GoldSrc. Launch, interface, object boost, Gonome, save/load, weapons, every campaign map and monster remain unverified in-game. ZIP integrity, executable architecture, selected exports and source-level tests are not gameplay tests. Keep saves and existing installations backed up.
-'''
-    files['docs/SOURCE_CODE.md'] = b'''# Corresponding source code
+This is an experimental Windows release candidate and has not been tested in game.
+"""
+    files["docs/RUNTIME_TESTS.md"] = b"""# Runtime test status
 
-Client and server source commit: d50056e63430eeb5dc7558244492c88cc330dfa9
-https://github.com/Abdo-X684/Lambda-fix/tree/d50056e63430eeb5dc7558244492c88cc330dfa9
-Build: https://github.com/Abdo-X684/Lambda-fix/actions/runs/BUILD_RUN_PLACEHOLDER
+Not tested inside GoldSrc/Opposing Force. The user-reported weapon glitch, campaign play, save/load, stability, and gameplay behavior remain unverified. Compilation, PE checks, ZIP integrity, and source-level tests are not runtime tests. Back up saves and existing installations.
+"""
+    files["docs/SOURCE_CODE.md"] = f"""# Source and build evidence
 
-Sources are in bhl-op4/, merge/ and tools/; upstream pins are in upstreams.json. See LICENSES.md for licensing and redistribution terms.
-'''
-    files['docs/SOURCE_AUDIT.md'] = b'''# Build and audit limitations
+- Source commit: `{source_commit}`
+- Windows Actions run: https://github.com/Abdo-X684/Lambda-fix/actions/runs/{build_run}
+- Client SHA-256: `{sha(client)}`
+- Merged server SHA-256 (packaged as `opfor.dll`): `{sha(server)}`
 
-The server is based on the BHL tree with OP4 code and compatibility changes; it is not the original Gearbox binary. Selected OP4 entity exports, including Gonome, Pit Drone and Gene Worm, were checked in the Windows binary. This does not show that all entities or maps work in game. The OP4 retail BSPs were unavailable, so campaign-wide map coverage remains unverified. See the project engineering reference for detailed source and test status.
-'''
-    files['docs/OP4_WEAPONS_HEALTH_AUDIT_AR.md'] = (ROOT / 'docs/OP4_WEAPONS_HEALTH_AUDIT_AR.md').read_bytes()
-    files['docs/OP4_RUN_TIMER_AR.md'] = (ROOT / 'docs/OP4_RUN_TIMER_AR.md').read_bytes()
-    files['docs/README.md'] = files['docs/README.md'].replace(b'BUILD_RUN_PLACEHOLDER', evidence['build_run'].encode())
-    files['docs/SOURCE_CODE.md'] = files['docs/SOURCE_CODE.md'].replace(b'BUILD_RUN_PLACEHOLDER', evidence['build_run'].encode())
-    manifest = {'kind': 'goldsrc-windows-mod-experimental', 'version': '0.1.8-op4-weapon-prediction',
-                'platform': 'windows', 'mod_directory': 'gearbox_addon', 'asset_fallback_directory': 'gearbox',
-                'source_commit': evidence['source_commit'], 'windows_workflow_run': evidence['build_run'],
-                'in_game_tested': False, 'retail_game_assets_included': False,
-                'files': {n: {'bytes': len(b), 'sha256': sha(b)} for n, b in sorted(files.items())}}
-    files['MANIFEST.json'] = (json.dumps(manifest, indent=2, sort_keys=True) + '\n').encode()
-    OUT.parent.mkdir(parents=True, exist_ok=True)
-    with zipfile.ZipFile(OUT, 'w', compression=zipfile.ZIP_DEFLATED, compresslevel=9) as z:
+The source tree and exact pinned upstream revisions are available in the linked repository commit. The build was checked as PE32/i386; it was not run inside the game.
+""".encode("utf-8")
+    files["docs/RELEASE_NOTES.md"] = f"""# {version}
+
+- Rebuilt the Windows client and merged BHL+OP4 server together from `{source_commit}` (Actions run {build_run}).
+- Carries the current OP4 weapon prediction-state changes.
+- Status: release candidate; in-game result not tested and not claimed fixed.
+""".encode("utf-8")
+    audit = ROOT / "docs/OP4_WEAPONS_HEALTH_AUDIT_AR.md"
+    if audit.is_file():
+        files["docs/OP4_WEAPONS_HEALTH_AUDIT_AR.md"] = audit.read_bytes()
+
+    manifest = {
+        "kind": "goldsrc-windows-mod-release-candidate",
+        "version": version,
+        "platform": "Windows Win32 / PE32 i386",
+        "mod_directory": "gearbox_addon",
+        "source_commit": source_commit,
+        "windows_workflow_run": build_run,
+        "in_game_tested": False,
+        "reported_weapon_glitch_verified_fixed": False,
+        "retail_game_assets_included": False,
+        "build_evidence": {
+            "client": {"bytes": len(client), "sha256": sha(client)},
+            "server_as_opfor_dll": {"bytes": len(server), "sha256": sha(server)},
+        },
+        "files": {name: {"bytes": len(data), "sha256": sha(data)}
+                  for name, data in sorted(files.items())},
+    }
+    files["MANIFEST.json"] = (json.dumps(manifest, indent=2, sort_keys=True) + "\n").encode()
+
+    output.parent.mkdir(parents=True, exist_ok=True)
+    with zipfile.ZipFile(output, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
         for name, data in sorted(files.items()):
-            zi = zipfile.ZipInfo(name, (2026, 1, 1, 0, 0, 0))
-            zi.compress_type = zipfile.ZIP_DEFLATED
-            zi.external_attr = 0o644 << 16
-            z.writestr(zi, data)
-    OUT.with_suffix(OUT.suffix + '.sha256').write_text(f'{sha(OUT.read_bytes())}  {OUT.name}\n')
-    print(OUT, sha(OUT.read_bytes()), len(files), 'files')
+            info = zipfile.ZipInfo(name, (1980, 1, 1, 0, 0, 0))
+            info.compress_type = zipfile.ZIP_DEFLATED
+            info.external_attr = 0o644 << 16
+            archive.writestr(info, data)
+    with zipfile.ZipFile(output) as archive:
+        if archive.testzip() is not None:
+            raise ValueError("new package failed ZIP integrity check")
+        if any(name.lower().endswith((".bsp", ".wad")) for name in archive.namelist()):
+            raise ValueError("package must not contain retail maps or WAD assets")
+    digest = sha(output.read_bytes())
+    output.with_suffix(output.suffix + ".sha256").write_text(
+        f"{digest}  {output.name}\n", encoding="ascii")
+    notes = output.parent / "BUILD_NOTES.txt"
+    notes.write_text(
+        f"Lambda-fix {version} Windows release candidate\n"
+        f"Source commit: {source_commit}\nWindows Actions run: {build_run}\n"
+        f"Client SHA-256: {sha(client)}\nServer SHA-256: {sha(server)}\n"
+        f"Package SHA-256: {digest}\n"
+        "PE32/i386 and package integrity checked. NOT tested in game; weapon fix not runtime-confirmed.\n",
+        encoding="utf-8")
+    print(f"{output} ({output.stat().st_size} bytes, {len(files)} files)")
+    print(f"sha256={digest}; version={version}; runtime-tested=false")
+    return output
 
 
-if __name__ == '__main__':
-    build()
+def main() -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--base", type=Path, default=BASE_DEFAULT)
+    ap.add_argument("--evidence", type=Path, default=EVIDENCE_DEFAULT)
+    ap.add_argument("--output", type=Path, default=OUTPUT_DEFAULT)
+    ap.add_argument("--version", default=VERSION_DEFAULT)
+    args = ap.parse_args()
+    build(args.base, args.evidence, args.output, args.version)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

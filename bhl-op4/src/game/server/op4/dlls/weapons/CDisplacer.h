@@ -69,6 +69,9 @@ public:
 
 	int GetItemInfo(ItemInfo* p) override;
 
+	void GetWeaponData(weapon_data_t& data) override;
+	void SetWeaponData(const weapon_data_t& data) override;
+
 	void IncrementAmmo(CBasePlayer* pPlayer);
 
 	BOOL UseDecrement() override

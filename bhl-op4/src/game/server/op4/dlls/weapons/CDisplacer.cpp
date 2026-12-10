@@ -328,8 +328,10 @@ void CDisplacer::AltFireThink()
 		m_pPlayer->pev->movetype = MOVETYPE_WALK;
 		m_pPlayer->pev->solid = SOLID_SLIDEBOX;
 		m_pPlayer->SetOnRopeState(false);
-		m_pPlayer->GetRope()->DetachObject();
+		if (m_pPlayer->GetRope())
+			m_pPlayer->GetRope()->DetachObject();
 		m_pPlayer->SetRope(nullptr);
+		m_pPlayer->SetIsClimbing(false);
 	}
 #endif
 
@@ -451,6 +453,26 @@ int CDisplacer::GetItemInfo(ItemInfo* p)
 	p->iId = m_iId = WEAPON_DISPLACER;
 	p->iWeight = DISPLACER_WEIGHT;
 	return true;
+}
+
+void CDisplacer::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.m_iWeaponState = static_cast<int>(m_Mode);
+    data.m_fAimedDamage = m_flStartTime;
+    data.m_fReloadTime = m_flSoundDelay;
+    data.iuser4 = m_iImplodeCounter;
+    data.m_fInZoom = m_iSoundState;
+}
+
+void CDisplacer::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_Mode = static_cast<DisplacerMode>(data.m_iWeaponState);
+    m_flStartTime = data.m_fAimedDamage;
+    m_flSoundDelay = data.m_fReloadTime;
+    m_iImplodeCounter = data.iuser4;
+    m_iSoundState = data.m_fInZoom;
 }
 
 void CDisplacer::IncrementAmmo(CBasePlayer* pPlayer)

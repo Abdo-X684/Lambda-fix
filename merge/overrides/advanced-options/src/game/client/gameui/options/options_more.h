@@ -23,6 +23,8 @@ public:
 	virtual void OnApplyChanges();
 
 private:
+	CCvarCheckButton *m_pKillSnd = nullptr;
+	vgui2::Label *m_pKillSndLabel = nullptr;
 	CCvarCheckButton *m_pMOTD = nullptr;
 	vgui2::Label *m_pMOTDLabel = nullptr;
 

@@ -22,15 +22,15 @@ repository or in the ZIP: they are read from the user's own legally installed `g
 | Weapon | Code name | Original OP4 files | Declared edit | Client event | Files we wrote for the weapon | In game |
 |---|---|---|---|---|---|---|
 | Desert Eagle | `weapon_eagle` / `CEagle` | `CEagle.cpp`<br>`CEagle.h`<br>`CEagleLaser.cpp`<br>`CEagleLaser.h` | `op4+compat-patch, verbatim` | `events/eagle.sc` → `EV_FireEagle` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Pipe Wrench | `weapon_pipewrench` / `CPipewrench` | `CPipewrench.cpp`<br>`CPipewrench.h` | `op4+compat-patch` | `events/pipewrench.sc` → `EV_Pipewrench` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Pipe Wrench | `weapon_pipewrench` / `CPipewrench` | `CPipewrench.cpp`<br>`CPipewrench.h` | `bhl+op4-merge, op4+compat-patch` | `events/pipewrench.sc` → `EV_Pipewrench` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
 | M249 | `weapon_m249` / `CM249` | `CM249.cpp`<br>`CM249.h` | `op4+compat-patch` | `events/m249.sc` → `EV_FireM249` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Displacer | `weapon_displacer` / `CDisplacer` | `CDisplacer.cpp`<br>`CDisplacer.h`<br>`CDisplacerBall.cpp`<br>`CDisplacerBall.h` | `op4+compat-patch, verbatim` | `events/displacer.sc` → `EV_FireDisplacer` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Shock Rifle / weapon_shockroach alias | `weapon_shockrifle` / `CShockRifle` | `CShockRifle.cpp`<br>`CShockRifle.h`<br>`CShockBeam.cpp`<br>`CShockBeam.h`<br>`shockroach.cpp` | `op4+compat-patch` | `events/shock.sc` → `EV_FireShockRifle` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Spore Launcher | `weapon_sporelauncher` / `CSporeLauncher` | `CSporeLauncher.cpp`<br>`CSporeLauncher.h`<br>`CSpore.cpp`<br>`CSpore.h` | `op4+compat-patch` | `events/spore.sc` → `EV_FireSpore` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Sniper Rifle | `weapon_sniperrifle` / `CSniperRifle` | `CSniperRifle.cpp`<br>`CSniperRifle.h` | `op4+compat-patch` | `events/sniper.sc` → `EV_SniperRifle` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Knife | `weapon_knife` / `CKnife` | `CKnife.cpp`<br>`CKnife.h` | `op4+compat-patch` | `events/knife.sc` → `EV_Knife` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Penguin | `weapon_penguin` / `CPenguin` | `CPenguin.cpp`<br>`CPenguin.h`<br>`penguin_grenade.cpp` | `op4+compat-patch` | `events/penguinfire.sc` → `EV_PenguinFire` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
-| Grapple | `weapon_grapple` / `CGrapple` | `CGrapple.cpp`<br>`CGrapple.h`<br>`CGrappleTip.cpp`<br>`CGrappleTip.h` | `op4+compat-patch, verbatim` | not in OP4 source | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Displacer | `weapon_displacer` / `CDisplacer` | `CDisplacer.cpp`<br>`CDisplacer.h`<br>`CDisplacerBall.cpp`<br>`CDisplacerBall.h` | `bhl+op4-merge, op4+compat-patch` | `events/displacer.sc` → `EV_FireDisplacer` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Shock Rifle / weapon_shockroach alias | `weapon_shockrifle` / `CShockRifle` | `CShockRifle.cpp`<br>`CShockRifle.h`<br>`CShockBeam.cpp`<br>`CShockBeam.h`<br>`shockroach.cpp` | `bhl+op4-merge, op4+compat-patch` | `events/shock.sc` → `EV_FireShockRifle` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Spore Launcher | `weapon_sporelauncher` / `CSporeLauncher` | `CSporeLauncher.cpp`<br>`CSporeLauncher.h`<br>`CSpore.cpp`<br>`CSpore.h` | `bhl+op4-merge, op4+compat-patch` | `events/spore.sc` → `EV_FireSpore` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Sniper Rifle | `weapon_sniperrifle` / `CSniperRifle` | `CSniperRifle.cpp`<br>`CSniperRifle.h` | `bhl+op4-merge, op4+compat-patch` | `events/sniper.sc` → `EV_SniperRifle` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Knife | `weapon_knife` / `CKnife` | `CKnife.cpp`<br>`CKnife.h` | `bhl+op4-merge` | `events/knife.sc` → `EV_Knife` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Penguin | `weapon_penguin` / `CPenguin` | `CPenguin.cpp`<br>`CPenguin.h`<br>`penguin_grenade.cpp` | `bhl+op4-merge, op4+compat-patch` | `events/penguinfire.sc` → `EV_PenguinFire` | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
+| Grapple | `weapon_grapple` / `CGrapple` | `CGrapple.cpp`<br>`CGrapple.h`<br>`CGrappleTip.cpp`<br>`CGrappleTip.h` | `op4+compat-patch` | not in OP4 source | none; weapon bodies are original | **not tested inside GoldSrc in this environment** |
 
 **Shock Roach note:** weapon_shockroach is an alternate classname for CShockRifle, not a separate player weapon. monster_shockroach / COFShockRoach in dlls/shockroach.cpp is a separate OP4 creature entity. W_Precache registers weapon_shockrifle only.
 
@@ -59,19 +59,19 @@ are kept as reference only; the package server is built from the full OP4 source
 * `src/game/server/player.h` — `bhl+op4-merge`
 * `src/common/entity_state.h` — `bhl+op4-merge`
 * `src/game/server/CMakeLists.txt` — `bhl+op4-merge`
-* `src/game/server/func_break.cpp` — `verbatim`
+* `src/game/server/func_break.cpp` — `bhl+op4-merge`
 * `src/game/server/game.cpp` — `bhl+op4-merge`
 * `src/game/server/gamerules.cpp` — `bhl+op4-merge`
 * `src/game/server/items.cpp` — `verbatim+edit`
-* `src/game/server/plats.cpp` — `verbatim+edit`
-* `src/game/server/player.cpp` — `verbatim`
+* `src/game/server/plats.cpp` — `bhl+op4-merge`
+* `src/game/server/player.cpp` — `bhl+op4-merge`
 * `src/game/server/singleplay_gamerules.cpp` — `verbatim+edit`
 * `src/game/server/subs.cpp` — `verbatim+edit`
-* `src/game/server/triggers.cpp` — `verbatim+edit`
-* `src/game/server/world.cpp` — `verbatim+edit`
-* `src/game/client/hud/ag/ag_ctf.cpp` — `verbatim+edit`
-* `src/game/client/hud/ag/ag_ctf.h` — `verbatim+edit`
-* `src/game/client/player_info.cpp` — `verbatim+edit`
+* `src/game/server/triggers.cpp` — `bhl+op4-merge`
+* `src/game/server/world.cpp` — `bhl+op4-merge`
+* `src/game/client/hud/ag/ag_ctf.cpp` — `bhl+op4-merge`
+* `src/game/client/hud/ag/ag_ctf.h` — `bhl+op4-merge`
+* `src/game/client/player_info.cpp` — `bhl+op4-merge`
 * `src/game/client/player_info.h` — `verbatim+edit`
 
 ### Files written by this project (not from OP4 or BHL)

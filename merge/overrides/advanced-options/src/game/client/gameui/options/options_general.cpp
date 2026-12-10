@@ -35,8 +35,6 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 	m_InputMethodItems[1] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputDX", IsWindows()), new KeyValues("Item", "value", 1));
 	m_InputMethodItems[2] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputSDL", !IsWindows()), new KeyValues("Item", "value", 2));
 
-	m_pKillSnd = new CCvarCheckButton(this, "KillSnd", "#BHL_AdvOptions_General_KillSnd", "cl_killsound");
-	m_pKillSndLabel = new vgui2::Label(this, "KillSndLabel", "#BHL_AdvOptions_General_KillSnd2");
 
 	m_pAutoJump = new CCvarCheckButton(this, "AutoJump", "#BHL_AdvOptions_General_AutoJump", "cl_autojump");
 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
@@ -67,7 +65,6 @@ void CGeneralSubOptions::OnResetData()
 	m_pFovSlider->SetValue(m_pFovValue->GetFloat(), false);
 	m_pInputMethodBox->ActivateItem(m_InputMethodItems[clamp(m_input.GetInt(), 0, 2)]);
 
-	m_pKillSnd->ResetData();
 	m_pAutoJump->ResetData();
 	m_pNightVisionOverlay->ResetData();
 	m_pRunStartCampaign->ResetData();
@@ -80,7 +77,6 @@ void CGeneralSubOptions::OnApplyChanges()
 	if (!m_iAutoFovShown || m_pFovValue->GetFloat() != m_iAutoFovShown)
 		m_pFovValue->ApplyChanges();
 
-	m_pKillSnd->ApplyChanges();
 	m_pAutoJump->ApplyChanges();
 	m_pNightVisionOverlay->ApplyChanges();
 	m_pRunStartCampaign->ApplyChanges();

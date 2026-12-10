@@ -29,7 +29,7 @@ TYPEDESCRIPTION CM249::m_SaveData[] =
 	{
 		DEFINE_FIELD(CM249, m_flReloadStartTime, FIELD_FLOAT),
 		DEFINE_FIELD(CM249, m_flReloadStart, FIELD_FLOAT),
-		DEFINE_FIELD(CM249, m_bReloading, FIELD_BOOLEAN),
+		DEFINE_FIELD(CM249, m_bReloading, FIELD_CHARACTER),
 		DEFINE_FIELD(CM249, m_iFire, FIELD_INTEGER),
 		DEFINE_FIELD(CM249, m_iSmoke, FIELD_INTEGER),
 		DEFINE_FIELD(CM249, m_iLink, FIELD_INTEGER),
@@ -200,7 +200,7 @@ void CM249::PrimaryAttack()
 	{
 		if ((m_pPlayer->pev->button & IN_DUCK) != 0)
 		{
-			vecSpread = VECTOR_CONE_4DEGREES;
+			vecSpread = VECTOR_CONE_2DEGREES;
 		}
 		else if ((m_pPlayer->pev->button & (IN_MOVERIGHT |
 											   IN_MOVELEFT |
@@ -211,7 +211,7 @@ void CM249::PrimaryAttack()
 		}
 		else
 		{
-			vecSpread = VECTOR_CONE_2DEGREES;
+			vecSpread = VECTOR_CONE_4DEGREES;
 		}
 	}
 
@@ -354,11 +354,16 @@ void CM249::IncrementAmmo(CBasePlayer* pPlayer)
 void CM249::GetWeaponData(weapon_data_t& data)
 {
 	data.iuser1 = pev->body;
+	data.iuser4 = (m_bAlternatingEject ? 1 : 0) | (m_bReloading ? 2 : 0);
+	data.m_fReloadTime = m_flReloadStart;
 }
 
 void CM249::SetWeaponData(const weapon_data_t& data)
 {
 	pev->body = data.iuser1;
+	m_bAlternatingEject = (data.iuser4 & 1) != 0;
+	m_bReloading = (data.iuser4 & 2) != 0;
+	m_flReloadStart = data.m_fReloadTime;
 }
 
 class CAmmo556 : public CBasePlayerAmmo

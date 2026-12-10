@@ -57,6 +57,9 @@ public:
 
 	int GetItemInfo(ItemInfo* p) override;
 
+	void GetWeaponData(weapon_data_t& data) override;
+	void SetWeaponData(const weapon_data_t& data) override;
+
 	BOOL UseDecrement() override
 	{
 #if defined(CLIENT_WEAPONS)

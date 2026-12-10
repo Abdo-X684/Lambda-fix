@@ -309,6 +309,31 @@
 		"enabled"		"1"
 		"tabPosition"		"0"
 	}
+	"RunTimerColorLabel"
+	{
+		"ControlName" "Label"
+		"fieldName" "RunTimerColorLabel"
+		"xpos" "310"
+		"ypos" "188"
+		"wide" "180"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "Speedrun timer color"
+		"textAlignment" "west"
+	}
+	"RunTimerColorValue"
+	{
+		"ControlName" "CCvarColor"
+		"fieldName" "RunTimerColorValue"
+		"xpos" "310"
+		"ypos" "212"
+		"wide" "128"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+	}
+
 	"ArmorColorLabel"
 	{
 		"ControlName"		"Label"

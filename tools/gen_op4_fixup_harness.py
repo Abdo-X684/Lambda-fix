@@ -265,7 +265,8 @@ CBaseEntity *UTIL_PlayerByIndex(int i)
 	int gmsgHudColor = 0, gmsgSetMenuTeam = 0, gmsgCTFScore = 0;
 	int gmsgStatsInfo = 0, gmsgStatsPlayer = 0, gmsgTeamFull = 0;
 	int gmsgOldWeapon = 0, gmsgCustomIcon = 0, gmsgWeapons = 0;
-	int teamscores[2] = {0, 0};
+	constexpr int MaxTeams = 2;
+	int teamscores[MaxTeams] = {0, 0};
 char g_szScoreIconNameBM[40] = "item_ctfflagh";
 char g_szScoreIconNameOF[40] = "item_ctfflagh";
 float g_flFlagReturnTime = 30;

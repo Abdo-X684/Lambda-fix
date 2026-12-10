@@ -26,7 +26,7 @@
 //TODO: this isn't in vanilla Op4 so it won't save properly there
 TYPEDESCRIPTION CPenguin::m_SaveData[] =
 	{
-		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_BOOLEAN),
+		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_CHARACTER),
 };
 
 IMPLEMENT_SAVERESTORE(CPenguin, CPenguin::BaseClass);
@@ -212,4 +212,16 @@ int CPenguin::GetItemInfo(ItemInfo* p)
 	p->iFlags = ITEM_FLAG_LIMITINWORLD | ITEM_FLAG_EXHAUSTIBLE;
 
 	return true;
+}
+
+void CPenguin::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_fJustThrown ? 1 : 0;
+}
+
+void CPenguin::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_fJustThrown = data.iuser4 != 0;
 }

@@ -190,6 +190,12 @@ int CKnife::Swing(const bool bFirst)
 			ApplyMultiDamage(m_pPlayer->pev, m_pPlayer->pev);
 		}
 
+#endif
+
+		m_flNextPrimaryAttack = GetNextAttackDelay(0.25);
+
+#ifndef CLIENT_DLL
+
 		// play thwack, smack, or dong sound
 		float flVol = 1.0;
 		bool bHitWorld = true;
@@ -251,9 +257,8 @@ int CKnife::Swing(const bool bFirst)
 		m_pPlayer->m_iWeaponVolume = flVol * KNIFE_WALLHIT_VOLUME;
 
 		SetThink(&CKnife::Smack);
-		pev->nextthink = UTIL_WeaponTimeBase() + 0.2;
+		pev->nextthink = gpGlobals->time + 0.2;
 #endif
-		m_flNextPrimaryAttack = GetNextAttackDelay( 0.25 );
 	}
 	return bDidHit;
 }
@@ -286,4 +291,16 @@ int CKnife::GetItemInfo(ItemInfo* p)
 	p->iId = m_iId = WEAPON_KNIFE;
 	p->iWeight = 0;
 	return true;
+}
+
+void CKnife::GetWeaponData(weapon_data_t& data)
+{
+    BaseClass::GetWeaponData(data);
+    data.iuser4 = m_iSwing;
+}
+
+void CKnife::SetWeaponData(const weapon_data_t& data)
+{
+    BaseClass::SetWeaponData(data);
+    m_iSwing = data.iuser4;
 }

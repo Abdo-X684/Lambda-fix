@@ -11,6 +11,7 @@
 #include "cvar_check_button.h"
 #include "cvar_text_entry.h"
 #include "options_models.h"
+#include "settings_backup.h"
 #include "hud.h"
 #include "cl_util.h"
 
@@ -236,6 +237,8 @@ void CModelSubOptions::OnApplyChanges()
 	m_pAngledBob->ApplyChanges();
 	m_pNoShells->ApplyChanges();
 	m_pNoViewModel->ApplyChanges();
+
+	SaveAdvancedSettings();
 }
 
 void CModelSubOptions::ParseEnemyModels()

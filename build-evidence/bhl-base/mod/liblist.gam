@@ -1,4 +1,4 @@
-game "BugfixedHL + Opposing Force"
+game "Opposing Force"
 type "singleplayer_only"
 startmap "of0a0"
 trainmap "ofboot0"

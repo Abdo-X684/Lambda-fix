@@ -7,6 +7,7 @@
 #include "cvar_text_entry.h"
 #include "cvar_check_button.h"
 #include "options_general.h"
+#include "settings_backup.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "engine_patches.h"
@@ -34,6 +35,7 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 	m_InputMethodItems[0] = m_pInputMethodBox->AddItem("#BHL_AdvOptions_General_InputWin", new KeyValues("Item", "value", 0));
 	m_InputMethodItems[1] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputDX", IsWindows()), new KeyValues("Item", "value", 1));
 	m_InputMethodItems[2] = m_pInputMethodBox->AddItem(GetItemText("BHL_AdvOptions_General_InputSDL", !IsWindows()), new KeyValues("Item", "value", 2));
+
 
 	m_pAutoJump = new CCvarCheckButton(this, "AutoJump", "#BHL_AdvOptions_General_AutoJump", "cl_autojump");
 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
@@ -90,8 +92,6 @@ void CGeneralSubOptions::OnApplyChanges()
 		}
 	}
 
-	// حفظ الإعدادات تلقائياً
-	extern void SaveAdvancedSettings();
 	SaveAdvancedSettings();
 }
 

@@ -405,7 +405,7 @@ mstudioanim_t *CStudioModelRenderer::StudioGetAnim(model_t *m_pSubModel, mstudio
 
 	if (!IEngineStudio.Cache_Check((struct cache_user_s *)&(paSequences[pseqdesc->seqgroup])))
 	{
-		//gEngfuncs.Con_DPrintf("loading %s\n", pseqgroup->name);
+		gEngfuncs.Con_DPrintf("loading %s\n", pseqgroup->name);
 		IEngineStudio.LoadCacheFile(pseqgroup->name, (struct cache_user_s *)&paSequences[pseqdesc->seqgroup]);
 	}
 	return (mstudioanim_t *)((byte *)paSequences[pseqdesc->seqgroup].data + pseqdesc->animindex);
@@ -1610,7 +1610,7 @@ void CStudioModelRenderer::StudioCalcAttachments(void)
 
 	if (m_pStudioHeader->numattachments > 4)
 	{
-		//gEngfuncs.Con_DPrintf("Too many attachments on %s\n", m_pCurrentEntity->model->name);
+		gEngfuncs.Con_DPrintf("Too many attachments on %s\n", m_pCurrentEntity->model->name);
 		exit(-1);
 	}
 

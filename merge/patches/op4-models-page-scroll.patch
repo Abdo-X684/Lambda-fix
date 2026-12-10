@@ -1,7 +1,7 @@
-diff --git a/bhl-op4/src/game/client/gameui/options/options_models.cpp b/bhl-op4/src/game/client/gameui/options/options_models.cpp
+diff --git a/src/game/client/gameui/options/options_models.cpp b/src/game/client/gameui/options/options_models.cpp
 index 7030092..a1c94d9 100644
---- a/bhl-op4/src/game/client/gameui/options/options_models.cpp
-+++ b/bhl-op4/src/game/client/gameui/options/options_models.cpp
+--- a/src/game/client/gameui/options/options_models.cpp
++++ b/src/game/client/gameui/options/options_models.cpp
 @@ -1,7 +1,10 @@
 +#include <algorithm>
  #include <string>
@@ -147,10 +147,10 @@ index 7030092..a1c94d9 100644
  }
  
  void CModelSubOptions::OnCommand(const char *cmd)
-diff --git a/bhl-op4/src/game/client/gameui/options/options_models.h b/bhl-op4/src/game/client/gameui/options/options_models.h
+diff --git a/src/game/client/gameui/options/options_models.h b/src/game/client/gameui/options/options_models.h
 index 1e8eaa7..ea4a799 100644
---- a/bhl-op4/src/game/client/gameui/options/options_models.h
-+++ b/bhl-op4/src/game/client/gameui/options/options_models.h
+--- a/src/game/client/gameui/options/options_models.h
++++ b/src/game/client/gameui/options/options_models.h
 @@ -1,11 +1,14 @@
  #ifndef OPTIONS_MODELS_H
  #define OPTIONS_MODELS_H

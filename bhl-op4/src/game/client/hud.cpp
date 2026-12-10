@@ -32,6 +32,7 @@
 #include <pm_shared.h>
 
 #include "hud.h"
+#include "settings_backup.h"
 #include "cl_util.h"
 #include "parsemsg.h"
 #include "vgui/client_viewport.h"
@@ -47,7 +48,6 @@
 #include "sdl_rt.h"
 #include "fog.h"
 #include "engine_builds.h"
-#include "settings_backup.h"
 
 #if USE_UPDATER
 #include "updater/update_checker.h"
@@ -125,7 +125,7 @@ static constexpr HudScaleInfo HUD_SCALE_INFO[] = {
 extern cvar_t *cl_lw;
 
 ConVar cl_bhopcap("cl_bhopcap", "2", FCVAR_BHL_ARCHIVE, "Enables/disables bhop speed cap, '2' - detect automatically");
-ConVar hud_color("hud_color", "0 255 0", FCVAR_BHL_ARCHIVE, "Main color of HUD elements");
+ConVar hud_color("hud_color", "255 160 0", FCVAR_BHL_ARCHIVE, "Main color of HUD elements");
 ConVar hud_armor_color("hud_armor_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Armor HUD color");
 ConVar hud_color1("hud_color1", "0 255 0", FCVAR_BHL_ARCHIVE, "HUD color when >= 90%");
 ConVar hud_color2("hud_color2", "255 160 0", FCVAR_BHL_ARCHIVE, "HUD color when [50%; 90%)");
@@ -144,7 +144,7 @@ ConVar cl_viewmodel_fov("cl_viewmodel_fov", "0", FCVAR_BHL_ARCHIVE, "Sets the fi
 ConVar showtriggers("showtriggers", "0", 0, "Shows trigger brushes");
 ConVar cl_show_triggers("cl_show_triggers", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Show trigger and ladder brushes in single player");
 
-ConVar aghl_version("aghl_version", APP_VERSION, 0, "Lambda-fix version");
+ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
 ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");
 ConVar cl_enable_html_motd("cl_enable_html_motd", "1", FCVAR_BHL_ARCHIVE, "Enables/disables support for HTML MOTDs");
 
@@ -196,8 +196,8 @@ void HookHudMessage(const char *name)
 
 static void AboutCommand(void)
 {
-	ConPrintf("Lambda-fix\n");
-	ConPrintf("OP4 mod based on Lambda-fix\n");
+	ConPrintf("BugfixedHL-Rebased\n");
+	ConPrintf("Bugfixed and improved Half-Life Client\n");
 	ConPrintf("Version: " APP_VERSION "%s\n", IsDebug() ? " [Debug Build]" : "");
 	ConPrintf("Engine: %s\n", gHUD.GetEngineVersion());
 	ConPrintf("\n");
@@ -272,9 +272,7 @@ CHud::~CHud()
 // This is called every time the DLL is loaded
 void CHud::Init(void)
 {
-	// تحميل الإعدادات المحفوظة
 	InitSettingsBackup();
-
 	// Check that elem list is empty
 	Assert(m_HudList.empty());
 
@@ -910,7 +908,7 @@ EHudScale CHud::DetectMaxHudScale()
 
 	if (!pMaxScaleInfo)
 	{
-		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "Lambda-fix Error", "HUD sprites are missing. Verify game files.");
+		GetSDL()->ShowSimpleMessageBox(SDL_MESSAGEBOX_ERROR, "BugfixedHL Error", "HUD sprites are missing. Verify game files.");
 		std::abort();
 	}
 

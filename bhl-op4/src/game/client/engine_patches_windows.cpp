@@ -224,10 +224,12 @@ void CEnginePatchesWindows::PlatformPatchesInit()
 		if (hSDL)
 		{
 			m_bIsSDLEngine = true;
+			gEngfuncs.Con_DPrintf("Engine patch: SteamPipe (SDL2) engine\n");
 		}
 		else
 		{
 			m_bIsSDLEngine = false;
+			gEngfuncs.Con_DPrintf("Engine patch: pre-SteamPipe engine\n");
 		}
 	}
 
@@ -868,7 +870,7 @@ public:
 			DWORD exceptionCode = pExceptionInfo->ExceptionRecord->ExceptionCode;
 			DWORD exceptionAddress = (DWORD)pExceptionInfo->ExceptionRecord->ExceptionAddress;
 
-			fprintf(file, "Lambda-fix Crash Log\n");
+			fprintf(file, "BugfixedHL Crash Log\n");
 			fprintf(file, "  Exception %s (0x%08X) at address 0x%08X (%s).\n",
 			    ExceptionCodeString(exceptionCode),
 			    exceptionCode,
@@ -884,13 +886,9 @@ public:
 			fprintf(file, "\n");
 
 			PrintGameInfo(file);
-			fflush(file);
 			PrintStackTrace(file, pExceptionInfo);
-			fflush(file);
 			PrintModuleList(file, pExceptionInfo);
-			fflush(file);
 			ValidateHeap(file);
-			fflush(file);
 
 			fclose(file);
 
@@ -966,24 +964,17 @@ public:
 		}
 
 		fprintf(file, "\n");
-		fflush(file);
 	}
 
 	void PrintStackTrace(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept
 	{
 		fprintf(file, "Stack trace (may be incorrect since no engine PDBs are available):\n");
-		fflush(file);
 
-		// Run StackWalker - if it crashes (e.g. in Wine with dbghelp.dll issues),
-		// the vectored exception handler will catch it at a higher level.
-		// We don't use __try/__except here because MSVC forbids it in functions
-		// with C++ objects that need unwinding.
 		int options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;
 		StackWalkerToFile sw(file, StackWalker::OptionsAll, nullptr, GetCurrentProcessId(), GetCurrentProcess());
 		sw.ShowCallstack(GetCurrentThread(), pExceptionInfo->ContextRecord);
 
 		fprintf(file, "\n");
-		fflush(file);
 	}
 
 	void PrintModuleList(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept
@@ -996,26 +987,18 @@ public:
 		HANDLE hProcess = GetCurrentProcess();
 		MODULEINFO moduleInfo;
 		DWORD cbNeeded;
-		if (!EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded))
-		{
-			fprintf(file, "Modules:\n  [EnumProcessModules failed]\n\n");
-			fflush(file);
-			return;
-		}
+		EnumProcessModules(hProcess, hMods, sizeof(hMods), &cbNeeded);
 		int count = cbNeeded / sizeof(HMODULE);
 
 		fprintf(file, "Modules:\n");
 		fprintf(file, "  Base     Size     Path (Exception Offset)\n");
-		fflush(file);
-
 		for (int i = 0; i < count; i++)
 		{
-			if (!GetModuleInformation(hProcess, hMods[i], &moduleInfo, sizeof(moduleInfo)))
-				continue;
-
+			GetModuleInformation(hProcess, hMods[i], &moduleInfo, sizeof(moduleInfo));
 			DWORD moduleBase = (DWORD)moduleInfo.lpBaseOfDll;
 			DWORD moduleSize = (DWORD)moduleInfo.SizeOfImage;
 
+			// Get the full path to the module's file.
 			TCHAR szModName[MAX_PATH];
 			if (GetModuleFileNameEx(hProcess, hMods[i], szModName, sizeof(szModName) / sizeof(TCHAR)))
 			{
@@ -1031,11 +1014,9 @@ public:
 				else
 					fprintf(file, "  %08X %08X\n", moduleBase, moduleSize);
 			}
-			fflush(file);
 		}
 
 		fprintf(file, "\n");
-		fflush(file);
 	}
 
 	void ValidateHeap(FILE *file)
@@ -1043,7 +1024,6 @@ public:
 		fprintf(file, "Validating heap\n");
 		fflush(file); // Flush in case heap validation causes a crash
 		Win_ValidateHeap([file](const char *str) { fputs(str, file); fflush(file); });
-		fflush(file);
 	}
 
 	void CreateMiniDump(PEXCEPTION_POINTERS pExceptionInfo)

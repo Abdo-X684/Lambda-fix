@@ -33,7 +33,7 @@ include( GitVersionSemverfier )
 # here means Windows Explorer shows a different version from the About page.
 set( BHL_REPO_VERSION_MAJOR 0 )
 set( BHL_REPO_VERSION_MINOR 1 )
-set( BHL_REPO_VERSION_PATCH 8 )
+set( BHL_REPO_VERSION_PATCH 9 )
 set( BHL_REPO_VERSION_TAG "beta" )
 
 if( GIT_SUCCESS )

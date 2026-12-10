@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 73,
+    "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "2bb26a19d1327192a8be00780880eae7b4ed86d882a15a2634d43a1ac758f358",
+    "tree_sha256": "4588d32da8007de52ce37095c9dda21faf13728e6e4d25092bc20926446ab2c8",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 621
+    "verbatim_files": 617
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -25,7 +25,8 @@
       "../server/op4/dlls/weapons/CSniperRifle.cpp",
       "../server/op4/dlls/weapons/CSporeLauncher.cpp",
       "op4/op4_client_prediction.cpp",
-      "op4/op4_weapon_events.cpp"
+      "op4/op4_weapon_events.cpp",
+      "settings_backup.cpp"
     ],
     "src/game/server/CMakeLists.txt": [
       "op4/dlls/CDrillSergeant.cpp",
@@ -150,15 +151,15 @@
     "CMakeLists.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Align CMake/PE version resources with 0.1.8-beta.",
+      "edited_after_import": "Align CMake/PE version resources with 0.1.9-beta-rc2.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Align CMake/PE version resources with 0.1.8-beta.",
-          "rule": "version-0.1.8-beta"
+          "description": "Align CMake/PE version resources with 0.1.9-beta-rc2.",
+          "rule": "version-0.1.9-beta-rc2"
         }
       ],
-      "sha256": "3b61bf0edc4955113fa2aa6bddd880681d8a5edb27c7057f3a2919d659b3ab1f"
+      "sha256": "271944b53a97f9e4cfa4ec0ba8b6eef5119ee642e541031583aae6a81a1cd08a"
     },
     "CMakePresets.json": {
       "action": "verbatim",
@@ -796,6 +797,12 @@
       "origin": "bugfixhl",
       "sha256": "a48ab5fb44b2cdbd64c1d52532062f227ac83f64e46220b3fdf5041c313a6bea"
     },
+    "gamedir/VAC_WARNING.txt": {
+      "action": "restore-vac-warning",
+      "commit": "local",
+      "origin": "this-repo",
+      "sha256": "f6bcc6933f6e8b835ac5f68ec75b7f2b2bd9f9bf88c6c93fd1f133d2658bb30e"
+    },
     "gamedir/addons/amxmodx/scripting/bhl_api_example.sma": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
@@ -1065,20 +1072,9 @@
       "sha256": "7b24988724f6e36028115411deb9747f71f83a92897399c3d41e36255c8716c5"
     },
     "gamedir/ui/resource/options/GeneralSubOptions.res": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
-      "merge_rules": [
-        {
-          "rule": "op4-preferences-impulse"
-        },
-        {
-          "rule": "op4-run-timer-autostart"
-        },
-        {
-          "rule": "op4-general-display-options"
-        }
-      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -1086,7 +1082,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "f5978b099a33919f5f69756d42faf967438fa903f2bf48445739e6091a7a49fd"
+      "sha256": "87f52b72c90237f02ca1a3ca587bcb9e779c69091e47cb34e8530bcbf0d813a2"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1124,13 +1120,8 @@
       "sha256": "39b6e4ecae33dab67bf862f6ad41dce6215704ef6ac53c7d359ce97ddff8043f"
     },
     "gamedir/ui/resource/options/MoreSubOptions.res": {
-      "action": "bhl+op4-merge",
+      "action": "restored-advanced-options-layout",
       "commit": "local",
-      "merge_rules": [
-        {
-          "rule": "op4-general-display-options"
-        }
-      ],
       "origin": "local-ui",
       "sha256": "428095628549bd283748c75ac1f3f0aa018585b7b0030601c748d870b133bbd8"
     },
@@ -1311,15 +1302,15 @@
     "src/common/appversion.h.in": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Set the application version to 0.1.8-beta.",
+      "edited_after_import": "Set the application version to 0.1.9-beta-rc2.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Set the application version to 0.1.8-beta.",
-          "rule": "appversion-0.1.8-beta"
+          "description": "Set the application version to 0.1.9-beta-rc2.",
+          "rule": "appversion-0.1.9-beta-rc2"
         }
       ],
-      "sha256": "e5a015c53f974cec9e99bee82c70eb3356e9ad57b24e363eb01fe2406f09f1e6"
+      "sha256": "4a77d58622d3695be78c787ecfe7ba54a299b9aee1269ac17ee2d63f177e4072"
     },
     "src/common/beamdef.h": {
       "action": "verbatim",
@@ -1677,7 +1668,10 @@
         "windows-winsock-by-name",
         "windows-disable-threadsafe-statics",
         "op4-client-include-dirs",
-        "op4-cmake-sources"
+        "op4-cmake-sources",
+        {
+          "rule": "wire-settings-backup-client"
+        }
       ],
       "origin": "bugfixhl",
       "patch_rules": [
@@ -1686,7 +1680,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "6c18d8da010de721340955da83af42d1c8576872b4a433857efa878d7b2c39c5"
+      "sha256": "5250ed41d29ada16c4b21b493ac40d5213c1d4f5339659d7d74b943d33407774"
     },
     "src/game/client/Exports.h": {
       "action": "verbatim",
@@ -1754,10 +1748,18 @@
       "sha256": "7af12f738a85bdeb204a5fdbe52a774c2c1e73fc00ab85bb74b14739c78e094c"
     },
     "src/game/client/cdll_int.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "settings-backup-shutdown-include"
+        },
+        {
+          "rule": "settings-backup-save-on-shutdown"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "de29fddb0d7e74f1495bd7b832a1217346356c77fbcc1437978929798922dd07"
+      "sha256": "cb352711bd89230470c4b5b6d89adc029d83244e6150ee762fabd35cfa120901"
     },
     "src/game/client/cl_dll.h": {
       "action": "verbatim",
@@ -2137,10 +2139,18 @@
       "sha256": "11cc3204e28f59889f1c5d8021ec0d3f88c4e5d08ad1d4b12f28f3c6bf5efd9f"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "7e9c18c854d67d97d61e5cff0e4e31bd5b9dee3e8359985272f0756a1582ba28"
+      "sha256": "e157bac1d80cc4ed253941569b141a96e2c93fa3edd746983ed49a71ee42c324"
     },
     "src/game/client/gameui/options/options_chat.h": {
       "action": "verbatim",
@@ -2149,10 +2159,18 @@
       "sha256": "e4fbd82f31637662895e6da607ffe254641abf27d38350275a802df86d81466f"
     },
     "src/game/client/gameui/options/options_crosshair.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "a8e16036ffca07ce7de1e76014e6686cd214654402cc1e5edc35defb06c78eb3"
+      "sha256": "d9aefb388864b7e2de0f463db8963c8c421221452ae363207c283e914781c642"
     },
     "src/game/client/gameui/options/options_crosshair.h": {
       "action": "verbatim",
@@ -2163,16 +2181,13 @@
     "src/game/client/gameui/options/options_general.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Use English fallback labels instead of formatting null localization pointers.",
+      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "merge_rules": [
         {
-          "rule": "op4-preferences-impulse"
+          "rule": "settings-backup-options-include"
         },
         {
-          "rule": "op4-run-timer-autostart"
-        },
-        {
-          "rule": "op4-general-display-options"
+          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
@@ -2180,29 +2195,14 @@
         {
           "description": "Restore the original nested Multiplayer and More settings layout.",
           "rule": "restore-advanced-options-layout"
-        },
-        {
-          "description": "Use English fallback labels instead of formatting null localization pointers.",
-          "rule": "advanced-options-null-safe-input-labels"
         }
       ],
-      "sha256": "ebc67c8a684b53a2923b04134629e368d7a678d93e7f861319a1b03e099ea5e8"
+      "sha256": "91a6a44672b8a1f260857e02e79936496186f570ed414a770103f0dbc0b9ccf3"
     },
     "src/game/client/gameui/options/options_general.h": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
-      "merge_rules": [
-        {
-          "rule": "op4-preferences-impulse"
-        },
-        {
-          "rule": "op4-run-timer-autostart"
-        },
-        {
-          "rule": "op4-general-display-options"
-        }
-      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2218,10 +2218,16 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "e37dc7ae7fd39887d54c5efbcda9c468d1975f55f074275b43d0d0dd67031250"
+      "sha256": "9878d384f175d0b59b3953926b697ae4abc77060f52be0f94d55a9b83698815e"
     },
     "src/game/client/gameui/options/options_hud.h": {
       "action": "bhl+op4-merge",
@@ -2241,6 +2247,12 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer-colors"
+        },
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
@@ -2250,7 +2262,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "d20dccc2d69bb9af8f21f44738ffc3979de007f592509afadef79f2277f0bb0b"
+      "sha256": "f046deddc34e03609ecfd9be6b99d87e4cc9284af53798b96f9e83a6bff30132"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
       "action": "bhl+op4-merge",
@@ -2283,36 +2295,50 @@
       "sha256": "c3153626aa3cc2e8e22f5c9651154cdc259e3e97d60e51c5182a32f4a57b5152"
     },
     "src/game/client/gameui/options/options_models.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-models-page-scroll"
+        },
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "38352ee97d67436f4fcfffb3320b787fc2b33c2250945af3d0290166399dae67"
+      "sha256": "988cbfcdb1cd3e4a0dbea35eabed54c4e9f6acc9efc3901f9317c49c60d33018"
     },
     "src/game/client/gameui/options/options_models.h": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-models-page-scroll"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "dec1763ea37d14f9f428769fb7eaa89862e327dfcac0f6db3291dc34639783a5"
+      "sha256": "41437d9ec6c71bef009a17622f3efdcfaa56adbeb9493c6edd0f9d5e633838e5"
     },
     "src/game/client/gameui/options/options_more.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "restored-advanced-options-layout",
       "commit": "local",
       "merge_rules": [
         {
-          "rule": "op4-general-display-options"
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "local-ui",
-      "sha256": "fa5b714d04da83be01c887c4047310c1e51541e4048c9e346d39dfd7dce78ac7"
+      "sha256": "040400da3b123a8e4b93b560a76b6fdb858470ab39162c79c6e60f40661bbfab"
     },
     "src/game/client/gameui/options/options_more.h": {
-      "action": "bhl+op4-merge",
+      "action": "restored-advanced-options-layout",
       "commit": "local",
-      "merge_rules": [
-        {
-          "rule": "op4-general-display-options"
-        }
-      ],
       "origin": "local-ui",
       "sha256": "fb0a3b8ac3d34bd3b6ca2cbdae4666dd9cc40752265f91e6fce631ddd22c17ec"
     },
@@ -2329,10 +2355,18 @@
       "sha256": "48b846f4a3850c5218d6e55a2008cf402c5dc01e632a8b06f91a31b1dabc0d80"
     },
     "src/game/client/gameui/options/options_scoreboard.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "settings-backup-options-include"
+        },
+        {
+          "rule": "settings-backup-save-options"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "ab576d01804dca58999d578b51a11b1f5517a5d6ab2a46dcb5d3f8e3cb93fd26"
+      "sha256": "b861af3bc42fb96a713fbe3a4b1be8f3ddc9360fffd33e42bb70ac14d3bbf6bb"
     },
     "src/game/client/gameui/options/options_scoreboard.h": {
       "action": "verbatim",
@@ -2396,11 +2430,29 @@
           "rule": "op4-weapon-prediction-state"
         },
         {
+          "rule": "weapon-prediction-pump-time-client-in"
+        },
+        {
+          "rule": "weapon-prediction-pump-time-client-out"
+        },
+        {
+          "rule": "weapon-prediction-remove-stale-pump-comment-client-in"
+        },
+        {
+          "rule": "weapon-prediction-remove-stale-pump-comment-client-out"
+        },
+        {
+          "rule": "weapon-prediction-custom-state-before-timer-decay"
+        },
+        {
+          "rule": "weapon-prediction-custom-state-before-timer-decay"
+        },
+        {
           "rule": "op4-client-prediction-icon-guard"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9fa361d75b6af06a2b2b6eb042b1bd60d4e593d790536691c1de87eb0e342c8f"
+      "sha256": "47329fc29402e6751baa3e1be58db73f734f9ef6d732ba73e02c51b1d8f7c4e3"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2412,10 +2464,16 @@
         },
         {
           "rule": "op4-show-triggers"
+        },
+        {
+          "rule": "settings-backup-hud-include"
+        },
+        {
+          "rule": "settings-backup-load-on-hud-init"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "bff88517e75d2cfc93f2382b9334e3cb7f2d7751f010d825d73a11e027da17c2"
+      "sha256": "03ba19586d6508226da87e9eedc3ef4314a7e394ae8792a81bc37cde3a00ceb5"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -2925,10 +2983,13 @@
         },
         {
           "rule": "op4-run-timer-autostart"
+        },
+        {
+          "rule": "op4-run-timer-multiplayer"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9fd14f00797871bd8bb76ce4dc202f6995f8d3d58bf9da502247dd0694241e19"
+      "sha256": "7dec69f1e93bf87e74b5de151a8ddcf8aa085a35ccc5581593f9214a936388f1"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -2936,10 +2997,13 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "op4-run-timer-multiplayer"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "094c9a40b7c99aa09329c4aa6bbbd0837fc34b25d0337d41284a8b70d229101b"
+      "sha256": "172afc8490a69b2cdb2b82eca05a8edf5c58f81cf7ee2fbd2896b575be62c7f1"
     },
     "src/game/client/hud/train.cpp": {
       "action": "verbatim",
@@ -3441,6 +3505,18 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "0dcf29bf2b5b3910f919df5d6a75f5c2191adf0d6bc275f1e0d38635d95b3086"
+    },
+    "src/game/client/settings_backup.cpp": {
+      "action": "settings-backup-feature",
+      "commit": "local",
+      "origin": "this-repo",
+      "sha256": "d7371ec07d53f2d7e1e471f3e82726e93eaec2f65e05783567c56416d77444c0"
+    },
+    "src/game/client/settings_backup.h": {
+      "action": "settings-backup-feature",
+      "commit": "local",
+      "origin": "this-repo",
+      "sha256": "b04aceec49e27a15db907a20de670a663c086f250ac65174ec106ce9d2e55f3e"
     },
     "src/game/client/studio_util.cpp": {
       "action": "verbatim",
@@ -3951,6 +4027,12 @@
           "rule": "op4-weapon-prediction-state"
         },
         {
+          "rule": "weapon-prediction-pump-time-server"
+        },
+        {
+          "rule": "weapon-prediction-remove-stale-pump-comment-server"
+        },
+        {
           "rule": "op4-run-timer-autostart"
         },
         {
@@ -3964,7 +4046,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "57eed55c0352a84f458a9c635b8e4e890c871a671e662b7dc7782e42c45ed1ff"
+      "sha256": "a3ba06575f4fa0fd246d720ccbad4fe0ffa213e043f99d9035327109bab3e933"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -6563,6 +6645,9 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
+          "rule": "op4-cdisplacer-prediction-state"
+        },
+        {
           "rule": "op4-rope-restore-guard"
         }
       ],
@@ -6593,12 +6678,17 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "0139c5c88bd072bae69b043dcf6bf84f2a5dc949786157f7f9f69fdcd4584f5f",
+      "sha256": "e3874ba8d9c9bc5d86030b4379778859e39d2c24cecd52723e14374228b7aedf",
       "upstream_path": "dlls/weapons/CDisplacer.cpp"
     },
     "src/game/server/op4/dlls/weapons/CDisplacer.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cdisplacer-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -6622,7 +6712,7 @@
           "rule": "bhl-drop-override-increment"
         }
       ],
-      "sha256": "9be2b15b1a04b2d4403f7c41e460c72a993a0b869e5915a9a0158b1334e079b5",
+      "sha256": "ce63066fd7ef5bb6e45b27014ede48fcbc987ad08099351fcab09772babf8b40",
       "upstream_path": "dlls/weapons/CDisplacer.h"
     },
     "src/game/server/op4/dlls/weapons/CDisplacerBall.cpp": {
@@ -6674,6 +6764,12 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
+          "rule": "op4-eagle-prediction-state"
+        },
+        {
+          "rule": "op4-eagle-prediction-state"
+        },
+        {
           "rule": "op4-bool-save-width"
         }
       ],
@@ -6704,7 +6800,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "4cae0e72a81f4c445be285d31690abfe695c9d1d854b6823025c7c7dcb166f00",
+      "sha256": "7bdd4b6beb5dd01b7c113f32de0ceddf28bb8daecd8fb50438b5ae06276b540e",
       "upstream_path": "dlls/weapons/CEagle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CEagle.h": {
@@ -6781,6 +6877,9 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
+          "rule": "op4-cgrapple-prediction-state"
+        },
+        {
           "rule": "op4-grapple-save"
         },
         {
@@ -6818,13 +6917,16 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "dd5665b1dd28124abc96123b5e486ab0836a18258fbf3a150f5e7873bde0e305",
+      "sha256": "81696734589d74e0557165311e2af967a2061458bbb8773b47f7e33516c1d2cd",
       "upstream_path": "dlls/weapons/CGrapple.cpp"
     },
     "src/game/server/op4/dlls/weapons/CGrapple.h": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
       "merge_rules": [
+        {
+          "rule": "op4-cgrapple-prediction-state"
+        },
         {
           "rule": "op4-grapple-save"
         }
@@ -6856,7 +6958,7 @@
           "rule": "bhl-holster-skiplocal"
         }
       ],
-      "sha256": "d6b89d225ac862d81f9c517464f0ed8020da3d238c52e63824af6806c2b39cd2",
+      "sha256": "b844cb97a157d1e0d8b3ae07039531fc80c6454e0398d9be4e7bf9845d39260a",
       "upstream_path": "dlls/weapons/CGrapple.h"
     },
     "src/game/server/op4/dlls/weapons/CGrappleTip.cpp": {
@@ -6898,8 +7000,13 @@
       "upstream_path": "dlls/weapons/CGrappleTip.h"
     },
     "src/game/server/op4/dlls/weapons/CKnife.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cknife-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -6927,12 +7034,17 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "784451daf1e89b4d2e6ee2e9d75e059039bdef524691141691b7d6bd3e546c9e",
+      "sha256": "8d3799b7a577df15d773b3362a6857ff6a9eaee437c42e35426202e390ff6d93",
       "upstream_path": "dlls/weapons/CKnife.cpp"
     },
     "src/game/server/op4/dlls/weapons/CKnife.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cknife-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -6956,13 +7068,19 @@
           "rule": "bhl-bool-returns-from-bhl-virtuals"
         }
       ],
-      "sha256": "ae773705df378b3b3b490dfef204e36ed6ab4f528b437471c7cd5c699122e316",
+      "sha256": "a4c1796d669367f1d6a714feeafad95e8e8a194a8035a52061c507304fcd56c6",
       "upstream_path": "dlls/weapons/CKnife.h"
     },
     "src/game/server/op4/dlls/weapons/CM249.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
       "merge_rules": [
+        {
+          "rule": "op4-m249-prediction-state"
+        },
+        {
+          "rule": "op4-m249-prediction-state"
+        },
         {
           "rule": "op4-bool-save-width"
         }
@@ -6994,7 +7112,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "8dcdcf62e20eb3650ae597a79ad1f231ed041c8f5ad03df610c46fa01b9948bc",
+      "sha256": "e4567ba65ae256ac4561dd7f4a547d5b4a11047d5cbc782e49c47bddcf351fa5",
       "upstream_path": "dlls/weapons/CM249.cpp"
     },
     "src/game/server/op4/dlls/weapons/CM249.h": {
@@ -7043,6 +7161,9 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
+          "rule": "op4-cpenguin-prediction-state"
+        },
+        {
           "rule": "op4-bool-save-width"
         }
       ],
@@ -7069,12 +7190,17 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "ada56fa2baccc592bdc48b6c5c136d7b43e1ee272804ab8460d845ff6a4e87c0",
+      "sha256": "aa9f33f4f124a5b9cf3e9e1bb10d3e8f5700ae4c3f2084f60fb15d1e8a140710",
       "upstream_path": "dlls/weapons/CPenguin.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPenguin.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cpenguin-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7102,12 +7228,20 @@
           "rule": "bhl-holster-skiplocal"
         }
       ],
-      "sha256": "5be8446415fb0a30c45919c67ba39233b5be7b5bcb6024c8ba81804c4e95f2a3",
+      "sha256": "55a764b1fc35f5aeeff67c4e77f9a839c1999dc044b9fe3389f63f8cd4ac5123",
       "upstream_path": "dlls/weapons/CPenguin.h"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-pipewrench-prediction-state"
+        },
+        {
+          "rule": "op4-pipewrench-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7135,7 +7269,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "0bd468537b7d6239a2be2ac9475ebd42023a7bc67620c6d875db02a91239afd5",
+      "sha256": "1ccefcdbe0a9cce92d04689420349ad251877707b3a24d337c3fe982adc7e863",
       "upstream_path": "dlls/weapons/CPipewrench.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.h": {
@@ -7218,8 +7352,13 @@
       "upstream_path": "dlls/weapons/CShockBeam.h"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cshockrifle-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7247,12 +7386,17 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "63136b67f0e7730830dc1f5461720a719b058d0db6b009cac46b18067ff46e86",
+      "sha256": "9fbff29dc0a6294632d663afd8a17d3aed317c4313e73c19278024ad60258417",
       "upstream_path": "dlls/weapons/CShockRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-cshockrifle-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7284,7 +7428,7 @@
           "rule": "bhl-holster-skiplocal"
         }
       ],
-      "sha256": "b178e3dd971c3c3f0bf713dbcfed9bb6917152a19071138c9796a23196ad2ef5",
+      "sha256": "74fd0e83f2af7b6669ab2942a540caa4cebf1d1c4e541bc855dc4bdbd742a122",
       "upstream_path": "dlls/weapons/CShockRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
@@ -7293,6 +7437,9 @@
       "merge_rules": [
         {
           "rule": "op4-sniper-shock"
+        },
+        {
+          "rule": "op4-csniperrifle-prediction-state"
         },
         {
           "rule": "op4-bool-save-width"
@@ -7325,12 +7472,17 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "62eb982c004e999054a68c89878e56e6e35fb1ef55ac3a04a1f9ffb69caf4fe5",
+      "sha256": "8706b183a00bc644db22db0cf55cde7302620a6356313eecded1d2e1a52b1f5a",
       "upstream_path": "dlls/weapons/CSniperRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-csniperrifle-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7362,7 +7514,7 @@
           "rule": "bhl-drop-override-increment"
         }
       ],
-      "sha256": "d0e520d162171b7b130a8a74148bcbf66052deb8f736fd31d50a0773bc6f70d0",
+      "sha256": "92d02f61468de496758ff562a5e37bb6acc58e3bea46362afe103d0ebbe73268",
       "upstream_path": "dlls/weapons/CSniperRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSpore.cpp": {
@@ -7409,8 +7561,16 @@
       "upstream_path": "dlls/weapons/CSpore.h"
     },
     "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "weapon-prediction-spore-reload-out"
+        },
+        {
+          "rule": "weapon-prediction-spore-reload-in"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7446,7 +7606,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "fdfe8be1cda35196deb9cc06e7196ae26be89ce263cbe1c007d553cae5f9afb8",
+      "sha256": "eec7955be347223c0aeb50df83fa85d7315494c2ac7908253a4b96342278b600",
       "upstream_path": "dlls/weapons/CSporeLauncher.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSporeLauncher.h": {
@@ -8282,7 +8442,7 @@
     "src/game/server/world.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Print the matching Lambda-fix 0.1.8-beta build banner.",
+      "edited_after_import": "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner.",
       "merge_rules": [
         {
           "rule": "op4-sniper-shock"
@@ -8294,11 +8454,11 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Print the matching Lambda-fix 0.1.8-beta build banner.",
+          "description": "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner.",
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "a108aebb57fce4cd63270c7b4ac5926f080bcac8675580a20b84df95c9013d0b"
+      "sha256": "f80ca94316b9a63c38b40de0a2b94c774ac76dc7df580d10551de7bfe2259396"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",
@@ -8597,7 +8757,10 @@
     "src/game/client/op4/op4_client_prediction.cpp",
     "src/game/server/op4/op4_entity_enumerator.h",
     "src/game/shared/op4_weapon_timing.h",
-    "src/game/shared/op4_weapon_timing.cpp"
+    "src/game/shared/op4_weapon_timing.cpp",
+    "src/game/client/settings_backup.cpp",
+    "src/game/client/settings_backup.h",
+    "gamedir/VAC_WARNING.txt"
   ],
   "op4": {
     "commit": "5368be7f8eba",

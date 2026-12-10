@@ -19,8 +19,12 @@ ROOT = Path(__file__).resolve().parents[1]
 # bhl-op4/ is the verbatim, checksum-tracked upstream tree. Its whitespace is
 # upstream's own and must not be "tidied" (that would break PROVENANCE.json).
 # Its integrity is checked by tests/test_bhl_base.py and merge.bhl_base --check.
+# downloads/ contains historical unpacked release archives whose upstream text
+# files intentionally retain their platform line endings and formatting. The
+# compiler failure log is captured evidence, not a source file; do not rewrite it.
 SKIP_DIRS = {"build", ".cache", "dist", ".git", "__pycache__", "CMakeFiles",
-             "bhl-op4"}
+             "bhl-op4", "downloads"}
+SKIP_TEXT_PATHS = {"build-evidence/msvc-failure-47578034566.txt"}
 TEXT_SUFFIXES = {
     ".py", ".md", ".json", ".cpp", ".h", ".js", ".css", ".html",
     ".yml", ".yaml", ".snippet", ".txt", ".cfg",
@@ -32,6 +36,8 @@ LINK_RE = re.compile(r"\[[^\]]*\]\(([^)]+)\)")
 def iter_text_files(root: Path):
     for path in sorted(root.rglob("*")):
         if not path.is_file() or any(part in SKIP_DIRS for part in path.parts):
+            continue
+        if path.relative_to(root).as_posix() in SKIP_TEXT_PATHS:
             continue
         if path.suffix in TEXT_SUFFIXES or path.name in TEXT_NAMES:
             # VGUI2 localisation files are UTF-16LE BOM by design; the LF/UTF-8

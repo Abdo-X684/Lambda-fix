@@ -141,11 +141,7 @@ static void HandleAutojump(usercmd_t *cmd)
 	bool isWalking = PM_GetMoveType() == MOVETYPE_WALK;
 	bool shouldReleaseDuck = (!PM_GetOnGround() && !inWater && isWalking);
 
-	// Disable autojump in multiplayer to reduce VAC risk and avoid interference
-	// with server-side movement prediction.
-	bool isMultiplayer = (gEngfuncs.GetMaxClients() > 1);
-
-	if (cl_autojump.GetBool() && !isMultiplayer)
+	if (cl_autojump.GetBool())
 	{
 		bool shouldReleaseJump = (!PM_GetOnGround() && !inWater && isWalking);
 
@@ -807,26 +803,17 @@ void CL_DLLEXPORT CL_CreateMove(float frametime, struct usercmd_s *cmd, int acti
 	//
 	cmd->buttons = CL_ButtonBits(1);
 
-	// Disable autojump and ducktap in multiplayer to reduce VAC risk
-	bool isMultiplayer = (gEngfuncs.GetMaxClients() > 1);
-	if (!isMultiplayer)
-	{
-		if (cl_autojump_priority.GetBool())
-			autofuncs::HandleAutojump(cmd);
+	if (cl_autojump_priority.GetBool())
+		autofuncs::HandleAutojump(cmd);
 
-		if (in_ducktap.state & 1)
-		{
-			cmd->buttons |= IN_DUCK;
-			autofuncs::HandleDucktap(cmd); // Ducktap takes priority over autojump
-		}
-		else if (!cl_autojump_priority.GetBool())
-		{
-			autofuncs::HandleAutojump(cmd);
-		}
-	}
-	else
+	if (in_ducktap.state & 1)
 	{
-		// In multiplayer: only apply non-controversial movement handling
+		cmd->buttons |= IN_DUCK;
+		autofuncs::HandleDucktap(cmd); // Ducktap takes priority over autojump
+	}
+	else if (!cl_autojump_priority.GetBool())
+	{
+		autofuncs::HandleAutojump(cmd);
 	}
 
 	// Using joystick?
