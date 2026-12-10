@@ -1,0 +1,7 @@
+Lambda-fix 0.1.9-beta-rc2 Windows release candidate
+Source commit: 298393fd39ce5befdf96bd26154a5c6d7376531e
+Windows Actions run: 48625902138
+Client SHA-256: ed5a7765ec8b7c9dd6b5c72c918658283ed49d2a87aa9826966e5dddfe040dc1
+Server SHA-256: 2fc7b9f6702278ce32991134b0e37ac74f7e8578c87dfae5b37002551b55dc95
+Package SHA-256: 33111870a295cdac4a7fbece40fb9d7fb6f1de8494dab51b3165b30ae8c1157a
+PE32/i386 and package integrity checked. NOT tested in game; weapon fix not runtime-confirmed.

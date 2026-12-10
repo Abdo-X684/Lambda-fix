@@ -1,24 +1,15 @@
 {
-  "build_run": "47162463339",
-  "source_commit": "5dd30d0d3e82ee642290f408803adb3b948e0263",
-  "sha256": "f5058a8bb1636c4358258f6e8e476dea7249c49fb17b99c06bf7f0830e86d7fb",
-  "bytes": 1705984,
   "architecture": "PE32 i386 MSVC",
-  "verified_exports": [
-    "GetEntityAPI",
-    "GetEntityAPI2",
-    "GiveFnptrsToDll",
-    "func_pushable",
-    "monster_geneworm",
-    "monster_gonome",
-    "monster_pitdrone",
-    "monster_player",
-    "trigger_geneworm_hit"
-  ],
-  "runtime_tested": false,
-  "note": "Experimental evidence only, not a release or a tested mod package.",
+  "build_run": "48625902138",
   "client": {
-    "sha256": "ae2b14d1c5d8969ac79b64b4d91c62b30dff2ca25bd090f3b366c662a5ea4888",
-    "bytes": 2470400
-  }
+    "bytes": 2477056,
+    "sha256": "ed5a7765ec8b7c9dd6b5c72c918658283ed49d2a87aa9826966e5dddfe040dc1"
+  },
+  "note": "Both DLLs were built together from the same BHL+OP4 source tree. Build/PE checks are not an in-game test.",
+  "runtime_tested": false,
+  "server": {
+    "bytes": 1719296,
+    "sha256": "2fc7b9f6702278ce32991134b0e37ac74f7e8578c87dfae5b37002551b55dc95"
+  },
+  "source_commit": "298393fd39ce5befdf96bd26154a5c6d7376531e"
 }
