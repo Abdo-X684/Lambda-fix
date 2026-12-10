@@ -28,6 +28,7 @@
 #include <cl_dll/IGameClientExports.h>
 #include <pm_shared.h>
 #include "hud.h"
+#include "settings_backup.h"
 #include "cl_util.h"
 #include "tri.h"
 #include "cl_voice_status.h"
@@ -433,6 +434,9 @@ void CL_DLLEXPORT HUD_ChatInputPosition(int *x, int *y)
 //---------------------------------------------------
 void CL_DLLEXPORT HUD_Shutdown(void)
 {
+	// حفظ الإعدادات قبل الإغلاق
+	SaveAdvancedSettings();
+
 	//	RecClShutdown();
 
 	console::HudShutdown();

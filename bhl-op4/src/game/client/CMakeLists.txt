@@ -203,6 +203,8 @@ set( SOURCE_FILES
 	global_consts.h
 	hud.cpp
 	hud.h
+	settings_backup.cpp
+	settings_backup.h
 	hud_iface.h
 	hud_msg.cpp
 	hud_redraw.cpp

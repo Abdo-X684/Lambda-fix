@@ -89,6 +89,10 @@ void CGeneralSubOptions::OnApplyChanges()
 			break;
 		}
 	}
+
+	// حفظ الإعدادات تلقائياً
+	extern void SaveAdvancedSettings();
+	SaveAdvancedSettings();
 }
 
 void CGeneralSubOptions::OnSliderMoved(KeyValues *kv)

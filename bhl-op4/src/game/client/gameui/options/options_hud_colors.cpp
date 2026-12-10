@@ -65,4 +65,8 @@ void CHudSubOptionsColors::OnApplyChanges()
 	m_pRunTimerColorValue->ApplyChanges();
 	m_pArmorColorValue->ApplyChanges();
 	m_pArmorCustom->ApplyChanges();
+
+	// حفظ الإعدادات تلقائياً
+	extern void SaveAdvancedSettings();
+	SaveAdvancedSettings();
 }

@@ -57,4 +57,8 @@ void CMoreSubOptions::OnApplyChanges()
 	m_pLogOther->ApplyChanges();
 	m_pAutoDemo->ApplyChanges();
 	m_pKeepFor->ApplyChanges();
+
+	// حفظ الإعدادات تلقائياً
+	extern void SaveAdvancedSettings();
+	SaveAdvancedSettings();
 }
