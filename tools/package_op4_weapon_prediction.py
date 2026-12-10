@@ -102,6 +102,10 @@ Requires a legitimate Half-Life and Opposing Force installation. No retail maps,
 
 This is an experimental Windows release candidate and has not been tested in game.
 """
+    # Match the older Windows packages: users see README.md and INSTALL.md
+    # beside the gearbox_addon folder as soon as they open/extract the ZIP.
+    files["README.md"] = files["docs/README.md"]
+    files["INSTALL.md"] = files["docs/INSTALL.md"]
     files["docs/RUNTIME_TESTS.md"] = b"""# Runtime test status
 
 Not tested inside GoldSrc/Opposing Force. The user-reported weapon glitch, campaign play, save/load, stability, and gameplay behavior remain unverified. Compilation, PE checks, ZIP integrity, and source-level tests are not runtime tests. Back up saves and existing installations.
