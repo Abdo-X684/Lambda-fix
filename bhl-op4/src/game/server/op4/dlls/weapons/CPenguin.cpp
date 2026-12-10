@@ -26,7 +26,7 @@
 //TODO: this isn't in vanilla Op4 so it won't save properly there
 TYPEDESCRIPTION CPenguin::m_SaveData[] =
 	{
-		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_CHARACTER),
+		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_BOOLEAN),
 };
 
 IMPLEMENT_SAVERESTORE(CPenguin, CPenguin::BaseClass);

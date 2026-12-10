@@ -29,7 +29,7 @@ TYPEDESCRIPTION CM249::m_SaveData[] =
 	{
 		DEFINE_FIELD(CM249, m_flReloadStartTime, FIELD_FLOAT),
 		DEFINE_FIELD(CM249, m_flReloadStart, FIELD_FLOAT),
-		DEFINE_FIELD(CM249, m_bReloading, FIELD_CHARACTER),
+		DEFINE_FIELD(CM249, m_bReloading, FIELD_BOOLEAN),
 		DEFINE_FIELD(CM249, m_iFire, FIELD_INTEGER),
 		DEFINE_FIELD(CM249, m_iSmoke, FIELD_INTEGER),
 		DEFINE_FIELD(CM249, m_iLink, FIELD_INTEGER),
@@ -200,7 +200,7 @@ void CM249::PrimaryAttack()
 	{
 		if ((m_pPlayer->pev->button & IN_DUCK) != 0)
 		{
-			vecSpread = VECTOR_CONE_2DEGREES;
+			vecSpread = VECTOR_CONE_4DEGREES;
 		}
 		else if ((m_pPlayer->pev->button & (IN_MOVERIGHT |
 											   IN_MOVELEFT |
@@ -211,7 +211,7 @@ void CM249::PrimaryAttack()
 		}
 		else
 		{
-			vecSpread = VECTOR_CONE_4DEGREES;
+			vecSpread = VECTOR_CONE_2DEGREES;
 		}
 	}
 
