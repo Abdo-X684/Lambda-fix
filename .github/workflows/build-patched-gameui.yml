@@ -1,0 +1,70 @@
+name: Build patched GoldSrc GameUI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build-gameui:
+    runs-on: windows-2022
+    steps:
+      - name: Check out Lambda-fix
+        uses: actions/checkout@v4
+
+      - name: Check out pinned GoldSRC-Engine source
+        shell: pwsh
+        run: |
+          git clone --filter=blob:none --sparse https://github.com/undertakerrr7/GoldSRC-Engine.git goldsrc-engine
+          git -C goldsrc-engine sparse-checkout set GameUI cmake external public tier0 tier1 launcher filesystem vgui2 common engine cl_dll game_shared pm_shared
+          git -C goldsrc-engine checkout 6f0585d4d6c6d84bbfad30c3a52c527177e99d2b
+          python "$env:GITHUB_WORKSPACE/tools/patch_goldsrc_gameui.py" goldsrc-engine/GameUI/OptionsDialog.cpp
+
+      - name: Configure Win32 GameUI build
+        shell: pwsh
+        run: cmake -S goldsrc-engine -B build-gameui -A Win32
+
+      - name: Build GameUI.dll
+        shell: pwsh
+        run: cmake --build build-gameui --config Release --target GameUI --parallel
+
+      - name: Validate and stage installer payload
+        shell: pwsh
+        run: |
+          $matches = @(Get-ChildItem -Path build-gameui -Filter GameUI.dll -File -Recurse)
+          if ($matches.Count -ne 1) {
+            throw "Expected exactly one GameUI.dll build output; found $($matches.Count)."
+          }
+          $payload = Join-Path $PWD "patched-gameui/valve/cl_dlls"
+          New-Item -ItemType Directory -Path $payload -Force | Out-Null
+          Copy-Item $matches[0].FullName (Join-Path $payload "gameui.dll") -Force
+          @"
+          Lambda-fix: patched GoldSRC GameUI
+
+          This is a Win32 GameUI.dll built from undertakerrr7/GoldSRC-Engine at
+          6f0585d4d6c6d84bbfad30c3a52c527177e99d2b with the Lambda-fix patch that
+          removes the standard Options dialog's Multiplayer page.
+
+          Installation is manual and affects the shared Half-Life GameUI:
+          back up the existing valve/cl_dlls/gameui.dll, then copy this file to
+          that exact location. Restore the backup to undo. Do not install this
+          DLL with an unrelated engine build; its ABI compatibility has not been
+          runtime-tested. This is not part of the normal gearbox_addon package.
+          "@ | Set-Content (Join-Path $PWD "patched-gameui/README.txt") -Encoding utf8
+          $dll = [IO.File]::ReadAllBytes((Join-Path $payload "gameui.dll"))
+          if ($dll.Length -lt 64 -or $dll[0] -ne 0x4d -or $dll[1] -ne 0x5a) { throw "Invalid PE DOS header" }
+          $pe = [BitConverter]::ToInt32($dll, 0x3c)
+          if ([Text.Encoding]::ASCII.GetString($dll, $pe, 4) -ne "PE`0`0") { throw "Invalid PE signature" }
+          $machine = [BitConverter]::ToUInt16($dll, $pe + 4)
+          if ($machine -ne 0x14c) { throw "Expected a Win32/i386 GameUI.dll; machine was 0x$($machine.ToString('x'))" }
+          Get-FileHash (Join-Path $payload "gameui.dll") -Algorithm SHA256 | Format-List | Out-File (Join-Path $PWD "patched-gameui/SHA256.txt")
+          Compress-Archive -Path "patched-gameui/*" -DestinationPath "patched-gameui.zip" -Force
+
+      - name: Upload patched GameUI installer payload
+        uses: actions/upload-artifact@v4
+        with:
+          name: patched-gameui-win32
+          path: patched-gameui.zip
+          if-no-files-found: error
+          retention-days: 14
