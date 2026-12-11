@@ -2,6 +2,11 @@ name: Build patched GoldSrc GameUI
 
 on:
   workflow_dispatch:
+  push:
+    paths:
+      - .github/workflows/build-patched-gameui.yml
+      - tests/fixtures/goldsrc-engine/GameUI/OptionsDialog.cpp
+      - tools/patch_goldsrc_gameui.py
 
 permissions:
   contents: read
