@@ -1,0 +1,11 @@
+
+  msvc-build.log:514:         tga_image.cpp
+> msvc-build.log:515:     1>D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\client\vgui\class_menu.cpp(43,2): error C3861: 'SetKeyboardInputEnabled': identifier not found [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:516:         (compiling source file '../../../../bhl-op4/src/game/client/vgui/class_menu.cpp')
+  msvc-build.log:517:         
+  msvc-build.log:606:       (ClCompile target) -> 
+> msvc-build.log:607:         D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\client\vgui\class_menu.cpp(43,2): error C3861: 'SetKeyboardInputEnabled': identifier not found [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:608:
+  msvc-build.log:609:    0 Warning(s)
+
+
