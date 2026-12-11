@@ -148,6 +148,7 @@ class UserReportedFixesTests(unittest.TestCase):
     def test_windows_package_does_not_fake_opposing_force_identity(self):
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()
         self.assertNotIn('render_addon_liblist', package)
+        self.assertIn('files.pop("gearbox_addon/liblist.gam", None)', package)
         self.assertNotIn('game "Opposing Force"', package)
         self.assertNotIn('mpfilter "map:_monsters"', package)
         self.assertIn('"liblist_gam_included": False', package)

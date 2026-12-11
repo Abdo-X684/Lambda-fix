@@ -50,6 +50,7 @@ class GameIdentityTests(unittest.TestCase):
         current = read(REPO / 'tools/package_op4_current_windows.py')
         self.assertNotIn('mpfilter "map:_monsters"', current)
         self.assertNotIn('render_addon_liblist', current)
+        self.assertIn('files.pop("gearbox_addon/liblist.gam", None)', current)
         self.assertIn('"liblist_gam_included": False', current)
         self.assertIn('package must not include a synthetic liblist.gam', current)
         self.assertIn('map:_monsters` entry remains unresolved', current)

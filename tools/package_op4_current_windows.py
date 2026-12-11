@@ -75,6 +75,10 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
             raise ValueError("base archive has duplicate entries")
         files = {name: source.read(name) for name in names if name != "MANIFEST.json"}
 
+    # The legacy base ZIP contains an old synthetic liblist.gam. Remove that
+    # inherited file; this package must not fabricate Opposing Force identity
+    # or claim an unverified GameUI map filter.
+    files.pop("gearbox_addon/liblist.gam", None)
     files["gearbox_addon/dlls/opfor.dll"] = server
     files["gearbox_addon/cl_dlls/client.dll"] = client
     liblists = [name for name in files if name.lower().endswith("liblist.gam")]
