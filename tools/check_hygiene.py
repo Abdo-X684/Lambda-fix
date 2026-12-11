@@ -24,7 +24,10 @@ ROOT = Path(__file__).resolve().parents[1]
 # compiler failure log is captured evidence, not a source file; do not rewrite it.
 SKIP_DIRS = {"build", ".cache", "dist", ".git", "__pycache__", "CMakeFiles",
              "bhl-op4", "downloads"}
-SKIP_TEXT_PATHS = {"build-evidence/msvc-failure-47578034566.txt"}
+SKIP_TEXT_PATHS = {
+    "build-evidence/msvc-failure-47578034566.txt",
+    "build-evidence/msvc-failure-48787287649.txt",
+}
 TEXT_SUFFIXES = {
     ".py", ".md", ".json", ".cpp", ".h", ".js", ".css", ".html",
     ".yml", ".yaml", ".snippet", ".txt", ".cfg",

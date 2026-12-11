@@ -19,3 +19,5 @@
 - [جرد المكونات الموروثة من BHL](BHL_INHERITANCE_AUDIT_AR.md)
 
 - [مراجعة التكامل وخطة قبول النسخة الحالية](INTEGRATION_VALIDATION_AR.md)
+
+- [إزالة Multiplayer من نافذة Settings العادية](GOLDSRC_ENGINE_SETTINGS_TAB.md)
