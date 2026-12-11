@@ -3,7 +3,7 @@ add_sources(
 	bitvec.h
 	CGameVersion.cpp
 
-	# OP4-MERGE: verbatim GetNextAttackDelay body, shared by both DLLs
+	# OP4-MERGE: server timing helper plus OP4's stateless client prediction stub
 	op4_weapon_timing.cpp
 	op4_weapon_timing.h
 

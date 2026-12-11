@@ -4,8 +4,8 @@
 The package needs OP4's *real* server DLL, not BugfixedHL's Half-Life server
 with a handful of OP4 weapons. This script starts from the pinned clean
 ``halflife-op4-updated`` SDK, adds the BHL server cvars and speedrun hooks, and
-extends ``impulse 101`` so a bare cheat gives all ten OP4 weapons (including
-the penguin) plus their ammunition.
+extends ``impulse 101`` with the OP4 weapon/ammo set; the penguin remains
+multiplayer-only and is never granted in single-player.
 
 It does not build the DLL: CI does that with MSVC. ``--check`` prepares the
 tree in a temporary directory and verifies every patch without MSVC.
@@ -97,7 +97,8 @@ def prepare(out: Path) -> None:
            '\t\t//TODO: not given\n'
            '\t\t//GiveNamedItem( "ammo_762" );\n')
     new = ('\t\tGiveNamedItem("weapon_displacer");\n'
-           '\t\tGiveNamedItem("weapon_penguin");\n'
+           '\t\tif (g_pGameRules->IsMultiplayer())\n'
+           '\t\t\tGiveNamedItem("weapon_penguin");\n'
            '\t\tGiveNamedItem("ammo_556");\n'
            '\t\tGiveNamedItem("ammo_762");\n'
            '\t\tGiveNamedItem("ammo_spore");\n'
@@ -182,9 +183,27 @@ def verify(tree: Path) -> list[str]:
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")
     player = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
-    for item in ("weapon_penguin", "ammo_556", "ammo_762", "ammo_spore"):
+    chk('if (g_pGameRules->IsMultiplayer())\n\t\t\tGiveNamedItem("weapon_penguin");' in player,
+        "player.cpp impulse 101 must give the penguin only in multiplayer")
+    chk(player.count('GiveNamedItem("weapon_penguin");') == 1,
+        "player.cpp must have exactly one conditional penguin grant")
+    for item in ("ammo_556", "ammo_762", "ammo_spore"):
         chk(f'GiveNamedItem("{item}");' in player,
             f"player.cpp impulse 101 missing {item}")
+    pipewrench = (tree / "dlls/weapons/CPipewrench.cpp").read_text(encoding="utf-8")
+    expected_pipewrench_timings = {
+        "GetNextAttackDelay(0.75)": 2,  # regular misses
+        "GetNextAttackDelay(0.5)": 2,   # regular hits
+        "GetNextAttackDelay(1.0)": 4,   # heavy miss/hit cooldowns
+        "m_flBigSwingStart + 1)": 1,    # OP4 heavy charge
+    }
+    for value, count in expected_pipewrench_timings.items():
+        chk(pipewrench.count(value) == count,
+            f"CPipewrench.cpp differs from OP4 Updated timing for {value}")
+    for value in ("GetNextAttackDelay(0.50)", "GetNextAttackDelay(0.35)",
+                  "m_flBigSwingStart + 0.75)"):
+        chk(value not in pipewrench,
+            f"CPipewrench.cpp has non-OP4 custom timing {value}")
     filesystem_utils = (tree / "game_shared/filesystem_utils.cpp").read_text(
         encoding="utf-8")
     chk('modDirectoryName.length() == strlen(prefix) && strnicmp(' in filesystem_utils,

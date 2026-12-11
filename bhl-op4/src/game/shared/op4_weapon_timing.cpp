@@ -6,8 +6,11 @@
  *              dlls/weapons.cpp:1071-1099 (verbatim algorithm; see
  *              op4_weapon_timing.h for the pure helper).
  *
- * OP4's own client dlls/../cl_dll/hl/hl_baseentity.cpp:309 contains a stub
- * "return flTime;" -- it is deliberately NOT used here.
+ * The client branch deliberately matches OP4's own
+ * cl_dll/hl/hl_baseentity.cpp:309 stub (`return flTime;`). The client does not
+ * serialize m_flPrevPrimaryAttack/m_flLastFireTime in weapon_data_t, so the
+ * server's stateful creep correction must not run during prediction replay.
+ * The server branch below uses OP4's exact helper algorithm.
  *
  * Compiled into BOTH client.so and hl.so via src/game/shared/CMakeLists.txt.
  * Because GetNextAttackDelay is the first non-inline virtual of
@@ -26,6 +29,9 @@ float UTIL_WeaponTimeBase(void);
 
 float CBasePlayerWeapon::GetNextAttackDelay(float delay)
 {
+#ifdef CLIENT_DLL
+	return delay;
+#else
 	OP4AttackTimingState state;
 	state.nextPrimaryAttack = m_flNextPrimaryAttack;
 	state.prevPrimaryAttack = m_flPrevPrimaryAttack;
@@ -38,4 +44,5 @@ float CBasePlayerWeapon::GetNextAttackDelay(float delay)
 	m_flLastFireTime = state.lastFireTime;
 	/* OP4 does not assign m_flNextPrimaryAttack here; the caller does. */
 	return flNextAttack;
+#endif
 }

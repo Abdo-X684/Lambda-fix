@@ -4,7 +4,6 @@
 #include <vgui_controls/ImagePanel.h>
 #include "vgui/crosshair_image.h"
 #include "options_crosshair.h"
-#include "settings_backup.h"
 #include "client_vgui.h"
 #include "cvar_check_button.h"
 #include "cvar_text_entry.h"
@@ -204,7 +203,6 @@ void CCrosshairSubOptions::OnApplyChanges()
 		gEngfuncs.pfnClientCmd(buf);
 	}
 
-	SaveAdvancedSettings();
 }
 
 void CCrosshairSubOptions::OnColorPicked(KeyValues *kv)

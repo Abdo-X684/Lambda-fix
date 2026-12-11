@@ -1,6 +1,7 @@
 #include <IEngineVGui.h>
 #include <vgui_controls/PropertySheet.h>
 #include "adv_options_dialog.h"
+#include "settings_backup.h"
 #include "client_vgui.h"
 #include "gameui/gameui_viewport.h"
 #include "IBaseUI.h"
@@ -54,6 +55,7 @@ void CAdvOptionsDialog::OnCommand(const char *command)
 	if (!stricmp(command, "Apply"))
 	{
 		BaseClass::OnCommand("Apply");
+		SaveAdvancedSettings();
 		EnableApplyButton(true); // Apply should always be enabled
 	}
 	else

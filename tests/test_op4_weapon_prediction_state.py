@@ -5,6 +5,21 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1] / 'bhl-op4/src/game'
 
 class WeaponPredictionStateTests(unittest.TestCase):
+    def test_client_attack_delay_matches_op4_stateless_prediction(self):
+        timing = (ROOT / 'shared/op4_weapon_timing.cpp').read_text()
+        client_cmake = (ROOT / 'client/CMakeLists.txt').read_text()
+        server = (ROOT / 'server/client.cpp').read_text()
+        client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+
+        self.assertRegex(timing, r'#ifdef CLIENT_DLL\s+return delay;\s+#else')
+        self.assertIn('OP4_ComputeNextAttackDelay(', timing)
+        self.assertIn('CLIENT_DLL', client_cmake)
+        # These creep-correction fields are local-only; neither crosses the
+        # weapon_data_t prediction snapshot, so the client must use OP4's stub.
+        for payload in (server, client):
+            self.assertNotIn('m_flPrevPrimaryAttack', payload)
+            self.assertNotIn('m_flLastFireTime', payload)
+
     def test_reference_serialization_hooks_follow_common_fields(self):
         server = (ROOT / 'server/client.cpp').read_text()
         client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
@@ -66,10 +81,13 @@ class WeaponPredictionStateTests(unittest.TestCase):
                     self.assertIn(field, get_body)
                     self.assertIn(field, set_body)
 
-    def test_wrench_retains_op4_attack_timing_and_damage(self):
+    def test_wrench_keeps_op4_updated_attack_timing_and_damage(self):
         wrench = (ROOT / 'server/op4/dlls/weapons/CPipewrench.cpp').read_text()
-        self.assertIn('GetNextAttackDelay(0.75)', wrench)
-        self.assertIn('GetNextAttackDelay(0.5)', wrench)
+        self.assertEqual(wrench.count('GetNextAttackDelay(0.75)'), 2)  # regular miss
+        self.assertEqual(wrench.count('GetNextAttackDelay(0.5)'), 2)   # regular hit
+        self.assertEqual(wrench.count('GetNextAttackDelay(1.0)'), 4)  # heavy cooldown
+        self.assertEqual(wrench.count('m_flBigSwingStart + 1)'), 1)
+        self.assertNotIn('GetNextAttackDelay(0.35)', wrench)
         self.assertIn('gSkillData.plrDmgPipewrench / 2', wrench)
         self.assertIn('m_iSwingMode = data.m_fInSpecialReload;', wrench)
 

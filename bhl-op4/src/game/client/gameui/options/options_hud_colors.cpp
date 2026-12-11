@@ -3,7 +3,6 @@
 #include "cvar_color.h"
 #include "cvar_check_button.h"
 #include "options_hud_colors.h"
-#include "settings_backup.h"
 
 CHudSubOptionsColors::CHudSubOptionsColors(vgui2::Panel *parent)
     : BaseClass(parent, "HudSubOptionsColors")
@@ -67,5 +66,4 @@ void CHudSubOptionsColors::OnApplyChanges()
 	m_pArmorColorValue->ApplyChanges();
 	m_pArmorCustom->ApplyChanges();
 
-	SaveAdvancedSettings();
 }

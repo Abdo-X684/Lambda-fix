@@ -1040,7 +1040,7 @@ def apply_merges(tree: Path, provenance: dict) -> None:
     #     glue TU into BOTH client.so and hl.so. BHL's shared CMakeLists
     #     feeds both targets, so no new target is introduced.
     edit("src/game/shared/CMakeLists.txt", "\tCGameVersion.cpp",
-         "\n\t# OP4-MERGE: verbatim GetNextAttackDelay body, shared by both DLLs\n"
+         "\n\t# OP4-MERGE: server timing helper plus OP4's stateless client prediction stub\n"
          "\top4_weapon_timing.cpp\n\top4_weapon_timing.h\n",
          "op4-shared-weapon-timing-cmake")
 
@@ -1646,8 +1646,8 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": (
             "localization-viewmodel-token-alias",
             "Add the case-matched #BHL alias used by ModelSubOptions.res."),
-        "CMakeLists.txt": ("version-0.1.9-beta-rc2", "Align CMake/PE version resources with 0.1.9-beta-rc2."),
-        "src/common/appversion.h.in": ("appversion-0.1.9-beta-rc2", "Set the application version to 0.1.9-beta-rc2."),
+        "CMakeLists.txt": ("version-0.1.9-beta-rc3", "Align CMake/PE version resources with 0.1.9-beta-rc3."),
+        "src/common/appversion.h.in": ("appversion-0.1.9-beta-rc3", "Set the application version to 0.1.9-beta-rc3."),
         "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD."),
         "src/game/client/hud/ag/ag_ctf.h": ("op4-ctf-client-hud-state", "Track OP4 CTF client HUD state in the BHL HUD element."),
         "src/game/client/player_info.cpp": ("op4-ctf-player-score-display", "Include separately networked OP4 CTF points in displayed player frags."),
@@ -1657,7 +1657,7 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "src/game/server/singleplay_gamerules.cpp": ("singleplayer-empty-weapon-switch", "Use the established HL best-weapon fallback for empty weapons."),
         "src/game/server/subs.cpp": ("coop-player-start-registration", "Register info_player_coop for co-op spawn selection."),
         "src/game/server/triggers.cpp": ("op4-map-trigger-ports", "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing."),
-        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner."),
+        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.9-beta-rc3 build banner."),
     }
     for rel, (rule, description) in edited.items():
         path = tree / rel
@@ -1746,12 +1746,16 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             '\treturn wbuf;\n',
             "advanced-options-null-safe-input-labels",
         ),
+
     }
     source_fix_descriptions = {
         "advanced-options-english-localization-fallback": (
             "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens."),
         "advanced-options-null-safe-input-labels": (
             "Use English fallback labels instead of formatting null localization pointers."),
+        "about-lambda-fix-title": "Identify the About page as Lambda-fix for Opposing Force.",
+        "about-lambda-fix-project-label": "Point the About page at the Lambda-fix GitHub project.",
+        "green-main-hud-default": "Use green as the default main HUD color.",
     }
     for rel, (old, new, rule_name) in source_fixes.items():
         path = tree / rel
@@ -1767,6 +1771,163 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         rec["edited_after_import"] = source_fix_descriptions[rule_name]
         rules = rec.setdefault("patch_rules", [])
         rule = {"rule": rule_name, "description": source_fix_descriptions[rule_name]}
+        if rule not in rules:
+            rules.append(rule)
+
+    additional_source_fixes = {
+        "src/game/client/hud.cpp": [
+            ('ConVar hud_color("hud_color", "255 160 0",',
+             'ConVar hud_color("hud_color", "0 255 0",', "green-main-hud-default"),
+        ],
+        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
+            ("Bugfixed and Improved Half-Life Release", "Lambda-fix - Opposing Force",
+             "about-lambda-fix-title"),
+            ("Visit GitHub repository (releases, wiki, etc)",
+             "Visit the Lambda-fix project on GitHub", "about-lambda-fix-project-label"),
+        ],
+    }
+    for rel, replacements in additional_source_fixes.items():
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        for old, new, rule_name in replacements:
+            if new in text:
+                continue
+            if text.count(old) != 1:
+                raise RuntimeError(f"expected one {rule_name} anchor in {rel}")
+            text = text.replace(old, new, 1)
+            rec = provenance[rel]
+            rec["action"] = "verbatim+edit"
+            rec["edited_after_import"] = source_fix_descriptions[rule_name]
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": rule_name, "description": source_fix_descriptions[rule_name]}
+            if rule not in rules:
+                rules.append(rule)
+        path.write_text(text, errors="surrogateescape")
+        provenance[rel]["sha256"] = sha256(path)
+
+    # Keep the ServerBrowser cleanup, but run it during HUD_Shutdown via
+    # PlatformPatchesShutdown rather than from DllMain under the loader lock.
+    engine_rel = "src/game/client/engine_patches_windows.cpp"
+    engine_path = tree / engine_rel
+    engine_text = engine_path.read_text(errors="surrogateescape")
+    # Crash artifacts are part of the user's visible product identity too;
+    # don't leave the upstream BugfixedHL name in the report/dialog.
+    branding_fixes = (
+        ('fprintf(file, "BugfixedHL Crash Log\\n");',
+         'fprintf(file, "Lambda-fix Crash Log\\n");',
+         "lambda-fix-crash-report-branding"),
+        ('MessageBoxA(GetActiveWindow(), buf, "Error!",',
+         'MessageBoxA(GetActiveWindow(), buf, "Lambda-fix Crash Handler",',
+         "lambda-fix-crash-dialog-branding"),
+    )
+    for old, new, rule_name in branding_fixes:
+        if new in engine_text:
+            continue
+        if engine_text.count(old) != 1:
+            raise RuntimeError(f"expected one crash-branding anchor for {rule_name}")
+        engine_text = engine_text.replace(old, new, 1)
+
+    # Preserve the first exception if the reporter faults, and avoid invoking
+    # Wine's unreliable dbghelp stack walker from inside a vectored handler.
+    safety_fixes = (
+        (
+            "\t\tif ((exceptionCode & 0xF0000000L) == 0xC0000000L && exceptionCode != 0xC0000139 && !m_bIsDetaching)\n"
+            "\t\t{\n\t\t\ttime_t timestamp = time(nullptr);\n",
+            "\t\tif ((exceptionCode & 0xF0000000L) == 0xC0000000L && exceptionCode != 0xC0000139 && !m_bIsDetaching)\n"
+            "\t\t{\n"
+            "\t\t\t// Keep a secondary reporter fault from overwriting the original exception.\n"
+            "\t\t\tif (InterlockedCompareExchange(&m_bHandlingCrash, 1, 0) != 0)\n"
+            "\t\t\t\treturn EXCEPTION_CONTINUE_SEARCH;\n\n"
+            "\t\t\ttime_t timestamp = time(nullptr);\n",
+            "crash-handler-reentrancy-guard",
+            "InterlockedCompareExchange(&m_bHandlingCrash, 1, 0)"),
+        (
+            "\tvoid PrintStackTrace(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept\n",
+            "\tbool IsRunningUnderWine() const noexcept\n"
+            "\t{\n"
+            "\t\tHMODULE ntdll = GetModuleHandleA(\"ntdll.dll\");\n"
+            "\t\tif (ntdll && GetProcAddress(ntdll, \"wine_get_version\"))\n"
+            "\t\t\treturn true;\n"
+            "\t\treturn GetModuleHandleA(\"wined3d.dll\") != nullptr ||\n"
+            "\t\t       GetModuleHandleA(\"winevulkan.dll\") != nullptr;\n"
+            "\t}\n\n"
+            "\tvoid PrintStackTrace(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept\n",
+            "crash-handler-wine-detection",
+            "bool IsRunningUnderWine() const noexcept"),
+        (
+            "\t\tfprintf(file, \"Stack trace (may be incorrect since no engine PDBs are available):\\n\");\n"
+            "\t\tfflush(file);\n\n"
+            "\t\t// Run StackWalker - if it crashes (e.g. in Wine with dbghelp.dll issues),\n",
+            "\t\tfprintf(file, \"Stack trace (may be incorrect since no engine PDBs are available):\\n\");\n"
+            "\t\tif (IsRunningUnderWine())\n"
+            "\t\t{\n"
+            "\t\t\tfprintf(file, \"  Stack walking skipped under Wine to avoid secondary faults in dbghelp.\\n\\n\");\n"
+            "\t\t\tfflush(file);\n"
+            "\t\t\treturn;\n"
+            "\t\t}\n\t\tfflush(file);\n\n"
+            "\t\t// Run StackWalker - if it crashes (e.g. in Wine with dbghelp.dll issues),\n",
+            "crash-handler-skip-wine-stackwalk",
+            "Stack walking skipped under Wine"),
+        (
+            "\tbool m_bIsDetaching = false;\n\tPVOID m_hHandler = nullptr;\n",
+            "\tbool m_bIsDetaching = false;\n"
+            "\tvolatile LONG m_bHandlingCrash = 0;\n"
+            "\tPVOID m_hHandler = nullptr;\n",
+            "crash-handler-reentrancy-state",
+            "volatile LONG m_bHandlingCrash = 0;"),
+    )
+    for old, new, rule_name, present_marker in safety_fixes:
+        if present_marker in engine_text:
+            continue
+        if engine_text.count(old) != 1:
+            raise RuntimeError(f"expected one crash-safety anchor for {rule_name}")
+        engine_text = engine_text.replace(old, new, 1)
+
+    detach_call = "\t\ts_EnginePatchesInstance.StopServerBrowserThreads();\n"
+    engine_text = engine_text.replace(detach_call, "")
+    shutdown_anchor = (
+        "\tRemoveSvcHooks();\n}\n\n"
+        "void CEnginePatchesWindows::PlatformLatePatching()")
+    shutdown_with_cleanup = (
+        "\tRemoveSvcHooks();\n"
+        "\tStopServerBrowserThreads();\n}\n\n"
+        "void CEnginePatchesWindows::PlatformLatePatching()")
+    if shutdown_with_cleanup not in engine_text:
+        if engine_text.count(shutdown_anchor) != 1:
+            raise RuntimeError("ServerBrowser cleanup shutdown anchor drift")
+        engine_text = engine_text.replace(shutdown_anchor, shutdown_with_cleanup, 1)
+    dllmain_start = engine_text.rfind("\nBOOL WINAPI DllMain(")
+    if dllmain_start >= 0:
+        dllmain = engine_text[dllmain_start:]
+        if "StopServerBrowserThreads" in dllmain:
+            raise RuntimeError("ServerBrowser cleanup still runs in DllMain")
+    if engine_text.count("\tStopServerBrowserThreads();\n") != 1:
+        raise RuntimeError("expected one orderly ServerBrowser cleanup call")
+    engine_path.write_text(engine_text, errors="surrogateescape")
+    rec = provenance[engine_rel]
+    rec["sha256"] = sha256(engine_path)
+    rec["action"] = "verbatim+edit"
+    rec["edited_after_import"] = (
+        "Brand crash reports as Lambda-fix, prevent nested reporter faults, skip Wine's "
+        "fragile dbghelp stack walk, and run ServerBrowser cleanup outside DllMain's loader lock.")
+    rules = rec.setdefault("patch_rules", [])
+    for rule_name, description in (
+        ("safe-serverbrowser-detach",
+         "Run the legacy ServerBrowser worker cleanup in PlatformPatchesShutdown, outside DllMain's loader lock."),
+        ("lambda-fix-crash-report-branding",
+         "Identify generated crash logs as Lambda-fix."),
+        ("lambda-fix-crash-dialog-branding",
+         "Identify the crash dialog as Lambda-fix."),
+        ("crash-handler-reentrancy-guard",
+         "Prevent a secondary exception in crash reporting from replacing the original crash."),
+        ("crash-handler-wine-detection",
+         "Detect Wine before attempting DbgHelp stack walking."),
+        ("crash-handler-skip-wine-stackwalk",
+         "Skip Wine's unreliable DbgHelp stack walk while retaining the exception and module report."),
+        ("crash-handler-reentrancy-state",
+         "Track whether crash reporting is already in progress."),
+    ):
+        rule = {"rule": rule_name, "description": description}
         if rule not in rules:
             rules.append(rule)
 
@@ -3117,7 +3278,7 @@ def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.
 
     This is a local feature, not part of either upstream. Keep its source under
-    merge/overrides and declare every include, lifecycle hook, menu-save hook,
+    merge/overrides and declare its includes, initialization hook, Apply action,
     and CMake source here so regeneration cannot silently drop it.
     """
     source_root = ROOT / "merge/overrides/settings-backup"
@@ -3171,61 +3332,16 @@ def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     def include(rel: str, anchor: str, rule: str) -> None:
         edit(rel, anchor, anchor + '#include "settings_backup.h"\n', rule)
 
-    def save_call(rel: str, signature: str, rule: str) -> None:
-        path = tree / rel
-        text = path.read_text(errors="surrogateescape")
-        if "SaveAdvancedSettings();" in text[text.find(signature):]:
-            return
-        match = re.search(re.escape(signature) + r"\s*\{", text)
-        if not match:
-            raise RuntimeError(f"settings backup rule {rule}: missing {signature} in {rel}")
-        depth = 0
-        end = None
-        for i in range(match.end() - 1, len(text)):
-            if text[i] == "{":
-                depth += 1
-            elif text[i] == "}":
-                depth -= 1
-                if depth == 0:
-                    end = i
-                    break
-        if end is None:
-            raise RuntimeError(f"settings backup rule {rule}: unbalanced body in {rel}")
-        text = text[:end] + "\n\tSaveAdvancedSettings();\n" + text[end:]
-        path.write_text(text, errors="surrogateescape")
-        rec = provenance[rel]
-        rec["sha256"] = sha256(path)
-        rec.setdefault("merge_rules", []).append({"rule": rule})
-        if rec.get("origin") == "bugfixhl":
-            rec["action"] = "bhl+op4-merge"
-
     include("src/game/client/hud.cpp", '#include "hud.h"\n',
             "settings-backup-hud-include")
     edit("src/game/client/hud.cpp", "void CHud::Init(void)\n{",
          "void CHud::Init(void)\n{\n\tInitSettingsBackup();", "settings-backup-load-on-hud-init")
-    include("src/game/client/cdll_int.cpp", '#include "hud.h"\n',
-            "settings-backup-shutdown-include")
-    save_call("src/game/client/cdll_int.cpp", "void CL_DLLEXPORT HUD_Shutdown(void)",
-              "settings-backup-save-on-shutdown")
-
-    option_pages = (
-        ("src/game/client/gameui/options/options_general.cpp", "CGeneralSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_chat.cpp", "CChatSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_crosshair.cpp", "CCrosshairSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_hud.cpp", "CHudSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_hud_colors.cpp", "CHudSubOptionsColors::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_models.cpp", "CModelSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_more.cpp", "CMoreSubOptions::OnApplyChanges()"),
-        ("src/game/client/gameui/options/options_scoreboard.cpp", "CScoreboardSubOptions::OnApplyChanges()"),
-    )
-    for rel, signature in option_pages:
-        path = tree / rel
-        text = path.read_text(errors="surrogateescape")
-        match = re.search(r"#include \"options_[^\"]+\.h\"\n", text)
-        if not match:
-            raise RuntimeError(f"settings backup: options header missing in {rel}")
-        include(rel, match.group(0), "settings-backup-options-include")
-        save_call(rel, signature, "settings-backup-save-options")
+    dialog_rel = "src/game/client/gameui/options/adv_options_dialog.cpp"
+    include(dialog_rel, '#include "adv_options_dialog.h"\n',
+            "settings-backup-apply-include")
+    edit(dialog_rel, '\t\tBaseClass::OnCommand("Apply");',
+         '\t\tBaseClass::OnCommand("Apply");\n\t\tSaveAdvancedSettings();',
+         "settings-backup-save-on-apply")
 
 def build(out: Path) -> dict:
     """Build into a staging directory and replace the destination on success.

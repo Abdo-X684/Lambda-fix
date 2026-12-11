@@ -7,7 +7,6 @@
 #include "cvar_text_entry.h"
 #include "cvar_check_button.h"
 #include "options_general.h"
-#include "settings_backup.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "engine_patches.h"
@@ -92,7 +91,6 @@ void CGeneralSubOptions::OnApplyChanges()
 		}
 	}
 
-	SaveAdvancedSettings();
 }
 
 void CGeneralSubOptions::OnSliderMoved(KeyValues *kv)

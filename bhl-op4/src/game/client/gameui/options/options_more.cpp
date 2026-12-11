@@ -5,7 +5,6 @@
 #include "cvar_text_entry.h"
 #include "cvar_check_button.h"
 #include "options_more.h"
-#include "settings_backup.h"
 
 CMoreSubOptions::CMoreSubOptions(vgui2::Panel *parent)
     : BaseClass(parent, "MoreSubOptions")
@@ -61,5 +60,4 @@ void CMoreSubOptions::OnApplyChanges()
 	m_pAutoDemo->ApplyChanges();
 	m_pKeepFor->ApplyChanges();
 
-	SaveAdvancedSettings();
 }

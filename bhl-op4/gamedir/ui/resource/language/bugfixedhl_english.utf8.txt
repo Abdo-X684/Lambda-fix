@@ -201,7 +201,7 @@
 // Adv options: About
 "BHL_AdvOptions_About"				"About"
 "BHL_AdvOptions_Multiplayer"				"Multiplayer"
-"BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
+"BHL_AdvOptions_About_BHL"			"Lambda-fix - Opposing Force"
 "BHL_AdvOptions_About_Version"		"Version: "
 "BHL_AdvOptions_About_NewVersion"	"Latest version: "
 "BHL_AdvOptions_About_NoUpdater"	"N/A (updater not enabled)"
@@ -211,7 +211,7 @@
 "BHL_AdvOptions_About_Check"		"Check for updates"
 "BHL_AdvOptions_About_Changelog"	"Show changelog"
 "BHL_AdvOptions_About_AutoCheck"	"Automatically check for updates"
-"BHL_AdvOptions_About_GitHub"		"Visit GitHub repository (releases, wiki, etc)"
+"BHL_AdvOptions_About_GitHub"		"Visit the Lambda-fix project on GitHub"
 "BHL_AdvOptions_About_AGHL"			"Visit AGHL.ru discussion forum"
 "BHL_AdvOptions_About_OSSCredits"	"Used Open Source software"
 

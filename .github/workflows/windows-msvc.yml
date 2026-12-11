@@ -7,6 +7,10 @@ on:
         description: "Commit build outputs or failure diagnostics to this branch"
         type: boolean
         default: false
+      package_release:
+        description: "Also create and upload the versioned Windows ZIP"
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -138,12 +142,13 @@ jobs:
             --out build-evidence/op4-weapon-prediction
 
       - name: Build the versioned Windows release-candidate package
+        if: ${{ inputs.package_release }}
         shell: pwsh
         run: |
-          python tools/package_op4_weapon_prediction.py `
+          python tools/package_op4_current_windows.py `
             --evidence build-evidence/op4-weapon-prediction `
-            --version 0.1.9-beta-rc2 `
-            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc2/lambda-fix-windows-0.1.9-beta-rc2.zip
+            --version 0.1.9-beta-rc3 `
+            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
           python tools/check_about_version.py
 
       - name: Upload MSVC-ABI DLLs
@@ -156,11 +161,12 @@ jobs:
           if-no-files-found: error
 
       - name: Upload versioned Windows package and evidence
+        if: ${{ inputs.package_release }}
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-fix-windows-0.1.9-beta-rc2
+          name: lambda-fix-windows-0.1.9-beta-rc3
           path: |
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc2/
+            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/
             build-evidence/op4-weapon-prediction/
           if-no-files-found: error
 
@@ -180,11 +186,11 @@ jobs:
           python tools/update_windows_manifest.py
           git add -f build-evidence/bhl-windows/client.dll build-evidence/bhl-windows/hl.dll build-evidence/bhl-windows/MANIFEST.json build-evidence/bhl-windows/WINDOWS_MANIFEST.json build-evidence/bhl-windows/SOURCES.sha256 build-evidence/bhl-base/mod/cl_dlls/client.dll
           git add -f build-evidence/op4-weapon-prediction/client.dll build-evidence/op4-weapon-prediction/hl.dll build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
-          git add -f build-evidence/bhl-windows-mod/v0.1.9-beta-rc2
+          git add -f build-evidence/bhl-windows-mod/v0.1.9-beta-rc3
           if (git diff --cached --quiet) {
             Write-Host "No Windows DLL or package changes to publish"
           } else {
-            git commit -m "Build Windows release candidate 0.1.9-beta-rc2"
+            git commit -m "Build Windows release candidate 0.1.9-beta-rc3"
             git pull --rebase origin $branch
             git push origin "HEAD:$branch"
           }

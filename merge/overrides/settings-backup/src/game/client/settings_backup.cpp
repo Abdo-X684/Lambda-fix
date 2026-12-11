@@ -92,6 +92,12 @@ static const char* g_szSettingsToSave[] = {
 
 // اسم ملف الإعدادات
 static const char* g_szSettingsFile = "lambda_fix_settings.cfg";
+static cvar_t* g_pLambdaDebug = nullptr;
+
+static bool IsSettingsDebugEnabled()
+{
+    return g_pLambdaDebug && g_pLambdaDebug->value != 0.0f;
+}
 
 // بناء المسار الكامل للملف
 static void GetSettingsFilePath(char* buffer, size_t bufferSize)
@@ -134,7 +140,8 @@ void SaveAdvancedSettings()
     }
 
     fclose(pFile);
-    gEngfuncs.Con_Printf("[Lambda Fix] Saved %d settings to %s\n", savedCount, szFilePath);
+    if (IsSettingsDebugEnabled())
+        gEngfuncs.Con_Printf("[Lambda Fix] Saved %d settings to %s\n", savedCount, szFilePath);
 }
 
 // تحميل الإعدادات من الملف
@@ -150,7 +157,8 @@ void LoadAdvancedSettings()
         return;
     }
 
-    gEngfuncs.Con_Printf("[Lambda Fix] Loading settings from %s\n", szFilePath);
+    if (IsSettingsDebugEnabled())
+        gEngfuncs.Con_Printf("[Lambda Fix] Loading settings from %s\n", szFilePath);
 
     char szLine[1024];
     int nSettingsLoaded = 0;
@@ -190,7 +198,8 @@ void LoadAdvancedSettings()
     }
 
     fclose(pFile);
-    gEngfuncs.Con_Printf("[Lambda Fix] Loaded %d settings\n", nSettingsLoaded);
+    if (IsSettingsDebugEnabled())
+        gEngfuncs.Con_Printf("[Lambda Fix] Loaded %d settings\n", nSettingsLoaded);
 }
 
 // أمر console لحفظ الإعدادات
@@ -208,6 +217,9 @@ static void Cmd_LoadSettings()
 // تهيئة نظام حفظ الإعدادات
 void InitSettingsBackup()
 {
+    // Quiet by default; set lambda_debug 1 to enable save/load status messages.
+    g_pLambdaDebug = gEngfuncs.pfnRegisterVariable("lambda_debug", "0", 0);
+
     // تسجيل أوامر console
     gEngfuncs.pfnAddCommand("save_lambda_settings", Cmd_SaveSettings);
     gEngfuncs.pfnAddCommand("load_lambda_settings", Cmd_LoadSettings);

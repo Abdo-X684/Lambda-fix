@@ -105,6 +105,7 @@ CAboutSubOptions::CAboutSubOptions(vgui2::Panel *parent)
 	m_pCheckUpdatesButton = new vgui2::Button(this, "CheckUpdatesButton", "#BHL_AdvOptions_About_Check", this, "CheckUpd");
 
 	m_pGitHubLink = new vgui2::URLLabel(this, "GitHubLink", "#BHL_AdvOptions_About_GitHub", "URL goes here");
+	m_pIssuesLink = new vgui2::URLLabel(this, "IssuesLink", "Report a problem on GitHub", "https://github.com/Abdo-X684/Lambda-fix/issues");
 	m_pAghlLink = new vgui2::URLLabel(this, "AghlLink", "#BHL_AdvOptions_About_AGHL", "URL goes here");
 	m_pOSSCredits = new COptionsURLButton(this, "OSSCredits", "#BHL_AdvOptions_About_OSSCredits");
 

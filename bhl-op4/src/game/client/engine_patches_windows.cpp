@@ -244,6 +244,7 @@ void CEnginePatchesWindows::PlatformPatchesShutdown()
 	PatchConnectionlessPacketHandler(false);
 	PatchCommandList(false);
 	RemoveSvcHooks();
+	StopServerBrowserThreads();
 }
 
 void CEnginePatchesWindows::PlatformLatePatching()
@@ -842,6 +843,11 @@ public:
 		// Also skip while detach is in process, cos we can't write files (not sure about message boxes, but anyway...)
 		if ((exceptionCode & 0xF0000000L) == 0xC0000000L && exceptionCode != 0xC0000139 && !m_bIsDetaching)
 		{
+			// Do not overwrite the original report if the reporter itself faults
+			// (for example, inside dbghelp while collecting a stack trace).
+			if (InterlockedCompareExchange(&m_bHandlingCrash, 1, 0) != 0)
+				return EXCEPTION_CONTINUE_SEARCH;
+
 			time_t timestamp = time(nullptr);
 			localtime_s(&m_CrashTime, &timestamp);
 			strftime(m_szCrashFileName, sizeof(m_szCrashFileName), "crash-%Y-%m-%d-%H-%M-%S", &m_CrashTime);
@@ -870,7 +876,7 @@ public:
 			DWORD exceptionCode = pExceptionInfo->ExceptionRecord->ExceptionCode;
 			DWORD exceptionAddress = (DWORD)pExceptionInfo->ExceptionRecord->ExceptionAddress;
 
-			fprintf(file, "BugfixedHL Crash Log\n");
+			fprintf(file, "Lambda-fix Crash Log\n");
 			fprintf(file, "  Exception %s (0x%08X) at address 0x%08X (%s).\n",
 			    ExceptionCodeString(exceptionCode),
 			    exceptionCode,
@@ -884,6 +890,8 @@ public:
 			fprintf(file, "-------------------------------------------------------------------------\n");
 			fprintf(file, "Technical information\n");
 			fprintf(file, "\n");
+			// Preserve the original exception header even if symbol walking faults.
+			fflush(file);
 
 			PrintGameInfo(file);
 			PrintStackTrace(file, pExceptionInfo);
@@ -966,9 +974,25 @@ public:
 		fprintf(file, "\n");
 	}
 
+	bool IsRunningUnderWine() const noexcept
+	{
+		HMODULE ntdll = GetModuleHandleA("ntdll.dll");
+		if (ntdll && GetProcAddress(ntdll, "wine_get_version"))
+			return true;
+
+		// Some Wine builds do not export wine_get_version from ntdll.
+		return GetModuleHandleA("wined3d.dll") != nullptr ||
+		       GetModuleHandleA("winevulkan.dll") != nullptr;
+	}
+
 	void PrintStackTrace(FILE *file, PEXCEPTION_POINTERS pExceptionInfo) noexcept
 	{
 		fprintf(file, "Stack trace (may be incorrect since no engine PDBs are available):\n");
+		if (IsRunningUnderWine())
+		{
+			fprintf(file, "  Stack walking skipped under Wine to avoid secondary faults in dbghelp.\n\n");
+			return;
+		}
 
 		int options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;
 		StackWalkerToFile sw(file, StackWalker::OptionsAll, nullptr, GetCurrentProcessId(), GetCurrentProcess());
@@ -1056,7 +1080,7 @@ public:
 		    ExceptionCodeString(pExceptionInfo->ExceptionRecord->ExceptionCode),
 		    m_szCrashFileName);
 
-		MessageBoxA(GetActiveWindow(), buf, "Error!", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND | MB_TOPMOST);
+		MessageBoxA(GetActiveWindow(), buf, "Lambda-fix Crash Handler", MB_OK | MB_ICONEXCLAMATION | MB_SETFOREGROUND | MB_TOPMOST);
 	}
 
 	const char *ExceptionCodeString(DWORD exceptionCode)
@@ -1194,6 +1218,7 @@ private:
 	};
 
 	bool m_bIsDetaching = false;
+	volatile LONG m_bHandlingCrash = 0;
 	PVOID m_hHandler = nullptr;
 	tm m_CrashTime;
 	char m_szCrashFileName[MAX_PATH]; // Name of crash log and dump without extention
@@ -1218,7 +1243,6 @@ BOOL WINAPI DllMain(HINSTANCE hinstDLL, DWORD fdwReason, LPVOID lpvReserved)
 	else if (fdwReason == DLL_PROCESS_DETACH)
 	{
 		s_CrashHandler.OnDLLDetach();
-		s_EnginePatchesInstance.StopServerBrowserThreads();
 	}
 
 	return TRUE;

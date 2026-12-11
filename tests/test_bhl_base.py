@@ -57,7 +57,14 @@ class BhlBaseTreeTests(unittest.TestCase):
         self.assertIn("settings_backup.cpp", (client / "CMakeLists.txt").read_text())
         self.assertIn('#include "settings_backup.h"', (client / "hud.cpp").read_text())
         self.assertIn("InitSettingsBackup();", (client / "hud.cpp").read_text())
-        self.assertIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+        dialog = (client / "gameui/options/adv_options_dialog.cpp").read_text()
+        self.assertIn('BaseClass::OnCommand("Apply");\n\t\tSaveAdvancedSettings();', dialog)
+        self.assertNotIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+        for page in (client / "gameui/options").glob("options_*.cpp"):
+            self.assertNotIn("SaveAdvancedSettings();", page.read_text(), page.name)
+        backup = (client / "settings_backup.cpp").read_text()
+        self.assertIn('pfnRegisterVariable("lambda_debug", "0", 0)', backup)
+        self.assertIn("if (IsSettingsDebugEnabled())", backup)
 
         saved = set(re.findall(
             r'^\s*"([A-Za-z_][A-Za-z0-9_]*)",\s*$', settings_cpp.read_text(), re.M))
@@ -76,16 +83,6 @@ class BhlBaseTreeTests(unittest.TestCase):
         self.assertTrue((TREE / "gamedir/VAC_WARNING.txt").is_file())
 
     def test_settings_backup_override_wires_a_fresh_tree(self):
-        option_pages = (
-            ("options_general.cpp", "CGeneralSubOptions::OnApplyChanges()"),
-            ("options_chat.cpp", "CChatSubOptions::OnApplyChanges()"),
-            ("options_crosshair.cpp", "CCrosshairSubOptions::OnApplyChanges()"),
-            ("options_hud.cpp", "CHudSubOptions::OnApplyChanges()"),
-            ("options_hud_colors.cpp", "CHudSubOptionsColors::OnApplyChanges()"),
-            ("options_models.cpp", "CModelSubOptions::OnApplyChanges()"),
-            ("options_more.cpp", "CMoreSubOptions::OnApplyChanges()"),
-            ("options_scoreboard.cpp", "CScoreboardSubOptions::OnApplyChanges()"),
-        )
         with tempfile.TemporaryDirectory(prefix="settings-backup-override-") as td:
             tree = Path(td)
             client = tree / "src/game/client"
@@ -96,32 +93,30 @@ class BhlBaseTreeTests(unittest.TestCase):
                 '#include "hud.h"\nvoid CHud::Init(void)\n{\n}\n')
             (client / "cdll_int.cpp").write_text(
                 '#include "hud.h"\nvoid CL_DLLEXPORT HUD_Shutdown(void)\n{\n}\n')
+            dialog = client / "gameui/options/adv_options_dialog.cpp"
+            dialog.write_text(
+                '#include "adv_options_dialog.h"\n'
+                'void CAdvOptionsDialog::OnCommand(const char *command)\n'
+                '{\n\tif (!stricmp(command, "Apply"))\n\t{\n'
+                '\t\tBaseClass::OnCommand("Apply");\n\t}\n}\n')
             provenance = {
                 "src/game/client/CMakeLists.txt": {"origin": "bugfixhl", "merge_rules": []},
                 "src/game/client/hud.cpp": {"origin": "bugfixhl", "merge_rules": []},
                 "src/game/client/cdll_int.cpp": {"origin": "bugfixhl", "merge_rules": []},
+                "src/game/client/gameui/options/adv_options_dialog.cpp": {
+                    "origin": "bugfixhl", "merge_rules": []},
             }
-            for name, signature in option_pages:
-                stem = name.removesuffix(".cpp")
-                rel = f"src/game/client/gameui/options/{name}"
-                (options / name).write_text(
-                    f'#include "{stem}.h"\nvoid {signature}\n{{\n}}\n')
-                provenance[rel] = {"origin": "bugfixhl", "merge_rules": []}
+
 
             apply_settings_backup_overrides(tree, provenance)
 
             self.assertIn("settings_backup.cpp", (client / "CMakeLists.txt").read_text())
             self.assertIn("InitSettingsBackup();", (client / "hud.cpp").read_text())
-            self.assertIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+            self.assertNotIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
+            dialog_text = dialog.read_text()
+            self.assertIn('BaseClass::OnCommand("Apply");\n\t\tSaveAdvancedSettings();', dialog_text)
             self.assertTrue((client / "settings_backup.cpp").is_file())
             self.assertTrue((tree / "gamedir/VAC_WARNING.txt").is_file())
-            for name, signature in option_pages:
-                content = (options / name).read_text()
-                body = content[content.index(signature):]
-                self.assertIn("SaveAdvancedSettings();", body, name)
-                rel = f"src/game/client/gameui/options/{name}"
-                self.assertIn("settings-backup-options-include",
-                              [rule["rule"] for rule in provenance[rel]["merge_rules"]])
 
     def test_advanced_options_override_restores_hierarchy_in_generated_tree(self):
         with tempfile.TemporaryDirectory(prefix="adv-options-override-") as td:
@@ -135,7 +130,9 @@ class BhlBaseTreeTests(unittest.TestCase):
                 provenance[rel] = {"origin": "bugfixhl", "action": "verbatim"}
             for rel in (
                 "src/game/client/client_vgui.cpp",
+                "src/game/client/engine_patches_windows.cpp",
                 "src/game/client/gameui/options/options_general.cpp",
+                "src/game/client/hud.cpp",
             ):
                 target = tree / rel
                 target.parent.mkdir(parents=True, exist_ok=True)

@@ -471,7 +471,7 @@ void CWorld ::Spawn(void)
 {
 	/* LF-BANNER: identify the DLL that is actually running. If this line does
 	 * not appear in the server console, the game is not loading our opfor.dll. */
-	ALERT(at_console, "\n=== Lambda-fix server build 0.1.9-beta-rc2 (map entities + ammo autoswitch) loaded ===\n");
+	ALERT(at_console, "\n=== Lambda-fix server build 0.1.9-beta-rc3 (map entities + ammo autoswitch) loaded ===\n");
 
 	g_fGameOver = FALSE;
 	Precache();

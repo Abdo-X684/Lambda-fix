@@ -7,11 +7,12 @@
  *         dlls/weapons.cpp lines 1069-1099
  *         CBasePlayerWeapon::GetNextAttackDelay(float)
  *
- * The algorithm is factored into a pure helper so that the EXACT same code
- * compiled into client.so / hl.so can also be executed by
- * tests/test_op4_timing.cpp on the host. No statements were added, removed or
- * reordered; only the input/output plumbing (gpGlobals->time,
- * UTIL_WeaponTimeBase(), the three member fields) became parameters.
+ * The server uses this pure helper for OP4's GetNextAttackDelay algorithm;
+ * tests/test_op4_algorithms.cpp executes the same helper on the host. The
+ * client intentionally keeps OP4's original stateless `return delay` stub:
+ * m_flPrevPrimaryAttack/m_flLastFireTime are not part of weapon_data_t, so
+ * using the server's stateful algorithm during client prediction can drift
+ * when commands are replayed from an acknowledged snapshot.
  * -------------------------------------------------------------------------*/
 #ifndef OP4_BHL_WEAPON_TIMING_H
 #define OP4_BHL_WEAPON_TIMING_H

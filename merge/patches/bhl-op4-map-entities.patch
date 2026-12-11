@@ -56,7 +56,7 @@ diff --git a/src/common/appversion.h.in b/src/common/appversion.h.in
 + * 1.x. The old 1.0.2..1.1.8 packages were renumbered onto this line and the
 + * 1.x numbers are retired; do not go back to them. The tag is part of the
 + * string the About page prints, so it has to match exactly. */
-+#define LF_VERSION "0.1.9-beta-rc2"
++#define LF_VERSION "0.1.9-beta-rc3"
 +#define APP_VERSION LF_VERSION
  
  // For client.rc
@@ -1370,7 +1370,7 @@ diff --git a/src/game/server/world.cpp b/src/game/server/world.cpp
  {
 +	/* LF-BANNER: identify the DLL that is actually running. If this line does
 +	 * not appear in the server console, the game is not loading our opfor.dll. */
-+	ALERT(at_console, "\n=== Lambda-fix server build 0.1.9-beta-rc2 (map entities + ammo autoswitch) loaded ===\n");
++	ALERT(at_console, "\n=== Lambda-fix server build 0.1.9-beta-rc3 (map entities + ammo autoswitch) loaded ===\n");
 +
  	g_fGameOver = FALSE;
  	Precache();

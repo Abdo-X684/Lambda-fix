@@ -5,7 +5,6 @@
 #include <MinMax.h>
 #include "client_vgui.h"
 #include "options_hud.h"
-#include "settings_backup.h"
 #include "cvar_text_entry.h"
 #include "cvar_color.h"
 #include "cvar_check_button.h"
@@ -134,7 +133,6 @@ void CHudSubOptions::OnApplyChanges()
 	m_pTimerBox->ApplyChanges();
 	m_pScaleBox->ApplyChanges();
 
-	SaveAdvancedSettings();
 }
 
 void CHudSubOptions::OnSliderMoved(KeyValues *kv)

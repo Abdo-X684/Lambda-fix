@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "4588d32da8007de52ce37095c9dda21faf13728e6e4d25092bc20926446ab2c8",
+    "tree_sha256": "77bca674bc6a2caee4695098dad36021ecface786f4a8c10aee6a47a2c698730",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 617
   },
@@ -151,12 +151,12 @@
     "CMakeLists.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Align CMake/PE version resources with 0.1.9-beta-rc2.",
+      "edited_after_import": "Align CMake/PE version resources with 0.1.9-beta-rc3.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Align CMake/PE version resources with 0.1.9-beta-rc2.",
-          "rule": "version-0.1.9-beta-rc2"
+          "description": "Align CMake/PE version resources with 0.1.9-beta-rc3.",
+          "rule": "version-0.1.9-beta-rc3"
         }
       ],
       "sha256": "271944b53a97f9e4cfa4ec0ba8b6eef5119ee642e541031583aae6a81a1cd08a"
@@ -964,11 +964,19 @@
           "rule": "localization-viewmodel-token-alias"
         },
         {
+          "description": "Identify the About page as Lambda-fix for Opposing Force.",
+          "rule": "about-lambda-fix-title"
+        },
+        {
+          "description": "Point the About page at the Lambda-fix GitHub project.",
+          "rule": "about-lambda-fix-project-label"
+        },
+        {
           "description": "Add missing Multiplayer, More, and HUD color labels for both shipped locales.",
           "rule": "restore-advanced-options-localization"
         }
       ],
-      "sha256": "95d83a6307b34384dc5b09f9d1fbc8be9848c8d01baa195d1441622f27efac93"
+      "sha256": "8f4d31f5766ab6a0b8fcacdc09d6992217d56c564e84ad3999bcc291a3e1e2aa"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -1048,10 +1056,17 @@
       "sha256": "8c0c399301aabb35ba9c38d4476d61d9bcab521a8625c6ff3cc79db9f5c888da"
     },
     "gamedir/ui/resource/options/AboutSubOptions.res": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "origin": "bugfixhl",
-      "sha256": "8b8505b4c530e3b9b158b74b714b7aca20447999628679c9062ef2e675788503"
+      "patch_rules": [
+        {
+          "description": "Restore the original nested Multiplayer and More settings layout.",
+          "rule": "restore-advanced-options-layout"
+        }
+      ],
+      "sha256": "85afb65d67507cf2af6a88337c44d15c5103e0bd332ca0245c237b0c8ea4217c"
     },
     "gamedir/ui/resource/options/ChatSubOptions.res": {
       "action": "verbatim",
@@ -1302,15 +1317,15 @@
     "src/common/appversion.h.in": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Set the application version to 0.1.9-beta-rc2.",
+      "edited_after_import": "Set the application version to 0.1.9-beta-rc3.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Set the application version to 0.1.9-beta-rc2.",
-          "rule": "appversion-0.1.9-beta-rc2"
+          "description": "Set the application version to 0.1.9-beta-rc3.",
+          "rule": "appversion-0.1.9-beta-rc3"
         }
       ],
-      "sha256": "4a77d58622d3695be78c787ecfe7ba54a299b9aee1269ac17ee2d63f177e4072"
+      "sha256": "bdce6be16df644faa8a2e17748738d127ed05d79bc43f2f902986e738de70410"
     },
     "src/common/beamdef.h": {
       "action": "verbatim",
@@ -1319,10 +1334,17 @@
       "sha256": "02b8a7783ebaae49c071dd075ea8f29e9245b31838688103ef76e01f37a7a8aa"
     },
     "src/common/bhl_urls.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "origin": "bugfixhl",
-      "sha256": "a23ca752fd6f2b40aacabe8422aa6875dc9fc7f481358ba9ae31afe965acf269"
+      "patch_rules": [
+        {
+          "description": "Restore the original nested Multiplayer and More settings layout.",
+          "rule": "restore-advanced-options-layout"
+        }
+      ],
+      "sha256": "59fe51a099bdce01156affcfc978c63ae52021f66502b831e440fc0aea4d8f98"
     },
     "src/common/cl_entity.h": {
       "action": "verbatim",
@@ -1750,16 +1772,9 @@
     "src/game/client/cdll_int.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-shutdown-include"
-        },
-        {
-          "rule": "settings-backup-save-on-shutdown"
-        }
-      ],
+      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "cb352711bd89230470c4b5b6d89adc029d83244e6150ee762fabd35cfa120901"
+      "sha256": "fc35d8f6cd69ee91e6a1225793fd9d169f587184a62102d4308e0cafde72b5cc"
     },
     "src/game/client/cl_dll.h": {
       "action": "verbatim",
@@ -1819,7 +1834,7 @@
           "rule": "advanced-options-english-localization-fallback"
         }
       ],
-      "sha256": "3ab3aa0d025249e8c12cdc1294d138817f928ef8eab475d03021eace0847e3e2"
+      "sha256": "66a9f430439470636ed15ab2554bd64a831599e241de06f7b5f2fcf9abb04f88"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -1906,10 +1921,41 @@
       "sha256": "94a7b53a524f28244bafa514f9705fa2bfc842542d302ceb23126887633cadc3"
     },
     "src/game/client/engine_patches_windows.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Brand crash reports as Lambda-fix, prevent nested reporter faults, skip Wine's fragile dbghelp stack walk, and run ServerBrowser cleanup outside DllMain's loader lock.",
       "origin": "bugfixhl",
-      "sha256": "8669b9d08759c54b2087810a74866b38c78134d6b67d20be1066d3dd6e688413"
+      "patch_rules": [
+        {
+          "description": "Run the legacy ServerBrowser worker cleanup in PlatformPatchesShutdown, outside DllMain's loader lock.",
+          "rule": "safe-serverbrowser-detach"
+        },
+        {
+          "description": "Identify generated crash logs as Lambda-fix.",
+          "rule": "lambda-fix-crash-report-branding"
+        },
+        {
+          "description": "Identify the crash dialog as Lambda-fix.",
+          "rule": "lambda-fix-crash-dialog-branding"
+        },
+        {
+          "description": "Prevent a secondary exception in crash reporting from replacing the original crash.",
+          "rule": "crash-handler-reentrancy-guard"
+        },
+        {
+          "description": "Detect Wine before attempting DbgHelp stack walking.",
+          "rule": "crash-handler-wine-detection"
+        },
+        {
+          "description": "Skip Wine's unreliable DbgHelp stack walk while retaining the exception and module report.",
+          "rule": "crash-handler-skip-wine-stackwalk"
+        },
+        {
+          "description": "Track whether crash reporting is already in progress.",
+          "rule": "crash-handler-reentrancy-state"
+        }
+      ],
+      "sha256": "c6872ffd04ed72f9adac14169560a3024a62272ba2fbb2e8b1ed1800f55c52cd"
     },
     "src/game/client/entity.cpp": {
       "action": "bhl+op4-merge",
@@ -1988,7 +2034,7 @@
       "sha256": "b92e58c7201509c2d60af5c1b91c63648d71f041b6fdf5e65b752f664291097c"
     },
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "origin": "bugfixhl",
@@ -1998,7 +2044,15 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "6c96e3d93931fbd04121f3c7e5f24350c3765475a94cd5281013667f9325ddd0"
+      "sha256": "2924cd9354e5387aa9631302938a7cbeaa1413dfee5d362384150d65b91daa60",
+      "merge_rules": [
+        {
+          "rule": "settings-backup-apply-include"
+        },
+        {
+          "rule": "settings-backup-save-on-apply"
+        }
+      ]
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim",
@@ -2127,30 +2181,37 @@
       "sha256": "ff19f32180042d7f01dac99169c1d16469e6b8e4958648dbf0b59a15ad3754a0"
     },
     "src/game/client/gameui/options/options_about.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "origin": "bugfixhl",
-      "sha256": "1dc3dc33eac23e52293259b196714e9d150127a6b6aa9e71cbf3cb50c45a987b"
+      "patch_rules": [
+        {
+          "description": "Restore the original nested Multiplayer and More settings layout.",
+          "rule": "restore-advanced-options-layout"
+        }
+      ],
+      "sha256": "5b78d3aa14bb62f967d6cd9c23fad3fccc81305dc79da9748052bed982a2eff7"
     },
     "src/game/client/gameui/options/options_about.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
       "origin": "bugfixhl",
-      "sha256": "11cc3204e28f59889f1c5d8021ec0d3f88c4e5d08ad1d4b12f28f3c6bf5efd9f"
+      "patch_rules": [
+        {
+          "description": "Restore the original nested Multiplayer and More settings layout.",
+          "rule": "restore-advanced-options-layout"
+        }
+      ],
+      "sha256": "f91b8b3b3de8311afd96aba87377e9be8bd9ddd3e5b3353a40670b4e82a3718b"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
-        }
-      ],
+      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "e157bac1d80cc4ed253941569b141a96e2c93fa3edd746983ed49a71ee42c324"
+      "sha256": "8b092605b8fdcb7cc95fc327f7fbdcf478c31845aea097d083c8fcce3f899601"
     },
     "src/game/client/gameui/options/options_chat.h": {
       "action": "verbatim",
@@ -2161,16 +2222,9 @@
     "src/game/client/gameui/options/options_crosshair.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
-        }
-      ],
+      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "d9aefb388864b7e2de0f463db8963c8c421221452ae363207c283e914781c642"
+      "sha256": "5a206ec38800c4e74ddce3d0f0dc8c81009f3c5460410c41c059a4314f31677b"
     },
     "src/game/client/gameui/options/options_crosshair.h": {
       "action": "verbatim",
@@ -2182,14 +2236,7 @@
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
-        }
-      ],
+      "merge_rules": [],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2197,7 +2244,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "91a6a44672b8a1f260857e02e79936496186f570ed414a770103f0dbc0b9ccf3"
+      "sha256": "0f89cfe94de8dd182ab88707cd76843d1bd4c5cd6ece77085fcb201a9a55593a"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "verbatim+edit",
@@ -2218,16 +2265,10 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
-        },
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9878d384f175d0b59b3953926b697ae4abc77060f52be0f94d55a9b83698815e"
+      "sha256": "6558880be6d4dbce6eab56937ac19c3e2baf7d3ce4635bf95d08388e1777d27d"
     },
     "src/game/client/gameui/options/options_hud.h": {
       "action": "bhl+op4-merge",
@@ -2247,12 +2288,6 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer-colors"
-        },
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
@@ -2262,7 +2297,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "f046deddc34e03609ecfd9be6b99d87e4cc9284af53798b96f9e83a6bff30132"
+      "sha256": "577b40616a182dfdafb9bbf98da69e27d427b6b7038bd3952da58cade6da207f"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
       "action": "bhl+op4-merge",
@@ -2300,16 +2335,10 @@
       "merge_rules": [
         {
           "rule": "op4-models-page-scroll"
-        },
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "988cbfcdb1cd3e4a0dbea35eabed54c4e9f6acc9efc3901f9317c49c60d33018"
+      "sha256": "06747dd7a93c778fcc7ffbeb6b3bf7d844b7505e51de3716cb63379823e7d674"
     },
     "src/game/client/gameui/options/options_models.h": {
       "action": "bhl+op4-merge",
@@ -2325,16 +2354,9 @@
     "src/game/client/gameui/options/options_more.cpp": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
-        }
-      ],
+      "merge_rules": [],
       "origin": "local-ui",
-      "sha256": "040400da3b123a8e4b93b560a76b6fdb858470ab39162c79c6e60f40661bbfab"
+      "sha256": "c8e8c802d49e55229c2a17114584134e6e8d544a07e2a32a287241b97e362a2b"
     },
     "src/game/client/gameui/options/options_more.h": {
       "action": "restored-advanced-options-layout",
@@ -2357,16 +2379,9 @@
     "src/game/client/gameui/options/options_scoreboard.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "merge_rules": [
-        {
-          "rule": "settings-backup-options-include"
-        },
-        {
-          "rule": "settings-backup-save-options"
-        }
-      ],
+      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "b861af3bc42fb96a713fbe3a4b1be8f3ddc9360fffd33e42bb70ac14d3bbf6bb"
+      "sha256": "0ebffd61afa259668ad7471b44c67083962cebf35eb479ed52971141fff988bd"
     },
     "src/game/client/gameui/options/options_scoreboard.h": {
       "action": "verbatim",
@@ -2457,6 +2472,7 @@
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use green as the default main HUD color.",
       "merge_rules": [
         "op4-weapons-message-hook",
         {
@@ -2473,7 +2489,13 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "03ba19586d6508226da87e9eedc3ef4314a7e394ae8792a81bc37cde3a00ceb5"
+      "patch_rules": [
+        {
+          "description": "Use green as the default main HUD color.",
+          "rule": "green-main-hud-default"
+        }
+      ],
+      "sha256": "3c60fb59d61ab6f0b3893a2d614d2f7ff988b96ce6e8a26111eed2a1aa62016e"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3510,7 +3532,7 @@
       "action": "settings-backup-feature",
       "commit": "local",
       "origin": "this-repo",
-      "sha256": "d7371ec07d53f2d7e1e471f3e82726e93eaec2f65e05783567c56416d77444c0"
+      "sha256": "049ce5baac081e7cb60c78af29e7c8a4b50a35af94f5d54911f2667cd2e0b0b5"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
@@ -8442,7 +8464,7 @@
     "src/game/server/world.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner.",
+      "edited_after_import": "Print the matching Lambda-fix 0.1.9-beta-rc3 build banner.",
       "merge_rules": [
         {
           "rule": "op4-sniper-shock"
@@ -8454,11 +8476,11 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Print the matching Lambda-fix 0.1.9-beta-rc2 build banner.",
+          "description": "Print the matching Lambda-fix 0.1.9-beta-rc3 build banner.",
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "f80ca94316b9a63c38b40de0a2b94c774ac76dc7df580d10551de7bfe2259396"
+      "sha256": "0e4b6755bb82173cf3948bfb6dd3387c19fad23848996c96f5c4b77fe315fe11"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",
@@ -8497,7 +8519,7 @@
         "op4-shared-weapon-timing-cmake"
       ],
       "origin": "bugfixhl",
-      "sha256": "16b6f9493300e63077ab21b20c3a5dd9721e64e68ee4feae5fe22393eae06b31"
+      "sha256": "7b2275b9c8ee7ca8543efc97dbadd76329f85fd876d885085b1f0ebd662027b7"
     },
     "src/game/shared/ClientSupportsFlags.h": {
       "action": "verbatim",
@@ -8539,13 +8561,13 @@
       "action": "compat-glue",
       "commit": null,
       "origin": "this-repo",
-      "sha256": "5295e609b6eee1fbe023f2e533148c73bd7fecea930b4637dc4c84b94cc2120f"
+      "sha256": "b527a763c9bbd79bb7715c63978618a214d9a4e803ec15c8085eed52178e0dd5"
     },
     "src/game/shared/op4_weapon_timing.h": {
       "action": "compat-glue",
       "commit": null,
       "origin": "this-repo",
-      "sha256": "7c24e4ebcc3dc396e30f5f8196025af3d68d3ded6c7ecd399b426c03d8a319de"
+      "sha256": "517eb88b50463eb81d894543a408c7ad5f91d6b86cc3e421239139c67632a1c0"
     },
     "src/game/shared/voice_common.h": {
       "action": "verbatim",

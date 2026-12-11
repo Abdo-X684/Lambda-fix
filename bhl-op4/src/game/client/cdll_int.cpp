@@ -28,7 +28,6 @@
 #include <cl_dll/IGameClientExports.h>
 #include <pm_shared.h>
 #include "hud.h"
-#include "settings_backup.h"
 #include "cl_util.h"
 #include "tri.h"
 #include "cl_voice_status.h"
@@ -450,7 +449,6 @@ void CL_DLLEXPORT HUD_Shutdown(void)
 	Win_ValidateHeap([](const char *) {});
 #endif
 
-	SaveAdvancedSettings();
 }
 
 extern "C" CL_DLLEXPORT void *ClientFactory()
