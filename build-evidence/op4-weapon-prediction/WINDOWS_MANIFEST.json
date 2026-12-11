@@ -1,15 +1,15 @@
 {
   "architecture": "PE32 i386 MSVC",
-  "build_run": "48625902138",
+  "build_run": "48788823307",
   "client": {
-    "bytes": 2477056,
-    "sha256": "ed5a7765ec8b7c9dd6b5c72c918658283ed49d2a87aa9826966e5dddfe040dc1"
+    "bytes": 2513408,
+    "sha256": "a05b3055dccc7e63e911722f92439a4d69bd9b774b43e6f170387ea16b6afe96"
   },
   "note": "Both DLLs were built together from the same BHL+OP4 source tree. Build/PE checks are not an in-game test.",
   "runtime_tested": false,
   "server": {
     "bytes": 1719296,
-    "sha256": "2fc7b9f6702278ce32991134b0e37ac74f7e8578c87dfae5b37002551b55dc95"
+    "sha256": "4a2f2050951ed837dc96d4ad053ce20c53de74d8795185742788eb70bd7712e8"
   },
-  "source_commit": "298393fd39ce5befdf96bd26154a5c6d7376531e"
+  "source_commit": "169a1b74650dfea9107c824c9e9d28ee417f6491"
 }
