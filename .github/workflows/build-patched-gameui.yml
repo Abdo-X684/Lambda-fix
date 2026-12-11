@@ -36,10 +36,10 @@ jobs:
           & cmake --build build-gameui --config Release --target GameUI --parallel 2 --verbose 2>&1 | Tee-Object -FilePath $log
           $buildExit = $LASTEXITCODE
           if ($buildExit -ne 0) {
-            $errors = Select-String -Path $log -Pattern '(?i)(fatal error C\d+|error C\d+|error:|undefined reference|LNK\d+|ninja: error|FAILED:)' -Context 1,1 | Select-Object -First 30
-            foreach ($error in $errors) {
-              $message = $error.Line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
-              Write-Host "::error::$message"
+            $diagnostics = Get-Content $log | Select-Object -Last 80
+            foreach ($line in $diagnostics) {
+              $message = $line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Host "::error file=.github/workflows/build-patched-gameui.yml,line=1,title=GameUI build output::$message"
             }
             throw "GameUI build failed with exit code $buildExit. See the diagnostic artifact."
           }
