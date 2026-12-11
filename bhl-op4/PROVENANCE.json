@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "4e44474e737431419d5557d91415477fbdca975cfe0c22eab9a6ad6b5f9e42b1",
+    "tree_sha256": "1555e84454c0c96a9ce4918690a9428d60875411ed18e6fc2a5a7a35a97345cf",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 617
   },
@@ -972,7 +972,7 @@
           "rule": "about-lambda-fix-project-label"
         },
         {
-          "description": "Add missing Multiplayer, More, and HUD color labels for both shipped locales.",
+          "description": "Add missing More and HUD color labels; omit the unused Multiplayer tab label.",
           "rule": "restore-advanced-options-localization"
         },
         {
@@ -980,7 +980,7 @@
           "rule": "ctf-class-menu-english"
         }
       ],
-      "sha256": "515bd82d322b9190b0805882c36674ba95486d4da0d4b6f89ca629fc869fc75a"
+      "sha256": "feeac212af833811ccc2a5a3842522584affa9edf1a6d99bd913323ab079c31c"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -993,7 +993,7 @@
           "rule": "localization-viewmodel-token-alias"
         },
         {
-          "description": "Add missing Multiplayer, More, and HUD color labels for both shipped locales.",
+          "description": "Add missing More and HUD color labels; omit the unused Multiplayer tab label.",
           "rule": "restore-advanced-options-localization"
         },
         {
@@ -1001,7 +1001,7 @@
           "rule": "ctf-class-menu-russian"
         }
       ],
-      "sha256": "5c2672b5c3d251a3e9f08319f1cdd743bb12bc99e92751b7425200f85f6583d4"
+      "sha256": "5a567291f5e4312fe9d49f508d798975457345ad2c4a88fcce119d0522251364"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1833,7 +1833,7 @@
     "src/game/client/client_vgui.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
+      "edited_after_import": "Provide built-in English labels for CTF selections and remove the unused Multiplayer tab fallback.",
       "merge_rules": [
         {
           "rule": "op4-hud-localization"
@@ -1848,9 +1848,13 @@
         {
           "description": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
           "rule": "ctf-class-menu-english-fallback"
+        },
+        {
+          "description": "Remove the unused Multiplayer tab fallback label now that this tab is not displayed.",
+          "rule": "remove-multiplayer-options-localization"
         }
       ],
-      "sha256": "8f8e3a99a91d91402ab9cce11214c1938184028dce49e173e911ac0022f3d41f"
+      "sha256": "0ef840248e11cc722d8e6e36d9e38fa92dacda49560d7f9b96de9a998bea036d"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2052,7 +2056,7 @@
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Restore standalone Chat, Scores, Models, and More pages without a Multiplayer settings tab.",
       "merge_rules": [
         {
           "rule": "settings-backup-apply-include"
@@ -2066,9 +2070,13 @@
         {
           "description": "Restore the original nested Multiplayer and More settings layout.",
           "rule": "restore-advanced-options-layout"
+        },
+        {
+          "description": "Restore standalone Chat, Scores, Models, and More settings pages without a Multiplayer tab.",
+          "rule": "remove-multiplayer-options-tab"
         }
       ],
-      "sha256": "2924cd9354e5387aa9631302938a7cbeaa1413dfee5d362384150d65b91daa60"
+      "sha256": "813271aa8ec032906e0cf858b9d91b9433f9fd5a773cd5f39fe5c1206d7bd81c"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim",
@@ -2378,7 +2386,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "fb0a3b8ac3d34bd3b6ca2cbdae4666dd9cc40752265f91e6fce631ddd22c17ec"
+      "sha256": "035bc7482834a7994c3a3fedc4bfba327dab2dfd47461d99781ad39b4580e5e6"
     },
     "src/game/client/gameui/options/options_multiplayer_root.cpp": {
       "action": "restored-advanced-options-layout",
@@ -4116,7 +4124,13 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "a3ba06575f4fa0fd246d720ccbad4fe0ffa213e043f99d9035327109bab3e933"
+      "patch_rules": [
+        {
+          "description": "Guard disconnect cleanup when player private data is missing and bounds-check the per-client model cache.",
+          "rule": "multiplayer-disconnect-null-safe-model-cache"
+        }
+      ],
+      "sha256": "ec4d233c208bd7235e604f07cfcc1f6b39777225a6ffc1acb57a80ad8f0d99c9"
     },
     "src/game/server/client.h": {
       "action": "verbatim",

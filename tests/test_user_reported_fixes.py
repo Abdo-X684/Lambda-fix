@@ -36,6 +36,14 @@ class UserReportedFixesTests(unittest.TestCase):
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn("safe-serverbrowser-detach", generator)
 
+    def test_multiplayer_disconnect_cleanup_is_null_and_bounds_safe(self):
+        source = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()
+        block = source.split("void ClientDisconnect(edict_t *pEntity)", 1)[1].split(
+            "// Checks player model", 1)[0]
+        self.assertIn("if (pl)", block)
+        self.assertIn("if (clientIndex >= 0 && clientIndex < MAX_PLAYERS)", block)
+        self.assertNotIn("pl->entindex() - 1][0]", block)
+
     def test_crash_report_and_dialog_use_lambda_fix_branding(self):
         source = (ROOT / "bhl-op4/src/game/client/engine_patches_windows.cpp").read_text()
         self.assertIn('fprintf(file, "Lambda-fix Crash Log\\n");', source)
@@ -144,6 +152,14 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('package_script = ROOT / "tools/package_op4_current_windows.py"', checker)
         self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', (ROOT / "tools/package_op4_current_windows.py").read_text())
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+
+    def test_advanced_options_has_no_multiplayer_tab(self):
+        dialog = (ROOT / "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
+        self.assertNotIn("options_multiplayer_root.h", dialog)
+        self.assertNotIn("CMultiplayerSubOptionsRoot", dialog)
+        self.assertNotIn("#BHL_AdvOptions_Multiplayer", dialog)
+        for page in ("CChatSubOptions", "CScoreboardSubOptions", "CModelSubOptions", "CMoreSubOptions"):
+            self.assertIn(f"AddPage(new {page}", dialog)
 
     def test_windows_package_does_not_fake_opposing_force_identity(self):
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()

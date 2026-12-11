@@ -10,8 +10,8 @@ class Label;
 class CCvarCheckButton;
 class CCvarTextEntry;
 
-// "More options" page under the Multiplayer tab. Holds the options that were
-// previously on the General page: HTML MOTD, chat logging, demo recording.
+// Standalone "More options" page. Holds optional MOTD, chat logging,
+// demo-recording, and kill-sound controls.
 class CMoreSubOptions : public vgui2::PropertyPage
 {
 	DECLARE_CLASS_SIMPLE(CMoreSubOptions, vgui2::PropertyPage);

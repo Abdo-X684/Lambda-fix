@@ -10,10 +10,10 @@
 #include "options_hud_root.h"
 #include "options_models.h"
 #include "options_chat.h"
-#include "options_multiplayer_root.h"
 #include "options_crosshair.h"
 #include "options_scoreboard.h"
 #include "options_general.h"
+#include "options_more.h"
 #include "options_about.h"
 
 CON_COMMAND(gameui_cl_open_adv_options, "Opens Advanced Options dialog")
@@ -39,13 +39,16 @@ CAdvOptionsDialog::CAdvOptionsDialog(vgui2::Panel *pParent)
 
 	AddPage(new CGeneralSubOptions(this), "#BHL_AdvOptions_General");
 	AddPage(new CHudSubOptionsRoot(this), "#BHL_AdvOptions_HUD");
+	AddPage(new CChatSubOptions(this), "#BHL_AdvOptions_Chat");
+	AddPage(new CScoreboardSubOptions(this), "#BHL_AdvOptions_Scores");
 	AddPage(new CCrosshairSubOptions(this), "#BHL_AdvOptions_Cross");
-	AddPage(new CMultiplayerSubOptionsRoot(this), "#BHL_AdvOptions_Multiplayer");
+	AddPage(new CModelSubOptions(this), "#BHL_AdvOptions_Models");
+	AddPage(new CMoreSubOptions(this), "#BHL_AdvOptions_More");
 	AddPage(new CAboutSubOptions(this), "#BHL_AdvOptions_About");
 
 	SetApplyButtonVisible(true);
 	EnableApplyButton(true);
-	GetPropertySheet()->SetTabWidth(84);
+	GetPropertySheet()->SetTabWidth(60);
 	MoveToCenterOfScreen();
 }
 

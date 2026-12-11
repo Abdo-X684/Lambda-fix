@@ -1668,13 +1668,36 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         rec["patch_rules"] = [{"rule": rule, "description": description}]
 
 
-def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
-    """Keep the historical Advanced Options hierarchy in regenerated trees.
+def apply_op4_hud_localization_patch(tree: Path, provenance: dict) -> None:
+    """Patch the BHL VGUI/HUD sources before settings localization overrides."""
+    patch = ROOT / "merge/patches/op4-hud-localization.patch"
+    try:
+        prefix = tree.resolve().relative_to(ROOT).as_posix()
+    except ValueError:
+        prefix = None
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else tree.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 HUD/localization patch: " + result.stderr.strip())
+    for rel in ("src/game/client/client_vgui.cpp", "src/game/client/hud/ammo.cpp",
+                "src/game/client/hud/ammo.h"):
+        rec = provenance[rel]
+        rec["sha256"] = sha256(tree / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-hud-localization"})
+        rec["action"] = "bhl+op4-merge"
 
-    These checked-in overrides restore Multiplayer > Chat/Scores/Models/More,
-    move the More controls back out of General, and retain the HUD color page.
+
+def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
+    """Keep the Advanced Options pages in regenerated trees.
+
+    These checked-in overrides keep Chat/Scores/Models/More as standalone
+    pages, move the More controls out of General, and retain the HUD color page.
     They are applied after the pinned BHL import so a fresh merge cannot silently
-    reintroduce the regressed flat tab layout.
+    reintroduce the unwanted Multiplayer tab.
     """
     source_root = ROOT / "merge/overrides/advanced-options"
     if not source_root.is_dir():
@@ -1697,11 +1720,11 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         else:
             rec["action"] = "verbatim+edit"
             rec["edited_after_import"] = (
-                "Restore Multiplayer/More Advanced Options hierarchy and its original controls.")
+                "Restore standalone Chat, Scores, Models, and More pages; omit the Multiplayer tab.")
             rules = rec.setdefault("patch_rules", [])
             rule = {
-                "rule": "restore-advanced-options-layout",
-                "description": "Restore the original nested Multiplayer and More settings layout.",
+                "rule": "remove-multiplayer-options-tab",
+                "description": "Restore the standalone Chat, Scores, Models, and More settings pages without a Multiplayer tab.",
             }
             if rule not in rules:
                 rules.append(rule)
@@ -1732,11 +1755,30 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Cross") ||\n'
-            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))\n'
-            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n',
+            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n'
+            '\n'
+            '\t// Supply only missing tokens; keep any translations loaded from disk.\n'
+            '\tfor (auto &entry : kEnglishFallback)\n'
+            '\t\tif (!g_pVGuiLocalize->Find(entry.name))\n'
+            '\t\t\tg_pVGuiLocalize->AddString(entry.name, entry.value, "lambda_builtin_english");\n',
             "advanced-options-english-localization-fallback",
+        ),
+        "src/game/server/client.cpp": (
+            '\tCBasePlayer *pl = (CBasePlayer *)CBasePlayer::Instance(pev);\n'
+            '\tif (pl)\n'
+            '\t\tpl->Disconnect();\n'
+            '\tg_checkedPlayerModels[pl->entindex() - 1][0] = 0;\n',
+            '\tCBasePlayer *pl = (CBasePlayer *)CBasePlayer::Instance(pev);\n'
+            '\tif (pl)\n'
+            '\t{\n'
+            '\t\tpl->Disconnect();\n'
+            '\t\tconst int clientIndex = pl->entindex() - 1;\n'
+            '\t\tif (clientIndex >= 0 && clientIndex < MAX_PLAYERS)\n'
+            '\t\t\tg_checkedPlayerModels[clientIndex][0] = 0;\n'
+            '\t}\n',
+            "multiplayer-disconnect-null-safe-model-cache",
         ),
         "src/game/client/gameui/options/options_general.cpp": (
             '\twchar_t *text = g_pVGuiLocalize->Find(token);\n\n'
@@ -1762,6 +1804,8 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
 
     }
     source_fix_descriptions = {
+        "multiplayer-disconnect-null-safe-model-cache": (
+            "Guard disconnect cleanup when player private data is missing and bounds-check the per-client model cache."),
         "advanced-options-english-localization-fallback": (
             "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens."),
         "advanced-options-null-safe-input-labels": (
@@ -2025,7 +2069,6 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_AdvOptions_HUD_ArmorColor_Title"\t"Armor color"',
                 '"BHL_AdvOptions_HUD_ArmorCustom"\t"Use one color for armor (instead of by amount)"',
             ],
-            "BHL_AdvOptions_About": ['"BHL_AdvOptions_Multiplayer"\t\t\t\t"Multiplayer"'],
             "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"More options"'],
         },
         "russian": {
@@ -2040,7 +2083,6 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_AdvOptions_HUD_ArmorCustom"\t"Один цвет брони (вместо зависимости от количества)"',
                 '"BHL_AdvOptions_HUD_CustomHud"\t"Пользовательский интерфейс VGUI2 (ХП/АП/Патроны) *"',
             ],
-            "BHL_AdvOptions_About": ['"BHL_AdvOptions_Multiplayer"\t\t\t\t"Мультиплеер"'],
             "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"Дополнительно"'],
         },
     }
@@ -2070,7 +2112,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "Restore Advanced Options localization keys; add Russian HUD strings missing upstream.")
         rule = {
             "rule": "restore-advanced-options-localization",
-            "description": "Add missing Multiplayer, More, and HUD color labels for both shipped locales.",
+            "description": "Add missing More and HUD color labels for both shipped locales; omit the unused Multiplayer tab label.",
         }
         rules = rec.setdefault("patch_rules", [])
         if rule not in rules:
@@ -2093,6 +2135,7 @@ def _build_into(out: Path) -> dict:
 
     # --- Named local BHL-source fixes (kept across regenerated trees) ------
     apply_bhl_source_fixes(out, prov)
+    apply_op4_hud_localization_patch(out, prov)
     apply_advanced_options_overrides(out, prov)
 
     # --- ADD verbatim OP4 subsystem files ---------------------------------
@@ -2329,22 +2372,6 @@ def _build_into(out: Path) -> dict:
         rec = prov[rel]
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-preferences-impulse"})
-        rec["action"] = "bhl+op4-merge"
-
-    # Always render OP4's seven buckets and provide built-in English tokens
-    # after trying the selected locale. The latter also covers missing files.
-    hud_patch = ROOT / "merge/patches/op4-hud-localization.patch"
-    command = ["git", "apply", "--no-index", "--recount"]
-    if prefix:
-        command.append(f"--directory={prefix}")
-    command.append(str(hud_patch))
-    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
-    if result.returncode:
-        raise SystemExit("failed applying OP4 HUD/localization patch: " + result.stderr.strip())
-    for rel in ("src/game/client/client_vgui.cpp", "src/game/client/hud/ammo.cpp", "src/game/client/hud/ammo.h"):
-        rec = prov[rel]
-        rec["sha256"] = sha256(out / rel)
-        rec.setdefault("merge_rules", []).append({"rule": "op4-hud-localization"})
         rec["action"] = "bhl+op4-merge"
 
     # Restore OP4 scorch decal slots and synchronize sniper predicted FOV.

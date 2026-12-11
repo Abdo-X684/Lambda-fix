@@ -152,8 +152,12 @@ void ClientDisconnect(edict_t *pEntity)
 	entvars_t *pev = &pEntity->v;
 	CBasePlayer *pl = (CBasePlayer *)CBasePlayer::Instance(pev);
 	if (pl)
+	{
 		pl->Disconnect();
-	g_checkedPlayerModels[pl->entindex() - 1][0] = 0;
+		const int clientIndex = pl->entindex() - 1;
+		if (clientIndex >= 0 && clientIndex < MAX_PLAYERS)
+			g_checkedPlayerModels[clientIndex][0] = 0;
+	}
 }
 
 // Checks player model for validity

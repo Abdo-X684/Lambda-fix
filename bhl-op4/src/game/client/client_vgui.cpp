@@ -176,7 +176,6 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_General_KeepFor", L"Keep saved demos for"},
 	{"BHL_AdvOptions_General_Days", L"days"},
 	{"BHL_AdvOptions_About", L"About"},
-	{"BHL_AdvOptions_Multiplayer", L"Multiplayer"},
 	{"BHL_AdvOptions_About_BHL", L"Lambda-fix - Opposing Force"},
 	{"BHL_AdvOptions_About_Version", L"Version: "},
 	{"BHL_AdvOptions_About_NewVersion", L"Latest version: "},
@@ -258,7 +257,6 @@ void CClientVGUI::Initialize(CreateInterfaceFn *pFactories, int iNumFactories)
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_Cross") ||
-		!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))
 		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");

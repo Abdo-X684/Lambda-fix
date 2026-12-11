@@ -203,18 +203,6 @@ diff --git a/src/game/client/client_vgui.cpp b/src/game/client/client_vgui.cpp
  EXPOSE_SINGLE_INTERFACE(CClientVGUI, IClientVGUI, ICLIENTVGUI_NAME);
  
  namespace vgui2
-@@ -53,6 +248,11 @@
- 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))
- 		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");
- 
-+	// Supply only missing tokens; keep any translations loaded from disk.
-+	for (auto &entry : kEnglishFallback)
-+		if (!g_pVGuiLocalize->Find(entry.name))
-+			g_pVGuiLocalize->AddString(entry.name, entry.value, "lambda_builtin_english");
-+
- 	new CClientViewport();
- 	new CGameUIViewport();
- }
 diff --git a/src/game/client/hud/ammo.cpp b/src/game/client/hud/ammo.cpp
 --- a/src/game/client/hud/ammo.cpp
 +++ b/src/game/client/hud/ammo.cpp
