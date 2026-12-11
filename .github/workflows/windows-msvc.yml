@@ -285,6 +285,5 @@ jobs:
             echo "Windows package is already current on $BRANCH"
           else
             git commit -m "Add Windows gearbox_addon package 0.1.9-beta-rc3"
-            git pull --rebase origin "$BRANCH"
             git push origin "HEAD:$BRANCH"
           fi
