@@ -8,6 +8,7 @@ from pathlib import Path
 
 
 INCLUDE = '#include "OptionsSubMultiplayer.h"\n'
+ADVANCED_PAGE_INCLUDE = '#include "MultiplayerAdvancedDialog.h"\n'
 
 # Keep patterns whitespace-tolerant: the upstream second condition has a
 # trailing space before its newline, so a line-ending-sensitive diff is brittle.
@@ -34,7 +35,7 @@ MULTIPLAYER_BLOCKS = (
 def patch_text(source: str) -> str:
     if source.count(INCLUDE) != 1:
         raise ValueError("expected exactly one OptionsSubMultiplayer include")
-    source = source.replace(INCLUDE, "", 1)
+    source = source.replace(INCLUDE, ADVANCED_PAGE_INCLUDE, 1)
 
     for index, pattern in enumerate(MULTIPLAYER_BLOCKS, start=1):
         source, count = pattern.subn("\n", source)

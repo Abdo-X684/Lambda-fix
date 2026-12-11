@@ -7,9 +7,12 @@ buttons separately: `OpenOptionsDialog` opens the engine dialog, while
 
 The relevant upstream file is `GameUI/OptionsDialog.cpp` in pinned
 GoldSRC-Engine revision `6f0585d4d6c6d84bbfad30c3a52c527177e99d2b`. The script `tools/patch_goldsrc_gameui.py` removes the
-`COptionsSubMultiplayer` include and both conditional Multiplayer-page additions.
-It is whitespace-tolerant and fails if the expected upstream anchors differ. It
-leaves Keyboard, Mouse, Audio, Video, Voice, and the separate Advanced-page logic
+`COptionsSubMultiplayer` include in favor of the narrower
+`MultiplayerAdvancedDialog.h` declaration and both conditional Multiplayer-page
+additions. The direct Advanced dialog include is required because the standard
+Options dialog still constructs `CMultiplayerAdvancedPage`. The script is
+whitespace-tolerant and fails if the expected upstream anchors differ. It leaves
+Keyboard, Mouse, Audio, Video, Voice, and the separate Advanced-page logic
 untouched. A regression test checks the transformation and these preservation
 requirements.
 

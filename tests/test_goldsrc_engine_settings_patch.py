@@ -22,6 +22,7 @@ class GoldSrcEngineSettingsPatchTests(unittest.TestCase):
         source = FIXTURE.read_text()
         patched = patch_text(source)
         self.assertNotIn('#include "OptionsSubMultiplayer.h"', patched)
+        self.assertIn('#include "MultiplayerAdvancedDialog.h"', patched)
         self.assertNotIn('AddPage( new COptionsSubMultiplayer', patched)
         self.assertNotIn('"#GameUI_Multiplayer"', patched)
         self.assertIn('AddPage( new COptionsSubKeyboard', patched)
