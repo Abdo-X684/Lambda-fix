@@ -1,0 +1,70 @@
+name: Package Windows addon from existing MSVC build
+
+on:
+  workflow_dispatch:
+    inputs:
+      build_run_id:
+        description: "Successful Build MSVC-ABI Windows DLLs run to package"
+        required: true
+        type: string
+        default: "48760363908"
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  package:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download DLLs from the successful Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: msvc-dlls
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.build_run_id }}
+          path: build-artifacts
+
+      - name: Record build identity and assemble gearbox_addon ZIP
+        shell: bash
+        env:
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          source_commit="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}" --jq .head_sha)"
+          mapfile -t clients < <(find build-artifacts -type f -iname client.dll)
+          mapfile -t servers < <(find build-artifacts -type f -iname hl.dll)
+          if [[ ${#clients[@]} -ne 1 || ${#servers[@]} -ne 1 ]]; then
+            echo "Expected exactly one client.dll and one hl.dll in the build artifact" >&2
+            find build-artifacts -type f -print >&2
+            exit 1
+          fi
+          python tools/record_msvc_package_evidence.py \
+            --client "${clients[0]}" \
+            --server "${servers[0]}" \
+            --run "$BUILD_RUN_ID" \
+            --source-commit "$source_commit" \
+            --out build-evidence/op4-weapon-prediction
+          python tools/package_op4_current_windows.py \
+            --evidence build-evidence/op4-weapon-prediction \
+            --version 0.1.9-beta-rc3 \
+            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
+
+      - name: Upload gearbox_addon package
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-fix-windows-0.1.9-beta-rc3
+          path: |
+            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
+            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip.sha256
+          if-no-files-found: error
