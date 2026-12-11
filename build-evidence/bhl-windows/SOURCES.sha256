@@ -7,7 +7,7 @@ c9669a7dcefcc16d72c94b3cf91fae9d0754bdc8e7b5cf6d7c890bccca839a9a  bhl-op4/src/ga
 86c7857a8571da07a1ca44f8b5be20980a01cdb96a3d9fdab72782d532f885a4  bhl-op4/src/game/client/cl_util.cpp
 9b10ebd01ea7c75ed1fd019e2252433d1d53fbd3c596324c17fbfba36e9fab53  bhl-op4/src/game/client/cl_voice_status.cpp
 1763181f5fffcd85726122f6e8ef4e16d97460997b689625eaaaa285b251ba31  bhl-op4/src/game/client/client_steam_context.cpp
-16b0f1a89ca6f4a0a53af58858f746fab580618686dec109df8158e9489ebac3  bhl-op4/src/game/client/client_vgui.cpp
+68fcdb7123f0a041008fda3eed1f96e902205d8cabf9a05369878d41ae6de033  bhl-op4/src/game/client/client_vgui.cpp
 e817ad10a823f405460bb8bffaf0875bdaefb666e9faa127eebe64af8bae6e5a  bhl-op4/src/game/client/com_weapons.cpp
 9cd1b30ca56603dfcef08e0af977d09976e33a6d65ae421ee155455f9417a5ea  bhl-op4/src/game/client/console.cpp
 6ba5c1f0ee360dc1c6aa86f6970dc37f2881d8185b94834cb3198747e9a834d4  bhl-op4/src/game/client/demo.cpp
@@ -21,7 +21,7 @@ e60692b1e7f625c63eab1a5a2583fc9267ce08e2c0730a36295f94bf2075cb20  bhl-op4/src/ga
 595168ede7b9d1887db23256d255ab5e8f42d16c0b177c7a7d262cbae1c1ce8d  bhl-op4/src/game/client/fog.cpp
 2fede4bb7d048173c9ef23507a78163c8b5140d3adc9aa8b3d0072de89af7499  bhl-op4/src/game/client/gameui/gameui_test_panel.cpp
 5b97e9ae09e364fdef4c618fbed86a7d129ad913f1aa32d50ca40eba9643434b  bhl-op4/src/game/client/gameui/gameui_viewport.cpp
-7451a27a9da976c057982fa56d392e1168c128169fbc081dc0155f2065724aa7  bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp
+bcd9d2f2c634b617e04b5c2cf7f3656016b0a38a606e3c124897fd80e5c32932  bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp
 53f189eb1f2e5c9c74c61eedede30710a5dca242dc616858ff9071d693b4f83b  bhl-op4/src/game/client/gameui/options/color_picker.cpp
 fcb6ab97e4d6e6481b6c7e4e162af52639a9685fd20044b61113a001287a2541  bhl-op4/src/game/client/gameui/options/colorpicker/bar_panel.cpp
 6d085e27b8ff64e33462772b627a3e9fbd24336615f476f2ead86cb634f94493  bhl-op4/src/game/client/gameui/options/colorpicker/picker_panel.cpp
@@ -169,7 +169,7 @@ e7016b0c8de3bf5f00ed597dd91c9e108dd493a343616da58c56d6a9f3f55989  bhl-op4/src/ga
 5da69714d426802a4071ff21b891d0549ffdf8e133c13a19a58b3f527fd0dc6f  bhl-op4/src/game/server/bullsquid.cpp
 e010d06de44676da8a025cbef7d274b0c3fcb884104c50825d76254c81659e40  bhl-op4/src/game/server/buttons.cpp
 515db52ac8aa1c59a87cec6131892db3ef950766111cd7116857c89f7e6dd6b1  bhl-op4/src/game/server/cbase.cpp
-290bf039d066831c4bf37279959169ef94af69d74e594ed77b8dc48a41029def  bhl-op4/src/game/server/client.cpp
+b86ccf3432c9d28f4e53fddddcf26c22bda591123cf4b0879be60d81f42c63b0  bhl-op4/src/game/server/client.cpp
 39f9651769b61d28d6dd2a3e4ce9454d7aacd5af2f9cd872774273f5a3c20130  bhl-op4/src/game/server/com_utils.cpp
 2dae770f539d8729b3457e7987dc4ef414da92af8bbcda6d6403789898af0dfe  bhl-op4/src/game/server/combat.cpp
 7ddc877c7b98ef06070e51b66df90b3402ecb243f6e468352f4dc13c9f7e6036  bhl-op4/src/game/server/controller.cpp
