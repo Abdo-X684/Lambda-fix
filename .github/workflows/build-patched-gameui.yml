@@ -21,8 +21,7 @@ jobs:
       - name: Check out pinned GoldSRC-Engine source
         shell: pwsh
         run: |
-          git clone --filter=blob:none --sparse https://github.com/undertakerrr7/GoldSRC-Engine.git goldsrc-engine
-          git -C goldsrc-engine sparse-checkout set GameUI cmake external public tier0 tier1 launcher filesystem vgui2 common engine cl_dll game_shared pm_shared
+          git clone --filter=blob:none https://github.com/undertakerrr7/GoldSRC-Engine.git goldsrc-engine
           git -C goldsrc-engine checkout 6f0585d4d6c6d84bbfad30c3a52c527177e99d2b
           python "$env:GITHUB_WORKSPACE/tools/patch_goldsrc_gameui.py" goldsrc-engine/GameUI/OptionsDialog.cpp
 
