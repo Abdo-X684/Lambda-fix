@@ -7,12 +7,18 @@ on:
 
 jobs:
   verify:
+    needs: bhl-base-compile
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: '3.11'
+      - name: Reuse compiled BHL-base verification report
+        uses: actions/download-artifact@v4
+        with:
+          name: bhl-base-reports
+          path: bhl-op4
       - name: Fetch pinned clean BHL/OP4 sources for the live weapon inventory
         run: make fetch
       - name: Verify the BHL-based merge tree (provenance + compiled OP4 sources)
