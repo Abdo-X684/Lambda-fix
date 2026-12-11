@@ -31,7 +31,27 @@ jobs:
 
       - name: Build GameUI.dll
         shell: pwsh
-        run: cmake --build build-gameui --config Release --target GameUI --parallel
+        run: |
+          $log = Join-Path $env:RUNNER_TEMP "gameui-build.log"
+          & cmake --build build-gameui --config Release --target GameUI --parallel 2 --verbose 2>&1 | Tee-Object -FilePath $log
+          $buildExit = $LASTEXITCODE
+          if ($buildExit -ne 0) {
+            $errors = Select-String -Path $log -Pattern '(?i)(fatal error C\d+|error C\d+|error:|undefined reference|LNK\d+|ninja: error|FAILED:)' -Context 1,1 | Select-Object -First 30
+            foreach ($error in $errors) {
+              $message = $error.Line.Replace('%', '%25').Replace("`r", '%0D').Replace("`n", '%0A')
+              Write-Host "::error::$message"
+            }
+            throw "GameUI build failed with exit code $buildExit. See the diagnostic artifact."
+          }
+
+      - name: Upload GameUI build diagnostics
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gameui-build-log
+          path: ${{ runner.temp }}/gameui-build.log
+          if-no-files-found: warn
+          retention-days: 7
 
       - name: Validate and stage installer payload
         shell: pwsh
