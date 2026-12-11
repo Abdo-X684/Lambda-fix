@@ -206,6 +206,21 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_Models_NoShells", L"Disable weapon shells"},
 	{"BHL_AdvOptions_Models_NoViewmodel", L"Hide weapon view model"},
 	{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},
+	{"BHL_CTF_SelectCharacter", L"Select your character"},
+	{"BHL_CTF_Character_Barney", L"1. Barney"},
+	{"BHL_CTF_Character_Cleansuit", L"2. Clean-suit"},
+	{"BHL_CTF_Character_Gina", L"3. Gina"},
+	{"BHL_CTF_Character_Gordon", L"4. Gordon"},
+	{"BHL_CTF_Character_Otis", L"5. Otis"},
+	{"BHL_CTF_Character_Scientist", L"6. Scientist"},
+	{"BHL_CTF_Character_Random_BM", L"7. Random Black Mesa character"},
+	{"BHL_CTF_Character_SquadLeader", L"1. Squad Leader"},
+	{"BHL_CTF_Character_DrillSgt", L"2. Drill Sergeant"},
+	{"BHL_CTF_Character_Grunt", L"3. Grunt"},
+	{"BHL_CTF_Character_Recruit", L"4. Recruit"},
+	{"BHL_CTF_Character_Adrian", L"5. Adrian Shephard"},
+	{"BHL_CTF_Character_Tower", L"6. Tower"},
+	{"BHL_CTF_Character_Random_OF", L"7. Random Opposing Force character"},
 };
 }
 

@@ -1646,9 +1646,9 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": (
             "localization-viewmodel-token-alias",
             "Add the case-matched #BHL alias used by ModelSubOptions.res."),
-        "CMakeLists.txt": ("version-0.1.9-beta-rc3", "Align CMake/PE version resources with 0.1.9-beta-rc3."),
-        "src/common/appversion.h.in": ("appversion-0.1.9-beta-rc3", "Set the application version to 0.1.9-beta-rc3."),
-        "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF flag icon/timer/player browse/score messages in BHL HUD."),
+        "CMakeLists.txt": ("version-0.5.0-beta", "Align CMake/PE version resources with 0.5.0-beta."),
+        "src/common/appversion.h.in": ("appversion-0.5.0-beta", "Set the application version to 0.5.0-beta."),
+        "src/game/client/hud/ag/ag_ctf.cpp": ("op4-ctf-client-messages", "Handle OP4 CTF messages while leaving countdown rendering to the native localized HUD."),
         "src/game/client/hud/ag/ag_ctf.h": ("op4-ctf-client-hud-state", "Track OP4 CTF client HUD state in the BHL HUD element."),
         "src/game/client/player_info.cpp": ("op4-ctf-player-score-display", "Include separately networked OP4 CTF points in displayed player frags."),
         "src/game/client/player_info.h": ("op4-ctf-player-score-state", "Store OP4 CTF points and allow team-score updates from flag messages."),
@@ -1657,7 +1657,7 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         "src/game/server/singleplay_gamerules.cpp": ("singleplayer-empty-weapon-switch", "Use the established HL best-weapon fallback for empty weapons."),
         "src/game/server/subs.cpp": ("coop-player-start-registration", "Register info_player_coop for co-op spawn selection."),
         "src/game/server/triggers.cpp": ("op4-map-trigger-ports", "Port OP4 map triggers, preserve touch solidity, and guard CTF score indexing."),
-        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.1.9-beta-rc3 build banner."),
+        "src/game/server/world.cpp": ("world-build-version-banner", "Print the matching Lambda-fix 0.5.0-beta build banner."),
     }
     for rel, (rule, description) in edited.items():
         path = tree / rel
@@ -1706,6 +1706,19 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             if rule not in rules:
                 rules.append(rule)
         rec["sha256"] = sha256(target)
+        if rel in {
+            "src/game/client/vgui/client_viewport.cpp",
+            "src/game/client/vgui/client_viewport.h",
+            "src/game/client/vgui/class_menu.cpp",
+            "src/game/client/vgui/class_menu.h",
+            "src/game/client/CMakeLists.txt",
+        }:
+            description = "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "op4-ctf-character-menu", "description": description}
+            if rule not in rules:
+                rules.append(rule)
 
     # If the active Steam locale has no BugfixedHL translations, VGUI2 leaves
     # every #BHL_* token visible. Check all parent tabs plus representative
@@ -1756,6 +1769,10 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         "about-lambda-fix-title": "Identify the About page as Lambda-fix for Opposing Force.",
         "about-lambda-fix-project-label": "Point the About page at the Lambda-fix GitHub project.",
         "green-main-hud-default": "Use green as the default main HUD color.",
+        "ctf-class-menu-english": "Add the original two-team OP4 character choices to the English menu dictionary.",
+        "ctf-class-menu-russian": "Add the original two-team OP4 character choices to the Russian menu dictionary.",
+        "ctf-class-menu-english-fallback": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
+        "ctf-set-menu-team-message": "Read the OP4 SetMenuTeam message so the class menu shows the correct team's characters.",
     }
     for rel, (old, new, rule_name) in source_fixes.items():
         path = tree / rel
@@ -1775,15 +1792,79 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rules.append(rule)
 
     additional_source_fixes = {
+        "src/game/client/client_vgui.cpp": [
+            ('\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n};',
+             '\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n'
+             '\t{"BHL_CTF_SelectCharacter", L"Select your character"},\n'
+             '\t{"BHL_CTF_Character_Barney", L"1. Barney"},\n'
+             '\t{"BHL_CTF_Character_Cleansuit", L"2. Clean-suit"},\n'
+             '\t{"BHL_CTF_Character_Gina", L"3. Gina"},\n'
+             '\t{"BHL_CTF_Character_Gordon", L"4. Gordon"},\n'
+             '\t{"BHL_CTF_Character_Otis", L"5. Otis"},\n'
+             '\t{"BHL_CTF_Character_Scientist", L"6. Scientist"},\n'
+             '\t{"BHL_CTF_Character_Random_BM", L"7. Random Black Mesa character"},\n'
+             '\t{"BHL_CTF_Character_SquadLeader", L"1. Squad Leader"},\n'
+             '\t{"BHL_CTF_Character_DrillSgt", L"2. Drill Sergeant"},\n'
+             '\t{"BHL_CTF_Character_Grunt", L"3. Grunt"},\n'
+             '\t{"BHL_CTF_Character_Recruit", L"4. Recruit"},\n'
+             '\t{"BHL_CTF_Character_Adrian", L"5. Adrian Shephard"},\n'
+             '\t{"BHL_CTF_Character_Tower", L"6. Tower"},\n'
+             '\t{"BHL_CTF_Character_Random_OF", L"7. Random Opposing Force character"},\n};',
+             "ctf-class-menu-english-fallback"),
+        ],
         "src/game/client/hud.cpp": [
             ('ConVar hud_color("hud_color", "255 160 0",',
              'ConVar hud_color("hud_color", "0 255 0",', "green-main-hud-default"),
+            ('HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");\n',
+             'HookViewportMessage<&CClientViewport::MsgFunc_SetMenuTeam>("SetMenuTeam");\n'
+             'HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");\n',
+             "ctf-set-menu-team-message"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
             ("Bugfixed and Improved Half-Life Release", "Lambda-fix - Opposing Force",
              "about-lambda-fix-title"),
             ("Visit GitHub repository (releases, wiki, etc)",
              "Visit the Lambda-fix project on GitHub", "about-lambda-fix-project-label"),
+            ('"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"',
+             '"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"\n'
+             '\n// Opposing Force CTF character selection\n'
+             '"BHL_CTF_SelectCharacter"\t"Select your character"\n'
+             '"BHL_CTF_Character_Barney"\t"1. Barney"\n'
+             '"BHL_CTF_Character_Cleansuit"\t"2. Clean-suit"\n'
+             '"BHL_CTF_Character_Gina"\t"3. Gina"\n'
+             '"BHL_CTF_Character_Gordon"\t"4. Gordon"\n'
+             '"BHL_CTF_Character_Otis"\t"5. Otis"\n'
+             '"BHL_CTF_Character_Scientist"\t"6. Scientist"\n'
+             '"BHL_CTF_Character_Random_BM"\t"7. Random Black Mesa character"\n'
+             '"BHL_CTF_Character_SquadLeader"\t"1. Squad Leader"\n'
+             '"BHL_CTF_Character_DrillSgt"\t"2. Drill Sergeant"\n'
+             '"BHL_CTF_Character_Grunt"\t"3. Grunt"\n'
+             '"BHL_CTF_Character_Recruit"\t"4. Recruit"\n'
+             '"BHL_CTF_Character_Adrian"\t"5. Adrian Shephard"\n'
+             '"BHL_CTF_Character_Tower"\t"6. Tower"\n'
+             '"BHL_CTF_Character_Random_OF"\t"7. Random Opposing Force character"',
+             "ctf-class-menu-english"),
+        ],
+        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
+            ('"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"',
+             '"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"\n'
+             '\n// Выбор персонажа Opposing Force CTF\n'
+             '"BHL_CTF_SelectCharacter"\t"Выберите персонажа"\n'
+             '"BHL_CTF_Character_Barney"\t"1. Барни"\n'
+             '"BHL_CTF_Character_Cleansuit"\t"2. В защитном костюме"\n'
+             '"BHL_CTF_Character_Gina"\t"3. Джина"\n'
+             '"BHL_CTF_Character_Gordon"\t"4. Гордон"\n'
+             '"BHL_CTF_Character_Otis"\t"5. Отис"\n'
+             '"BHL_CTF_Character_Scientist"\t"6. Учёный"\n'
+             '"BHL_CTF_Character_Random_BM"\t"7. Случайный персонаж Black Mesa"\n'
+             '"BHL_CTF_Character_SquadLeader"\t"1. Командир отряда"\n'
+             '"BHL_CTF_Character_DrillSgt"\t"2. Сержант-инструктор"\n'
+             '"BHL_CTF_Character_Grunt"\t"3. Солдат"\n'
+             '"BHL_CTF_Character_Recruit"\t"4. Новобранец"\n'
+             '"BHL_CTF_Character_Adrian"\t"5. Адриан Шепард"\n'
+             '"BHL_CTF_Character_Tower"\t"6. Тауэр"\n'
+             '"BHL_CTF_Character_Random_OF"\t"7. Случайный персонаж Opposing Force"',
+             "ctf-class-menu-russian"),
         ],
     }
     for rel, replacements in additional_source_fixes.items():
@@ -3273,6 +3354,33 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "\tm_iSwing = data.iuser4;\n"
         "\tm_flBigSwingStart = data.m_fAimedDamage;\n",
         "op4-pipewrench-prediction-state")
+
+
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n",
+        "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n"
+        "\tm_iSwing = 0;\n\tm_flBigSwingStart = 0;\n",
+        "op4-pipewrench-initialize-swing-state")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "int CPipewrench::Swing(const bool bFirst)\n{\n\tbool bDidHit = false;\n",
+        "int CPipewrench::Swing(const bool bFirst)\n{\n\tbool bDidHit = false;\n"
+        "\t// Keep predicted and authoritative swing indices in step across misses.\n"
+        "\tconst int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;\n",
+        "op4-pipewrench-sync-swing-sequence")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "\t\t0.0, g_vecZero, g_vecZero, 0, 0, 0,\n"
+        "\t\t0.0, 0, static_cast<int>(tr.flFraction < 1));\n",
+        "\t\t0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,\n"
+        "\t\t0, 0, static_cast<int>(tr.flFraction < 1));\n",
+        "op4-pipewrench-sync-swing-sequence")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+        "\t\tswitch (((m_iSwing++) % 2) + 1)\n",
+        "\t\tswitch (swingIndex % 3)\n",
+        "op4-pipewrench-sync-swing-sequence")
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.

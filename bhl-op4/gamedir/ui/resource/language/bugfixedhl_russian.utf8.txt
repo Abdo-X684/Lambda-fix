@@ -230,5 +230,22 @@
 "BHL_AdvOptions_Models_NoShells"	"Отключить гильзы"
 "BHL_AdvOptions_Models_NoViewmodel"		"Спрятать модели оружия"
 "BHL_AdvOptions_Models_NoViewModel"		"Спрятать модели оружия"
+
+// Выбор персонажа Opposing Force CTF
+"BHL_CTF_SelectCharacter"	"Выберите персонажа"
+"BHL_CTF_Character_Barney"	"1. Барни"
+"BHL_CTF_Character_Cleansuit"	"2. В защитном костюме"
+"BHL_CTF_Character_Gina"	"3. Джина"
+"BHL_CTF_Character_Gordon"	"4. Гордон"
+"BHL_CTF_Character_Otis"	"5. Отис"
+"BHL_CTF_Character_Scientist"	"6. Учёный"
+"BHL_CTF_Character_Random_BM"	"7. Случайный персонаж Black Mesa"
+"BHL_CTF_Character_SquadLeader"	"1. Командир отряда"
+"BHL_CTF_Character_DrillSgt"	"2. Сержант-инструктор"
+"BHL_CTF_Character_Grunt"	"3. Солдат"
+"BHL_CTF_Character_Recruit"	"4. Новобранец"
+"BHL_CTF_Character_Adrian"	"5. Адриан Шепард"
+"BHL_CTF_Character_Tower"	"6. Тауэр"
+"BHL_CTF_Character_Random_OF"	"7. Случайный персонаж Opposing Force"
 }
 }

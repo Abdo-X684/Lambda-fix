@@ -32,8 +32,8 @@ include( GitVersionSemverfier )
 # what ends up in the PE FileVersion/ProductVersion resource, so a mismatch
 # here means Windows Explorer shows a different version from the About page.
 set( BHL_REPO_VERSION_MAJOR 0 )
-set( BHL_REPO_VERSION_MINOR 1 )
-set( BHL_REPO_VERSION_PATCH 9 )
+set( BHL_REPO_VERSION_MINOR 5 )
+set( BHL_REPO_VERSION_PATCH 0 )
 set( BHL_REPO_VERSION_TAG "beta" )
 
 if( GIT_SUCCESS )

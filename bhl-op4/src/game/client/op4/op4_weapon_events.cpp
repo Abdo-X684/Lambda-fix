@@ -1,8 +1,8 @@
 /* ---------------------------------------------------------------------------
  * OP4 -> BHL CLIENT WEAPON-EVENT GLUE (authored in this repository).
  *
- * VERBATIM OP4 cl_dll/ev_hldm.cpp playback-event callbacks. Every body
- * below is extracted from the pinned upstream at generation time; the
+ * OP4 cl_dll/ev_hldm.cpp playback-event callbacks based on the pinned
+ * upstream bodies. Pipewrench uses its predicted index from iparam1.
  * exact function name and upstream file are written above each one.
  * These are real weapon effects, not stubs and not simulations.
  *
@@ -132,7 +132,7 @@ void EV_Pipewrench(event_args_t* args)
 	{
 		if (hitSomething)
 		{
-			switch (g_iClub % 3)
+			switch (args->iparam1 % 3)
 			{
 			case 0:
 				gEngfuncs.pEventAPI->EV_WeaponAnimation(PIPEWRENCH_ATTACK1HIT, 0);
@@ -147,7 +147,7 @@ void EV_Pipewrench(event_args_t* args)
 		}
 		else
 		{
-			switch (g_iClub % 3)
+			switch (args->iparam1 % 3)
 			{
 			case 0:
 				gEngfuncs.pEventAPI->EV_WeaponAnimation(PIPEWRENCH_ATTACK1MISS, 0);

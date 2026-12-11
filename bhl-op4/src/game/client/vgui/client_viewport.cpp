@@ -23,6 +23,7 @@
 #include "hud_ammo.h"
 #include "hud_ammo_secondary.h"
 #include "team_menu.h"
+#include "class_menu.h"
 #include "command_menu.h"
 
 // FIXME: Move it to hud.cpp
@@ -173,6 +174,7 @@ void CClientViewport::CreateDefaultPanels()
 	AddNewPanel(m_pHudAmmoPanel = new CHudAmmoPanel());
 	AddNewPanel(m_pHudAmmoSecondaryPanel = new CHudAmmoSecondaryPanel());
 	AddNewPanel(m_pTeamMenu = new CTeamMenu());
+	AddNewPanel(m_pClassMenu = new CClassMenu());
 	AddNewPanel(m_pCommandMenu = new CCommandMenu());
 }
 
@@ -293,6 +295,9 @@ void CClientViewport::ShowVGUIMenu(int iMenu)
 	case MENU_TEAM:
 		m_pTeamMenu->Activate();
 		break;
+	case MENU_CLASS:
+		m_pClassMenu->Activate(m_iMenuTeam);
+		break;
 	case MENU_MOTD:
 		m_pMOTD->Activate(m_szServerName, m_szMOTD);
 		break;
@@ -302,7 +307,6 @@ void CClientViewport::ShowVGUIMenu(int iMenu)
 
 	case MENU_CLASSHELP:
 	case MENU_SPECHELP:
-	case MENU_CLASS:
 		ConPrintf(ConColor::Yellow, "Warning: attempted to show TFC VGUI menu in HL: %d\n", iMenu);
 		break;
 	default:
@@ -506,7 +510,13 @@ void CClientViewport::UpdateOnPlayerInfo(int client)
 //-------------------------------------------------------
 void CClientViewport::MsgFunc_ValClass(const char *pszName, int iSize, void *pbuf)
 {
-	// TODO: Class menu
+	// TeamFortress class values are not used by Opposing Force CTF.
+}
+
+void CClientViewport::MsgFunc_SetMenuTeam(const char *pszName, int iSize, void *pbuf)
+{
+	BEGIN_READ(pbuf, iSize);
+	m_iMenuTeam = READ_BYTE();
 }
 
 void CClientViewport::MsgFunc_TeamNames(const char *pszName, int iSize, void *pbuf)

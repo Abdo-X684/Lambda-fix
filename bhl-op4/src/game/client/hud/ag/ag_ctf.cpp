@@ -156,20 +156,6 @@ void AgHudCTF::Draw(float fTime)
 		hasContent = true;
 	}
 
-	if (m_bTimerActive)
-	{
-		if (m_bTimerReset)
-		{
-			m_flTimerStart = gHUD.m_flTime;
-			m_bTimerReset = false;
-		}
-		const int secondsLeft = std::max(0, m_iTimerSeconds - static_cast<int>(gHUD.m_flTime - m_flTimerStart));
-		char timerText[48];
-		std::snprintf(timerText, sizeof(timerText), "CTF time %d:%02d", secondsLeft / 60, secondsLeft % 60);
-		gHUD.DrawHudString(5, ScreenHeight - 60, 220, timerText, 255, 160, 0);
-		hasContent = true;
-	}
-
 	if (m_szPlayerBrowse[0] && m_flBrowseFade > 0)
 	{
 		int r = m_bBrowseFriendly ? 255 : 255;

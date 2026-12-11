@@ -5,14 +5,16 @@ Scope is deliberately narrow: ONLY the client playback-event callbacks that
 OP4's weapons fire (animations, sounds, muzzle flash, shells, beams, bullet
 prediction). Nothing here touches movement, monsters, VGUI2 or BHL HUD systems.
 
-The bodies are extracted VERBATIM from the pinned upstream
+The callbacks are extracted from the pinned upstream
 ``halflife-op4-updated @ 5368be7f8eba`` file ``cl_dll/ev_hldm.cpp`` at tree
-generation time. They cannot be compiled by wiring that whole file: it also
-defines BHL's own ``EV_FireGlock1``, ``EV_FireMP5`` ... which would duplicate
-strong symbols in ``client.so``. Only the OP4-only ``EV_*`` callbacks are
-taken, with a labelled client header supplying the animation enum constants
-that OP4's ``dlls/weapons/*.h`` headers carry. No event function is
-reimplemented and no stub is introduced.
+generation time. The pipewrench callback is adjusted to use the server's
+predicted swing index in ``iparam1`` so its animation sequence cannot drift on
+misses or weapon changes. The callbacks cannot be compiled by wiring that
+whole file: it also defines BHL's own ``EV_FireGlock1``, ``EV_FireMP5`` ...
+which would duplicate strong symbols in ``client.so``. Only the OP4-only
+``EV_*`` callbacks are taken, with a labelled client header supplying the
+animation enum constants that OP4's ``dlls/weapons/*.h`` headers carry. No
+stub is introduced.
 
 Only the client-side state that the included OP4 bodies actually reference is
 declared/defined here (``g_iClub``, ``g_iSwing``, ``SetLocalBody``). The one
@@ -130,6 +132,15 @@ def _build() -> tuple[str, str]:
         w["func"]: _function(w["func"], ev_src)
         for w in WEAPONS if w["func"]
     }
+    # The OP4 callback keeps its own global swing counter while the server
+    # prediction state resets/synchronizes per weapon. Carry the authoritative
+    # animation index in iparam1 instead, so hits and misses share the same
+    # three-animation sequence without drifting after weapon changes.
+    pipewrench = bodies["EV_Pipewrench"]
+    if pipewrench.count("switch (g_iClub % 3)") != 2:
+        raise RuntimeError("OP4 Pipewrench animation sequence anchors changed")
+    bodies["EV_Pipewrench"] = pipewrench.replace(
+        "switch (g_iClub % 3)", "switch (args->iparam1 % 3)")
     used = "\n".join(bodies.values())
 
     header = [
@@ -150,8 +161,8 @@ def _build() -> tuple[str, str]:
         "/* ---------------------------------------------------------------------------",
         " * OP4 -> BHL CLIENT WEAPON-EVENT GLUE (authored in this repository).",
         " *",
-        " * VERBATIM OP4 cl_dll/ev_hldm.cpp playback-event callbacks. Every body",
-        " * below is extracted from the pinned upstream at generation time; the",
+        " * OP4 cl_dll/ev_hldm.cpp playback-event callbacks based on the pinned",
+        " * upstream bodies. Pipewrench uses its predicted index from iparam1.",
         " * exact function name and upstream file are written above each one.",
         " * These are real weapon effects, not stubs and not simulations.",
         " *",

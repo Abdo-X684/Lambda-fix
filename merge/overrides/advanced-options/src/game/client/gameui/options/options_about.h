@@ -39,6 +39,7 @@ private:
 
 	CCvarCheckButton *m_pAutoCheck = nullptr;
 	vgui2::URLLabel *m_pGitHubLink = nullptr;
+	vgui2::URLLabel *m_pMadeByLink = nullptr;
 	vgui2::URLLabel *m_pIssuesLink = nullptr;
 	vgui2::URLLabel *m_pAghlLink = nullptr;
 	COptionsURLButton *m_pOSSCredits = nullptr;

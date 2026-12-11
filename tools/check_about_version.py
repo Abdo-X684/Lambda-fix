@@ -13,13 +13,13 @@ build-evidence/bhl-windows-mod/ must equal LF_VERSION in appversion.h.in.
 Version scheme
 --------------
 The project is pre-release software and is numbered 0.x with a beta tag:
-"0.1.9-beta". The old 1.x numbering implied a stable interface it never had,
+"0.5.0-beta". The old 1.x numbering implied a stable interface it never had,
 so it was retired and the packages were renamed onto the 0.x line.
 
-The comparison here is textual on purpose. 1.1.8-beta and 1.1.8 are different
+The comparison here is textual on purpose. 0.5.0-beta and 0.5.0 are different
 strings and must not compare equal - the tag is part of what the About page
-shows, so a mismatch in the tag is a real mismatch. Directory names carry a
-leading "v"; LF_VERSION does not.
+shows, so a mismatch in the tag is a real mismatch. Older evidence folders
+are archival and do not determine the current release version.
 
 Usage:
     python tools/check_about_version.py           # verify
@@ -36,7 +36,7 @@ ROOT = Path(__file__).resolve().parents[1]
 APPVERSION = ROOT / "bhl-op4/src/common/appversion.h.in"
 PACKAGES = ROOT / "build-evidence/bhl-windows-mod"
 
-# MAJOR.MINOR.PATCH, optional -prerelease, e.g. 0.1.9-beta
+# MAJOR.MINOR.PATCH, optional -prerelease, e.g. 0.5.0-beta
 VERSION_RE = re.compile(r"^v?(\d+)\.(\d+)\.(\d+)(?:-([0-9A-Za-z.\-]+))?$")
 LF_VERSION_RE = re.compile(r'^#define\s+LF_VERSION\s+"([^"]+)"', re.MULTILINE)
 
@@ -60,19 +60,16 @@ def sort_key(version: tuple[int, int, int, str]) -> tuple[int, int, int, str]:
 
 
 def newest_package() -> tuple[tuple[int, int, int, str], str] | None:
-    """Highest version among build-evidence package directories."""
-    if not PACKAGES.is_dir():
-        return None
-    best: tuple[tuple[int, int, int, str], str] | None = None
-    for entry in PACKAGES.iterdir():
-        if not entry.is_dir():
-            continue
-        parsed = parse(entry.name)
-        if parsed is None:
-            continue
-        if best is None or sort_key(parsed) > sort_key(best[0]):
-            best = (parsed, entry.name)
-    return best
+    """Return the configured release version, not a historical artifact."""
+    package_script = ROOT / "tools/package_op4_current_windows.py"
+    source = package_script.read_text(encoding="utf-8")
+    match = re.search(r'^DEFAULT_VERSION\s*=\s*"([^"]+)"', source, re.MULTILINE)
+    if not match:
+        raise SystemExit(f"{package_script}: no DEFAULT_VERSION found")
+    parsed = parse(match.group(1))
+    if parsed is None:
+        raise SystemExit(f"{package_script}: invalid DEFAULT_VERSION {match.group(1)!r}")
+    return parsed, match.group(1)
 
 
 def current_about_version() -> tuple[tuple[int, int, int, str] | None, str]:
@@ -92,7 +89,7 @@ def render(version: tuple[int, int, int, str]) -> str:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--fix", action="store_true",
-                    help="write the newest package version into LF_VERSION")
+                    help="write the configured release version into LF_VERSION")
     args = ap.parse_args(argv)
 
     newest = newest_package()
@@ -105,7 +102,7 @@ def main(argv: list[str] | None = None) -> int:
     want_str = render(want)
 
     if raw == want_str:
-        print(f"About version OK: {raw} == newest package {dirname}")
+        print(f"About version OK: {raw} == configured release {dirname}")
         return 0
 
     if args.fix:
@@ -117,7 +114,7 @@ def main(argv: list[str] | None = None) -> int:
 
     print(
         f"About version MISMATCH: appversion.h.in says {raw}, "
-        f"newest package is {want_str} ({dirname}).\n"
+        f"configured release is {want_str} ({dirname}).\n"
         f"The About page would show {raw}. "
         f"Run: python tools/check_about_version.py --fix",
         file=sys.stderr,

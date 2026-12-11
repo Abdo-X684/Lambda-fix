@@ -61,15 +61,103 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('https://github.com/Abdo-X684/Lambda-fix/issues', resource)
         self.assertIn('Report a problem on GitHub', code)
         self.assertIn('Lambda-fix - Opposing Force', (ROOT / "bhl-op4/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt").read_text())
-        self.assertIn('LF_VERSION "0.1.9-beta-rc3"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+        self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
 
-    def test_content_package_excludes_liblist_and_includes_current_ui(self):
+    def test_ctf_team_menu_auto_assign_uses_jointeam_five(self):
+        source = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
+        self.assertIn("else if (inp == 3 || inp == 5)", source)
+        team_input = source.split("bool CBasePlayer::Menu_Team_Input", 1)[1].split(
+            "bool CBasePlayer::Menu_Char_Input", 1)[0]
+        self.assertNotIn("Menu_Char_Input(7);", team_input)
+        self.assertIn("ResetMenu();", team_input)
+        generator = (ROOT / "merge/op4_fixups.py").read_text()
+        self.assertIn("inp == 3 || inp == 5", generator)
+        self.assertNotIn("classic class-selection menu is not implemented", generator)
+
+    def test_ctf_class_selection_uses_op4_character_lists_and_selectchar(self):
+        menu = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp").read_text()
+        self.assertIn('"#BHL_CTF_Character_Barney"', menu)
+        self.assertIn('"#BHL_CTF_Character_SquadLeader"', menu)
+        self.assertIn('gEngfuncs.pfnServerCmd(command)', menu)
+        self.assertIn('"selectchar %d"', menu)
+        self.assertIn('gEngfuncs.pfnServerCmd("cancelmenu")', menu)
+        self.assertIn('SelectCharacter(code - vgui2::KEY_0)', menu)
+        viewport = (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text()
+        self.assertIn('m_pClassMenu->Activate(m_iMenuTeam)', viewport)
+        self.assertIn('MsgFunc_SetMenuTeam>("SetMenuTeam")', (ROOT / "bhl-op4/src/game/client/hud.cpp").read_text())
+        server = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
+        class_menu = server.split("else if (m_iCurrentMenu == MENU_CLASS)", 1)[1].split("void CBasePlayer::ResetMenu", 1)[0]
+        self.assertIn("gmsgSetMenuTeam", class_menu)
+        self.assertIn("gmsgVGUIMenu", class_menu)
+        ctf_commands = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
+        char_command = ctf_commands.split('else if (0 == strcmp("selectchar", pcmd))', 1)[1].split("return false;", 1)[0]
+        self.assertIn("Menu_Char_Input(atoi(CMD_ARGV(1)))", char_command)
+        self.assertIn('"ctf_barney"', ctf_commands)
+        self.assertIn('"beret"', ctf_commands)
+        self.assertIn('vgui/class_menu.cpp', (ROOT / "bhl-op4/src/game/client/CMakeLists.txt").read_text())
+        self.assertIn('vgui/class_menu.cpp', (ROOT / "merge/overrides/advanced-options/src/game/client/CMakeLists.txt").read_text())
+
+    def test_ctf_uses_native_timer_and_short_settings_aliases(self):
+        hud = (ROOT / "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp").read_text()
+        self.assertNotIn('"CTF time %d:%02d"', hud)
+        native_hud = (ROOT / "bhl-op4/src/game/client/op4/hud_flagicons.cpp").read_text()
+        self.assertIn('"#CTFTimeRemain"', native_hud)
+        self.assertNotIn('CTF time %d:%02d', (ROOT / "merge/patches/bhl-op4-map-entities.patch").read_text())
+        settings = (ROOT / "bhl-op4/src/game/client/settings_backup.cpp").read_text()
+        self.assertIn('pfnAddCommand("lf_save_settings", Cmd_SaveSettings)', settings)
+        self.assertIn('pfnAddCommand("lf_load_settings", Cmd_LoadSettings)', settings)
+        self.assertIn('pfnAddCommand("save_lambda_settings", Cmd_SaveSettings)', settings)
+        overlay = (ROOT / "merge/overrides/settings-backup/src/game/client/settings_backup.cpp").read_text()
+        self.assertIn('pfnAddCommand("lf_save_settings", Cmd_SaveSettings)', overlay)
+
+    def test_pipewrench_swing_animation_sequence_advances_on_misses(self):
+        source = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp").read_text()
+        self.assertIn("const int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;", source)
+        self.assertIn("0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,", source)
+        self.assertIn("switch (swingIndex % 3)", source)
+        events = (ROOT / "bhl-op4/src/game/client/op4/op4_weapon_events.cpp").read_text()
+        self.assertGreaterEqual(events.count("switch (args->iparam1 % 3)"), 2)
+        generator = (ROOT / "merge/op4_weapon_events.py").read_text()
+        self.assertIn('pipewrench.replace(\n        "switch (g_iClub % 3)", "switch (args->iparam1 % 3)")', generator)
+        source_generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("op4-pipewrench-sync-swing-sequence", source_generator)
+
+    def test_about_includes_project_version_and_author_links(self):
+        resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
+        code = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.cpp").read_text()
+        self.assertIn('"labelText"\t\t"Made by Abdo-X684"', resource)
+        self.assertIn('https://github.com/Abdo-X684', resource)
+        self.assertIn('"Made by Abdo-X684"', code)
+        self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+        overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
+        self.assertIn('"labelText"\t\t"Made by Abdo-X684"', overlay)
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()
-        self.assertIn("if str(ROOT) not in sys.path:", package)
-        self.assertIn("del files['gearbox_addon/liblist.gam']", package)
-        self.assertIn('any(name.lower().endswith("liblist.gam")', package)
+        self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', package)
+        cmake = (ROOT / "bhl-op4/CMakeLists.txt").read_text()
+        self.assertIn('BHL_REPO_VERSION_MINOR 5', cmake)
+        self.assertIn('BHL_REPO_VERSION_PATCH 0', cmake)
+        workflow = (ROOT / ".github/workflows/windows-msvc.yml").read_text()
+        self.assertIn('--version 0.5.0-beta', workflow)
+
+    def test_about_version_tracks_configured_release_not_archived_builds(self):
+        checker = (ROOT / "tools/check_about_version.py").read_text()
+        self.assertIn('package_script = ROOT / "tools/package_op4_current_windows.py"', checker)
+        self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', (ROOT / "tools/package_op4_current_windows.py").read_text())
+        self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+
+    def test_content_package_filters_invalid_map_without_editing_retail_liblist(self):
+        from tools.package_op4_current_windows import render_addon_liblist
+        package = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        liblist = render_addon_liblist("0.5.0-beta").decode("utf-8")
+        self.assertIn('mpfilter "map:_monsters"', liblist)
+        self.assertIn('game "Opposing Force"', liblist)
+        self.assertIn('gamedll "dlls\\opfor.dll"', liblist)
+        self.assertNotIn('type "singleplayer_only"', liblist)
+        self.assertIn('files["gearbox_addon/liblist.gam"] = render_addon_liblist(version)', package)
+        self.assertIn('archive_liblists != ["gearbox_addon/liblist.gam"]', package)
         self.assertIn('"AboutSubOptions.res", "MoreSubOptions.res"', package)
         self.assertIn('bugfixedhl_english.utf8.txt', package)
+        self.assertIn('bugfixedhl_russian.utf8.txt', package)
 
     def test_more_options_sound_row_is_packaged_from_current_layout(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/MoreSubOptions.res").read_text()

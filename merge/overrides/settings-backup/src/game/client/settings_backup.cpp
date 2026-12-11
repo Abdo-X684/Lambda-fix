@@ -221,6 +221,9 @@ void InitSettingsBackup()
     g_pLambdaDebug = gEngfuncs.pfnRegisterVariable("lambda_debug", "0", 0);
 
     // تسجيل أوامر console
+    gEngfuncs.pfnAddCommand("lf_save_settings", Cmd_SaveSettings);
+    gEngfuncs.pfnAddCommand("lf_load_settings", Cmd_LoadSettings);
+    // Keep the old names working for existing user configs.
     gEngfuncs.pfnAddCommand("save_lambda_settings", Cmd_SaveSettings);
     gEngfuncs.pfnAddCommand("load_lambda_settings", Cmd_LoadSettings);
 

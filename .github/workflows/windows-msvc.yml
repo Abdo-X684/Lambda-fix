@@ -155,14 +155,14 @@ jobs:
             --source-commit "$env:GITHUB_SHA" `
             --out build-evidence/op4-weapon-prediction
 
-      - name: Build the versioned Windows release-candidate package
+      - name: Build the versioned Windows beta package
         if: ${{ inputs.package_release }}
         shell: pwsh
         run: |
           python tools/package_op4_current_windows.py `
             --evidence build-evidence/op4-weapon-prediction `
-            --version 0.1.9-beta-rc3 `
-            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
+            --version 0.5.0-beta `
+            --output build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
           python tools/check_about_version.py
 
       - name: Upload MSVC-ABI DLLs
@@ -178,9 +178,9 @@ jobs:
         if: ${{ inputs.package_release }}
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-fix-windows-0.1.9-beta-rc3
+          name: lambda-fix-windows-0.5.0-beta
           path: |
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/
+            build-evidence/bhl-windows-mod/v0.5.0-beta/
             build-evidence/op4-weapon-prediction/
           if-no-files-found: error
 
@@ -200,11 +200,11 @@ jobs:
           python tools/update_windows_manifest.py
           git add -f build-evidence/bhl-windows/client.dll build-evidence/bhl-windows/hl.dll build-evidence/bhl-windows/MANIFEST.json build-evidence/bhl-windows/WINDOWS_MANIFEST.json build-evidence/bhl-windows/SOURCES.sha256 build-evidence/bhl-base/mod/cl_dlls/client.dll
           git add -f build-evidence/op4-weapon-prediction/client.dll build-evidence/op4-weapon-prediction/hl.dll build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
-          git add -f build-evidence/bhl-windows-mod/v0.1.9-beta-rc3
+          git add -f build-evidence/bhl-windows-mod/v0.5.0-beta
           if (git diff --cached --quiet) {
             Write-Host "No Windows DLL or package changes to publish"
           } else {
-            git commit -m "Build Windows release candidate 0.1.9-beta-rc3"
+            git commit -m "Build Windows beta 0.5.0-beta"
             git pull --rebase origin $branch
             git push origin "HEAD:$branch"
           }
@@ -253,16 +253,16 @@ jobs:
             --out build-evidence/op4-weapon-prediction
           python tools/package_op4_current_windows.py \
             --evidence build-evidence/op4-weapon-prediction \
-            --version 0.1.9-beta-rc3 \
-            --output build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
+            --version 0.5.0-beta \
+            --output build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
 
       - name: Upload gearbox_addon package
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-fix-windows-0.1.9-beta-rc3
+          name: lambda-fix-windows-0.5.0-beta
           path: |
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip.sha256
+            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
+            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip.sha256
           if-no-files-found: error
 
       - name: Publish ZIP and checksum to the current branch
@@ -279,11 +279,11 @@ jobs:
           git config user.name "arena-bot"
           git config user.email "arena-bot@users.noreply.github.com"
           git add -f \
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip \
-            build-evidence/bhl-windows-mod/v0.1.9-beta-rc3/lambda-fix-windows-0.1.9-beta-rc3.zip.sha256
+            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip \
+            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip.sha256
           if git diff --cached --quiet; then
             echo "Windows package is already current on $BRANCH"
           else
-            git commit -m "Add Windows gearbox_addon package 0.1.9-beta-rc3"
+            git commit -m "Add Windows gearbox_addon package 0.5.0-beta"
             git push origin "HEAD:$BRANCH"
           fi

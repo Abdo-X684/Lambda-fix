@@ -149,7 +149,7 @@ bool CBasePlayer::Menu_Team_Input(int inp)
 		MESSAGE_END();
 		return true;
 	}
-	else if (inp == 3)
+	else if (inp == 3 || inp == 5)
 	{
 		if (g_pGameRules->TeamsBalanced())
 		{
@@ -180,9 +180,7 @@ bool CBasePlayer::Menu_Team_Input(int inp)
 		MESSAGE_END();
 
 		ResetMenu();
-
 		pev->impulse = 0;
-
 		return true;
 	}
 	else if (inp <= g_pGameRules->GetNumTeams() && inp > 0)
@@ -224,9 +222,7 @@ bool CBasePlayer::Menu_Team_Input(int inp)
 			MESSAGE_END();
 
 			ResetMenu();
-
 			pev->impulse = 0;
-
 			return true;
 		}
 	}

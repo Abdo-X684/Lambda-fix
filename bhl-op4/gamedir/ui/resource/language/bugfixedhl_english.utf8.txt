@@ -233,5 +233,22 @@
 "BHL_AdvOptions_Models_NoShells"	"Disable weapon shells"
 "BHL_AdvOptions_Models_NoViewmodel"	"Hide weapon view model"
 "BHL_AdvOptions_Models_NoViewModel"	"Hide weapon view model"
+
+// Opposing Force CTF character selection
+"BHL_CTF_SelectCharacter"	"Select your character"
+"BHL_CTF_Character_Barney"	"1. Barney"
+"BHL_CTF_Character_Cleansuit"	"2. Clean-suit"
+"BHL_CTF_Character_Gina"	"3. Gina"
+"BHL_CTF_Character_Gordon"	"4. Gordon"
+"BHL_CTF_Character_Otis"	"5. Otis"
+"BHL_CTF_Character_Scientist"	"6. Scientist"
+"BHL_CTF_Character_Random_BM"	"7. Random Black Mesa character"
+"BHL_CTF_Character_SquadLeader"	"1. Squad Leader"
+"BHL_CTF_Character_DrillSgt"	"2. Drill Sergeant"
+"BHL_CTF_Character_Grunt"	"3. Grunt"
+"BHL_CTF_Character_Recruit"	"4. Recruit"
+"BHL_CTF_Character_Adrian"	"5. Adrian Shephard"
+"BHL_CTF_Character_Tower"	"6. Tower"
+"BHL_CTF_Character_Random_OF"	"7. Random Opposing Force character"
 }
 }

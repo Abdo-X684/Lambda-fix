@@ -117,7 +117,7 @@ class Op4WeaponIntegrationTests(unittest.TestCase):
                 self.assertIn(bhl_ev, self.hl_events)
 
     def test_03_event_bodies_are_verbatim_op4(self):
-        """The shipped callback is byte-for-byte OP4's, not a rewrite/stub."""
+        """Callbacks match pinned OP4, with the documented Pipewrench sync adaptation."""
         for w in wev.WEAPONS:
             if not w["func"]:
                 continue
@@ -141,9 +141,14 @@ class Op4WeaponIntegrationTests(unittest.TestCase):
                                    r"\(.*?\)\s*\{", self.upstream_ev,
                                    re.M | re.S)
                     self.assertIsNotNone(um, "upstream body missing")
+                    expected_body = _brace_block(self.upstream_ev, um.start()).strip()
+                    if w["func"] == "EV_Pipewrench":
+                        self.assertEqual(expected_body.count("switch (g_iClub % 3)"), 2)
+                        expected_body = expected_body.replace(
+                            "switch (g_iClub % 3)", "switch (args->iparam1 % 3)")
                     self.assertEqual(
-                        shipped, _brace_block(self.upstream_ev, um.start()).strip(),
-                        "shipped body differs from pinned OP4 source")
+                        shipped, expected_body,
+                        "shipped body differs from pinned OP4 source plus documented adaptation")
         for w in wev.WEAPONS:
             for en in w["enums"]:
                 with self.subTest(enum=en):

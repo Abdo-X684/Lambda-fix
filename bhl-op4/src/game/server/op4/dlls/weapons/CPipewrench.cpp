@@ -48,6 +48,8 @@ void CPipewrench::Spawn()
 	SET_MODEL(edict(), "models/w_pipe_wrench.mdl");
 	m_iClip = WEAPON_NOCLIP;
 	m_iSwingMode = SWING_NONE;
+	m_iSwing = 0;
+	m_flBigSwingStart = 0;
 
 	FallInit(); // get ready to fall down.
 }
@@ -129,6 +131,10 @@ void CPipewrench::SwingAgain()
 int CPipewrench::Swing(const bool bFirst)
 {
 	bool bDidHit = false;
+	// Keep the authoritative/predicted animation sequence aligned for every
+	// primary swing, including misses. The delayed follow-up belongs to the
+	// same swing and therefore reuses its sequence number.
+	const int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;
 
 	TraceResult tr;
 
@@ -157,8 +163,8 @@ int CPipewrench::Swing(const bool bFirst)
 	if (bFirst)
 	{
 		PLAYBACK_EVENT_FULL(UTIL_DefaultPlaybackFlags(), m_pPlayer->edict(), m_usPipewrench,
-			0.0, g_vecZero, g_vecZero, 0, 0, 0,
-			0.0, 0, static_cast<int>(tr.flFraction < 1));
+			0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,
+			0, 0, static_cast<int>(tr.flFraction < 1));
 	}
 
 
@@ -190,7 +196,7 @@ int CPipewrench::Swing(const bool bFirst)
 	}
 	else
 	{
-		switch (((m_iSwing++) % 2) + 1)
+		switch (swingIndex % 3)
 		{
 		case 0:
 			SendWeaponAnim(PIPEWRENCH_ATTACK1HIT);

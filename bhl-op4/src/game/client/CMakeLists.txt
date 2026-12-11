@@ -151,6 +151,8 @@ set( SOURCE_FILES
 	vgui/spectator_panel.h
 	vgui/team_menu.cpp
 	vgui/team_menu.h
+	vgui/class_menu.cpp
+	vgui/class_menu.h
 	vgui/tga_image.cpp
 	vgui/tga_image.h
 	vgui/client_viewport.cpp

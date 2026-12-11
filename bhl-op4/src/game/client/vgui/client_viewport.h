@@ -44,6 +44,7 @@ class CHudBatteryPanel;
 class CHudAmmoPanel;
 class CHudAmmoSecondaryPanel;
 class CTeamMenu;
+class CClassMenu;
 class CCommandMenu;
 struct WEAPON;
 
@@ -131,7 +132,9 @@ private:
 	CHudAmmoPanel *m_pHudAmmoPanel = nullptr;
 	CHudAmmoSecondaryPanel *m_pHudAmmoSecondaryPanel = nullptr;
 	CTeamMenu *m_pTeamMenu = nullptr;
+	CClassMenu *m_pClassMenu = nullptr;
 	CCommandMenu *m_pCommandMenu = nullptr;
+	int m_iMenuTeam = 0;
 
 	int m_iNumberOfTeams = 0;
 	int m_iAllowSpectators = 0;
@@ -174,6 +177,7 @@ private:
 public:
 	// Messages
 	void MsgFunc_ValClass(const char *pszName, int iSize, void *pbuf);
+	void MsgFunc_SetMenuTeam(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_TeamNames(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_Feign(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_Detpack(const char *pszName, int iSize, void *pbuf);
