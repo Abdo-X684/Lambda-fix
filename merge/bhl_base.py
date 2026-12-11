@@ -1694,10 +1694,9 @@ def apply_op4_hud_localization_patch(tree: Path, provenance: dict) -> None:
 def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
     """Keep the Advanced Options pages in regenerated trees.
 
-    These checked-in overrides keep Chat/Scores/Models/More as standalone
-    pages, move the More controls out of General, and retain the HUD color page.
-    They are applied after the pinned BHL import so a fresh merge cannot silently
-    reintroduce the unwanted Multiplayer tab.
+    These checked-in overrides preserve the original Multiplayer tab and its
+    nested Chat/Scores/Models/More pages, move the More controls out of General,
+    and retain the HUD color page. They are applied after the pinned BHL import.
     """
     source_root = ROOT / "merge/overrides/advanced-options"
     if not source_root.is_dir():
@@ -1720,14 +1719,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         else:
             rec["action"] = "verbatim+edit"
             rec["edited_after_import"] = (
-                "Restore standalone Chat, Scores, Models, and More pages; omit the Multiplayer tab.")
-            rules = rec.setdefault("patch_rules", [])
-            rule = {
-                "rule": "remove-multiplayer-options-tab",
-                "description": "Restore the standalone Chat, Scores, Models, and More settings pages without a Multiplayer tab.",
-            }
-            if rule not in rules:
-                rules.append(rule)
+                "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.")
         rec["sha256"] = sha256(target)
         if rel in {
             "src/game/client/vgui/client_viewport.cpp",
@@ -1755,6 +1747,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Cross") ||\n'
+            '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))\n'
             '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n'
@@ -2112,7 +2105,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "Restore Advanced Options localization keys; add Russian HUD strings missing upstream.")
         rule = {
             "rule": "restore-advanced-options-localization",
-            "description": "Add missing More and HUD color labels for both shipped locales; omit the unused Multiplayer tab label.",
+            "description": "Add missing More and HUD color labels while retaining the Multiplayer label in both shipped locales.",
         }
         rules = rec.setdefault("patch_rules", [])
         if rule not in rules:

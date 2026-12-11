@@ -19,7 +19,7 @@
       "origin": "this-repo",
       "patch_rules": [],
       "path": "src/game/client/op4/op4_weapon_events.cpp",
-      "sha256": "b121a6441aa56b49a3c056f17729cf5579d10b814216de0b73acdadc6692cbee",
+      "sha256": "e2318c6f7fc8a5fd94407ef5b8ea09879ae96f6e582a7761c1ecefd41cf349ac",
       "upstream_commit": null,
       "upstream_path": null
     },
@@ -93,7 +93,7 @@
         "op4-compat-late-include"
       ],
       "path": "src/game/server/op4/op4_ctf_player.cpp",
-      "sha256": "ccd459bf803218462bab72d50436f9a78341c4b5dacd43c59ab3f10d5c73cec7",
+      "sha256": "df61f4c3bc9c3320f43f47ff5d1f0d0c200b42c8b54ce01cf22cbe900592b77d",
       "upstream_commit": null,
       "upstream_path": null
     },
@@ -115,7 +115,7 @@
       "origin": "this-repo",
       "patch_rules": [],
       "path": "src/game/shared/op4_weapon_timing.cpp",
-      "sha256": "5295e609b6eee1fbe023f2e533148c73bd7fecea930b4637dc4c84b94cc2120f",
+      "sha256": "b527a763c9bbd79bb7715c63978618a214d9a4e803ec15c8085eed52178e0dd5",
       "upstream_commit": null,
       "upstream_path": null
     },
@@ -126,7 +126,7 @@
       "origin": "this-repo",
       "patch_rules": [],
       "path": "src/game/shared/op4_weapon_timing.h",
-      "sha256": "7c24e4ebcc3dc396e30f5f8196025af3d68d3ded6c7ecd399b426c03d8a319de",
+      "sha256": "517eb88b50463eb81d894543a408c7ad5f91d6b86cc3e421239139c67632a1c0",
       "upstream_commit": null,
       "upstream_path": null
     },
@@ -150,10 +150,10 @@
       "merge_rules": [],
       "origin": "bugfixhl",
       "patch_rules": [
-        "version-0.1.9-beta-rc2"
+        "version-0.5.0-beta"
       ],
       "path": "CMakeLists.txt",
-      "sha256": "271944b53a97f9e4cfa4ec0ba8b6eef5119ee642e541031583aae6a81a1cd08a",
+      "sha256": "e27666dbde368a3b1d3e5a4497ea0c07d6046dbf25b10c79fdbb5dfe55974638",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -163,21 +163,23 @@
       "merge_rules": [],
       "origin": "bugfixhl",
       "patch_rules": [
-        "appversion-0.1.9-beta-rc2"
+        "appversion-0.5.0-beta"
       ],
       "path": "src/common/appversion.h.in",
-      "sha256": "4a77d58622d3695be78c787ecfe7ba54a299b9aee1269ac17ee2d63f177e4072",
+      "sha256": "ead982844a62cb2994365537779f04d211fb2a24794676599f71e436f98231ae",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
     {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "exists": true,
       "merge_rules": [],
       "origin": "bugfixhl",
-      "patch_rules": [],
+      "patch_rules": [
+        "restore-advanced-options-layout"
+      ],
       "path": "src/game/client/gameui/options/options_about.cpp",
-      "sha256": "1dc3dc33eac23e52293259b196714e9d150127a6b6aa9e71cbf3cb50c45a987b",
+      "sha256": "093f22fdc4556fa7dbd6102520885d7010ef6da246efbeff514ef684f877bd29",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -200,9 +202,12 @@
         }
       ],
       "origin": "bugfixhl",
-      "patch_rules": [],
+      "patch_rules": [
+        "green-main-hud-default",
+        "ctf-set-menu-team-message"
+      ],
       "path": "src/game/client/hud.cpp",
-      "sha256": "03ba19586d6508226da87e9eedc3ef4314a7e394ae8792a81bc37cde3a00ceb5",
+      "sha256": "b092293ce235f7fab7f833adfa43c1c29cea04af00fa3a2a0ff2d1fda101747d",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -349,10 +354,11 @@
       ],
       "origin": "bugfixhl",
       "patch_rules": [
-        "restore-advanced-options-layout"
+        "restore-advanced-options-layout",
+        "op4-ctf-character-menu"
       ],
       "path": "src/game/client/CMakeLists.txt",
-      "sha256": "5250ed41d29ada16c4b21b493ac40d5213c1d4f5339659d7d74b943d33407774",
+      "sha256": "566dea42736616fcdd826ad8e3aee7950fa29dc419f8503ffe3eda43bbccf5ef",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -687,10 +693,11 @@
       ],
       "origin": "bugfixhl",
       "patch_rules": [
+        "world-build-version-banner",
         "world-build-version-banner"
       ],
       "path": "src/game/server/world.cpp",
-      "sha256": "f80ca94316b9a63c38b40de0a2b94c774ac76dc7df580d10551de7bfe2259396",
+      "sha256": "f4a0b7afcee4a253458bce122efa0787954f0cde6ad9f0b82823233d2785bc17",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -710,7 +717,7 @@
         "op4-ctf-client-messages"
       ],
       "path": "src/game/client/hud/ag/ag_ctf.cpp",
-      "sha256": "6c15d04deeee2dbbd274a892df466e4d413cd12ad80e151bc2db91b76490e95d",
+      "sha256": "ecd50f78cc4330b4b34d1d733314c9b54d97dd4b00716f7c66a31841d559b1c5",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -1087,6 +1094,10 @@
             },
             {
               "rule": "op4-pipewrench-prediction-state"
+            },
+            {
+              "description": "Keep predicted and authoritative swing animations synchronized across misses.",
+              "rule": "op4-pipewrench-sync-swing-sequence"
             }
           ],
           "origin": "op4",
@@ -1099,7 +1110,7 @@
             "op4-compat-late-include"
           ],
           "path": "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-          "sha256": "1ccefcdbe0a9cce92d04689420349ad251877707b3a24d337c3fe982adc7e863",
+          "sha256": "97552ccb222ba9815437962083ee9216fe06e5737ebb90f1e20b65b6d0b9c322",
           "upstream_commit": "5368be7f8eba",
           "upstream_path": "dlls/weapons/CPipewrench.cpp"
         },

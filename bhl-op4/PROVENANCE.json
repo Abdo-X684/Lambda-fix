@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "1555e84454c0c96a9ce4918690a9428d60875411ed18e6fc2a5a7a35a97345cf",
+    "tree_sha256": "554dacf022465393aca88b42f2be0cc8ec045e09a548d25838394bb4d56637bd",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 617
   },
@@ -972,7 +972,7 @@
           "rule": "about-lambda-fix-project-label"
         },
         {
-          "description": "Add missing More and HUD color labels; omit the unused Multiplayer tab label.",
+          "description": "Add missing More and HUD color labels while retaining the Multiplayer tab label.",
           "rule": "restore-advanced-options-localization"
         },
         {
@@ -980,7 +980,7 @@
           "rule": "ctf-class-menu-english"
         }
       ],
-      "sha256": "feeac212af833811ccc2a5a3842522584affa9edf1a6d99bd913323ab079c31c"
+      "sha256": "533d2fda3cf0b6132ec88fc0d5bb71b62fd7b3df4e3ae8db70d9275716e35047"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -993,7 +993,7 @@
           "rule": "localization-viewmodel-token-alias"
         },
         {
-          "description": "Add missing More and HUD color labels; omit the unused Multiplayer tab label.",
+          "description": "Add missing More and HUD color labels while retaining the Multiplayer tab label.",
           "rule": "restore-advanced-options-localization"
         },
         {
@@ -1001,7 +1001,7 @@
           "rule": "ctf-class-menu-russian"
         }
       ],
-      "sha256": "5a567291f5e4312fe9d49f508d798975457345ad2c4a88fcce119d0522251364"
+      "sha256": "5c2672b5c3d251a3e9f08319f1cdd743bb12bc99e92751b7425200f85f6583d4"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1833,7 +1833,7 @@
     "src/game/client/client_vgui.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Provide built-in English labels for CTF selections and remove the unused Multiplayer tab fallback.",
+      "edited_after_import": "Provide built-in English labels for CTF selections and all active Advanced Options tabs.",
       "merge_rules": [
         {
           "rule": "op4-hud-localization"
@@ -1848,13 +1848,9 @@
         {
           "description": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
           "rule": "ctf-class-menu-english-fallback"
-        },
-        {
-          "description": "Remove the unused Multiplayer tab fallback label now that this tab is not displayed.",
-          "rule": "remove-multiplayer-options-localization"
         }
       ],
-      "sha256": "0ef840248e11cc722d8e6e36d9e38fa92dacda49560d7f9b96de9a998bea036d"
+      "sha256": "841d27d350d1b266d8c47ffb72065c21ff26e486c721a67033cb140e71dc33a5"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2056,7 +2052,7 @@
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore standalone Chat, Scores, Models, and More pages without a Multiplayer settings tab.",
+      "edited_after_import": "Preserve the original Multiplayer tab and nested Chat, Scores, Models, and More pages.",
       "merge_rules": [
         {
           "rule": "settings-backup-apply-include"
@@ -2070,13 +2066,9 @@
         {
           "description": "Restore the original nested Multiplayer and More settings layout.",
           "rule": "restore-advanced-options-layout"
-        },
-        {
-          "description": "Restore standalone Chat, Scores, Models, and More settings pages without a Multiplayer tab.",
-          "rule": "remove-multiplayer-options-tab"
         }
       ],
-      "sha256": "813271aa8ec032906e0cf858b9d91b9433f9fd5a773cd5f39fe5c1206d7bd81c"
+      "sha256": "9ce6c573c4425b3baad735e2498d1ece8c67e4c7781e28f788b3ec1480e6fda3"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim",
@@ -3715,7 +3707,7 @@
       "sha256": "25cf8f63801820392af99614badedf8debd563600a5b992d1ad8c658c6e6f765"
     },
     "src/game/client/vgui/client_viewport.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
       "origin": "bugfixhl",
@@ -3728,7 +3720,7 @@
       "sha256": "fa86b53a0dcc27fa42ad6fdca4e14ab84044bf6d25deb85d07a10a89788dc0ae"
     },
     "src/game/client/vgui/client_viewport.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
       "origin": "bugfixhl",

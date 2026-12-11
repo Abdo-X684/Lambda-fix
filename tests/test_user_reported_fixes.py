@@ -153,13 +153,14 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', (ROOT / "tools/package_op4_current_windows.py").read_text())
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
 
-    def test_advanced_options_has_no_multiplayer_tab(self):
+    def test_advanced_options_keeps_its_multiplayer_page(self):
         dialog = (ROOT / "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
-        self.assertNotIn("options_multiplayer_root.h", dialog)
-        self.assertNotIn("CMultiplayerSubOptionsRoot", dialog)
-        self.assertNotIn("#BHL_AdvOptions_Multiplayer", dialog)
+        self.assertIn("options_multiplayer_root.h", dialog)
+        self.assertIn("CMultiplayerSubOptionsRoot", dialog)
+        self.assertIn("#BHL_AdvOptions_Multiplayer", dialog)
+        nested = (ROOT / "bhl-op4/src/game/client/gameui/options/options_multiplayer_root.cpp").read_text()
         for page in ("CChatSubOptions", "CScoreboardSubOptions", "CModelSubOptions", "CMoreSubOptions"):
-            self.assertIn(f"AddPage(new {page}", dialog)
+            self.assertIn(f"new {page}", nested)
 
     def test_windows_package_does_not_fake_opposing_force_identity(self):
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()

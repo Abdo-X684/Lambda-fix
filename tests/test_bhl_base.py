@@ -144,7 +144,7 @@ class BhlBaseTreeTests(unittest.TestCase):
             vgui = (tree / "src/game/client/client_vgui.cpp").read_text()
             for token in (
                 "BHL_AdvOptions", "BHL_AdvOptions_General", "BHL_AdvOptions_HUD",
-                "BHL_AdvOptions_Cross", "BHL_AdvOptions_About",
+                "BHL_AdvOptions_Cross", "BHL_AdvOptions_Multiplayer", "BHL_AdvOptions_About",
                 "BHL_AdvOptions_General_Input",
             ):
                 self.assertIn(f'Find("{token}")', vgui)
@@ -156,15 +156,13 @@ class BhlBaseTreeTests(unittest.TestCase):
 
             dialog = (tree / "src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
             page_classes = (
-                "CGeneralSubOptions", "CHudSubOptionsRoot", "CChatSubOptions",
-                "CScoreboardSubOptions", "CCrosshairSubOptions", "CModelSubOptions",
-                "CMoreSubOptions", "CAboutSubOptions")
+                "CGeneralSubOptions", "CHudSubOptionsRoot", "CCrosshairSubOptions",
+                "CMultiplayerSubOptionsRoot", "CAboutSubOptions")
             parent_order = [dialog.index(f"AddPage(new {class_name}")
                             for class_name in page_classes]
             self.assertEqual(parent_order, sorted(parent_order))
-            self.assertNotIn("CMultiplayerSubOptionsRoot", dialog)
-            self.assertNotIn("#BHL_AdvOptions_Multiplayer", dialog)
-            self.assertIn("SetTabWidth(60)", dialog)
+            self.assertIn('"#BHL_AdvOptions_Multiplayer"', dialog)
+            self.assertIn("SetTabWidth(84)", dialog)
 
             multiplayer = (tree / "src/game/client/gameui/options/options_multiplayer_root.cpp").read_text()
             child_order = [

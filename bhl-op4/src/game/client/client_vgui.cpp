@@ -189,6 +189,7 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_About_GitHub", L"Visit the Lambda-fix project on GitHub"},
 	{"BHL_AdvOptions_About_AGHL", L"Visit AGHL.ru discussion forum"},
 	{"BHL_AdvOptions_About_OSSCredits", L"Used Open Source software"},
+	{"BHL_AdvOptions_Multiplayer", L"Multiplayer"},
 	{"BHL_AdvOptions_Models", L"Models"},
 	{"BHL_AdvOptions_More", L"More options"},
 	{"BHL_AdvOptions_Models_EnemyModels", L"Allowed enemy models:"},
