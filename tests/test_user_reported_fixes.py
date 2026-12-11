@@ -145,16 +145,14 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', (ROOT / "tools/package_op4_current_windows.py").read_text())
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
 
-    def test_content_package_filters_invalid_map_without_editing_retail_liblist(self):
-        from tools.package_op4_current_windows import render_addon_liblist
+    def test_windows_package_does_not_fake_opposing_force_identity(self):
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()
-        liblist = render_addon_liblist("0.5.0-beta").decode("utf-8")
-        self.assertIn('mpfilter "map:_monsters"', liblist)
-        self.assertIn('game "Opposing Force"', liblist)
-        self.assertIn('gamedll "dlls\\opfor.dll"', liblist)
-        self.assertNotIn('type "singleplayer_only"', liblist)
-        self.assertIn('files["gearbox_addon/liblist.gam"] = render_addon_liblist(version)', package)
-        self.assertIn('archive_liblists != ["gearbox_addon/liblist.gam"]', package)
+        self.assertNotIn('render_addon_liblist', package)
+        self.assertNotIn('game "Opposing Force"', package)
+        self.assertNotIn('mpfilter "map:_monsters"', package)
+        self.assertIn('"liblist_gam_included": False', package)
+        self.assertIn('package must not include a synthetic liblist.gam', package)
+        self.assertIn('map:_monsters` entry remains unresolved', package)
         self.assertIn('"AboutSubOptions.res", "MoreSubOptions.res"', package)
         self.assertIn('bugfixedhl_english.utf8.txt', package)
         self.assertIn('bugfixedhl_russian.utf8.txt', package)

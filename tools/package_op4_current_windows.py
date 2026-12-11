@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
 """Assemble the versioned Windows beta from matching MSVC DLL evidence.
 
-The ``gearbox_addon`` directory is an overlay alongside retail ``gearbox``.
-It ships a minimal OP4 ``liblist.gam`` carrying the GameUI map-name filter so
-invalid map entries can be hidden without editing retail files. Launch with
-``-game gearbox`` after enabling custom addon content in the video options.
+The ``gearbox_addon`` directory is an addon overlay alongside retail ``gearbox``.
+No synthetic ``liblist.gam`` is shipped: the source of the ``map:_monsters``
+entry has not been identified, and the target GameUI's ``mpfilter`` behavior
+has not been verified. Launch with ``-game gearbox`` after enabling custom
+addon content in the video options.
 """
 from __future__ import annotations
 
@@ -30,25 +31,6 @@ DEFAULT_OUTPUT = ROOT / "build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-w
 def sha(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
 
-
-def render_addon_liblist(version: str) -> bytes:
-    """GameUI reads ``mpfilter`` from liblist.gam to hide bad map names.
-
-    Keep this overlay multiplayer-capable (no singleplayer_only type) and
-    consistent with the retail OP4 DLL paths. The addon folder overlays these
-    values without editing the user's retail gearbox/liblist.gam.
-    """
-    return f'''game "Opposing Force"
-startmap "of0a0"
-trainmap "ofboot0"
-cldll "1"
-secure "0"
-svonly "0"
-version "{version}"
-gamedll "dlls\\opfor.dll"
-fallback_dir "gearbox"
-mpfilter "map:_monsters"
-'''.encode("utf-8")
 
 
 def check_dll(data: bytes, label: str) -> None:
@@ -95,10 +77,9 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
 
     files["gearbox_addon/dlls/opfor.dll"] = server
     files["gearbox_addon/cl_dlls/client.dll"] = client
-    files["gearbox_addon/liblist.gam"] = render_addon_liblist(version)
     liblists = [name for name in files if name.lower().endswith("liblist.gam")]
-    if liblists != ["gearbox_addon/liblist.gam"]:
-        raise ValueError(f"expected only the filtered addon liblist.gam, found {liblists}")
+    if liblists:
+        raise ValueError(f"the addon package must not synthesize or replace liblist.gam: {liblists}")
 
     resource_root = ROOT / "bhl-op4/gamedir/ui/resource"
     for name in ("AboutSubOptions.res", "MoreSubOptions.res", "HudSubOptionsColors.res",
@@ -119,20 +100,20 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
 
 This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The Win32 client and merged Opposing Force game server were built together with MSVC.
 
-The package contains the requested maintenance fixes and a GameUI `mpfilter` entry to hide the invalid `map:_monsters` map. Compilation and source checks are **not** an in-game test; weapon timing, server startup, the map filter, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
+The package contains the requested maintenance fixes. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
 
 Requires legitimate Half-Life and Opposing Force installations. Retail maps, models, sounds, music, and other game assets are not included. See `INSTALL.md`, `docs/RUNTIME_TESTS.md`, `docs/SOURCE_CODE.md`, and `docs/LICENSES.md`.
 """
     install = """# Windows installation
 
-The addon contains a minimal `liblist.gam` overlay with the OP4 `mpfilter` field. It hides the invalid `map:_monsters` entry in GameUI's Create Server map selector. It does not replace or edit the retail `gearbox/liblist.gam` on disk.
+No `liblist.gam` is included or changed by this package. The reported `map:_monsters` entry remains unresolved; identifying its source and confirming the target GameUI's behavior is still required.
 
 1. Install Half-Life and Opposing Force, then back up or remove any older `gearbox_addon` folder.
 2. Extract the archive into the Half-Life directory so `gearbox_addon/`, `gearbox/`, and `valve/` are siblings. Do not replace the retail `gearbox/` folder.
 3. Start Opposing Force, enable **Allow custom addon content** in Video options, then quit.
 4. Launch with `hl.exe -game gearbox -console`.
 
-The engine loads `gearbox_addon` as extra content while running the retail `gearbox` game. To revert, remove `gearbox_addon` and disable the custom-addon option. The GameUI filter depends on the retail GameUI honoring `mpfilter`; verify the map is absent after launch.
+The engine loads `gearbox_addon` as extra content while running the retail `gearbox` game. To revert, remove `gearbox_addon` and disable the custom-addon option.
 """
     files["README.md"] = readme.encode()
     files["INSTALL.md"] = install.encode()
@@ -158,7 +139,7 @@ The source and build scripts are available in the linked repository commit. No G
 - Remove unsafe ServerBrowser thread termination from DLL detach.
 - Set the main HUD color default to green.
 - Identify Lambda-fix and link its project and issues in About.
-- Add an OP4 `liblist.gam` overlay with `mpfilter "map:_monsters"` so GameUI can omit the invalid map entry without editing retail files.
+- Do not ship a synthetic `liblist.gam`; the source of `map:_monsters` and the target GameUI filter behavior remain unverified.
 - Correct the More Options sound-control layout.
 - Source commit `{commit}`; Actions run {run}. In-game testing remains pending.
 """.encode()
@@ -169,9 +150,9 @@ The source and build scripts are available in the linked repository commit. No G
         "platform": "Windows Win32 / PE32 i386",
         "mod_directory": "gearbox_addon",
         "game_directory": "gearbox",
-        "install_model": "op4-addon-liblist-overlay",
-        "liblist_gam_included": True,
-        "gameui_map_filter": "map:_monsters",
+        "install_model": "gearbox-addon",
+        "liblist_gam_included": False,
+        "map_monsters_filter_verified": False,
         "source_commit": commit,
         "windows_workflow_run": run,
         "in_game_tested": False,
@@ -197,11 +178,8 @@ The source and build scripts are available in the linked repository commit. No G
             raise ValueError("new package failed ZIP integrity check")
         archive_liblists = [name for name in archive.namelist()
                             if name.lower().endswith("liblist.gam")]
-        if archive_liblists != ["gearbox_addon/liblist.gam"]:
-            raise ValueError(f"archive must contain only the addon liblist overlay, found {archive_liblists}")
-        packaged_liblist = archive.read("gearbox_addon/liblist.gam").decode("utf-8")
-        if 'mpfilter "map:_monsters"' not in packaged_liblist:
-            raise ValueError("addon liblist is missing the invalid-map filter")
+        if archive_liblists:
+            raise ValueError(f"package must not include a synthetic liblist.gam: {archive_liblists}")
     output.with_suffix(output.suffix + ".sha256").write_text(
         f"{sha(output.read_bytes())}  {output.name}\n", encoding="ascii")
     print(f"{output} {sha(output.read_bytes())} ({len(files)} files)")

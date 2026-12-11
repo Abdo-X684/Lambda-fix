@@ -46,12 +46,13 @@ class GameIdentityTests(unittest.TestCase):
         generator = read(REPO / 'merge/bhl_base.py')
         self.assertIn('merge/patches/op4-game-description.patch', generator)
 
-    def test_current_addon_liblist_filters_the_invalid_map(self):
+    def test_current_addon_does_not_fabricate_a_liblist(self):
         current = read(REPO / 'tools/package_op4_current_windows.py')
-        self.assertIn('mpfilter "map:_monsters"', current)
-        self.assertIn('files["gearbox_addon/liblist.gam"] = render_addon_liblist(version)', current)
-        self.assertIn('liblist_gam_included', current)
-        self.assertIn('"liblist_gam_included": True', current)
+        self.assertNotIn('mpfilter "map:_monsters"', current)
+        self.assertNotIn('render_addon_liblist', current)
+        self.assertIn('"liblist_gam_included": False', current)
+        self.assertIn('package must not include a synthetic liblist.gam', current)
+        self.assertIn('map:_monsters` entry remains unresolved', current)
         release = read(REPO / 'tools/package_release.py')
         self.assertIn('assert not (mod_stage / "liblist.gam").exists()', release)
 
