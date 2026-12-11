@@ -3686,7 +3686,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "5d0baa2f036557f869014ae590947e8778e628613a19c9a369ea916b2d3f7f4b"
+      "sha256": "09ff721898384bfb7f9634a53dbbad3d9897571039e5454dce6e1e001b23f085"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",

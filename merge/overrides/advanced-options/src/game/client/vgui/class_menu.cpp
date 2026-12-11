@@ -38,7 +38,7 @@ CClassMenu::CClassMenu()
 	SetCloseButtonVisible(false);
 	SetProportional(true);
 	SetSize(380, 350);
-	SetKeyboardInputEnabled(true);
+	SetKeyBoardInputEnabled(true);
 
 	for (int i = 0; i < 7; ++i)
 	{
