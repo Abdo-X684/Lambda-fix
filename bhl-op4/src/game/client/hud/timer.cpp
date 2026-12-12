@@ -358,7 +358,6 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 		return;
 	}
 
-	m_flSynced = true;
 	g_eRulesRequestStatus = SOCKET_IDLE;
 	m_flNextSyncTime = fTime + 10; // Don't sync offten, we get update notifications via svc_print
 
@@ -379,6 +378,7 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 		float timeleft = atof(value);
 		if (timeleft > 0)
 		{
+			m_flSynced = true;
 			float endtime = timeleft + (int)(fTime - latency + 0.5);
 			if (fabs(m_flEndTime - endtime) > 1.5)
 				m_flEndTime = endtime;
@@ -436,6 +436,24 @@ void CHudTimer::Think(void)
 	const bool bMultiplayer = !bDisconnected && gEngfuncs.GetMaxClients() > 1;
 	if (bDisconnected)
 	{
+		m_hasRunTime = false;
+		m_runTimerRunning = false;
+		m_runTimeMS = 0;
+		m_bRunTimerFromServer = false;
+	}
+	if (m_bWasMultiplayer && !bMultiplayer)
+	{
+		// Drop stale session timers before entering the main menu or a new
+		// single-player game after leaving a multiplayer server.
+		m_flSynced = false;
+		m_flEndTime = 0;
+		m_flEffectiveTime = 0;
+		m_bDelayTimeleftReading = true;
+		m_szNextmap[0] = 0;
+		m_eAgVersion = SV_AG_UNKNOWN;
+		m_bNeedWriteTimer = true;
+		m_bNeedWriteNextmap = true;
+
 		m_hasRunTime = false;
 		m_runTimerRunning = false;
 		m_runTimeMS = 0;
@@ -697,7 +715,7 @@ void CHudTimer::Draw(float fTime)
 		// mp_timeleft already reflects several seconds elapsed, which otherwise
 		// makes the display appear to jump (for example, 30:00 -> 29:55).
 		if (currentTime > 0 && timeleft > 0 &&
-			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced || !m_bDelayTimeleftReading ||
+			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced ||
 				(m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
 		break;

@@ -4,6 +4,7 @@
 #include <vgui_controls/RichText.h>
 #include "FileSystem.h"
 #include "strtools.h"
+#include "cl_util.h"
 
 #include "IGameUIFuncs.h"
 #include "client_vgui.h"
@@ -107,6 +108,9 @@ void CClientMOTD::OnCommand(const char *command)
 	{
 		RemoveTempFile();
 		ShowPanel(false);
+
+		// OP4 CTF's server handler opens the team menu after the welcome screen.
+		gEngfuncs.pfnServerCmd("endmotd");
 	}
 
 	BaseClass::OnCommand(command);

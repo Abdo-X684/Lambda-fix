@@ -90,7 +90,7 @@ CAboutSubOptions::CAboutSubOptions(vgui2::Panel *parent)
 	m_pBHLLabel = new vgui2::Label(this, "BHLLabel", "#BHL_AdvOptions_About_BHL");
 	m_pVerTextLabel = new vgui2::Label(this, "VerTextLabel", "#BHL_AdvOptions_About_Version");
 	m_pVerLabel = new vgui2::Label(this, "VerLabel", "?");
-	m_pMadeByLink = new vgui2::URLLabel(this, "MadeByLink", "#BHL_AdvOptions_About_MadeBy", BHL_AUTHOR_URL);
+	m_pMadeByLabel = new vgui2::Label(this, "MadeByLabel", "#BHL_AdvOptions_About_MadeBy");
 	m_pGitHubLink = new vgui2::URLLabel(this, "GitHubLink", "#BHL_AdvOptions_About_Homepage", BHL_GITHUB_URL);
 	m_pIssuesLink = new vgui2::URLLabel(this, "IssuesLink", "#BHL_AdvOptions_About_Issues", BHL_ISSUES_URL);
 	m_pOSSCredits = new COptionsURLButton(this, "OSSCredits", "#BHL_AdvOptions_About_OSSCredits");
@@ -123,6 +123,11 @@ void CAboutSubOptions::UpdateVersionLabel()
 	// APP_VERSION is the release string used by the package itself. Do not
 	// rebuild it from CGameVersion: that appends source/branch metadata and
 	// previously produced duplicate prerelease suffixes ("beta-beta").
-	g_pVGuiLocalize->ConvertANSIToUnicode(APP_VERSION, wbuf, sizeof(wbuf));
+	std::string displayVersion = APP_VERSION;
+	const auto betaTag = displayVersion.find("-beta");
+	if (betaTag != std::string::npos)
+		displayVersion.replace(betaTag, 5, " (beta)");
+
+	g_pVGuiLocalize->ConvertANSIToUnicode(displayVersion.c_str(), wbuf, sizeof(wbuf));
 	m_pVerLabel->SetText(wbuf);
 }

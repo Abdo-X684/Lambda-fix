@@ -269,7 +269,7 @@ void CShockRifle::ItemPostFrame()
 
 void CShockRifle::RechargeAmmo(bool bLoud)
 {
-	while (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] < SHOCKRIFLE_DEFAULT_GIVE && m_flRechargeTime < gpGlobals->time)
+	while (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] < SHOCKRIFLE_DEFAULT_GIVE && m_flRechargeTime <= gpGlobals->time)
 	{
 		++m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType];
 

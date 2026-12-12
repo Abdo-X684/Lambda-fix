@@ -233,8 +233,13 @@ bool CPipewrench::Swing(const bool bFirst)
 
 #endif
 
-		m_flNextPrimaryAttack = GetNextAttackDelay(0.5);
-		m_flNextSecondaryAttack = GetNextAttackDelay(0.5);
+		// A delayed retry (bFirst == false) belongs to the original swing;
+		// it must not schedule another cooldown from its 0.1s retry timestamp.
+		if (bFirst)
+		{
+			m_flNextPrimaryAttack = GetNextAttackDelay(0.5);
+			m_flNextSecondaryAttack = GetNextAttackDelay(0.5);
+		}
 		m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;
 
 #ifndef CLIENT_DLL

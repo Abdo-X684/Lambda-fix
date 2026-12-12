@@ -53,26 +53,12 @@
 		"labelText" "?"
 		"textAlignment" "west"
 	}
-	"MadeByLink"
-	{
-		"ControlName" "URLLabel"
-		"fieldName" "MadeByLink"
-		"xpos" "12"
-		"ypos" "76"
-		"wide" "480"
-		"tall" "24"
-		"visible" "1"
-		"enabled" "1"
-		"labelText" "#BHL_AdvOptions_About_MadeBy"
-		"textAlignment" "west"
-		"URLText" "https://github.com/Abdo-X684"
-	}
 	"GitHubLink"
 	{
 		"ControlName" "URLLabel"
 		"fieldName" "GitHubLink"
 		"xpos" "12"
-		"ypos" "110"
+		"ypos" "76"
 		"wide" "480"
 		"tall" "24"
 		"visible" "1"
@@ -86,7 +72,7 @@
 		"ControlName" "URLLabel"
 		"fieldName" "IssuesLink"
 		"xpos" "12"
-		"ypos" "144"
+		"ypos" "110"
 		"wide" "480"
 		"tall" "24"
 		"visible" "1"
@@ -94,6 +80,19 @@
 		"labelText" "#BHL_AdvOptions_About_Issues"
 		"textAlignment" "west"
 		"URLText" "https://github.com/Abdo-X684/Lambda-fix/issues"
+	}
+	"MadeByLabel"
+	{
+		"ControlName" "Label"
+		"fieldName" "MadeByLabel"
+		"xpos" "12"
+		"ypos" "144"
+		"wide" "480"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "#BHL_AdvOptions_About_MadeBy"
+		"textAlignment" "west"
 	}
 	"OSSCredits"
 	{

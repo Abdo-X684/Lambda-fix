@@ -1875,6 +1875,9 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         "about-lambda-fix-project-label": "Label and link the Lambda-fix homepage in About.",
         "about-author-label": "Add the requested author, homepage, and issues labels to About.",
         "about-issues-label": "Add the project issues link to the About page.",
+        "about-title-lambda-fix": "Display Lambda-fix as the About page title in English and Russian.",
+        "about-homepage-github-label": "Label the repository homepage link as GitHub.",
+        "about-report-issues-label": "Label the project issue link as Report issues.",
         "green-main-hud-default": "Use green as the default main HUD color.",
         "ctf-class-menu-english": "Add the original two-team OP4 character choices to the English menu dictionary.",
         "ctf-class-menu-russian": "Add the original two-team OP4 character choices to the Russian menu dictionary.",
@@ -1899,6 +1902,28 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rules.append(rule)
 
     additional_source_fixes = {
+        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
+            ('"BHL_AdvOptions_About_BHL"\t\t\t"Bugfixed and Improved Half-Life Release"',
+             '"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"',
+             "about-title-lambda-fix"),
+            ('"BHL_AdvOptions_About_Homepage"\t"Homepage"',
+             '"BHL_AdvOptions_About_Homepage"\t"GitHub"',
+             "about-homepage-github-label"),
+            ('"BHL_AdvOptions_About_Issues"\t"Issues"',
+             '"BHL_AdvOptions_About_Issues"\t"Report issues"',
+             "about-report-issues-label"),
+        ],
+        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
+            ('"BHL_AdvOptions_About_BHL"\t\t\t"Bugfixed and Improved Half-Life Release"',
+             '"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"',
+             "about-title-lambda-fix"),
+            ('"BHL_AdvOptions_About_Homepage"\t"Главная страница Lambda-fix на GitHub"',
+             '"BHL_AdvOptions_About_Homepage"\t"GitHub"',
+             "about-homepage-github-label"),
+            ('"BHL_AdvOptions_About_Issues"\t"Сообщить о проблеме на GitHub"',
+             '"BHL_AdvOptions_About_Issues"\t"Сообщить о проблемах"',
+             "about-report-issues-label"),
+        ],
         "src/game/client/client_vgui.cpp": [
             ('\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n};',
              '\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n'
@@ -2558,6 +2583,7 @@ def _build_into(out: Path) -> dict:
         rec["action"] = "bhl+op4-merge"
 
     apply_op4_native_weapon_behavior(out, prov)
+    apply_ctf_motd_acknowledgement(out, prov)
     apply_ctf_single_flag_guard(out, prov)
 
     # Per-player automatic start choices for the single-player run timer.
@@ -3198,7 +3224,7 @@ def _build_into(out: Path) -> dict:
 
 
 def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
-    """Remove local attack-timing behavior that diverges from OP4 Updated."""
+    """Preserve OP4 weapon behavior while fixing reported timing edge cases."""
     rel = "src/game/server/op4/dlls/weapons/CPipewrench.cpp"
     path = tree / rel
     text = path.read_text(errors="surrogateescape")
@@ -3235,6 +3261,36 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
         rec["sha256"] = sha256(path)
         rec.setdefault("merge_rules", []).append(
             {"rule": "op4-pipewrench-swing-bool-return"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Swing(false) is the 0.1-second accuracy retry for an already-counted
+    # miss. If that retry connects, retain the cooldown scheduled by Swing(true)
+    # instead of shortening/lengthening the cadence from the retry timestamp.
+    wrench_rel = "src/game/server/op4/dlls/weapons/CPipewrench.cpp"
+    wrench_path = tree / wrench_rel
+    wrench = wrench_path.read_text(errors="surrogateescape")
+    retry_timing = (
+        "\t\tm_flNextPrimaryAttack = GetNextAttackDelay(0.5);\n"
+        "\t\tm_flNextSecondaryAttack = GetNextAttackDelay(0.5);\n"
+        "\t\tm_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;\n")
+    guarded_retry_timing = (
+        "\t\t// A delayed retry (bFirst == false) belongs to the original swing;\n"
+        "\t\t// it must not schedule another cooldown from its 0.1s retry timestamp.\n"
+        "\t\tif (bFirst)\n"
+        "\t\t{\n"
+        "\t\t\tm_flNextPrimaryAttack = GetNextAttackDelay(0.5);\n"
+        "\t\t\tm_flNextSecondaryAttack = GetNextAttackDelay(0.5);\n"
+        "\t\t}\n"
+        "\t\tm_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;\n")
+    if guarded_retry_timing not in wrench:
+        if wrench.count(retry_timing) != 1:
+            raise RuntimeError("Pipewrench retry cooldown anchor drift")
+        wrench_path.write_text(wrench.replace(retry_timing, guarded_retry_timing, 1),
+                               errors="surrogateescape")
+        rec = provenance[wrench_rel]
+        rec["sha256"] = sha256(wrench_path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-pipewrench-retry-keeps-first-swing-cooldown"})
         rec["action"] = "bhl+op4-merge"
 
     # CShockRifle declares these overrides in its shared header. Preserve its
@@ -3288,6 +3344,58 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
         rec["sha256"] = sha256(path)
         rec.setdefault("merge_rules", []).append(
             {"rule": "op4-shock-rifle-prediction-state"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Recharge on the deadline frame instead of introducing one extra server
+    # tick at every Shock Rifle ammo interval.
+    recharge_deadline = "m_flRechargeTime < gpGlobals->time"
+    recharge_on_deadline = "m_flRechargeTime <= gpGlobals->time"
+    if recharge_on_deadline not in text:
+        if text.count(recharge_deadline) != 1:
+            raise RuntimeError("Shock Rifle recharge deadline anchor drift")
+        text = text.replace(recharge_deadline, recharge_on_deadline, 1)
+        path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-shock-rifle-recharge-on-deadline"})
+        rec["action"] = "bhl+op4-merge"
+
+
+def apply_ctf_motd_acknowledgement(tree: Path, provenance: dict) -> None:
+    """Let the CTF server advance to team selection after MOTD is accepted."""
+    rel = "src/game/client/vgui/client_motd.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    if '#include "cl_util.h"' not in text:
+        anchor = '#include "strtools.h"\n'
+        if text.count(anchor) != 1:
+            raise RuntimeError("CTF MOTD acknowledgement include anchor drift")
+        text = text.replace(anchor, anchor + '#include "cl_util.h"\n', 1)
+
+    old = (
+        '\t\tRemoveTempFile();\n'
+        '\t\tShowPanel(false);\n'
+        '\t}\n\n'
+        '\tBaseClass::OnCommand(command);')
+    new = (
+        '\t\tRemoveTempFile();\n'
+        '\t\tShowPanel(false);\n\n'
+        '\t\t// OP4 CTF\'s server handler opens the team menu after the welcome screen.\n'
+        '\t\tgEngfuncs.pfnServerCmd("endmotd");\n'
+        '\t}\n\n'
+        '\tBaseClass::OnCommand(command);')
+    if new not in text:
+        if text.count(old) != 1:
+            raise RuntimeError("CTF MOTD acknowledgement command anchor drift")
+        text = text.replace(old, new, 1)
+
+    if text != path.read_text(errors="surrogateescape"):
+        path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-ctf-motd-acknowledgement"})
         rec["action"] = "bhl+op4-merge"
 
 
@@ -3653,8 +3761,38 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "\tif (bDisconnected)\n\t{\n"
         "\t\tm_hasRunTime = false;\n\t\tm_runTimerRunning = false;\n"
         "\t\tm_runTimeMS = 0;\n\t\tm_bRunTimerFromServer = false;\n\t}\n"
+        "\tif (m_bWasMultiplayer && !bMultiplayer)\n\t{\n"
+        "\t\t// Drop stale session timers before entering the main menu or a new\n"
+        "\t\t// single-player game after leaving a multiplayer server.\n"
+        "\t\tm_flSynced = false;\n\t\tm_flEndTime = 0;\n\t\tm_flEffectiveTime = 0;\n"
+        "\t\tm_bDelayTimeleftReading = true;\n\t\tm_szNextmap[0] = 0;\n"
+        "\t\tm_eAgVersion = SV_AG_UNKNOWN;\n\t\tm_bNeedWriteTimer = true;\n"
+        "\t\tm_bNeedWriteNextmap = true;\n"
+        "\t\tm_hasRunTime = false;\n\t\tm_runTimerRunning = false;\n"
+        "\t\tm_runTimeMS = 0;\n\t\tm_bRunTimerFromServer = false;\n\t}\n"
         "\tif (bMultiplayer != m_bWasMultiplayer)",
         "op4-run-timer-clear-on-disconnect")
+    replace_once(
+        "src/game/client/cdll_int.cpp",
+        "void CL_DLLEXPORT HUD_Frame(double time)\n{\n"
+        "\t//\tRecClHudFrame(time);\n\n"
+        "\tCEnginePatches::Get().RunFrame();\n",
+        "void CL_DLLEXPORT HUD_Frame(double time)\n{\n"
+        "\t//\tRecClHudFrame(time);\n\n"
+        "\t// Restore single-player server defaults after leaving a level, so a\n"
+        "\t// following console `map` behaves like a fresh single-player launch.\n"
+        "\tstatic bool hadActiveLevel = false;\n"
+        "\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n"
+        "\tif (levelName && levelName[0])\n\t\thadActiveLevel = true;\n"
+        "\telse if (hadActiveLevel)\n\t{\n"
+        "\t\thadActiveLevel = false;\n"
+        "\t\tgEngfuncs.pfnClientCmd(\"maxplayers 1\\n\");\n"
+        "\t\tgEngfuncs.pfnClientCmd(\"deathmatch 0\\n\");\n"
+        "\t\tgEngfuncs.pfnClientCmd(\"coop 0\\n\");\n"
+        "\t\tgEngfuncs.pfnClientCmd(\"pausable 1\\n\");\n"
+        "\t}\n\n"
+        "\tCEnginePatches::Get().RunFrame();\n",
+        "hl-reset-local-mode-after-disconnect")
 
     # These are stateful OP4 weapons whose C++ members are not guaranteed to
     # be initialized by the engine when an edict's private data is reused.

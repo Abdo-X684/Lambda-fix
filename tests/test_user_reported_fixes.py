@@ -23,8 +23,18 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("switch (((m_iSwing++) % 2) + 1)", source)
         self.assertNotIn("swingIndex", source)
         self.assertNotIn("GetNextAttackDelay(0.35)", source)
+        retry = source.split("void CPipewrench::SwingAgain()", 1)[1].split(
+            "bool CPipewrench::Swing(", 1)[0]
+        self.assertIn("Swing(false);", retry)
+        hit = source.split("// A delayed retry (bFirst == false)", 1)[1].split(
+            "m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 1.0;", 1)[0]
+        self.assertIn("if (bFirst)", hit)
+        guarded = hit.split("if (bFirst)", 1)[1].split("}", 1)[0]
+        self.assertEqual(guarded.count("GetNextAttackDelay(0.5)"), 2)
+        self.assertEqual(hit.count("GetNextAttackDelay(0.5)"), 2)
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn("op4-pipewrench-remove-non-native-idle-delay", generator)
+        self.assertIn("op4-pipewrench-retry-keeps-first-swing-cooldown", generator)
         self.assertNotIn("pipewrench-shorter-miss-delay", generator)
         self.assertNotIn("pipewrench-shorter-hit-delay", generator)
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
@@ -47,7 +57,11 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("m_flRechargeTime = gpGlobals->time + 1.0;", attack)
 
         recharge = method_body("void CShockRifle::RechargeAmmo(bool bLoud)", "void CShockRifle::GetWeaponData")
-        self.assertIn("m_flRechargeTime < gpGlobals->time", recharge)
+        self.assertIn("m_flRechargeTime <= gpGlobals->time", recharge)
+        self.assertNotIn("m_flRechargeTime < gpGlobals->time", recharge)
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("op4-shock-rifle-recharge-on-deadline", generator)
+        self.assertIn('recharge_on_deadline = "m_flRechargeTime <= gpGlobals->time"', generator)
         self.assertIn("m_flRechargeTime += 0.25;", recharge)
         self.assertIn("m_flRechargeTime += 0.5;", recharge)
         self.assertIn("EMIT_SOUND(m_pPlayer->edict(), CHAN_WEAPON, \"weapons/shock_recharge.wav\"", recharge)
@@ -110,27 +124,30 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('https://github.com/Abdo-X684/Lambda-fix/issues', urls)
         self.assertIn('BHL_AdvOptions_About_Homepage', resource)
         self.assertIn('BHL_AdvOptions_About_Issues', resource)
-        self.assertIn('BHL_AUTHOR_URL', code)
+        self.assertNotIn('BHL_AUTHOR_URL', code)
+        self.assertIn('m_pMadeByLabel = new vgui2::Label', code)
         self.assertIn('"BHL_AdvOptions_About_BHL"', english)
-        self.assertIn('"Bugfixed and Improved Half-Life Release"', english)
+        self.assertIn('"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"', english)
         self.assertIn('"BHL_AdvOptions_About_MadeBy"', english)
-        self.assertIn('"BHL_AdvOptions_About_Homepage"', english)
-        self.assertIn('"BHL_AdvOptions_About_Issues"', english)
+        self.assertIn('"BHL_AdvOptions_About_Homepage"\t"GitHub"', english)
+        self.assertIn('"BHL_AdvOptions_About_Issues"\t"Report issues"', english)
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
-        self.assertIn('ConvertANSIToUnicode(APP_VERSION', code)
+        self.assertIn('displayVersion.replace(betaTag, 5, " (beta)")', code)
+        self.assertIn('ConvertANSIToUnicode(displayVersion.c_str()', code)
         self.assertNotIn('GetTag(buf', code)
         self.assertNotIn('GetBranch(buf', code)
-        self.assertIn('"BHL_AdvOptions_About_Homepage"\t"Homepage"', english)
-        self.assertIn('"BHL_AdvOptions_About_Issues"\t"Issues"', english)
 
     def test_about_page_contains_only_requested_items_in_order(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
         overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
-        expected = ["BHLLabel", "VerTextLabel", "VerLabel", "MadeByLink", "GitHubLink", "IssuesLink", "OSSCredits"]
+        expected = ["BHLLabel", "VerTextLabel", "VerLabel", "GitHubLink", "IssuesLink", "MadeByLabel", "OSSCredits"]
         positions = [resource.index(f'"{name}"') for name in expected]
         self.assertEqual(positions, sorted(positions))
         self.assertEqual(resource, overlay)
-        for obsolete in ("LatestVerTextLabel", "LatestVerLabel", "UpdateLable", "CheckUpdatesButton", "AghlLink", "AutoCheck"):
+        made_by = resource.split('"MadeByLabel"', 1)[1].split('}', 1)[0]
+        self.assertIn('"ControlName" "Label"', made_by)
+        self.assertNotIn('"URLText"', made_by)
+        for obsolete in ("MadeByLink", "LatestVerTextLabel", "LatestVerLabel", "UpdateLable", "CheckUpdatesButton", "AghlLink", "AutoCheck"):
             self.assertNotIn(f'"{obsolete}"', resource)
 
     def test_wrench_and_shock_rifle_follow_upstream_attack_paths(self):
@@ -175,6 +192,23 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertLess(guard.index("pPlayer->m_pFlag"), guard.index("GiveFlagToPlayer(pPlayer)"))
         self.assertIn("op4-ctf-player-cannot-carry-both-flags", (ROOT / "merge/bhl_base.py").read_text())
 
+    def test_ctf_motd_acceptance_requests_the_server_team_menu(self):
+        client = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()
+        okay = client.split('if (!Q_stricmp(command, "okay"))', 1)[1].split(
+            "BaseClass::OnCommand(command);", 1)[0]
+        self.assertIn('ShowPanel(false);', okay)
+        self.assertIn('gEngfuncs.pfnServerCmd("endmotd");', okay)
+        self.assertLess(okay.index('ShowPanel(false);'), okay.index('endmotd'))
+
+        server = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
+        end_motd = server.split('else if (0 == strcmp("endmotd", pcmd))', 1)[1].split(
+            'else if (0 == strcmp("jointeam", pcmd))', 1)[0]
+        self.assertIn('pPlayer->m_iCurrentMenu = MENU_TEAM;', end_motd)
+        self.assertIn('pPlayer->Player_Menu();', end_motd)
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("apply_ctf_motd_acknowledgement(out, prov)", generator)
+        self.assertIn("op4-ctf-motd-acknowledgement", generator)
+
     def test_ctf_team_menu_auto_assign_uses_jointeam_five(self):
         source = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
         self.assertIn("else if (inp == 3 || inp == 5)", source)
@@ -213,13 +247,27 @@ class UserReportedFixesTests(unittest.TestCase):
         timer = (ROOT / "bhl-op4/src/game/client/hud/timer.cpp").read_text()
         time_left = timer.split("case 1: // time left", 1)[1].split("case 2:", 1)[0]
         self.assertIn("gEngfuncs.GetMaxClients() <= 1 || m_flSynced", time_left)
-        self.assertIn("!m_bDelayTimeleftReading", time_left)
+        self.assertNotIn("m_bDelayTimeleftReading", time_left)
         self.assertIn("m_pCvarHudTimerSync->value == 0", time_left)
-        self.assertIn("m_flSynced = true;", timer)
+        remote_sync = timer.split("void CHudTimer::SyncTimerRemote", 1)[1]
+        rules_ready = remote_sync.split("// Parse rules", 1)[0]
+        self.assertNotIn("m_flSynced = true;", rules_ready)
+        timeleft_reading = remote_sync.split('"mp_timeleft"', 1)[1].split("// Get AG version", 1)[0]
+        self.assertIn("m_flSynced = true;", timeleft_reading)
         self.assertIn("mp_timeleft", timer)
+        self.assertIn("if (bDisconnected)", timer)
+        disconnect_reset = timer.split("if (m_bWasMultiplayer && !bMultiplayer)", 1)[1].split("if (bMultiplayer != m_bWasMultiplayer)", 1)[0]
+        for stale_state in ("m_flSynced = false;", "m_flEndTime = 0;", "m_flEffectiveTime = 0;", "m_szNextmap[0] = 0;"):
+            self.assertIn(stale_state, disconnect_reset)
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn("op4-multiplayer-timer-sync", generator)
         self.assertIn("op4-multiplayer-timer-sync.patch", generator)
+        self.assertIn("m_bWasMultiplayer && !bMultiplayer", generator)
+        client_frame = (ROOT / "bhl-op4/src/game/client/cdll_int.cpp").read_text()
+        mode_reset = client_frame.split("else if (hadActiveLevel)", 1)[1].split("CEnginePatches::Get().RunFrame();", 1)[0]
+        for command in ("maxplayers 1", "deathmatch 0", "coop 0", "pausable 1"):
+            self.assertIn(command, mode_reset)
+        self.assertIn("hl-reset-local-mode-after-disconnect", generator)
 
     def test_ctf_uses_native_timer_and_short_settings_aliases(self):
         hud = (ROOT / "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp").read_text()
@@ -253,16 +301,18 @@ class UserReportedFixesTests(unittest.TestCase):
             self.assertIn(reset, disconnect)
         timer = (ROOT / "bhl-op4/src/game/client/hud/timer.cpp").read_text()
         self.assertIn("const bool bDisconnected = !levelName || !levelName[0];", timer)
-        self.assertIn("if (bDisconnected)", timer)
+        self.assertIn("if (m_bWasMultiplayer && !bMultiplayer)", timer)
+        self.assertIn("m_flEndTime = 0;", timer)
         self.assertIn("op4-run-timer-clear-on-disconnect", (ROOT / "merge/bhl_base.py").read_text())
 
-    def test_about_includes_project_version_and_author_links(self):
+    def test_about_includes_project_version_and_plain_author_name(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
         code = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.cpp").read_text()
         self.assertIn('"labelText" "#BHL_AdvOptions_About_MadeBy"', resource)
         self.assertIn('"labelText" "#BHL_AdvOptions_About_Homepage"', resource)
         self.assertIn('"labelText" "#BHL_AdvOptions_About_Issues"', resource)
-        self.assertIn('BHL_AUTHOR_URL', code)
+        self.assertNotIn('BHL_AUTHOR_URL', code)
+        self.assertIn('m_pMadeByLabel = new vgui2::Label', code)
         self.assertIn('BHL_ISSUES_URL', code)
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
         overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/AboutSubOptions.res").read_text()

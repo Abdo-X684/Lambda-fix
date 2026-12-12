@@ -24,7 +24,7 @@ private:
 	vgui2::Label *m_pBHLLabel = nullptr;
 	vgui2::Label *m_pVerTextLabel = nullptr;
 	vgui2::Label *m_pVerLabel = nullptr;
-	vgui2::URLLabel *m_pMadeByLink = nullptr;
+	vgui2::Label *m_pMadeByLabel = nullptr;
 	vgui2::URLLabel *m_pGitHubLink = nullptr;
 	vgui2::URLLabel *m_pIssuesLink = nullptr;
 	COptionsURLButton *m_pOSSCredits = nullptr;

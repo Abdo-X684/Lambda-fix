@@ -2,17 +2,34 @@ diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
 index 0000000..0000000 100644
 --- a/src/game/client/hud/timer.cpp
 +++ b/src/game/client/hud/timer.cpp
+@@ -358,7 +358,6 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTime, double latency)
+ 	if (*(int *)m_szPacketBuffer != -1 /*0xFFFFFFFF*/ || m_szPacketBuffer[4] != 'E')
+ 	{
+ 		return;
+ 	}
+ 
+-	m_flSynced = true;
+ 	g_eRulesRequestStatus = SOCKET_IDLE;
+ 	m_flNextSyncTime = fTime + 10; // Don't sync offten, we get update notifications via svc_print
+ 
+@@ -379,6 +378,7 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTime, double latency)
+ 	{
+ 		float timeleft = atof(value);
+ 		if (timeleft > 0)
+ 		{
++			m_flSynced = true;
+ 			float endtime = timeleft + (int)(fTime - latency + 0.5);
+ 			if (fabs(m_flEndTime - endtime) > 1.5)
+ 				m_flEndTime = endtime;
 @@ -697,7 +697,11 @@ void CHudTimer::Draw(float fTime)
  	switch (hud_timer)
  	{
  	case 1: // time left
 -		if (currentTime > 0 && timeleft > 0)
-+		// Do not render the guessed timelimit while multiplayer cvars / rules are
-+		// still synchronizing. On join, the client clock may start at zero while
-+		// mp_timeleft already reflects several seconds elapsed, which otherwise
-+		// makes the display appear to jump (for example, 30:00 -> 29:55).
++		// Wait for an authoritative time-left value before showing the
++		// multiplayer countdown; the initial timelimit is only a guess.
 +		if (currentTime > 0 && timeleft > 0 &&
-+			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced || !m_bDelayTimeleftReading ||
++			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced ||
 +				(m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
  			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
  		break;

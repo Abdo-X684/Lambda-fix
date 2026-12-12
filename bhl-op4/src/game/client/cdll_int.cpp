@@ -379,6 +379,24 @@ void CL_DLLEXPORT HUD_Frame(double time)
 {
 	//	RecClHudFrame(time);
 
+	// A console `map` after leaving a hosted multiplayer session should start
+	// with the same single-player defaults as a fresh launch. Reset these only
+	// after the active level disappears, so map changes keep their server mode.
+	static bool hadActiveLevel = false;
+	const char *levelName = gEngfuncs.pfnGetLevelName();
+	if (levelName && levelName[0])
+	{
+		hadActiveLevel = true;
+	}
+	else if (hadActiveLevel)
+	{
+		hadActiveLevel = false;
+		gEngfuncs.pfnClientCmd("maxplayers 1\n");
+		gEngfuncs.pfnClientCmd("deathmatch 0\n");
+		gEngfuncs.pfnClientCmd("coop 0\n");
+		gEngfuncs.pfnClientCmd("pausable 1\n");
+	}
+
 	CEnginePatches::Get().RunFrame();
 	EngFuncs_UpdateHooks();
 	gHUD.Frame(time);

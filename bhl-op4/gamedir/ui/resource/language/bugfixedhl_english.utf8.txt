@@ -200,11 +200,11 @@
 
 // Adv options: About
 "BHL_AdvOptions_About"				"About"
-"BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
+"BHL_AdvOptions_About_BHL"			"Lambda-fix"
 "BHL_AdvOptions_About_Version"		"Version: "
 "BHL_AdvOptions_About_MadeBy"	"Made by Abdo-X684"
-"BHL_AdvOptions_About_Homepage"	"Homepage"
-"BHL_AdvOptions_About_Issues"	"Issues"
+"BHL_AdvOptions_About_Homepage"	"GitHub"
+"BHL_AdvOptions_About_Issues"	"Report issues"
 "BHL_AdvOptions_About_NewVersion"	"Latest version: "
 "BHL_AdvOptions_About_NoUpdater"	"N/A (updater not enabled)"
 "BHL_AdvOptions_About_Unknown"		"N/A"
