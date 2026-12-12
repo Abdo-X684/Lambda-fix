@@ -4,7 +4,11 @@ on:
   workflow_dispatch:
     inputs:
       publish_branch:
-        description: "Commit build outputs or failure diagnostics to this branch"
+        description: "Commit failure diagnostics to this branch"
+        type: boolean
+        default: false
+      publish_build_outputs:
+        description: "Commit rebuilt DLLs and package files to this branch"
         type: boolean
         default: false
       package_release:
@@ -196,7 +200,7 @@ jobs:
           if-no-files-found: error
 
       - name: Publish rebuilt DLLs and package to the current branch
-        if: ${{ inputs.publish_branch }}
+        if: ${{ inputs.publish_build_outputs }}
         shell: pwsh
         env:
           BRANCH: ${{ github.ref_name }}
