@@ -109,10 +109,15 @@ class UserReportedFixesTests(unittest.TestCase):
         shock = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp").read_text()
         self.assertIn("m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] = 0;\n\n\t\treturn;", shock)
         self.assertIn("if (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0)\n\t{\n\t\treturn;", shock)
-        self.assertNotIn("GetWeaponData(weapon_data_t& data)", shock)
+        self.assertIn("void CShockRifle::GetWeaponData(weapon_data_t& data)", shock)
+        self.assertIn("data.m_fAimedDamage = m_flRechargeTime;", shock)
+        self.assertIn("data.m_fReloadTime = m_flSoundDelay;", shock)
+        self.assertIn("m_flRechargeTime = data.m_fAimedDamage;", shock)
+        self.assertIn("m_flSoundDelay = data.m_fReloadTime;", shock)
         generator = (ROOT / "merge/bhl_base.py").read_text()
         for removed_rule in ("op4-pipewrench-sync-swing-sequence", "op4-shock-rifle-underwater-cooldown", "op4-shock-rifle-empty-cooldown"):
             self.assertNotIn(removed_rule, generator)
+        self.assertIn("op4-shock-rifle-prediction-state", generator)
 
     def test_ctf_spawn_puts_unassigned_players_in_team_selection(self):
         source = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()

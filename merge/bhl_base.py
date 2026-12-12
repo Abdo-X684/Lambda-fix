@@ -3237,6 +3237,38 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
             {"rule": "op4-pipewrench-swing-bool-return"})
         rec["action"] = "bhl+op4-merge"
 
+    # CShockRifle declares these overrides in its shared header. Preserve its
+    # recharge/cooldown state across client prediction frames or the client
+    # and server can disagree immediately after the ammo reaches zero.
+    rel = "src/game/server/op4/dlls/weapons/CShockRifle.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    methods = (
+        "void CShockRifle::GetWeaponData(weapon_data_t& data)\n"
+        "{\n"
+        "\tBaseClass::GetWeaponData(data);\n"
+        "\tdata.m_fAimedDamage = m_flRechargeTime;\n"
+        "\tdata.m_fReloadTime = m_flSoundDelay;\n"
+        "}\n\n"
+        "void CShockRifle::SetWeaponData(const weapon_data_t& data)\n"
+        "{\n"
+        "\tBaseClass::SetWeaponData(data);\n"
+        "\tm_flRechargeTime = data.m_fAimedDamage;\n"
+        "\tm_flSoundDelay = data.m_fReloadTime;\n"
+        "}\n\n"
+    )
+    if methods not in text:
+        marker = "int CShockRifle::iItemSlot()\n"
+        if text.count(marker) != 1:
+            raise RuntimeError("Shock Rifle prediction state anchor drift")
+        text = text.replace(marker, methods + marker, 1)
+        path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-shock-rifle-prediction-state"})
+        rec["action"] = "bhl+op4-merge"
+
 
 def apply_ctf_single_flag_guard(tree: Path, provenance: dict) -> None:
     """Prevent one player from carrying both teams' CTF flags."""

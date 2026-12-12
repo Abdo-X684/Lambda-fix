@@ -7472,7 +7472,11 @@
     "src/game/server/op4/dlls/weapons/CShockRifle.cpp": {
       "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
-      "merge_rules": [],
+      "merge_rules": [
+        {
+          "rule": "op4-shock-rifle-prediction-state"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7500,7 +7504,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "ddb7cebde2da33f4f3464027e72209d288b4a9cd6b8e814a4b1342ea02f9f55e",
+      "sha256": "d6f8d37d4a32b705345826192f094eae86d63a6c86e57bfe7f64d6f2bd680277",
       "upstream_path": "dlls/weapons/CShockRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {

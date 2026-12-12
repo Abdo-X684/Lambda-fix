@@ -289,6 +289,20 @@ void CShockRifle::RechargeAmmo(bool bLoud)
 	}
 }
 
+void CShockRifle::GetWeaponData(weapon_data_t& data)
+{
+	BaseClass::GetWeaponData(data);
+	data.m_fAimedDamage = m_flRechargeTime;
+	data.m_fReloadTime = m_flSoundDelay;
+}
+
+void CShockRifle::SetWeaponData(const weapon_data_t& data)
+{
+	BaseClass::SetWeaponData(data);
+	m_flRechargeTime = data.m_fAimedDamage;
+	m_flSoundDelay = data.m_fReloadTime;
+}
+
 int CShockRifle::iItemSlot()
 {
 	return 4;
