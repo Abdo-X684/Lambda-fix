@@ -61,7 +61,7 @@ public:
 
 	void PrimaryAttack() override;
 	void SecondaryAttack() override;
-	int Swing(const bool bFirst);
+	bool Swing(const bool bFirst);
 	void EXPORT BigSwing();
 	BOOL Deploy() override;
 	void Holster(int skiplocal = 0) override;

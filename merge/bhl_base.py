@@ -1872,7 +1872,6 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens."),
         "advanced-options-null-safe-input-labels": (
             "Use English fallback labels instead of formatting null localization pointers."),
-        "about-lambda-fix-title": "Use the requested Lambda-fix About-page title.",
         "about-lambda-fix-project-label": "Label and link the Lambda-fix homepage in About.",
         "about-author-label": "Add the requested author, homepage, and issues labels to About.",
         "about-issues-label": "Add the project issues link to the About page.",
@@ -1929,18 +1928,16 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              "ctf-set-menu-team-message"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
-            ("Bugfixed and Improved Half-Life Release", "Lambda-fix",
-             "about-lambda-fix-title"),
             ("Visit GitHub repository (releases, wiki, etc)",
-             "Homepage: Lambda-fix on GitHub", "about-lambda-fix-project-label"),
+             "Homepage", "about-lambda-fix-project-label"),
             ('"BHL_AdvOptions_About_Version"\t\t"Version: "',
              '"BHL_AdvOptions_About_Version"\t\t"Version: "\n'
              '"BHL_AdvOptions_About_MadeBy"\t"Made by Abdo-X684"\n'
-             '"BHL_AdvOptions_About_Homepage"\t"Homepage: Lambda-fix on GitHub"\n'
-             '"BHL_AdvOptions_About_Issues"\t"Issues: Report a problem on GitHub"',
+             '"BHL_AdvOptions_About_Homepage"\t"Homepage"\n'
+             '"BHL_AdvOptions_About_Issues"\t"Issues"',
              "about-author-label"),
             ('"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"',
-             '"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"\n'
+             '"BHL_AdvOptions_About_OSSCredits"\t"Used Open source software"\n'
              '\n// Opposing Force CTF character selection\n'
              '"BHL_CTF_SelectCharacter"\t"Select your character"\n'
              '"BHL_CTF_Character_Barney"\t"1. Barney"\n'
@@ -1960,8 +1957,6 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              "ctf-class-menu-english"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
-            ("Bugfixed and Improved Half-Life Release", "Lambda-fix",
-             "about-lambda-fix-title"),
             ("Посетить репозиторий GitHub (релизы, вики, и т.д.)",
              "Главная страница Lambda-fix на GitHub", "about-lambda-fix-project-label"),
             ('"BHL_AdvOptions_About_Version"\t\t"Версия: "',
@@ -1996,6 +1991,11 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         text = path.read_text(errors="surrogateescape")
         for old, new, rule_name in replacements:
             if new in text:
+                continue
+            # The generated tree may already contain the character dictionary
+            # from an earlier merge pass; do not append a second copy merely
+            # because its line endings or neighboring section differ.
+            if rule_name.startswith("ctf-class-menu-") and '"BHL_CTF_Character_Random_OF"' in text:
                 continue
             if text.count(old) != 1:
                 raise RuntimeError(f"expected one {rule_name} anchor in {rel}")
@@ -2557,6 +2557,8 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-prediction-state"})
         rec["action"] = "bhl+op4-merge"
 
+    apply_op4_native_weapon_behavior(out, prov)
+    apply_ctf_single_flag_guard(out, prov)
     apply_weapon_prediction_timer_fixes(out, prov)
 
     # Per-player automatic start choices for the single-player run timer.
@@ -3124,6 +3126,21 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer"})
         rec["action"] = "bhl+op4-merge"
 
+    # Wait for an authoritative multiplayer time-left value before drawing
+    # the match countdown; an unsynced local estimate can visibly jump on join.
+    timer_sync_patch = ROOT / "merge/patches/op4-multiplayer-timer-sync.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(timer_sync_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying multiplayer match timer sync rule: " + result.stderr.strip())
+    rel = "src/game/client/hud/timer.cpp"
+    prov[rel]["sha256"] = sha256(out / rel)
+    prov[rel].setdefault("merge_rules", []).append({"rule": "op4-multiplayer-timer-sync"})
+    prov[rel]["action"] = "bhl+op4-merge"
+
     apply_settings_backup_overrides(out, prov)
 
     # --- PROVENANCE --------------------------------------------------------
@@ -3177,6 +3194,54 @@ def _build_into(out: Path) -> dict:
 
 
 
+def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
+    """Remove local attack-timing behavior that diverges from OP4 Updated."""
+    rel = "src/game/server/op4/dlls/weapons/CPipewrench.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    local_idle_delay = "\tm_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay(0.1);\n\tm_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.2;\n"
+    upstream_idle_delay = "\tm_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay(0.1);\n"
+    if upstream_idle_delay not in text:
+        raise RuntimeError("OP4 Pipewrench native behavior: attack timing anchor drift")
+    if local_idle_delay in text:
+        text = text.replace(local_idle_delay, upstream_idle_delay, 1)
+        path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-pipewrench-remove-non-native-idle-delay"})
+        rec["action"] = "bhl+op4-merge"
+
+
+def apply_ctf_single_flag_guard(tree: Path, provenance: dict) -> None:
+    """Prevent one player from carrying both teams' CTF flags."""
+    rel = "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    old = (
+        "\tif (static_cast<int>(pPlayer->m_iTeamNum) != m_iGoalNum)\n\t{\n"
+        "\t\tGiveFlagToPlayer(pPlayer);\n\t\treturn;\n\t}\n")
+    new = (
+        "\tif (static_cast<int>(pPlayer->m_iTeamNum) != m_iGoalNum)\n\t{\n"
+        "\t\t// A player may carry only one team's flag at a time. Keep the own-base\n"
+        "\t\t// return/capture path below available, but ignore another enemy flag.\n"
+        "\t\tif (pPlayer->m_pFlag ||\n"
+        "\t\t\t(pPlayer->m_iItems & (CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag)) != 0)\n"
+        "\t\t{\n\t\t\treturn;\n\t\t}\n\n"
+        "\t\tGiveFlagToPlayer(pPlayer);\n\t\treturn;\n\t}\n")
+    if new in text:
+        return
+    if text.count(old) != 1:
+        raise RuntimeError("CTF single-flag guard: goal_item_touch anchor drift")
+    text = text.replace(old, new, 1)
+    path.write_text(text, errors="surrogateescape")
+    rec = provenance[rel]
+    rec["sha256"] = sha256(path)
+    rec.setdefault("merge_rules", []).append(
+        {"rule": "op4-ctf-player-cannot-carry-both-flags"})
+    rec["action"] = "bhl+op4-merge"
+
+
 def apply_weapon_prediction_timer_fixes(tree: Path, provenance: dict) -> None:
     """Restore missing fields in the client/server weapon prediction state.
 
@@ -3203,6 +3268,7 @@ def apply_weapon_prediction_timer_fixes(tree: Path, provenance: dict) -> None:
         rec["sha256"] = sha256(path)
         rec.setdefault("merge_rules", []).append({"rule": rule})
         rec["action"] = "bhl+op4-merge"
+
 
     replace_once(
         "src/game/server/client.cpp",
@@ -3386,20 +3452,6 @@ void CPenguin::SetWeaponData(const weapon_data_t& data)
     m_fJustThrown = data.iuser4 != 0;
 }
 """,
-        "CShockRifle": """void CShockRifle::GetWeaponData(weapon_data_t& data)
-{
-    BaseClass::GetWeaponData(data);
-    data.m_fAimedDamage = m_flRechargeTime;
-    data.m_fReloadTime = m_flSoundDelay;
-}
-
-void CShockRifle::SetWeaponData(const weapon_data_t& data)
-{
-    BaseClass::SetWeaponData(data);
-    m_flRechargeTime = data.m_fAimedDamage;
-    m_flSoundDelay = data.m_fReloadTime;
-}
-""",
         "CSniperRifle": """void CSniperRifle::GetWeaponData(weapon_data_t& data)
 {
     BaseClass::GetWeaponData(data);
@@ -3446,47 +3498,27 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "\tm_bReloading = (data.iuser4 & 2) != 0;\n"
         "\tm_flReloadStart = data.m_fReloadTime;\n",
         "op4-m249-prediction-state")
+    # Clear the speedrun state when a local multiplayer session is abandoned.
     replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\tdata.m_fInSpecialReload = static_cast<int>(m_iSwingMode);\n",
-        "\tdata.m_fInSpecialReload = static_cast<int>(m_iSwingMode);\n"
-        "\tdata.iuser4 = m_iSwing;\n"
-        "\tdata.m_fAimedDamage = m_flBigSwingStart;\n",
-        "op4-pipewrench-prediction-state")
+        "src/game/server/client.cpp",
+        "void ClientDisconnect(edict_t *pEntity)\n{\n\tif (g_fGameOver)",
+        "void ClientDisconnect(edict_t *pEntity)\n{\n"
+        "\tif (pEntity && ENTINDEX(pEntity) == 1 && gpGlobals->maxClients > 1)\n\t{\n"
+        "\t\tg_runTimerSeconds = 0.0;\n\t\tg_runTimerRunning = false;\n"
+        "\t\tg_runTimerStarted = false;\n\t\tg_runTimerAutoStartUsed = false;\n"
+        "\t\tg_runTimerLastMap[0] = 0;\n\t}\n\n\tif (g_fGameOver)",
+        "op4-run-timer-reset-on-multiplayer-disconnect")
     replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\tm_iSwingMode = data.m_fInSpecialReload;\n",
-        "\tm_iSwingMode = data.m_fInSpecialReload;\n"
-        "\tm_iSwing = data.iuser4;\n"
-        "\tm_flBigSwingStart = data.m_fAimedDamage;\n",
-        "op4-pipewrench-prediction-state")
-
-
-    replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n",
-        "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n"
-        "\tm_iSwing = 0;\n\tm_flBigSwingStart = 0;\n",
-        "op4-pipewrench-initialize-swing-state")
-    replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "int CPipewrench::Swing(const bool bFirst)\n{\n\tbool bDidHit = false;\n",
-        "int CPipewrench::Swing(const bool bFirst)\n{\n\tbool bDidHit = false;\n"
-        "\t// Keep predicted and authoritative swing indices in step across misses.\n"
-        "\tconst int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;\n",
-        "op4-pipewrench-sync-swing-sequence")
-    replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\t\t\t0.0, g_vecZero, g_vecZero, 0, 0, 0,\n"
-        "\t\t\t0.0, 0, static_cast<int>(tr.flFraction < 1));\n",
-        "\t\t\t0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,\n"
-        "\t\t\t0, 0, static_cast<int>(tr.flFraction < 1));\n",
-        "op4-pipewrench-sync-swing-sequence")
-    replace_once(
-        "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\t\tswitch (((m_iSwing++) % 2) + 1)\n",
-        "\t\tswitch (swingIndex % 3)\n",
-        "op4-pipewrench-sync-swing-sequence")
+        "src/game/client/hud/timer.cpp",
+        "\tconst bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;\n\tif (bMultiplayer != m_bWasMultiplayer)",
+        "\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n"
+        "\tconst bool bDisconnected = !levelName || !levelName[0];\n"
+        "\tconst bool bMultiplayer = !bDisconnected && gEngfuncs.GetMaxClients() > 1;\n"
+        "\tif (bDisconnected)\n\t{\n"
+        "\t\tm_hasRunTime = false;\n\t\tm_runTimerRunning = false;\n"
+        "\t\tm_runTimeMS = 0;\n\t\tm_bRunTimerFromServer = false;\n\t}\n"
+        "\tif (bMultiplayer != m_bWasMultiplayer)",
+        "op4-run-timer-clear-on-disconnect")
 
     # These are stateful OP4 weapons whose C++ members are not guaranteed to
     # be initialized by the engine when an edict's private data is reused.
@@ -3527,11 +3559,6 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "CPenguin": (
             "\tm_iDefaultAmmo = PENGUIN_MAX_CLIP;\n",
             "\tm_iDefaultAmmo = PENGUIN_MAX_CLIP;\n\tm_fJustThrown = false;\n",
-        ),
-        "CShockRifle": (
-            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n",
-            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n"
-            "\tm_flRechargeTime = 0;\tm_flSoundDelay = 0;\n",
         ),
         "CSniperRifle": (
             "\tm_iDefaultAmmo = SNIPERRIFLE_DEFAULT_GIVE;\n",

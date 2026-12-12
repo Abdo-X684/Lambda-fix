@@ -5,12 +5,11 @@ Scope is deliberately narrow: ONLY the client playback-event callbacks that
 OP4's weapons fire (animations, sounds, muzzle flash, shells, beams, bullet
 prediction). Nothing here touches movement, monsters, VGUI2 or BHL HUD systems.
 
-The callbacks are extracted from the pinned upstream
+The callbacks are extracted verbatim from the pinned upstream
 ``halflife-op4-updated @ 5368be7f8eba`` file ``cl_dll/ev_hldm.cpp`` at tree
-generation time. The pipewrench callback is adjusted to use the server's
-predicted swing index in ``iparam1`` so its animation sequence cannot drift on
-misses or weapon changes. The callbacks cannot be compiled by wiring that
-whole file: it also defines BHL's own ``EV_FireGlock1``, ``EV_FireMP5`` ...
+generation time, including OP4's original pipewrench swing counter. The
+callbacks cannot be compiled by wiring that whole file: it also defines BHL's
+own ``EV_FireGlock1``, ``EV_FireMP5`` ...
 which would duplicate strong symbols in ``client.so``. Only the OP4-only
 ``EV_*`` callbacks are taken, with a labelled client header supplying the
 animation enum constants that OP4's ``dlls/weapons/*.h`` headers carry. No

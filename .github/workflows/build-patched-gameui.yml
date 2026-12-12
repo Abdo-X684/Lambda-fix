@@ -23,7 +23,7 @@ jobs:
         run: |
           git clone --filter=blob:none https://github.com/undertakerrr7/GoldSRC-Engine.git goldsrc-engine
           git -C goldsrc-engine checkout 6f0585d4d6c6d84bbfad30c3a52c527177e99d2b
-          python "$env:GITHUB_WORKSPACE/tools/patch_goldsrc_gameui.py" goldsrc-engine/GameUI/OptionsDialog.cpp
+          python "$env:GITHUB_WORKSPACE/tools/patch_goldsrc_gameui.py" goldsrc-engine/GameUI/OptionsDialog.cpp goldsrc-engine/GameUI/Taskbar.cpp
 
       - name: Configure Win32 GameUI build
         shell: pwsh

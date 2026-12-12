@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "c601e1a3985bc5114f608a0bd00467f391d1b6ae614115b29eb3c27eaf352098",
+    "tree_sha256": "9c6d1351862fdaed6137ca6f8004487b5f7bbd21a8b0d5e7cf0ea94fe261bcd1",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 617
   },
@@ -978,9 +978,13 @@
         {
           "description": "Add the OP4 Black Mesa and Opposing Force character choices to English localization.",
           "rule": "ctf-class-menu-english"
+        },
+        {
+          "rule": "about-page-requested-copy",
+          "description": "Use the requested About heading and concise homepage/issues labels."
         }
       ],
-      "sha256": "8a5dcfcd90fcc4307239c288983efd2ba12364af443755a46a48702e513d465f"
+      "sha256": "3445e9aea5b0343d40a2fec88175a6849c08c1807e07206ae2db329aa50e3dea"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -1848,9 +1852,13 @@
         {
           "description": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
           "rule": "ctf-class-menu-english-fallback"
+        },
+        {
+          "rule": "about-page-fallback-copy",
+          "description": "Keep the built-in English About strings aligned with the requested page."
         }
       ],
-      "sha256": "764bd8e5c3d63199ba3fd203d61776189c5af8627840ff4f96fa05bbba2fe0ae"
+      "sha256": "f86314f2b058b839c726b1fffd9ce3cfccd25986bf459c83fc9971295f62b440"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2205,9 +2213,13 @@
         {
           "description": "Restore the original nested Multiplayer and More settings layout.",
           "rule": "restore-advanced-options-layout"
+        },
+        {
+          "rule": "about-release-version-only",
+          "description": "Display APP_VERSION verbatim without branch/hash suffixes or a duplicated beta tag."
         }
       ],
-      "sha256": "0c8fd0bef7e79876d3705c6e0799f057e963beeb6847e84c0fdcc81ce80adc41"
+      "sha256": "7cfae831c55039c27357638b5f38f09c2dfead0c0fc38c7c76f6a7388e2b87ab"
     },
     "src/game/client/gameui/options/options_about.h": {
       "action": "verbatim+edit",
@@ -3028,10 +3040,17 @@
         },
         {
           "rule": "op4-run-timer-multiplayer"
+        },
+        {
+          "rule": "op4-run-timer-clear-on-disconnect",
+          "description": "Clear run-timer state while disconnected from an active session."
+        },
+        {
+          "rule": "op4-multiplayer-timer-sync"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "7dec69f1e93bf87e74b5de151a8ddcf8aa085a35ccc5581593f9214a936388f1"
+      "sha256": "7fc1a851c964405d7c09b14f7de2083649b334c8eb27030385e84c1e971980cb"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3328,7 +3347,7 @@
       "commit": null,
       "merge_rules": [],
       "origin": "this-repo",
-      "sha256": "e2318c6f7fc8a5fd94407ef5b8ea09879ae96f6e582a7761c1ecefd41cf349ac"
+      "sha256": "2ecc177957110c5011888121ff0c216b2671f1183cae97a5afa98eee23240758"
     },
     "src/game/client/op4/op4_weapon_events.h": {
       "action": "compat-glue",
@@ -4113,6 +4132,10 @@
         },
         {
           "rule": "op4-game-description"
+        },
+        {
+          "rule": "op4-run-timer-reset-on-multiplayer-disconnect",
+          "description": "Reset the server run timer when leaving a local multiplayer session."
         }
       ],
       "origin": "bugfixhl",
@@ -4122,7 +4145,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "ec4d233c208bd7235e604f07cfcc1f6b39777225a6ffc1acb57a80ad8f0d99c9"
+      "sha256": "a8a887fee42f38d8c840e5971c82a84d12a75dde00804aa530574ecd1d5e60bb"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -5537,6 +5560,10 @@
         },
         {
           "rule": "op4-scoreinfo-size"
+        },
+        {
+          "rule": "op4-ctf-player-cannot-carry-both-flags",
+          "description": "Reject a second enemy-flag pickup while already carrying a flag."
         }
       ],
       "origin": "op4",
@@ -5558,7 +5585,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "be6526cf0a08e401e37944c32aff413f72a99ce1ee5b7d787f555f9838986d58",
+      "sha256": "8310eef7f0487e4e06b946ac82739e02fe412d8e54cb8914164d1b94825c2e7f",
       "upstream_path": "dlls/ctf/CTFGoalFlag.cpp"
     },
     "src/game/server/op4/dlls/ctf/CTFGoalFlag.h": {
@@ -7330,14 +7357,7 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-pipewrench-prediction-state"
-        },
-        {
-          "rule": "op4-pipewrench-prediction-state"
-        },
-        {
-          "description": "Keep predicted and authoritative swing animations synchronized across misses.",
-          "rule": "op4-pipewrench-sync-swing-sequence"
+          "rule": "op4-pipewrench-remove-non-native-idle-delay"
         }
       ],
       "origin": "op4",
@@ -7367,7 +7387,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "97552ccb222ba9815437962083ee9216fe06e5737ebb90f1e20b65b6d0b9c322",
+      "sha256": "837f51f8f1bc414eec229cd0d46414183309e8aef709f0e5f060e580994b7694",
       "upstream_path": "dlls/weapons/CPipewrench.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.h": {
@@ -7408,7 +7428,7 @@
           "rule": "bhl-bool-returns-from-bhl-virtuals"
         }
       ],
-      "sha256": "48e53a36ca608cfbd801b5e918d1037e390399bdfb23e80893f2ba88a3db7f17",
+      "sha256": "566507977fa72f306a43350af5289fd15df381e9b5e2e02d6db8a3a0f0d28c7a",
       "upstream_path": "dlls/weapons/CPipewrench.h"
     },
     "src/game/server/op4/dlls/weapons/CShockBeam.cpp": {
@@ -7452,14 +7472,7 @@
     "src/game/server/op4/dlls/weapons/CShockRifle.cpp": {
       "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
-      "merge_rules": [
-        {
-          "rule": "op4-cshockrifle-prediction-state"
-        },
-        {
-          "rule": "op4-cshockrifle-initialize-prediction-state"
-        }
-      ],
+      "merge_rules": [],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7493,11 +7506,7 @@
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {
       "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
-      "merge_rules": [
-        {
-          "rule": "op4-cshockrifle-prediction-state"
-        }
-      ],
+      "merge_rules": [],
       "origin": "op4",
       "patch_rules": [
         {

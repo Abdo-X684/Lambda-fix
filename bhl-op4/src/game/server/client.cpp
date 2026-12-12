@@ -127,6 +127,17 @@ GLOBALS ASSUMED SET:  g_fGameOver
 */
 void ClientDisconnect(edict_t *pEntity)
 {
+	// A local multiplayer session can be abandoned from the New Game dialog.
+	// Do not let its run timer leak into the single-player game started next.
+	if (pEntity && ENTINDEX(pEntity) == 1 && gpGlobals->maxClients > 1)
+	{
+		g_runTimerSeconds = 0.0;
+		g_runTimerRunning = false;
+		g_runTimerStarted = false;
+		g_runTimerAutoStartUsed = false;
+		g_runTimerLastMap[0] = 0;
+	}
+
 	if (g_fGameOver)
 		return;
 

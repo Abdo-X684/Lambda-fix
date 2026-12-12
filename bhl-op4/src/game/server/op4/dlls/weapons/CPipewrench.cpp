@@ -128,7 +128,7 @@ void CPipewrench::SwingAgain()
 	Swing(false);
 }
 
-int CPipewrench::Swing(const bool bFirst)
+bool CPipewrench::Swing(const bool bFirst)
 {
 	bool bDidHit = false;
 	// Keep the authoritative/predicted animation sequence aligned for every
@@ -522,8 +522,6 @@ void CPipewrench::SetWeaponData(const weapon_data_t& data)
 	BaseClass::SetWeaponData(data);
 
 	m_iSwingMode = data.m_fInSpecialReload;
-	m_iSwing = data.iuser4;
-	m_flBigSwingStart = data.m_fAimedDamage;
 }
 
 int CPipewrench::iItemSlot()

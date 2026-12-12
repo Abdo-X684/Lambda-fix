@@ -1,0 +1,18 @@
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+index 0000000..0000000 100644
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -697,7 +697,11 @@ void CHudTimer::Draw(float fTime)
+ 	switch (hud_timer)
+ 	{
+ 	case 1: // time left
+-		if (currentTime > 0 && timeleft > 0)
++		// Do not render the guessed timelimit while multiplayer cvars / rules are
++		// still synchronizing. On join, the client clock may start at zero while
++		// mp_timeleft already reflects several seconds elapsed, which otherwise
++		// makes the display appear to jump (for example, 30:00 -> 29:55).
++		if (currentTime > 0 && timeleft > 0 &&
++			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced || !m_bDelayTimeleftReading ||
++				(m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
+ 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
+ 		break;

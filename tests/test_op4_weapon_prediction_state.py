@@ -65,8 +65,6 @@ class WeaponPredictionStateTests(unittest.TestCase):
             'CKnife.cpp': ('m_iSwing',),
             'CM249.cpp': ('m_bAlternatingEject', 'm_bReloading', 'm_flReloadStart'),
             'CPenguin.cpp': ('m_fJustThrown',),
-            'CPipewrench.cpp': ('m_iSwingMode', 'm_iSwing', 'm_flBigSwingStart'),
-            'CShockRifle.cpp': ('m_flRechargeTime', 'm_flSoundDelay'),
             'CSniperRifle.cpp': ('m_bReloading', 'm_flReloadStart'),
             'CSporeLauncher.cpp': ('m_ReloadState', 'm_flNextReload'),
         }
@@ -81,15 +79,54 @@ class WeaponPredictionStateTests(unittest.TestCase):
                     self.assertIn(field, get_body)
                     self.assertIn(field, set_body)
 
-    def test_wrench_keeps_op4_updated_attack_timing_and_damage(self):
+    def test_wrench_uses_op4_updated_attack_timing_and_native_sequence(self):
         wrench = (ROOT / 'server/op4/dlls/weapons/CPipewrench.cpp').read_text()
         self.assertEqual(wrench.count('GetNextAttackDelay(0.75)'), 2)  # regular miss
         self.assertEqual(wrench.count('GetNextAttackDelay(0.5)'), 2)   # regular hit
         self.assertEqual(wrench.count('GetNextAttackDelay(1.0)'), 4)  # heavy cooldown
-        self.assertEqual(wrench.count('m_flBigSwingStart + 1)'), 1)
-        self.assertNotIn('GetNextAttackDelay(0.35)', wrench)
-        self.assertIn('gSkillData.plrDmgPipewrench / 2', wrench)
+        self.assertEqual(wrench.count('m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay'), 1)
+        self.assertNotIn('swingIndex', wrench)
+        self.assertIn('switch (((m_iSwing++) % 2) + 1)', wrench)
         self.assertIn('m_iSwingMode = data.m_fInSpecialReload;', wrench)
+        self.assertNotIn('data.iuser4 = m_iSwing;', wrench)
+        self.assertNotIn('data.m_fAimedDamage = m_flBigSwingStart;', wrench)
+
+    def test_stateful_op4_weapon_spawn_resets_prediction_fields(self):
+        expected = {
+            'CDisplacer': ('m_Mode = DisplacerMode::STARTED', 'm_flStartTime = 0',
+                           'm_flSoundDelay = 0', 'm_iImplodeCounter = 0', 'm_iSoundState = 0'),
+            'CEagle': ('m_bLaserActive = false', 'm_pLaser = nullptr'),
+            'CGrapple': ('m_pTip = nullptr', 'm_pBeam = nullptr',
+                         'm_FireState = FireState::OFF', 'm_bMissed = false',
+                         'm_bMomentaryStuck = false'),
+            'CKnife': ('m_iSwing = 0',),
+            'CM249': ('m_bAlternatingEject = false', 'm_bReloading = false',
+                      'm_flReloadStart = 0'),
+            'CPenguin': ('m_fJustThrown = false',),
+            'CSniperRifle': ('m_bReloading = false', 'm_flReloadStart = 0'),
+            'CSporeLauncher': ('m_ReloadState = ReloadState::NOT_RELOADING',
+                               'm_flNextReload = 0'),
+        }
+        folder = ROOT / 'server/op4/dlls/weapons'
+        for weapon, fields in expected.items():
+            source = (folder / f'{weapon}.cpp').read_text()
+            start = source.index(f'void {weapon}::Spawn()')
+            brace = source.index('{', start)
+            depth = 0
+            end = None
+            for pos in range(brace, len(source)):
+                if source[pos] == '{':
+                    depth += 1
+                elif source[pos] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        end = pos + 1
+                        break
+            self.assertIsNotNone(end, f'{weapon}::Spawn is unbalanced')
+            spawn = source[start:end]
+            for field in fields:
+                with self.subTest(weapon=weapon, field=field):
+                    self.assertIn(field, spawn)
 
     def test_stateful_op4_weapon_spawn_resets_prediction_fields(self):
         expected = {

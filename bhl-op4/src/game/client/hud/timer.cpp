@@ -431,7 +431,18 @@ void CHudTimer::Think(void)
 	// server hides it right away and drops the stale local run, so it never
 	// follows the player into a multiplayer session. A campaign server
 	// (story mode) sends its own run timer messages, which re-enable it.
-	const bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;
+	const char *levelName = gEngfuncs.pfnGetLevelName();
+	const bool bDisconnected = !levelName || !levelName[0];
+	const bool bMultiplayer = !bDisconnected && gEngfuncs.GetMaxClients() > 1;
+	if (bDisconnected)
+	{
+		// Explicitly drop both local and server-synchronized run state while the
+		// GameUI is between sessions (for example, after opening New Game).
+		m_hasRunTime = false;
+		m_runTimerRunning = false;
+		m_runTimeMS = 0;
+		m_bRunTimerFromServer = false;
+	}
 	if (bMultiplayer != m_bWasMultiplayer)
 	{
 		m_bWasMultiplayer = bMultiplayer;
@@ -683,7 +694,13 @@ void CHudTimer::Draw(float fTime)
 	switch (hud_timer)
 	{
 	case 1: // time left
-		if (currentTime > 0 && timeleft > 0)
+		// Do not render the guessed timelimit while multiplayer cvars / rules are
+		// still synchronizing. On join, the client clock may start at zero while
+		// mp_timeleft already reflects several seconds elapsed, which otherwise
+		// makes the display appear to jump (for example, 30:00 -> 29:55).
+		if (currentTime > 0 && timeleft > 0 &&
+			(gEngfuncs.GetMaxClients() <= 1 || m_flSynced || !m_bDelayTimeleftReading ||
+				(m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
 		break;
 	case 2: // time passed

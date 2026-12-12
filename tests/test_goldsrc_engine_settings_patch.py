@@ -1,10 +1,11 @@
 import unittest
 from pathlib import Path
 
-from tools.patch_goldsrc_gameui import patch_text
+from tools.patch_goldsrc_gameui import patch_taskbar_text, patch_text
 
 ROOT = Path(__file__).resolve().parents[1]
 FIXTURE = ROOT / "tests/fixtures/goldsrc-engine/GameUI/OptionsDialog.cpp"
+TASKBAR_FIXTURE = ROOT / "tests/fixtures/goldsrc-engine/GameUI/Taskbar.cpp"
 
 
 class GoldSrcEngineSettingsPatchTests(unittest.TestCase):
@@ -17,6 +18,13 @@ class GoldSrcEngineSettingsPatchTests(unittest.TestCase):
         dialog = (ROOT / "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
         self.assertIn("CAdvOptionsDialog *CGameUIViewport::GetOptionsDialog()", viewport)
         self.assertIn('BaseClass(pParent, "AdvOptionsDialog")', dialog)
+
+    def test_opening_new_game_disconnects_so_escape_cannot_resume_server(self):
+        source = TASKBAR_FIXTURE.read_text()
+        patched = patch_taskbar_text(source)
+        self.assertIn('engine->pfnClientCmd("disconnect\\n");', patched)
+        self.assertLess(patched.index('engine->pfnClientCmd("disconnect\\n");'), patched.index("m_hNewGameDialog->Activate();"))
+        self.assertEqual(patch_taskbar_text(patched), patched)
 
     def test_removes_only_the_regular_multiplayer_settings_tab(self):
         source = FIXTURE.read_text()

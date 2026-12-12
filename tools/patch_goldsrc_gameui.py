@@ -52,15 +52,39 @@ def patch_text(source: str) -> str:
     return source
 
 
+def patch_taskbar_text(source: str) -> str:
+    """Disconnect when entering New Game so cancel/Escape cannot resume a server."""
+    signature = "void CTaskbar::OnOpenNewGameDialog()\n{\n"
+    if source.count(signature) != 1:
+        raise ValueError("expected exactly one CTaskbar::OnOpenNewGameDialog definition")
+    body = source.split(signature, 1)[1]
+    if 'engine->pfnClientCmd("disconnect\\n");' in body.split("}\n", 1)[0]:
+        return source
+    return source.replace(
+        signature,
+        signature + '\t// Leave the active multiplayer session before presenting New Game.\n'
+        '\t// Otherwise Escape closes this dialog and resumes the old server.\n'
+        '\tengine->pfnClientCmd("disconnect\\n");\n',
+        1,
+    )
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("options_dialog", type=Path)
+    parser.add_argument("taskbar_cpp", type=Path, nargs="?", help="also disconnect when opening New Game")
     args = parser.parse_args()
+
     path = args.options_dialog
-    original = path.read_text(encoding="utf-8")
-    patched = patch_text(original)
+    patched = patch_text(path.read_text(encoding="utf-8"))
     path.write_text(patched, encoding="utf-8", newline="")
     print(f"Removed the standard Multiplayer Options page from {path}")
+
+    if args.taskbar_cpp:
+        taskbar = args.taskbar_cpp
+        patched_taskbar = patch_taskbar_text(taskbar.read_text(encoding="utf-8"))
+        taskbar.write_text(patched_taskbar, encoding="utf-8", newline="")
+        print(f"Disconnects the active session when opening New Game in {taskbar}")
 
 
 if __name__ == "__main__":

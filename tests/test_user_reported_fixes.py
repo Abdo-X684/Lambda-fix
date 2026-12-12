@@ -19,9 +19,12 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertEqual(source.count("GetNextAttackDelay(0.75)"), 2)
         self.assertEqual(source.count("GetNextAttackDelay(0.5)"), 2)
         self.assertEqual(source.count("GetNextAttackDelay(1.0)"), 4)
-        self.assertEqual(source.count("m_flBigSwingStart + 1)"), 1)
+        self.assertEqual(source.count("m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay"), 1)
+        self.assertIn("switch (((m_iSwing++) % 2) + 1)", source)
+        self.assertNotIn("swingIndex", source)
         self.assertNotIn("GetNextAttackDelay(0.35)", source)
         generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("op4-pipewrench-remove-non-native-idle-delay", generator)
         self.assertNotIn("pipewrench-shorter-miss-delay", generator)
         self.assertNotIn("pipewrench-shorter-hit-delay", generator)
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
@@ -74,10 +77,16 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('BHL_AdvOptions_About_Issues', resource)
         self.assertIn('BHL_AUTHOR_URL', code)
         self.assertIn('"BHL_AdvOptions_About_BHL"', english)
+        self.assertIn('"Bugfixed and Improved Half-Life Release"', english)
         self.assertIn('"BHL_AdvOptions_About_MadeBy"', english)
         self.assertIn('"BHL_AdvOptions_About_Homepage"', english)
         self.assertIn('"BHL_AdvOptions_About_Issues"', english)
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+        self.assertIn('ConvertANSIToUnicode(APP_VERSION', code)
+        self.assertNotIn('GetTag(buf', code)
+        self.assertNotIn('GetBranch(buf', code)
+        self.assertIn('"BHL_AdvOptions_About_Homepage"\t"Homepage"', english)
+        self.assertIn('"BHL_AdvOptions_About_Issues"\t"Issues"', english)
 
     def test_about_page_contains_only_requested_items_in_order(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
@@ -88,6 +97,22 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertEqual(resource, overlay)
         for obsolete in ("LatestVerTextLabel", "LatestVerLabel", "UpdateLable", "CheckUpdatesButton", "AghlLink", "AutoCheck"):
             self.assertNotIn(f'"{obsolete}"', resource)
+
+    def test_wrench_and_shock_rifle_follow_upstream_attack_paths(self):
+        wrench = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp").read_text()
+        self.assertEqual(wrench.count("GetNextAttackDelay(0.75)"), 2)
+        self.assertEqual(wrench.count("GetNextAttackDelay(0.5)"), 2)
+        self.assertIn("switch (((m_iSwing++) % 2) + 1)", wrench)
+        self.assertNotIn("swingIndex", wrench)
+        self.assertNotIn("data.iuser4 = m_iSwing", wrench)
+        self.assertNotIn("data.m_fAimedDamage = m_flBigSwingStart", wrench)
+        shock = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp").read_text()
+        self.assertIn("m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] = 0;\n\n\t\treturn;", shock)
+        self.assertIn("if (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0)\n\t{\n\t\treturn;", shock)
+        self.assertNotIn("GetWeaponData(weapon_data_t& data)", shock)
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        for removed_rule in ("op4-pipewrench-sync-swing-sequence", "op4-shock-rifle-underwater-cooldown", "op4-shock-rifle-empty-cooldown"):
+            self.assertNotIn(removed_rule, generator)
 
     def test_ctf_spawn_puts_unassigned_players_in_team_selection(self):
         source = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
@@ -100,6 +125,15 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("m_afPhysicsFlags |= PFLAG_OBSERVER;", spawn)
         self.assertIn("Player_Menu();", spawn)
         self.assertIn("op4-ctf-player-spawn-team-selection", (ROOT / "merge/bhl_base.py").read_text())
+
+    def test_ctf_players_cannot_pick_up_a_second_flag(self):
+        source = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp").read_text()
+        touch = source.split("void CTFGoalFlag::goal_item_touch", 1)[1]
+        guard = touch.split("if (m_iGoalState == 1)", 1)[0]
+        self.assertIn("pPlayer->m_pFlag", guard)
+        self.assertIn("CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag", guard)
+        self.assertLess(guard.index("pPlayer->m_pFlag"), guard.index("GiveFlagToPlayer(pPlayer)"))
+        self.assertIn("op4-ctf-player-cannot-carry-both-flags", (ROOT / "merge/bhl_base.py").read_text())
 
     def test_ctf_team_menu_auto_assign_uses_jointeam_five(self):
         source = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
@@ -135,6 +169,18 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('vgui/class_menu.cpp', (ROOT / "bhl-op4/src/game/client/CMakeLists.txt").read_text())
         self.assertIn('vgui/class_menu.cpp', (ROOT / "merge/overrides/advanced-options/src/game/client/CMakeLists.txt").read_text())
 
+    def test_multiplayer_match_timer_waits_for_authoritative_sync(self):
+        timer = (ROOT / "bhl-op4/src/game/client/hud/timer.cpp").read_text()
+        time_left = timer.split("case 1: // time left", 1)[1].split("case 2:", 1)[0]
+        self.assertIn("gEngfuncs.GetMaxClients() <= 1 || m_flSynced", time_left)
+        self.assertIn("!m_bDelayTimeleftReading", time_left)
+        self.assertIn("m_pCvarHudTimerSync->value == 0", time_left)
+        self.assertIn("m_flSynced = true;", timer)
+        self.assertIn("mp_timeleft", timer)
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("op4-multiplayer-timer-sync", generator)
+        self.assertIn("op4-multiplayer-timer-sync.patch", generator)
+
     def test_ctf_uses_native_timer_and_short_settings_aliases(self):
         hud = (ROOT / "bhl-op4/src/game/client/hud/ag/ag_ctf.cpp").read_text()
         self.assertNotIn('"CTF time %d:%02d"', hud)
@@ -148,17 +194,27 @@ class UserReportedFixesTests(unittest.TestCase):
         overlay = (ROOT / "merge/overrides/settings-backup/src/game/client/settings_backup.cpp").read_text()
         self.assertIn('pfnAddCommand("lf_save_settings", Cmd_SaveSettings)', overlay)
 
-    def test_pipewrench_swing_animation_sequence_advances_on_misses(self):
+    def test_pipewrench_animation_uses_native_op4_swing_counter(self):
         source = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp").read_text()
-        self.assertIn("const int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;", source)
-        self.assertIn("0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,", source)
-        self.assertIn("switch (swingIndex % 3)", source)
+        self.assertIn("switch (((m_iSwing++) % 2) + 1)", source)
+        self.assertNotIn("swingIndex", source)
         events = (ROOT / "bhl-op4/src/game/client/op4/op4_weapon_events.cpp").read_text()
-        self.assertGreaterEqual(events.count("switch (args->iparam1 % 3)"), 2)
+        self.assertEqual(events.count("switch (g_iClub % 3)"), 2)
+        self.assertNotIn("args->iparam1 % 3", events)
         generator = (ROOT / "merge/op4_weapon_events.py").read_text()
-        self.assertIn('pipewrench.replace(\n        "switch (g_iClub % 3)", "switch (args->iparam1 % 3)")', generator)
-        source_generator = (ROOT / "merge/bhl_base.py").read_text()
-        self.assertIn("op4-pipewrench-sync-swing-sequence", source_generator)
+        self.assertNotIn("predicted index in iparam1", generator)
+
+    def test_new_game_disconnect_resets_multiplayer_session_and_run_timer(self):
+        engine_patch = (ROOT / "tools/patch_goldsrc_gameui.py").read_text()
+        self.assertIn('engine->pfnClientCmd("disconnect\\\\n");', engine_patch)
+        client = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()
+        disconnect = client.split("void ClientDisconnect(edict_t *pEntity)", 1)[1].split("// Checks player model", 1)[0]
+        for reset in ("g_runTimerSeconds = 0.0;", "g_runTimerRunning = false;", "g_runTimerStarted = false;", "g_runTimerLastMap[0] = 0;"):
+            self.assertIn(reset, disconnect)
+        timer = (ROOT / "bhl-op4/src/game/client/hud/timer.cpp").read_text()
+        self.assertIn("const bool bDisconnected = !levelName || !levelName[0];", timer)
+        self.assertIn("if (bDisconnected)", timer)
+        self.assertIn("op4-run-timer-clear-on-disconnect", (ROOT / "merge/bhl_base.py").read_text())
 
     def test_about_includes_project_version_and_author_links(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()

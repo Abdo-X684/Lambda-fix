@@ -643,6 +643,14 @@ void CTFGoalFlag::goal_item_touch(CBaseEntity* pOther)
 
 	if (static_cast<int>(pPlayer->m_iTeamNum) != m_iGoalNum)
 	{
+		// A player may carry only one team's flag at a time. Keep the own-base
+		// return/capture path below available, but ignore another enemy flag.
+		if (pPlayer->m_pFlag ||
+			(pPlayer->m_iItems & (CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag)) != 0)
+		{
+			return;
+		}
+
 		GiveFlagToPlayer(pPlayer);
 		return;
 	}

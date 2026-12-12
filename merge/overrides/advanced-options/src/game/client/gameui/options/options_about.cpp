@@ -119,33 +119,10 @@ void CAboutSubOptions::PerformLayout()
 
 void CAboutSubOptions::UpdateVersionLabel()
 {
-	char buf[128];
 	wchar_t wbuf[128];
-	snprintf(buf, sizeof(buf), "%d.%d.%d", m_GameVer.GetMajor(), m_GameVer.GetMinor(), m_GameVer.GetPatch());
-	std::string gameVer = buf;
-
-	if (m_GameVer.GetTag(buf, sizeof(buf)))
-	{
-		gameVer += "-";
-		gameVer += buf;
-	}
-
-	gameVer += " (";
-	m_GameVer.GetBranch(buf, sizeof(buf));
-	gameVer += buf;
-	gameVer += ".";
-	m_GameVer.GetCommitHash(buf, sizeof(buf));
-	gameVer += buf;
-
-	if (m_GameVer.IsDirtyBuild())
-		gameVer += ".m";
-
-	gameVer += ")";
-
-#ifdef _DEBUG
-	gameVer += " [Debug build]";
-#endif
-
-	g_pVGuiLocalize->ConvertANSIToUnicode(gameVer.c_str(), wbuf, sizeof(wbuf));
+	// APP_VERSION is the release string used by the package itself. Do not
+	// rebuild it from CGameVersion: that appends source/branch metadata and
+	// previously produced duplicate prerelease suffixes ("beta-beta").
+	g_pVGuiLocalize->ConvertANSIToUnicode(APP_VERSION, wbuf, sizeof(wbuf));
 	m_pVerLabel->SetText(wbuf);
 }

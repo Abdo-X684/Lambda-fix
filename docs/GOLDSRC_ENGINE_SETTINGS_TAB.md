@@ -18,7 +18,9 @@ requirements.
 
 `Build patched GoldSRC GameUI` is a manual GitHub Actions workflow. It compiles
 a Win32 `GameUI.dll` from that exact upstream revision and uploads a 14-day
-artifact containing it at `valve/cl_dlls/gameui.dll`. This is intentionally not
+artifact containing it at `valve/cl_dlls/gameui.dll`. The patch also disconnects
+the active session when opening the New Game dialog, so cancelling with Escape
+cannot return to the previous multiplayer server. This is intentionally not
 added to the normal `gearbox_addon` release archive: the engine source loads
 GameUI from the shared `valve/cl_dlls` location, so installing the artifact
 changes the standard Options dialog for other Half-Life mods too. Back up the
