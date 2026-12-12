@@ -15,6 +15,14 @@ on:
         description: "Package DLLs from an already successful Windows build; do not compile"
         type: boolean
         default: false
+      package_version:
+        description: "Windows package/release version label (for example 0.5.0-beta-t2)"
+        type: string
+        default: "0.5.0-beta"
+      publish_release:
+        description: "Create or update a GitHub prerelease for the generated package"
+        type: boolean
+        default: false
       build_run_id:
         description: "Successful Windows build run whose msvc-dlls artifact should be packaged"
         type: string
@@ -158,12 +166,15 @@ jobs:
       - name: Build the versioned Windows beta package
         if: ${{ inputs.package_release }}
         shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
         run: |
+          $output = "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION/lambda-fix-windows-$env:PACKAGE_VERSION.zip"
           python tools/package_op4_current_windows.py `
             --evidence build-evidence/op4-weapon-prediction `
-            --version 0.5.0-beta `
-            --output build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
-          python tools/check_about_version.py
+            --version "$env:PACKAGE_VERSION" `
+            --output $output
+          if ($env:PACKAGE_VERSION -eq "0.5.0-beta") { python tools/check_about_version.py }
 
       - name: Upload MSVC-ABI DLLs
         uses: actions/upload-artifact@v4
@@ -178,9 +189,9 @@ jobs:
         if: ${{ inputs.package_release }}
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-fix-windows-0.5.0-beta
+          name: lambda-fix-windows-${{ inputs.package_version }}
           path: |
-            build-evidence/bhl-windows-mod/v0.5.0-beta/
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/
             build-evidence/op4-weapon-prediction/
           if-no-files-found: error
 
@@ -189,6 +200,7 @@ jobs:
         shell: pwsh
         env:
           BRANCH: ${{ github.ref_name }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
         run: |
           $branch = $env:BRANCH
           if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") { throw "Cannot determine the dispatched branch" }
@@ -200,11 +212,11 @@ jobs:
           python tools/update_windows_manifest.py
           git add -f build-evidence/bhl-windows/client.dll build-evidence/bhl-windows/hl.dll build-evidence/bhl-windows/MANIFEST.json build-evidence/bhl-windows/WINDOWS_MANIFEST.json build-evidence/bhl-windows/SOURCES.sha256 build-evidence/bhl-base/mod/cl_dlls/client.dll
           git add -f build-evidence/op4-weapon-prediction/client.dll build-evidence/op4-weapon-prediction/hl.dll build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
-          git add -f build-evidence/bhl-windows-mod/v0.5.0-beta
+          git add -f "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION"
           if (git diff --cached --quiet) {
             Write-Host "No Windows DLL or package changes to publish"
           } else {
-            git commit -m "Build Windows beta 0.5.0-beta"
+            git commit -m "Build Windows beta $env:PACKAGE_VERSION"
             git pull --rebase origin $branch
             git push origin "HEAD:$branch"
           }
@@ -234,6 +246,7 @@ jobs:
         shell: bash
         env:
           BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -253,16 +266,16 @@ jobs:
             --out build-evidence/op4-weapon-prediction
           python tools/package_op4_current_windows.py \
             --evidence build-evidence/op4-weapon-prediction \
-            --version 0.5.0-beta \
-            --output build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
+            --version "$PACKAGE_VERSION" \
+            --output "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip"
 
       - name: Upload gearbox_addon package
         uses: actions/upload-artifact@v4
         with:
-          name: lambda-fix-windows-0.5.0-beta
+          name: lambda-fix-windows-${{ inputs.package_version }}
           path: |
-            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip
-            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip.sha256
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip.sha256
           if-no-files-found: error
 
       - name: Publish ZIP and checksum to the current branch
@@ -270,6 +283,7 @@ jobs:
         shell: bash
         env:
           BRANCH: ${{ github.ref_name }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
         run: |
           set -euo pipefail
           if [[ -z "$BRANCH" || "$BRANCH" == "HEAD" ]]; then
@@ -279,11 +293,43 @@ jobs:
           git config user.name "arena-bot"
           git config user.email "arena-bot@users.noreply.github.com"
           git add -f \
-            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip \
-            build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip.sha256
+            "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip" \
+            "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip.sha256"
           if git diff --cached --quiet; then
             echo "Windows package is already current on $BRANCH"
           else
-            git commit -m "Add Windows gearbox_addon package 0.5.0-beta"
+            git commit -m "Add Windows gearbox_addon package $PACKAGE_VERSION"
             git push origin "HEAD:$BRANCH"
           fi
+
+      - name: Publish Windows package as a GitHub prerelease
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v${PACKAGE_VERSION}"
+          source_commit="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}" --jq .head_sha)"
+          package="build-evidence/bhl-windows-mod/${PACKAGE_VERSION}/lambda-fix-windows-${PACKAGE_VERSION}.zip"
+          checksum="${package}.sha256"
+          notes_file="$(mktemp)"
+          cat > "$notes_file" <<EOF
+          Lambda-fix Windows beta package ${PACKAGE_VERSION}.
+
+          Built with MSVC/Win32 from source commit ${source_commit} using Windows build run ${BUILD_RUN_ID}. The DLLs passed the PE checks and the package passed ZIP validation. This package has not been tested inside the game.
+          EOF
+          title="Lambda-fix Windows ${PACKAGE_VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$package" "$checksum" --clobber
+            gh release edit "$tag" --title "$title" --notes-file "$notes_file" --prerelease
+          else
+            gh release create "$tag" "$package" "$checksum" \
+              --target "$source_commit" \
+              --title "$title" \
+              --notes-file "$notes_file" \
+              --prerelease
+          fi
+          gh release view "$tag" --json name,tagName,isPrerelease,assets,url

@@ -26,6 +26,7 @@ BASE_SHA256 = "c280fcd79118066233fdcfd159755c318354dcec0f886d9c0e391fcc23214479"
 DEFAULT_VERSION = "0.5.0-beta"
 DEFAULT_EVIDENCE = ROOT / "build-evidence/op4-weapon-prediction"
 DEFAULT_OUTPUT = ROOT / "build-evidence/bhl-windows-mod/v0.5.0-beta/lambda-fix-windows-0.5.0-beta.zip"
+VERSION_PATTERN = re.compile(r"0\.\d+\.\d+-(?:alpha|beta)(?:(?:-rc|-t)\d+)?")
 
 
 def sha(data: bytes) -> str:
@@ -46,8 +47,8 @@ def check_dll(data: bytes, label: str) -> None:
 
 
 def build(evidence_dir: Path, output: Path, version: str) -> Path:
-    if not re.fullmatch(r"0\.\d+\.\d+-(?:alpha|beta)(?:-rc\d+)?", version):
-        raise ValueError(f"expected a 0.x alpha/beta version, optionally with an RC suffix: {version}")
+    if not VERSION_PATTERN.fullmatch(version):
+        raise ValueError(f"expected a 0.x alpha/beta version, optionally with an RC or tN suffix: {version}")
     if sha(BASE.read_bytes()) != BASE_SHA256:
         raise ValueError("base archive checksum differs from the reviewed RC1 archive")
 

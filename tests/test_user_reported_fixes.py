@@ -2,6 +2,8 @@
 from pathlib import Path
 import unittest
 
+from tools.package_op4_current_windows import VERSION_PATTERN
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -175,7 +177,15 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('BHL_REPO_VERSION_MINOR 5', cmake)
         self.assertIn('BHL_REPO_VERSION_PATCH 0', cmake)
         workflow = (ROOT / ".github/workflows/windows-msvc.yml").read_text()
-        self.assertIn('--version 0.5.0-beta', workflow)
+        self.assertIn('--version "$env:PACKAGE_VERSION"', workflow)
+        self.assertIn('--version "$PACKAGE_VERSION"', workflow)
+        self.assertIn('name: lambda-fix-windows-${{ inputs.package_version }}', workflow)
+        self.assertIn('Publish Windows package as a GitHub prerelease', workflow)
+
+    def test_windows_package_accepts_t2_prerelease_version(self):
+        self.assertIsNotNone(VERSION_PATTERN.fullmatch("0.5.0-beta-t2"))
+        self.assertIsNotNone(VERSION_PATTERN.fullmatch("0.5.0-beta-rc2"))
+        self.assertIsNone(VERSION_PATTERN.fullmatch("0.5.0-beta-t"))
 
     def test_about_version_tracks_configured_release_not_archived_builds(self):
         checker = (ROOT / "tools/check_about_version.py").read_text()
