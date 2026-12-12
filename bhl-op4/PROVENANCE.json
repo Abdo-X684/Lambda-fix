@@ -7387,7 +7387,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "837f51f8f1bc414eec229cd0d46414183309e8aef709f0e5f060e580994b7694",
+      "sha256": "8b95734ffdfc871cab3da56b91c46106713e82226088d166b966c5a28df0e29d",
       "upstream_path": "dlls/weapons/CPipewrench.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.h": {
@@ -7500,7 +7500,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "f131c40531dccd85ad5075a7278d8b250858fa3c630ef2b11ccc8fefda13d3e0",
+      "sha256": "ddb7cebde2da33f4f3464027e72209d288b4a9cd6b8e814a4b1342ea02f9f55e",
       "upstream_path": "dlls/weapons/CShockRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {

@@ -132,7 +132,7 @@ void EV_Pipewrench(event_args_t* args)
 	{
 		if (hitSomething)
 		{
-			switch (args->iparam1 % 3)
+			switch (g_iClub % 3)
 			{
 			case 0:
 				gEngfuncs.pEventAPI->EV_WeaponAnimation(PIPEWRENCH_ATTACK1HIT, 0);
@@ -147,7 +147,7 @@ void EV_Pipewrench(event_args_t* args)
 		}
 		else
 		{
-			switch (args->iparam1 % 3)
+			switch (g_iClub % 3)
 			{
 			case 0:
 				gEngfuncs.pEventAPI->EV_WeaponAnimation(PIPEWRENCH_ATTACK1MISS, 0);

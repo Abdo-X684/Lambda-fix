@@ -2559,7 +2559,6 @@ def _build_into(out: Path) -> dict:
 
     apply_op4_native_weapon_behavior(out, prov)
     apply_ctf_single_flag_guard(out, prov)
-    apply_weapon_prediction_timer_fixes(out, prov)
 
     # Per-player automatic start choices for the single-player run timer.
     timer_start_patch = ROOT / "merge/patches/op4-run-timer-autostart.patch"
@@ -3126,6 +3125,10 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer"})
         rec["action"] = "bhl+op4-merge"
 
+    # Apply multiplayer disconnect cleanup only after the timer patch has
+    # introduced its session-state fields and transition logic.
+    apply_weapon_prediction_timer_fixes(out, prov)
+
     # Wait for an authoritative multiplayer time-left value before drawing
     # the match countdown; an unsynced local estimate can visibly jump on join.
     timer_sync_patch = ROOT / "merge/patches/op4-multiplayer-timer-sync.patch"
@@ -3210,6 +3213,28 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
         rec["sha256"] = sha256(path)
         rec.setdefault("merge_rules", []).append(
             {"rule": "op4-pipewrench-remove-non-native-idle-delay"})
+        rec["action"] = "bhl+op4-merge"
+
+    # Swing() reports whether the first attack hit so the retry path can keep
+    # running until it connects. Preserve the C++ return type in both sides.
+    for rel, old, new in (
+        ("src/game/server/op4/dlls/weapons/CPipewrench.cpp",
+         "int CPipewrench::Swing(const bool bFirst)",
+         "bool CPipewrench::Swing(const bool bFirst)"),
+        ("src/game/server/op4/dlls/weapons/CPipewrench.h",
+         "int Swing(const bool bFirst);", "bool Swing(const bool bFirst);"),
+    ):
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new in text:
+            continue
+        if text.count(old) != 1:
+            raise RuntimeError(f"Pipewrench Swing return type anchor drift in {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append(
+            {"rule": "op4-pipewrench-swing-bool-return"})
         rec["action"] = "bhl+op4-merge"
 
 
@@ -3549,6 +3574,16 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "CKnife": (
             "\tm_iClip = WEAPON_NOCLIP;\n",
             "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwing = 0;\n",
+        ),
+        "CPipewrench": (
+            "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n",
+            "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwingMode = SWING_NONE;\n"
+            "\tm_iSwing = 0;\n\tm_flBigSwingStart = 0;\n",
+        ),
+        "CShockRifle": (
+            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n"
+            "\tm_flRechargeTime = 0;\n\tm_flSoundDelay = 0;\n",
         ),
         "CM249": (
             "\tm_bAlternatingEject = false;\n",

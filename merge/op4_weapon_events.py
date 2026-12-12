@@ -131,15 +131,9 @@ def _build() -> tuple[str, str]:
         w["func"]: _function(w["func"], ev_src)
         for w in WEAPONS if w["func"]
     }
-    # The OP4 callback keeps its own global swing counter while the server
-    # prediction state resets/synchronizes per weapon. Carry the authoritative
-    # animation index in iparam1 instead, so hits and misses share the same
-    # three-animation sequence without drifting after weapon changes.
-    pipewrench = bodies["EV_Pipewrench"]
-    if pipewrench.count("switch (g_iClub % 3)") != 2:
-        raise RuntimeError("OP4 Pipewrench animation sequence anchors changed")
-    bodies["EV_Pipewrench"] = pipewrench.replace(
-        "switch (g_iClub % 3)", "switch (args->iparam1 % 3)")
+    # Keep every extracted callback byte-identical to pinned OP4. The
+    # Pipewrench owns its native client-side swing sequence in g_iClub; do not
+    # rewrite event parameters or substitute a parallel animation counter.
     used = "\n".join(bodies.values())
 
     header = [

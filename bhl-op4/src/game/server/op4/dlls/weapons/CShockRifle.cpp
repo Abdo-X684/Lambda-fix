@@ -73,7 +73,8 @@ void CShockRifle::Spawn()
 	SET_MODEL(edict(), "models/w_shock_rifle.mdl");
 
 	m_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;
-	m_flRechargeTime = 0;	m_flSoundDelay = 0;
+	m_flRechargeTime = 0;
+	m_flSoundDelay = 0;
 
 	FallInit();
 
@@ -307,18 +308,4 @@ int CShockRifle::GetItemInfo(ItemInfo* p)
 	p->iId = m_iId = WEAPON_SHOCKRIFLE;
 	p->iWeight = SHOCKRIFLE_WEIGHT;
 	return true;
-}
-
-void CShockRifle::GetWeaponData(weapon_data_t& data)
-{
-    BaseClass::GetWeaponData(data);
-    data.m_fAimedDamage = m_flRechargeTime;
-    data.m_fReloadTime = m_flSoundDelay;
-}
-
-void CShockRifle::SetWeaponData(const weapon_data_t& data)
-{
-    BaseClass::SetWeaponData(data);
-    m_flRechargeTime = data.m_fAimedDamage;
-    m_flSoundDelay = data.m_fReloadTime;
 }

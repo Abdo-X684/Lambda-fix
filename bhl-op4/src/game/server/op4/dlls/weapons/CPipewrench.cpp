@@ -115,7 +115,6 @@ void CPipewrench::SecondaryAttack()
 	m_iSwingMode = SWING_START_BIG;
 
 	m_flNextPrimaryAttack = m_flNextSecondaryAttack = GetNextAttackDelay(0.1);
-	m_flTimeWeaponIdle = UTIL_WeaponTimeBase() + 0.2;
 }
 
 void CPipewrench::Smack()
@@ -131,10 +130,6 @@ void CPipewrench::SwingAgain()
 bool CPipewrench::Swing(const bool bFirst)
 {
 	bool bDidHit = false;
-	// Keep the authoritative/predicted animation sequence aligned for every
-	// primary swing, including misses. The delayed follow-up belongs to the
-	// same swing and therefore reuses its sequence number.
-	const int swingIndex = bFirst ? m_iSwing++ : m_iSwing - 1;
 
 	TraceResult tr;
 
@@ -163,8 +158,8 @@ bool CPipewrench::Swing(const bool bFirst)
 	if (bFirst)
 	{
 		PLAYBACK_EVENT_FULL(UTIL_DefaultPlaybackFlags(), m_pPlayer->edict(), m_usPipewrench,
-			0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,
-			0, 0, static_cast<int>(tr.flFraction < 1));
+			0.0, g_vecZero, g_vecZero, 0, 0, 0,
+			0.0, 0, static_cast<int>(tr.flFraction < 1));
 	}
 
 
@@ -196,7 +191,7 @@ bool CPipewrench::Swing(const bool bFirst)
 	}
 	else
 	{
-		switch (swingIndex % 3)
+		switch (((m_iSwing++) % 2) + 1)
 		{
 		case 0:
 			SendWeaponAnim(PIPEWRENCH_ATTACK1HIT);
@@ -513,8 +508,6 @@ void CPipewrench::GetWeaponData(weapon_data_t& data)
 	BaseClass::GetWeaponData(data);
 
 	data.m_fInSpecialReload = static_cast<int>(m_iSwingMode);
-	data.iuser4 = m_iSwing;
-	data.m_fAimedDamage = m_flBigSwingStart;
 }
 
 void CPipewrench::SetWeaponData(const weapon_data_t& data)
