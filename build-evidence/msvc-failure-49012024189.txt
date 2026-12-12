@@ -1,0 +1,16 @@
+
+  msvc-build.log:595:         CSniperRifle.cpp
+> msvc-build.log:596:     1>D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.cpp(292,19): error C2509: 'GetWeaponData': member function not declared in 'CShockRifle' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:597:         (compiling source file '../../../../bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp')
+  msvc-build.log:598:             D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.h(27,7):
+  msvc-build.log:600:         
+> msvc-build.log:601:     1>D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.cpp(299,19): error C2509: 'SetWeaponData': member function not declared in 'CShockRifle' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:602:         (compiling source file '../../../../bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp')
+  msvc-build.log:603:             D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.h(27,7):
+  msvc-build.log:615:       (ClCompile target) -> 
+> msvc-build.log:616:         D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.cpp(292,19): error C2509: 'GetWeaponData': member function not declared in 'CShockRifle' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:617:         D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\server\op4\dlls\weapons\CShockRifle.cpp(299,19): error C2509: 'SetWeaponData': member function not declared in 'CShockRifle' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:618:
+  msvc-build.log:619:    0 Warning(s)
+
+
