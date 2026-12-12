@@ -46,6 +46,11 @@ class WeaponPredictionStateTests(unittest.TestCase):
         self.assertLess(client.index('pCurrent->m_fireState = pfrom->iuser3;'), client.index('pCurrent->SetWeaponData(*pfrom);'))
         self.assertLess(client.index('pto->iuser3 = pCurrent->m_fireState;'), client.index('pCurrent->GetWeaponData(*pto);'))
 
+    def test_shock_rifle_prediction_serializers_are_declared(self):
+        header = (ROOT / 'server/op4/dlls/weapons/CShockRifle.h').read_text()
+        self.assertIn('void GetWeaponData(weapon_data_t& data);', header)
+        self.assertIn('void SetWeaponData(const weapon_data_t& data);', header)
+
     def test_op4_weapons_serialize_their_distinct_states(self):
         folder = ROOT / 'server/op4/dlls/weapons'
         for filename, state in [('CPipewrench.cpp', 'm_iSwingMode'), ('CSporeLauncher.cpp', 'm_ReloadState'), ('CM249.cpp', 'pev->body'), ('CEagle.cpp', 'm_bLaserActive')]:

@@ -3240,6 +3240,27 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
     # CShockRifle declares these overrides in its shared header. Preserve its
     # recharge/cooldown state across client prediction frames or the client
     # and server can disagree immediately after the ammo reaches zero.
+    header_rel = "src/game/server/op4/dlls/weapons/CShockRifle.h"
+    header_path = tree / header_rel
+    header = header_path.read_text(errors="surrogateescape")
+    declarations = (
+        "\tint GetItemInfo(ItemInfo* p) override;\n"
+        "\n"
+        "\tvoid GetWeaponData(weapon_data_t& data);\n"
+        "\tvoid SetWeaponData(const weapon_data_t& data);\n"
+    )
+    if "void GetWeaponData(weapon_data_t& data);" not in header:
+        anchor = "\tint GetItemInfo(ItemInfo* p) override;\n"
+        if header.count(anchor) != 1:
+            raise RuntimeError("Shock Rifle prediction header anchor drift")
+        header_path.write_text(header.replace(anchor, declarations, 1),
+                               errors="surrogateescape")
+        hrec = provenance[header_rel]
+        hrec["sha256"] = sha256(header_path)
+        hrec.setdefault("merge_rules", []).append(
+            {"rule": "op4-shock-rifle-prediction-state"})
+        hrec["action"] = "bhl+op4-merge"
+
     rel = "src/game/server/op4/dlls/weapons/CShockRifle.cpp"
     path = tree / rel
     text = path.read_text(errors="surrogateescape")
