@@ -90,7 +90,6 @@ void CGeneralSubOptions::OnApplyChanges()
 			break;
 		}
 	}
-
 }
 
 void CGeneralSubOptions::OnSliderMoved(KeyValues *kv)

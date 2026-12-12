@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 77,
+    "merged_files": 73,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "9c6d1351862fdaed6137ca6f8004487b5f7bbd21a8b0d5e7cf0ea94fe261bcd1",
+    "tree_sha256": "bb8b7e1f7a2375ce77805870868acd42b72ceca370a189ffd33977a276bd122e",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 617
+    "verbatim_files": 621
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -151,11 +151,11 @@
     "CMakeLists.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Set project, PE resources, and About page to 0.5.0-beta.",
+      "edited_after_import": "Align CMake/PE version resources with 0.5.0-beta.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Set project, PE resources, and About page to 0.5.0-beta.",
+          "description": "Align CMake/PE version resources with 0.5.0-beta.",
           "rule": "version-0.5.0-beta"
         }
       ],
@@ -956,7 +956,7 @@
     "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Add the OP4 Black Mesa and Opposing Force character choices to English localization.",
+      "edited_after_import": "Restore Advanced Options localization keys; add Russian HUD strings missing upstream.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -964,32 +964,28 @@
           "rule": "localization-viewmodel-token-alias"
         },
         {
-          "description": "Identify the About page as Lambda-fix for Opposing Force.",
-          "rule": "about-lambda-fix-title"
-        },
-        {
-          "description": "Point the About page at the Lambda-fix GitHub project.",
+          "description": "Label and link the Lambda-fix homepage in About.",
           "rule": "about-lambda-fix-project-label"
         },
         {
-          "description": "Add missing More and HUD color labels while retaining the Multiplayer tab label.",
-          "rule": "restore-advanced-options-localization"
+          "description": "Add the requested author, homepage, and issues labels to About.",
+          "rule": "about-author-label"
         },
         {
-          "description": "Add the OP4 Black Mesa and Opposing Force character choices to English localization.",
+          "description": "Add the original two-team OP4 character choices to the English menu dictionary.",
           "rule": "ctf-class-menu-english"
         },
         {
-          "rule": "about-page-requested-copy",
-          "description": "Use the requested About heading and concise homepage/issues labels."
+          "description": "Add missing More and HUD color labels while retaining the Multiplayer label in both shipped locales.",
+          "rule": "restore-advanced-options-localization"
         }
       ],
-      "sha256": "3445e9aea5b0343d40a2fec88175a6849c08c1807e07206ae2db329aa50e3dea"
+      "sha256": "3aa7c5d13a12a60ee55aa31fa52ddbcb051aab728912c651d9d69a2aeccab614"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Add the OP4 Black Mesa and Opposing Force character choices to Russian localization.",
+      "edited_after_import": "Restore Advanced Options localization keys; add Russian HUD strings missing upstream.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -997,15 +993,23 @@
           "rule": "localization-viewmodel-token-alias"
         },
         {
-          "description": "Add missing More and HUD color labels while retaining the Multiplayer tab label.",
-          "rule": "restore-advanced-options-localization"
+          "description": "Label and link the Lambda-fix homepage in About.",
+          "rule": "about-lambda-fix-project-label"
         },
         {
-          "description": "Add the OP4 Black Mesa and Opposing Force character choices to Russian localization.",
+          "description": "Add the requested author, homepage, and issues labels to About.",
+          "rule": "about-author-label"
+        },
+        {
+          "description": "Add the original two-team OP4 character choices to the Russian menu dictionary.",
           "rule": "ctf-class-menu-russian"
+        },
+        {
+          "description": "Add missing More and HUD color labels while retaining the Multiplayer label in both shipped locales.",
+          "rule": "restore-advanced-options-localization"
         }
       ],
-      "sha256": "489ec1d34e5dd58230e62bf863a19da413e10190eeee211e5334642d05a68e20"
+      "sha256": "608a8fdb89cc1d10f61bb92552f91688115e8338afc74dc890f31e623eec32a1"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1070,14 +1074,8 @@
     "gamedir/ui/resource/options/AboutSubOptions.res": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "930b9aeb05b9714905e306e2a3d8025fe48c9a8034bdf1dab46b61219beeab17"
     },
     "gamedir/ui/resource/options/ChatSubOptions.res": {
@@ -1101,14 +1099,8 @@
     "gamedir/ui/resource/options/GeneralSubOptions.res": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "87f52b72c90237f02ca1a3ca587bcb9e779c69091e47cb34e8530bcbf0d813a2"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
@@ -1125,19 +1117,13 @@
     "gamedir/ui/resource/options/HudSubOptionsColors.res": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "merge_rules": [
         {
           "rule": "op4-run-timer-colors"
         }
       ],
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "7a872bfbcdc84148b88f84497f5d606207ef41def55ac633505cfaf6d4374ce4"
     },
     "gamedir/ui/resource/options/ModelSubOptions.res": {
@@ -1329,11 +1315,11 @@
     "src/common/appversion.h.in": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Set project, PE resources, and About page to 0.5.0-beta.",
+      "edited_after_import": "Set the application version to 0.5.0-beta.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Set project, PE resources, and About page to 0.5.0-beta.",
+          "description": "Set the application version to 0.5.0-beta.",
           "rule": "appversion-0.5.0-beta"
         }
       ],
@@ -1348,14 +1334,8 @@
     "src/common/bhl_urls.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "877a88d209ecea51fa042a742d7e437b72d5e459997e0486c4be7ab628b6899e"
     },
     "src/common/cl_entity.h": {
@@ -1710,11 +1690,7 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        },
-        {
-          "description": "Show OP4 character choices after team selection and route selectchar to the server.",
+          "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
           "rule": "op4-ctf-character-menu"
         }
       ],
@@ -1786,11 +1762,10 @@
       "sha256": "7af12f738a85bdeb204a5fdbe52a774c2c1e73fc00ab85bb74b14739c78e094c"
     },
     "src/game/client/cdll_int.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "fc35d8f6cd69ee91e6a1225793fd9d169f587184a62102d4308e0cafde72b5cc"
+      "sha256": "de29fddb0d7e74f1495bd7b832a1217346356c77fbcc1437978929798922dd07"
     },
     "src/game/client/cl_dll.h": {
       "action": "verbatim",
@@ -1835,9 +1810,9 @@
       "sha256": "cf28c0be57038c60f6ef72b7f9b47daca7e6acbc0b8930806437d40c8596d96a"
     },
     "src/game/client/client_vgui.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Provide built-in English labels for CTF selections and all active Advanced Options tabs.",
+      "edited_after_import": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
       "merge_rules": [
         {
           "rule": "op4-hud-localization"
@@ -1852,13 +1827,9 @@
         {
           "description": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
           "rule": "ctf-class-menu-english-fallback"
-        },
-        {
-          "rule": "about-page-fallback-copy",
-          "description": "Keep the built-in English About strings aligned with the requested page."
         }
       ],
-      "sha256": "f86314f2b058b839c726b1fffd9ce3cfccd25986bf459c83fc9971295f62b440"
+      "sha256": "7faf24568cbb0386681703e59c45d348d75171418311b1127d3dfb7598bb6345"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -1979,7 +1950,7 @@
           "rule": "crash-handler-reentrancy-state"
         }
       ],
-      "sha256": "c6872ffd04ed72f9adac14169560a3024a62272ba2fbb2e8b1ed1800f55c52cd"
+      "sha256": "c1af26c37229eb71cd9e6dcdc0d5e3f38e85a753327f283872f9aaac8d80492c"
     },
     "src/game/client/entity.cpp": {
       "action": "bhl+op4-merge",
@@ -2060,7 +2031,7 @@
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Preserve the original Multiplayer tab and nested Chat, Scores, Models, and More pages.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "merge_rules": [
         {
           "rule": "settings-backup-apply-include"
@@ -2070,12 +2041,6 @@
         }
       ],
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "9ce6c573c4425b3baad735e2498d1ece8c67e4c7781e28f788b3ec1480e6fda3"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
@@ -2207,39 +2172,22 @@
     "src/game/client/gameui/options/options_about.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        },
-        {
-          "rule": "about-release-version-only",
-          "description": "Display APP_VERSION verbatim without branch/hash suffixes or a duplicated beta tag."
-        }
-      ],
       "sha256": "7cfae831c55039c27357638b5f38f09c2dfead0c0fc38c7c76f6a7388e2b87ab"
     },
     "src/game/client/gameui/options/options_about.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "af7cbac37d9d6f33d934d846ab5cca99257f0eb06bc486ac8e313ed1ce58b3c0"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "8b092605b8fdcb7cc95fc327f7fbdcf478c31845aea097d083c8fcce3f899601"
+      "sha256": "7e9c18c854d67d97d61e5cff0e4e31bd5b9dee3e8359985272f0756a1582ba28"
     },
     "src/game/client/gameui/options/options_chat.h": {
       "action": "verbatim",
@@ -2248,11 +2196,10 @@
       "sha256": "e4fbd82f31637662895e6da607ffe254641abf27d38350275a802df86d81466f"
     },
     "src/game/client/gameui/options/options_crosshair.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "5a206ec38800c4e74ddce3d0f0dc8c81009f3c5460410c41c059a4314f31677b"
+      "sha256": "a8e16036ffca07ce7de1e76014e6686cd214654402cc1e5edc35defb06c78eb3"
     },
     "src/game/client/gameui/options/options_crosshair.h": {
       "action": "verbatim",
@@ -2261,30 +2208,17 @@
       "sha256": "8ecc0c0ee5a880e5feed38330523cb41ec9ba77eb671545c647b03cc0c46ece9"
     },
     "src/game/client/gameui/options/options_general.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
-      "merge_rules": [],
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
-      "sha256": "0f89cfe94de8dd182ab88707cd76843d1bd4c5cd6ece77085fcb201a9a55593a"
+      "sha256": "b5ab6e2bacc0b4bb7abd07a8c289774d86f2856735f241259cd9ed9139c8a1d2"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "39cfcad639555f7826e04f521e995782cebefab6f4e1faf8588f3e2a1a104a5f"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
@@ -2296,7 +2230,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "6558880be6d4dbce6eab56937ac19c3e2baf7d3ce4635bf95d08388e1777d27d"
+      "sha256": "e37dc7ae7fd39887d54c5efbcda9c468d1975f55f074275b43d0d0dd67031250"
     },
     "src/game/client/gameui/options/options_hud.h": {
       "action": "bhl+op4-merge",
@@ -2312,37 +2246,25 @@
     "src/game/client/gameui/options/options_hud_colors.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "merge_rules": [
         {
           "rule": "op4-run-timer-colors"
         }
       ],
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
-      "sha256": "577b40616a182dfdafb9bbf98da69e27d427b6b7038bd3952da58cade6da207f"
+      "sha256": "d20dccc2d69bb9af8f21f44738ffc3979de007f592509afadef79f2277f0bb0b"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Restore Multiplayer/More Advanced Options hierarchy and its original controls.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "merge_rules": [
         {
           "rule": "op4-run-timer-colors"
         }
       ],
       "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Restore the original nested Multiplayer and More settings layout.",
-          "rule": "restore-advanced-options-layout"
-        }
-      ],
       "sha256": "a237eeeae7a97dd7d11b1496edbf6d48058484b5a38e8fd3298e4bb334fc6457"
     },
     "src/game/client/gameui/options/options_hud_root.cpp": {
@@ -2366,7 +2288,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "06747dd7a93c778fcc7ffbeb6b3bf7d844b7505e51de3716cb63379823e7d674"
+      "sha256": "a9e7c8e43df37f812326ee496d622e22b7e34aeeb34fc23b4ba2c29a2d1156a4"
     },
     "src/game/client/gameui/options/options_models.h": {
       "action": "bhl+op4-merge",
@@ -2382,9 +2304,8 @@
     "src/game/client/gameui/options/options_more.cpp": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
-      "merge_rules": [],
       "origin": "local-ui",
-      "sha256": "c8e8c802d49e55229c2a17114584134e6e8d544a07e2a32a287241b97e362a2b"
+      "sha256": "ce8917e60ff1097a35f88116bb0a9cb96708c9affafcc1337bc552f8b820d8bb"
     },
     "src/game/client/gameui/options/options_more.h": {
       "action": "restored-advanced-options-layout",
@@ -2405,11 +2326,10 @@
       "sha256": "48b846f4a3850c5218d6e55a2008cf402c5dc01e632a8b06f91a31b1dabc0d80"
     },
     "src/game/client/gameui/options/options_scoreboard.cpp": {
-      "action": "bhl+op4-merge",
+      "action": "verbatim",
       "commit": "4d32095e3c33",
-      "merge_rules": [],
       "origin": "bugfixhl",
-      "sha256": "0ebffd61afa259668ad7471b44c67083962cebf35eb479ed52971141fff988bd"
+      "sha256": "ab576d01804dca58999d578b51a11b1f5517a5d6ab2a46dcb5d3f8e3cb93fd26"
     },
     "src/game/client/gameui/options/options_scoreboard.h": {
       "action": "verbatim",
@@ -2473,6 +2393,18 @@
           "rule": "op4-weapon-prediction-state"
         },
         {
+          "rule": "op4-client-prediction-icon-guard"
+        },
+        {
+          "rule": "op4-client-local-weapon-lookup"
+        },
+        {
+          "rule": "op4-client-prediction-clock"
+        },
+        {
+          "rule": "op4-client-prediction-lookup"
+        },
+        {
           "rule": "weapon-prediction-pump-time-client-in"
         },
         {
@@ -2489,18 +2421,15 @@
         },
         {
           "rule": "weapon-prediction-custom-state-before-timer-decay"
-        },
-        {
-          "rule": "op4-client-prediction-icon-guard"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "47329fc29402e6751baa3e1be58db73f734f9ef6d732ba73e02c51b1d8f7c4e3"
+      "sha256": "485c069a7c72703be4ccbf6f6ee412c1297282fdb7ad78e20d598a14c463f2b2"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Read OP4 SetMenuTeam so the character menu displays the selected team.",
+      "edited_after_import": "Read the OP4 SetMenuTeam message so the class menu shows the correct team's characters.",
       "merge_rules": [
         "op4-weapons-message-hook",
         {
@@ -2523,11 +2452,11 @@
           "rule": "green-main-hud-default"
         },
         {
-          "description": "Read OP4 SetMenuTeam so the character menu displays the selected team.",
+          "description": "Read the OP4 SetMenuTeam message so the class menu shows the correct team's characters.",
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "b092293ce235f7fab7f833adfa43c1c29cea04af00fa3a2a0ff2d1fda101747d"
+      "sha256": "8f30dab05fb31f6b1a1a1498dcd55bea389374bbdfe6aad38597ec342d4485fd"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3042,15 +2971,14 @@
           "rule": "op4-run-timer-multiplayer"
         },
         {
-          "rule": "op4-run-timer-clear-on-disconnect",
-          "description": "Clear run-timer state while disconnected from an active session."
+          "rule": "op4-run-timer-clear-on-disconnect"
         },
         {
           "rule": "op4-multiplayer-timer-sync"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "7fc1a851c964405d7c09b14f7de2083649b334c8eb27030385e84c1e971980cb"
+      "sha256": "46b9616fdeb9d0b47b9fceceb7dd1c32a2833b25637b3b2ee354429b5761e98e"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3345,7 +3273,6 @@
     "src/game/client/op4/op4_weapon_events.cpp": {
       "action": "compat-glue",
       "commit": null,
-      "merge_rules": [],
       "origin": "this-repo",
       "sha256": "2ecc177957110c5011888121ff0c216b2671f1183cae97a5afa98eee23240758"
     },
@@ -3571,7 +3498,6 @@
     "src/game/client/settings_backup.cpp": {
       "action": "settings-backup-feature",
       "commit": "local",
-      "merge_rules": [],
       "origin": "this-repo",
       "sha256": "8cb1d27ba6418ec69a59d1f621005b0cfa990770d9e6a60bab55f579b280b45a"
     },
@@ -3704,13 +3630,27 @@
     "src/game/client/vgui/class_menu.cpp": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
+      "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
       "origin": "local-ui",
-      "sha256": "09ff721898384bfb7f9634a53dbbad3d9897571039e5454dce6e1e001b23f085"
+      "patch_rules": [
+        {
+          "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
+          "rule": "op4-ctf-character-menu"
+        }
+      ],
+      "sha256": "0cffe906fa8b2bed7fb821d7ff041bf4f24e773b4d95d4a118549423cc719254"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
+      "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
       "origin": "local-ui",
+      "patch_rules": [
+        {
+          "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
+          "rule": "op4-ctf-character-menu"
+        }
+      ],
       "sha256": "810bfd5bfabd3028b963d9b277024df303833fe48f56d64dd2c03b632e3a06b5"
     },
     "src/game/client/vgui/client_motd.cpp": {
@@ -3732,11 +3672,11 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Show OP4 character choices after team selection and route selectchar to the server.",
+          "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "fa86b53a0dcc27fa42ad6fdca4e14ab84044bf6d25deb85d07a10a89788dc0ae"
+      "sha256": "a3d513aa1bc0015dab80255ff861e320c313661fde72867428f7851920e21de1"
     },
     "src/game/client/vgui/client_viewport.h": {
       "action": "verbatim+edit",
@@ -3745,11 +3685,11 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Show OP4 character choices after team selection and route selectchar to the server.",
+          "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "d929d4807665db1fc733172a2d650045ebaf92566cbacdd9da2caef564b7425f"
+      "sha256": "c3ec75f03726e64a06c6625a39c6df13978861c21fc2f58d521f8d0271c31047"
     },
     "src/game/client/vgui/command_menu.cpp": {
       "action": "verbatim",
@@ -4105,6 +4045,7 @@
     "src/game/server/client.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Guard disconnect cleanup when player private data is missing and bounds-check the per-client model cache.",
       "merge_rules": [
         {
           "rule": "op4-server-clientdata"
@@ -4114,12 +4055,6 @@
         },
         {
           "rule": "op4-weapon-prediction-state"
-        },
-        {
-          "rule": "weapon-prediction-pump-time-server"
-        },
-        {
-          "rule": "weapon-prediction-remove-stale-pump-comment-server"
         },
         {
           "rule": "op4-run-timer-autostart"
@@ -4134,8 +4069,13 @@
           "rule": "op4-game-description"
         },
         {
-          "rule": "op4-run-timer-reset-on-multiplayer-disconnect",
-          "description": "Reset the server run timer when leaving a local multiplayer session."
+          "rule": "weapon-prediction-pump-time-server"
+        },
+        {
+          "rule": "weapon-prediction-remove-stale-pump-comment-server"
+        },
+        {
+          "rule": "op4-run-timer-reset-on-multiplayer-disconnect"
         }
       ],
       "origin": "bugfixhl",
@@ -4145,7 +4085,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "a8a887fee42f38d8c840e5971c82a84d12a75dde00804aa530574ecd1d5e60bb"
+      "sha256": "7bd8cb73481ce3d6729a5a8676480409873bfee788293b0e5f5404c0f44d3480"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -5556,14 +5496,13 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
+          "rule": "op4-ctf-player-cannot-carry-both-flags"
+        },
+        {
           "rule": "op4-ctf-score-corrections"
         },
         {
           "rule": "op4-scoreinfo-size"
-        },
-        {
-          "rule": "op4-ctf-player-cannot-carry-both-flags",
-          "description": "Reject a second enemy-flag pickup while already carrying a flag."
         }
       ],
       "origin": "op4",
@@ -6748,10 +6687,10 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-cdisplacer-prediction-state"
+          "rule": "op4-rope-restore-guard"
         },
         {
-          "rule": "op4-rope-restore-guard"
+          "rule": "op4-cdisplacer-prediction-state"
         },
         {
           "rule": "op4-cdisplacer-initialize-prediction-state"
@@ -6870,13 +6809,13 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-eagle-prediction-state"
-        },
-        {
-          "rule": "op4-eagle-prediction-state"
-        },
-        {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-eagle-prediction-state"
+        },
+        {
+          "rule": "op4-eagle-prediction-state"
         },
         {
           "rule": "op4-ceagle-initialize-prediction-state"
@@ -6986,13 +6925,13 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-cgrapple-prediction-state"
-        },
-        {
           "rule": "op4-grapple-save"
         },
         {
           "rule": "op4-restore-grapple-guard"
+        },
+        {
+          "rule": "op4-cgrapple-prediction-state"
         },
         {
           "rule": "op4-cgrapple-initialize-prediction-state"
@@ -7033,14 +6972,14 @@
       "upstream_path": "dlls/weapons/CGrapple.cpp"
     },
     "src/game/server/op4/dlls/weapons/CGrapple.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-cgrapple-prediction-state"
+          "rule": "op4-grapple-save"
         },
         {
-          "rule": "op4-grapple-save"
+          "rule": "op4-cgrapple-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7191,13 +7130,13 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-m249-prediction-state"
-        },
-        {
-          "rule": "op4-m249-prediction-state"
-        },
-        {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-m249-prediction-state"
+        },
+        {
+          "rule": "op4-m249-prediction-state"
         },
         {
           "rule": "op4-cm249-initialize-prediction-state"
@@ -7279,10 +7218,10 @@
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
-          "rule": "op4-cpenguin-prediction-state"
+          "rule": "op4-bool-save-width"
         },
         {
-          "rule": "op4-bool-save-width"
+          "rule": "op4-cpenguin-prediction-state"
         },
         {
           "rule": "op4-cpenguin-initialize-prediction-state"
@@ -7358,6 +7297,12 @@
       "merge_rules": [
         {
           "rule": "op4-pipewrench-remove-non-native-idle-delay"
+        },
+        {
+          "rule": "op4-pipewrench-swing-bool-return"
+        },
+        {
+          "rule": "op4-cpipewrench-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7391,8 +7336,13 @@
       "upstream_path": "dlls/weapons/CPipewrench.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPipewrench.h": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-pipewrench-swing-bool-return"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7475,6 +7425,9 @@
       "merge_rules": [
         {
           "rule": "op4-shock-rifle-prediction-state"
+        },
+        {
+          "rule": "op4-cshockrifle-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7508,9 +7461,8 @@
       "upstream_path": "dlls/weapons/CShockRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {
-      "action": "bhl+op4-merge",
+      "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "merge_rules": [],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7542,7 +7494,7 @@
           "rule": "bhl-holster-skiplocal"
         }
       ],
-      "sha256": "74fd0e83f2af7b6669ab2942a540caa4cebf1d1c4e541bc855dc4bdbd742a122",
+      "sha256": "b178e3dd971c3c3f0bf713dbcfed9bb6917152a19071138c9796a23196ad2ef5",
       "upstream_path": "dlls/weapons/CShockRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
@@ -7553,10 +7505,10 @@
           "rule": "op4-sniper-shock"
         },
         {
-          "rule": "op4-csniperrifle-prediction-state"
+          "rule": "op4-bool-save-width"
         },
         {
-          "rule": "op4-bool-save-width"
+          "rule": "op4-csniperrifle-prediction-state"
         },
         {
           "rule": "op4-csniperrifle-initialize-prediction-state"
@@ -8103,6 +8055,7 @@
     "src/game/server/player.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Keep CTF players unassigned in observer mode and open team selection at spawn.",
       "merge_rules": [
         {
           "rule": "object-boost-release"
@@ -8151,6 +8104,12 @@
         }
       ],
       "origin": "bugfixhl",
+      "patch_rules": [
+        {
+          "description": "Keep CTF players unassigned in observer mode and open team selection at spawn.",
+          "rule": "op4-ctf-player-spawn-team-selection"
+        }
+      ],
       "sha256": "c80e2793fe01a6b65d3844790b990f7c7d9993141687dd000d55187e9d244ac6"
     },
     "src/game/server/player.h": {
@@ -8562,7 +8521,7 @@
     "src/game/server/world.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Set project, PE resources, and About page to 0.5.0-beta.",
+      "edited_after_import": "Print the matching Lambda-fix 0.5.0-beta build banner.",
       "merge_rules": [
         {
           "rule": "op4-sniper-shock"
@@ -8574,11 +8533,7 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Set project, PE resources, and About page to 0.5.0-beta.",
-          "rule": "world-build-version-banner"
-        },
-        {
-          "description": "Set project, PE resources, and About page to 0.5.0-beta.",
+          "description": "Print the matching Lambda-fix 0.5.0-beta build banner.",
           "rule": "world-build-version-banner"
         }
       ],

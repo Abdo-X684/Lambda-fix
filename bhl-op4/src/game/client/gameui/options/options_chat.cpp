@@ -37,5 +37,4 @@ void CChatSubOptions::OnApplyChanges()
 	m_pChatDisplay->ApplyChanges();
 	m_pChatSound->ApplyChanges();
 	m_pMuteAllComms->ApplyChanges();
-
 }

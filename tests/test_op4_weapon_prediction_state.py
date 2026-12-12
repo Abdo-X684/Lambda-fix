@@ -3,8 +3,27 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1] / 'bhl-op4/src/game'
+REPO_ROOT = Path(__file__).resolve().parents[1]
 
 class WeaponPredictionStateTests(unittest.TestCase):
+    def test_client_prediction_loop_uses_op4_clock_and_weapon_lookup(self):
+        source = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+        start = source.index('void HUD_WeaponsPostThink(')
+        end = source.index('void CL_DLLEXPORT HUD_PostRunCmd', start)
+        loop = source[start:end]
+
+        self.assertIn('gpGlobals->time = gEngfuncs.GetClientTime();', loop)
+        self.assertIn('gpGlobals->frametime = cmd->msec / 1000.0f;', loop)
+        self.assertIn('pWeapon = OP4_GetLocalWeapon(from->client.m_iId);', loop)
+        self.assertNotIn('switch (from->client.m_iId)', loop)
+        self.assertIn('extern BOOL UTIL_UseOldWeapons();', source)
+        lookup = source[source.index('static CBasePlayerWeapon *OP4_GetLocalWeapon'):]
+        self.assertIn('if (UTIL_UseOldWeapons() || id <= WEAPON_NONE || id >= MAX_WEAPONS)', lookup)
+        self.assertIn('return g_pWpns[id];', lookup)
+        generator = (REPO_ROOT / 'merge/bhl_base.py').read_text()
+        self.assertIn('op4-client-prediction-clock', generator)
+        self.assertIn('op4-client-prediction-lookup', generator)
+
     def test_client_attack_delay_matches_op4_stateless_prediction(self):
         timing = (ROOT / 'shared/op4_weapon_timing.cpp').read_text()
         client_cmake = (ROOT / 'client/CMakeLists.txt').read_text()
@@ -170,8 +189,11 @@ class WeaponPredictionStateTests(unittest.TestCase):
 
     def test_prediction_weapon_indices_are_bounded(self):
         client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
-        guard = 'from->client.m_iId <= 0 || from->client.m_iId >= MAX_WEAPONS || !g_pWpns[from->client.m_iId]'
-        self.assertIn(guard, client)
-        self.assertLess(client.index(guard), client.index('player.m_pActiveItem = g_pWpns[from->client.m_iId];'))
+        helper = client[client.index('static CBasePlayerWeapon *OP4_GetLocalWeapon'):]
+        self.assertIn('id <= WEAPON_NONE || id >= MAX_WEAPONS', helper)
+        self.assertIn('return g_pWpns[id];', helper)
+        loop = client[client.index('void HUD_WeaponsPostThink('):]
+        self.assertIn('pWeapon = OP4_GetLocalWeapon(from->client.m_iId);', loop)
+        self.assertIn('if (!pWeapon)', loop)
         self.assertIn('cmd->weaponselect > 0 && cmd->weaponselect < MAX_WEAPONS', client)
         self.assertLess(client.index('cmd->weaponselect < MAX_WEAPONS'), client.index('from->weapondata[cmd->weaponselect]'))

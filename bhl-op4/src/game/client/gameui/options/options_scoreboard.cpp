@@ -71,7 +71,6 @@ void CScoreboardSubOptions::OnApplyChanges()
 	ApplyEffType();
 	ApplyMouse();
 	ApplySize();
-
 }
 
 void CScoreboardSubOptions::ApplyEffType()

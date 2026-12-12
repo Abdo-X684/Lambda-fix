@@ -105,7 +105,7 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
 
 This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The Win32 client and merged Opposing Force game server were built together with MSVC.
 
-The package contains the requested maintenance fixes. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
+The package contains the requested maintenance fixes. The Shock Rifle keeps OP4 Updated's native empty-ammo and recharge behavior; its recharge timers are synchronized for prediction, without adding a dry-fire effect or changing attack timing. This source-level alignment is not an in-game confirmation that the reported audio/effect glitch is fixed. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
 
 Requires legitimate Half-Life and Opposing Force installations. Retail maps, models, sounds, music, and other game assets are not included. See `INSTALL.md`, `docs/RUNTIME_TESTS.md`, `docs/SOURCE_CODE.md`, and `docs/LICENSES.md`.
 """
@@ -126,7 +126,7 @@ The engine loads `gearbox_addon` as extra content while running the retail `gear
     files["docs/INSTALL.md"] = install.encode()
     files["docs/RUNTIME_TESTS.md"] = b"""# Runtime test status
 
-This beta has not been tested inside GoldSrc/Opposing Force. The reported issues (including Pipewrench responsiveness, creating a second server, and native-server compatibility) remain unverified in-game. Build, source, and archive checks do not establish runtime correctness.
+This beta has not been tested inside GoldSrc/Opposing Force. The Shock Rifle retains OP4 Updated's native empty-ammo/recharge behavior; whether prediction timer synchronization resolves the reported audio/effect glitch is unverified. The reported issues (including Pipewrench responsiveness, creating a second server, and native-server compatibility) remain unverified in-game. Build, source, and archive checks do not establish runtime correctness.
 """
     files["docs/SOURCE_CODE.md"] = f"""# Source and build evidence
 
@@ -141,6 +141,7 @@ The source and build scripts are available in the linked repository commit. No G
 
 - Restrict the `impulse 101` penguin grant to multiplayer.
 - Preserve the original OP4 Updated Pipewrench hit/miss and heavy-swing timings.
+- Preserve OP4 Updated Shock Rifle empty-ammo/recharge behavior; synchronize prediction timers only. The reported audio/effect glitch is not runtime-confirmed fixed.
 - Remove unsafe ServerBrowser thread termination from DLL detach.
 - Set the main HUD color default to green.
 - Identify Lambda-fix and link its project and issues in About.
@@ -161,6 +162,8 @@ The source and build scripts are available in the linked repository commit. No G
         "source_commit": commit,
         "windows_workflow_run": run,
         "in_game_tested": False,
+        "shock_rifle_native_empty_ammo_behavior_preserved": True,
+        "shock_rifle_reported_glitch_verified_fixed": False,
         "retail_game_assets_included": False,
         "build_evidence": {
             "client": {"bytes": len(client), "sha256": sha(client)},

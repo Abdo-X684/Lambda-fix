@@ -448,7 +448,6 @@ void CL_DLLEXPORT HUD_Shutdown(void)
 	void Win_ValidateHeap(const std::function<void(const char *)> &logfn);
 	Win_ValidateHeap([](const char *) {});
 #endif
-
 }
 
 extern "C" CL_DLLEXPORT void *ClientFactory()

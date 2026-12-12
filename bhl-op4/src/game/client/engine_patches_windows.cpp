@@ -843,8 +843,7 @@ public:
 		// Also skip while detach is in process, cos we can't write files (not sure about message boxes, but anyway...)
 		if ((exceptionCode & 0xF0000000L) == 0xC0000000L && exceptionCode != 0xC0000139 && !m_bIsDetaching)
 		{
-			// Do not overwrite the original report if the reporter itself faults
-			// (for example, inside dbghelp while collecting a stack trace).
+			// Keep a secondary reporter fault from overwriting the original exception.
 			if (InterlockedCompareExchange(&m_bHandlingCrash, 1, 0) != 0)
 				return EXCEPTION_CONTINUE_SEARCH;
 
@@ -890,8 +889,6 @@ public:
 			fprintf(file, "-------------------------------------------------------------------------\n");
 			fprintf(file, "Technical information\n");
 			fprintf(file, "\n");
-			// Preserve the original exception header even if symbol walking faults.
-			fflush(file);
 
 			PrintGameInfo(file);
 			PrintStackTrace(file, pExceptionInfo);
@@ -979,8 +976,6 @@ public:
 		HMODULE ntdll = GetModuleHandleA("ntdll.dll");
 		if (ntdll && GetProcAddress(ntdll, "wine_get_version"))
 			return true;
-
-		// Some Wine builds do not export wine_get_version from ntdll.
 		return GetModuleHandleA("wined3d.dll") != nullptr ||
 		       GetModuleHandleA("winevulkan.dll") != nullptr;
 	}
@@ -991,8 +986,10 @@ public:
 		if (IsRunningUnderWine())
 		{
 			fprintf(file, "  Stack walking skipped under Wine to avoid secondary faults in dbghelp.\n\n");
+			fflush(file);
 			return;
 		}
+		fflush(file);
 
 		int options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;
 		StackWalkerToFile sw(file, StackWalker::OptionsAll, nullptr, GetCurrentProcessId(), GetCurrentProcess());

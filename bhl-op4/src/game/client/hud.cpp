@@ -332,7 +332,7 @@ void CHud::Init(void)
 
 	HookViewportMessage<&CClientViewport::MsgFunc_ValClass>("ValClass");
 	HookViewportMessage<&CClientViewport::MsgFunc_SetMenuTeam>("SetMenuTeam");
-	HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");
+HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");
 	HookViewportMessage<&CClientViewport::MsgFunc_Feign>("Feign");
 	HookViewportMessage<&CClientViewport::MsgFunc_Detpack>("Detpack");
 	HookViewportMessage<&CClientViewport::MsgFunc_MOTD>("MOTD");

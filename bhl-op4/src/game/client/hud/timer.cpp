@@ -436,8 +436,6 @@ void CHudTimer::Think(void)
 	const bool bMultiplayer = !bDisconnected && gEngfuncs.GetMaxClients() > 1;
 	if (bDisconnected)
 	{
-		// Explicitly drop both local and server-synchronized run state while the
-		// GameUI is between sessions (for example, after opening New Game).
 		m_hasRunTime = false;
 		m_runTimerRunning = false;
 		m_runTimeMS = 0;

@@ -202,7 +202,6 @@ void CCrosshairSubOptions::OnApplyChanges()
 		snprintf(buf, sizeof(buf), "%s \"%d\"", m_pColors[i]->name, color[i]);
 		gEngfuncs.pfnClientCmd(buf);
 	}
-
 }
 
 void CCrosshairSubOptions::OnColorPicked(KeyValues *kv)

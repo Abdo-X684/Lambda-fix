@@ -59,5 +59,4 @@ void CMoreSubOptions::OnApplyChanges()
 	m_pLogOther->ApplyChanges();
 	m_pAutoDemo->ApplyChanges();
 	m_pKeepFor->ApplyChanges();
-
 }

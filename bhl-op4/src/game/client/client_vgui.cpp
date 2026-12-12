@@ -176,6 +176,7 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_General_KeepFor", L"Keep saved demos for"},
 	{"BHL_AdvOptions_General_Days", L"days"},
 	{"BHL_AdvOptions_About", L"About"},
+	{"BHL_AdvOptions_Multiplayer", L"Multiplayer"},
 	{"BHL_AdvOptions_About_BHL", L"Bugfixed and Improved Half-Life Release"},
 	{"BHL_AdvOptions_About_MadeBy", L"Made by Abdo-X684"},
 	{"BHL_AdvOptions_About_Homepage", L"Homepage"},
@@ -192,7 +193,6 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_About_GitHub", L"Visit the Lambda-fix project on GitHub"},
 	{"BHL_AdvOptions_About_AGHL", L"Visit AGHL.ru discussion forum"},
 	{"BHL_AdvOptions_About_OSSCredits", L"Used Open source software"},
-	{"BHL_AdvOptions_Multiplayer", L"Multiplayer"},
 	{"BHL_AdvOptions_Models", L"Models"},
 	{"BHL_AdvOptions_More", L"More options"},
 	{"BHL_AdvOptions_Models_EnemyModels", L"Allowed enemy models:"},
@@ -261,6 +261,7 @@ void CClientVGUI::Initialize(CreateInterfaceFn *pFactories, int iNumFactories)
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_Cross") ||
+		!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))
 		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");

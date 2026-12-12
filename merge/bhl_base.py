@@ -3327,6 +3327,64 @@ def apply_weapon_prediction_timer_fixes(tree: Path, provenance: dict) -> None:
         rec["action"] = "bhl+op4-merge"
 
 
+    client_weapon_file = "src/game/client/hl/hl_weapons.cpp"
+    replace_once(
+        client_weapon_file,
+        "static CBasePlayerWeapon *g_pWpns[MAX_WEAPONS];\n",
+        "static CBasePlayerWeapon *g_pWpns[MAX_WEAPONS];\n\n"
+        "/* Match OP4's GetLocalWeapon(): do not client-predict when old weapons are\n"
+        " * requested, and resolve both HL and OP4 IDs from the registered local array. */\n"
+        "extern BOOL UTIL_UseOldWeapons();\n"
+        "static CBasePlayerWeapon *OP4_GetLocalWeapon(int id)\n"
+        "{\n"
+        "    if (UTIL_UseOldWeapons() || id <= WEAPON_NONE || id >= MAX_WEAPONS)\n"
+        "        return NULL;\n"
+        "    return g_pWpns[id];\n"
+        "}\n",
+        "op4-client-local-weapon-lookup")
+
+    # Match OP4's prediction clock semantics. The engine client clock is the
+    # absolute reference for weapon deadlines; command duration is frametime.
+    replace_once(
+        client_weapon_file,
+        "\t// Get current clock\n\tgpGlobals->time = time;\n",
+        "\t// Follow OP4 client prediction: absolute weapon timers use client time,\n"
+        "\t// and frame-based weapon logic receives this command's duration.\n"
+        "\tgpGlobals->time = gEngfuncs.GetClientTime();\n"
+        "\tgpGlobals->frametime = cmd->msec / 1000.0f;\n",
+        "op4-client-prediction-clock")
+
+    # OP4 resolves active weapons through its local weapon lookup rather than a
+    # second hard-coded switch. The BHL array has the same HL+OP4 objects.
+    path = tree / client_weapon_file
+    text = path.read_text(errors="surrogateescape")
+    fn = text.index("void HUD_WeaponsPostThink(")
+    start = text.index("\tswitch (from->client.m_iId)\n\t{", fn)
+    brace = text.index("{", start)
+    depth = 0
+    end = None
+    for pos in range(brace, len(text)):
+        if text[pos] == "{":
+            depth += 1
+        elif text[pos] == "}":
+            depth -= 1
+            if depth == 0:
+                end = pos + 1
+                break
+    if end is None:
+        raise RuntimeError("OP4 client prediction: active-weapon switch is unbalanced")
+    text = text[:start] + "\tpWeapon = OP4_GetLocalWeapon(from->client.m_iId);" + text[end:]
+    guard = "if (!pWeapon || from->client.m_iId <= 0 || from->client.m_iId >= MAX_WEAPONS || !g_pWpns[from->client.m_iId])"
+    if text.count(guard) == 1:
+        text = text.replace(guard, "if (!pWeapon)", 1)
+    elif text.count("if (!pWeapon)") != 1:
+        raise RuntimeError("OP4 client prediction: active-weapon guard anchor drift")
+    path.write_text(text, errors="surrogateescape")
+    rec = provenance[client_weapon_file]
+    rec["sha256"] = sha256(path)
+    rec.setdefault("merge_rules", []).append({"rule": "op4-client-prediction-lookup"})
+    rec["action"] = "bhl+op4-merge"
+
     replace_once(
         "src/game/server/client.cpp",
         "\t\t\t\t\t\titem->m_fInSpecialReload = gun->m_fInSpecialReload;\n",

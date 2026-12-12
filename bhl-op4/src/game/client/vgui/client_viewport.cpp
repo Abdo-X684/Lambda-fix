@@ -348,23 +348,23 @@ void CClientViewport::HideScoreBoard()
 }
 
 CHudHealthPanel *CClientViewport::GetHealthPanel()
-{ 
+{
 	return m_pHudHealthPanel;
 }
 
 CHudBatteryPanel *CClientViewport::GetBatteryPanel()
 {
-	return m_pHudBatteryPanel; 
+	return m_pHudBatteryPanel;
 }
 
 CHudAmmoPanel *CClientViewport::GetAmmoPanel()
-{ 
-	return m_pHudAmmoPanel; 
+{
+	return m_pHudAmmoPanel;
 }
 
 CHudAmmoSecondaryPanel *CClientViewport::GetAmmoSecondaryPanel()
-{ 
-	return m_pHudAmmoSecondaryPanel; 
+{
+	return m_pHudAmmoSecondaryPanel;
 }
 
 int CClientViewport::GetAmmoHistoryYPos()

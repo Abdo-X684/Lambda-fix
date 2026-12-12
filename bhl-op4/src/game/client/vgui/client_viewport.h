@@ -73,7 +73,7 @@ public:
 	CHudBatteryPanel *GetBatteryPanel();
 	CHudAmmoPanel *GetAmmoPanel();
 	CHudAmmoSecondaryPanel *GetAmmoSecondaryPanel();
-	
+
 	// Allows to get custom positions to avoid overlapping with other panels
 	int GetAmmoHistoryYPos();
 	int GetStatusBarYPos();

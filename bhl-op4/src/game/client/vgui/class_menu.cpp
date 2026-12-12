@@ -1,7 +1,5 @@
 #include <vgui_controls/Button.h>
 #include <keydefs.h>
-#include <cstdio>
-#include <cstdlib>
 #include "class_menu.h"
 #include "client_vgui.h"
 #include "client_viewport.h"

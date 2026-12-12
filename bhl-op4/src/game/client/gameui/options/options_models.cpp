@@ -236,7 +236,6 @@ void CModelSubOptions::OnApplyChanges()
 	m_pAngledBob->ApplyChanges();
 	m_pNoShells->ApplyChanges();
 	m_pNoViewModel->ApplyChanges();
-
 }
 
 void CModelSubOptions::ParseEnemyModels()

@@ -132,7 +132,6 @@ void CHudSubOptions::OnApplyChanges()
 	m_pRunTimer->ApplyChanges();
 	m_pTimerBox->ApplyChanges();
 	m_pScaleBox->ApplyChanges();
-
 }
 
 void CHudSubOptions::OnSliderMoved(KeyValues *kv)

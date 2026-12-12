@@ -30,6 +30,41 @@ class UserReportedFixesTests(unittest.TestCase):
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
         self.assertIn("differs from OP4 Updated timing", prepare)
 
+    def test_shock_rifle_empty_ammo_path_preserves_op4_updated_behavior(self):
+        source = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CShockRifle.cpp").read_text()
+
+        def method_body(signature, next_signature):
+            body = source.split(signature, 1)[1].split(next_signature, 1)[0]
+            return body
+
+        attack = method_body("void CShockRifle::PrimaryAttack()", "void CShockRifle::SecondaryAttack()")
+        dry_fire = attack.split("\tReload();", 1)[1].split("\tm_pPlayer->m_iWeaponVolume", 1)[0]
+        self.assertIn("if (m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType] <= 0)", dry_fire)
+        self.assertIn("return;", dry_fire)
+        self.assertNotIn("PLAYBACK_EVENT", dry_fire)
+        self.assertNotIn("GetNextAttackDelay", dry_fire)
+        self.assertIn("--m_pPlayer->m_rgAmmo[m_iPrimaryAmmoType];", attack)
+        self.assertIn("m_flRechargeTime = gpGlobals->time + 1.0;", attack)
+
+        recharge = method_body("void CShockRifle::RechargeAmmo(bool bLoud)", "void CShockRifle::GetWeaponData")
+        self.assertIn("m_flRechargeTime < gpGlobals->time", recharge)
+        self.assertIn("m_flRechargeTime += 0.25;", recharge)
+        self.assertIn("m_flRechargeTime += 0.5;", recharge)
+        self.assertIn("EMIT_SOUND(m_pPlayer->edict(), CHAN_WEAPON, \"weapons/shock_recharge.wav\"", recharge)
+        self.assertIn("data.m_fAimedDamage = m_flRechargeTime;", source)
+        self.assertIn("data.m_fReloadTime = m_flSoundDelay;", source)
+        self.assertIn("m_flRechargeTime = data.m_fAimedDamage;", source)
+        self.assertIn("m_flSoundDelay = data.m_fReloadTime;", source)
+
+        current_package = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        prediction_package = (ROOT / "tools/package_op4_weapon_prediction.py").read_text()
+        self.assertIn("Shock Rifle keeps OP4 Updated's native empty-ammo and recharge behavior", current_package)
+        self.assertIn("OP4 Updated's native Shock Rifle empty-ammo/recharge behavior", prediction_package)
+        for generator in (current_package, prediction_package):
+            self.assertIn("shock_rifle_native_empty_ammo_behavior_preserved", generator)
+            self.assertIn("shock_rifle_reported_glitch_verified_fixed", generator)
+            self.assertIn("not runtime-confirmed fixed", generator)
+
     def test_server_browser_cleanup_runs_outside_dll_detach(self):
         source = (ROOT / "bhl-op4/src/game/client/engine_patches_windows.cpp").read_text()
         self.assertIn("StopServerBrowserThreads();", source)

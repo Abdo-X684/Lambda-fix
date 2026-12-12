@@ -89,7 +89,7 @@ def build(base: Path, evidence_dir: Path, output: Path, version: str) -> Path:
 
 This is an experimental Windows package built from source `{source_commit}` by [GitHub Actions run {build_run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{build_run}). The Win32 client and merged BHL+OP4 game server were built together with MSVC. The server DLL is installed as `gearbox_addon/dlls/opfor.dll` for Opposing Force.
 
-The build includes the current OP4 weapon-prediction state synchronization work. The source/build checks do **not** prove that the reported in-game weapon glitch is fixed: this package has **not been tested in GoldSrc/Opposing Force**. Keep it experimental and back up any existing `gearbox_addon` directory and saves.
+The build includes OP4 weapon-prediction state synchronization. For the Shock Rifle, OP4 Updated's native empty-ammo and recharge behavior remains unchanged; only prediction timers are synchronized, with no added dry-fire effect or altered attack timing. The source/build checks do **not** prove that the reported in-game weapon glitch is fixed: this package has **not been tested in GoldSrc/Opposing Force**. Keep it experimental and back up any existing `gearbox_addon` directory and saves.
 
 Requires a legitimate Half-Life and Opposing Force installation. No retail maps, models, sounds, music, or other game assets are included. See `INSTALL.md`, `RUNTIME_TESTS.md`, `SOURCE_CODE.md`, and `LICENSES.md`.
 """.encode("utf-8")
@@ -122,7 +122,8 @@ The source tree and exact pinned upstream revisions are available in the linked 
     files["docs/RELEASE_NOTES.md"] = f"""# {version}
 
 - Rebuilt the Windows client and merged BHL+OP4 server together from `{source_commit}` (Actions run {build_run}).
-- Carries the current OP4 weapon prediction-state changes.
+- Carries OP4 weapon-prediction state synchronization.
+- Preserves OP4 Updated's native Shock Rifle empty-ammo/recharge behavior; the audio/effect glitch is not runtime-confirmed fixed.
 - Status: release candidate; in-game result not tested and not claimed fixed.
 """.encode("utf-8")
     audit = ROOT / "docs/OP4_WEAPONS_HEALTH_AUDIT_AR.md"
@@ -138,6 +139,8 @@ The source tree and exact pinned upstream revisions are available in the linked 
         "windows_workflow_run": build_run,
         "in_game_tested": False,
         "reported_weapon_glitch_verified_fixed": False,
+        "shock_rifle_native_empty_ammo_behavior_preserved": True,
+        "shock_rifle_reported_glitch_verified_fixed": False,
         "retail_game_assets_included": False,
         "build_evidence": {
             "client": {"bytes": len(client), "sha256": sha(client)},

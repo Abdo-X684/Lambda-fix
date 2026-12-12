@@ -197,11 +197,10 @@
 
 // Adv options: About
 "BHL_AdvOptions_About"				"О моде"
-"BHL_AdvOptions_Multiplayer"				"Мультиплеер"
-"BHL_AdvOptions_About_BHL"			"Lambda-fix"
+"BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
 "BHL_AdvOptions_About_Version"		"Версия: "
 "BHL_AdvOptions_About_MadeBy"	"Автор: Abdo-X684"
-"BHL_AdvOptions_About_Homepage"	"Домашняя страница Lambda-fix на GitHub"
+"BHL_AdvOptions_About_Homepage"	"Главная страница Lambda-fix на GitHub"
 "BHL_AdvOptions_About_Issues"	"Сообщить о проблеме на GitHub"
 "BHL_AdvOptions_About_NewVersion"	"Последняя версия: "
 "BHL_AdvOptions_About_NoUpdater"	"Н/Д (апдейтер не включен)"
@@ -211,9 +210,26 @@
 "BHL_AdvOptions_About_Check"		"Проверить обновления"
 "BHL_AdvOptions_About_Changelog"	"Показать лог изменений"
 "BHL_AdvOptions_About_AutoCheck"	"Автоматически проверять обновления"
-"BHL_AdvOptions_About_GitHub"		"Посетить репозиторий GitHub (релизы, вики, и т.д.)"
+"BHL_AdvOptions_About_GitHub"		"Главная страница Lambda-fix на GitHub"
 "BHL_AdvOptions_About_AGHL"			"Посетить форум AGHL.ru"
 "BHL_AdvOptions_About_OSSCredits"	"Использованное ПО с открытым исходным кодом"
+
+// Выбор персонажа Opposing Force CTF
+"BHL_CTF_SelectCharacter"	"Выберите персонажа"
+"BHL_CTF_Character_Barney"	"1. Барни"
+"BHL_CTF_Character_Cleansuit"	"2. В защитном костюме"
+"BHL_CTF_Character_Gina"	"3. Джина"
+"BHL_CTF_Character_Gordon"	"4. Гордон"
+"BHL_CTF_Character_Otis"	"5. Отис"
+"BHL_CTF_Character_Scientist"	"6. Учёный"
+"BHL_CTF_Character_Random_BM"	"7. Случайный персонаж Black Mesa"
+"BHL_CTF_Character_SquadLeader"	"1. Командир отряда"
+"BHL_CTF_Character_DrillSgt"	"2. Сержант-инструктор"
+"BHL_CTF_Character_Grunt"	"3. Солдат"
+"BHL_CTF_Character_Recruit"	"4. Новобранец"
+"BHL_CTF_Character_Adrian"	"5. Адриан Шепард"
+"BHL_CTF_Character_Tower"	"6. Тауэр"
+"BHL_CTF_Character_Random_OF"	"7. Случайный персонаж Opposing Force"
 
 
 // Adv options: Models
@@ -233,22 +249,5 @@
 "BHL_AdvOptions_Models_NoShells"	"Отключить гильзы"
 "BHL_AdvOptions_Models_NoViewmodel"		"Спрятать модели оружия"
 "BHL_AdvOptions_Models_NoViewModel"		"Спрятать модели оружия"
-
-// Выбор персонажа Opposing Force CTF
-"BHL_CTF_SelectCharacter"	"Выберите персонажа"
-"BHL_CTF_Character_Barney"	"1. Барни"
-"BHL_CTF_Character_Cleansuit"	"2. В защитном костюме"
-"BHL_CTF_Character_Gina"	"3. Джина"
-"BHL_CTF_Character_Gordon"	"4. Гордон"
-"BHL_CTF_Character_Otis"	"5. Отис"
-"BHL_CTF_Character_Scientist"	"6. Учёный"
-"BHL_CTF_Character_Random_BM"	"7. Случайный персонаж Black Mesa"
-"BHL_CTF_Character_SquadLeader"	"1. Командир отряда"
-"BHL_CTF_Character_DrillSgt"	"2. Сержант-инструктор"
-"BHL_CTF_Character_Grunt"	"3. Солдат"
-"BHL_CTF_Character_Recruit"	"4. Новобранец"
-"BHL_CTF_Character_Adrian"	"5. Адриан Шепард"
-"BHL_CTF_Character_Tower"	"6. Тауэр"
-"BHL_CTF_Character_Random_OF"	"7. Случайный персонаж Opposing Force"
 }
 }
