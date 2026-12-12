@@ -64,6 +64,8 @@ void CSporeLauncher::Spawn()
 	SET_MODEL(edict(), "models/w_spore_launcher.mdl");
 
 	m_iDefaultAmmo = SPORELAUNCHER_DEFAULT_GIVE;
+	m_ReloadState = ReloadState::NOT_RELOADING;
+	m_flNextReload = 0;
 
 	FallInit();
 

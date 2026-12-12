@@ -73,6 +73,7 @@ void CShockRifle::Spawn()
 	SET_MODEL(edict(), "models/w_shock_rifle.mdl");
 
 	m_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;
+	m_flRechargeTime = 0;	m_flSoundDelay = 0;
 
 	FallInit();
 

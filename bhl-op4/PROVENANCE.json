@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 77,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "554dacf022465393aca88b42f2be0cc8ec045e09a548d25838394bb4d56637bd",
+    "tree_sha256": "c601e1a3985bc5114f608a0bd00467f391d1b6ae614115b29eb3c27eaf352098",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 617
   },
@@ -980,7 +980,7 @@
           "rule": "ctf-class-menu-english"
         }
       ],
-      "sha256": "533d2fda3cf0b6132ec88fc0d5bb71b62fd7b3df4e3ae8db70d9275716e35047"
+      "sha256": "8a5dcfcd90fcc4307239c288983efd2ba12364af443755a46a48702e513d465f"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -1001,7 +1001,7 @@
           "rule": "ctf-class-menu-russian"
         }
       ],
-      "sha256": "5c2672b5c3d251a3e9f08319f1cdd743bb12bc99e92751b7425200f85f6583d4"
+      "sha256": "489ec1d34e5dd58230e62bf863a19da413e10190eeee211e5334642d05a68e20"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1074,7 +1074,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "85c378609abc75abffa8e6fd41415a214ea7df3c923f985a22c684d34b25dfe7"
+      "sha256": "930b9aeb05b9714905e306e2a3d8025fe48c9a8034bdf1dab46b61219beeab17"
     },
     "gamedir/ui/resource/options/ChatSubOptions.res": {
       "action": "verbatim",
@@ -1352,7 +1352,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "59fe51a099bdce01156affcfc978c63ae52021f66502b831e440fc0aea4d8f98"
+      "sha256": "877a88d209ecea51fa042a742d7e437b72d5e459997e0486c4be7ab628b6899e"
     },
     "src/common/cl_entity.h": {
       "action": "verbatim",
@@ -1850,7 +1850,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "841d27d350d1b266d8c47ffb72065c21ff26e486c721a67033cb140e71dc33a5"
+      "sha256": "764bd8e5c3d63199ba3fd203d61776189c5af8627840ff4f96fa05bbba2fe0ae"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2207,7 +2207,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "093f22fdc4556fa7dbd6102520885d7010ef6da246efbeff514ef684f877bd29"
+      "sha256": "0c8fd0bef7e79876d3705c6e0799f057e963beeb6847e84c0fdcc81ce80adc41"
     },
     "src/game/client/gameui/options/options_about.h": {
       "action": "verbatim+edit",
@@ -2220,7 +2220,7 @@
           "rule": "restore-advanced-options-layout"
         }
       ],
-      "sha256": "686698790bfa44eed7d0e81aab04f9abe107d4c20c97e15776f1c88c56a10790"
+      "sha256": "af7cbac37d9d6f33d934d846ab5cca99257f0eb06bc486ac8e313ed1ce58b3c0"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
       "action": "bhl+op4-merge",
@@ -6717,7 +6717,7 @@
       "upstream_path": "dlls/voltigore.cpp"
     },
     "src/game/server/op4/dlls/weapons/CDisplacer.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -6725,6 +6725,9 @@
         },
         {
           "rule": "op4-rope-restore-guard"
+        },
+        {
+          "rule": "op4-cdisplacer-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -6754,7 +6757,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "e3874ba8d9c9bc5d86030b4379778859e39d2c24cecd52723e14374228b7aedf",
+      "sha256": "2b1905e20c6275a503da8d0e7e7a8ee377af5f87bd8a0488a6871b5d1d88510b",
       "upstream_path": "dlls/weapons/CDisplacer.cpp"
     },
     "src/game/server/op4/dlls/weapons/CDisplacer.h": {
@@ -6836,7 +6839,7 @@
       "upstream_path": "dlls/weapons/CDisplacerBall.h"
     },
     "src/game/server/op4/dlls/weapons/CEagle.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -6847,6 +6850,9 @@
         },
         {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-ceagle-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -6876,7 +6882,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "7bdd4b6beb5dd01b7c113f32de0ceddf28bb8daecd8fb50438b5ae06276b540e",
+      "sha256": "aab35fdfd0877571194321c526c85dcde3f51da94dbe850ef72c0d668f048a5b",
       "upstream_path": "dlls/weapons/CEagle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CEagle.h": {
@@ -6949,7 +6955,7 @@
       "upstream_path": "dlls/weapons/CEagleLaser.h"
     },
     "src/game/server/op4/dlls/weapons/CGrapple.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -6960,6 +6966,9 @@
         },
         {
           "rule": "op4-restore-grapple-guard"
+        },
+        {
+          "rule": "op4-cgrapple-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -6993,7 +7002,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "81696734589d74e0557165311e2af967a2061458bbb8773b47f7e33516c1d2cd",
+      "sha256": "c454ec34c1899272964acf912be1a34224857bca08490b671a453bc08a7ff7da",
       "upstream_path": "dlls/weapons/CGrapple.cpp"
     },
     "src/game/server/op4/dlls/weapons/CGrapple.h": {
@@ -7081,6 +7090,9 @@
       "merge_rules": [
         {
           "rule": "op4-cknife-prediction-state"
+        },
+        {
+          "rule": "op4-cknife-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7110,7 +7122,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "8d3799b7a577df15d773b3362a6857ff6a9eaee437c42e35426202e390ff6d93",
+      "sha256": "deac442fd170470b3bb159ae0ee2b060dae7b5504020497373e14e89a174c3f5",
       "upstream_path": "dlls/weapons/CKnife.cpp"
     },
     "src/game/server/op4/dlls/weapons/CKnife.h": {
@@ -7148,7 +7160,7 @@
       "upstream_path": "dlls/weapons/CKnife.h"
     },
     "src/game/server/op4/dlls/weapons/CM249.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -7159,6 +7171,9 @@
         },
         {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-cm249-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7188,7 +7203,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "e4567ba65ae256ac4561dd7f4a547d5b4a11047d5cbc782e49c47bddcf351fa5",
+      "sha256": "de8b04cc8c8d7ecafec1f3820f5491eb86eb81756855f2061bcbb9415565e9c1",
       "upstream_path": "dlls/weapons/CM249.cpp"
     },
     "src/game/server/op4/dlls/weapons/CM249.h": {
@@ -7233,7 +7248,7 @@
       "upstream_path": "dlls/weapons/CM249.h"
     },
     "src/game/server/op4/dlls/weapons/CPenguin.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -7241,6 +7256,9 @@
         },
         {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-cpenguin-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7266,7 +7284,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "aa9f33f4f124a5b9cf3e9e1bb10d3e8f5700ae4c3f2084f60fb15d1e8a140710",
+      "sha256": "4518dfae11411e4e7d9c40544b72ab8bb2d6e6a4e4d880b1ffc732488ad1aeae",
       "upstream_path": "dlls/weapons/CPenguin.cpp"
     },
     "src/game/server/op4/dlls/weapons/CPenguin.h": {
@@ -7437,6 +7455,9 @@
       "merge_rules": [
         {
           "rule": "op4-cshockrifle-prediction-state"
+        },
+        {
+          "rule": "op4-cshockrifle-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7466,7 +7487,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "9fbff29dc0a6294632d663afd8a17d3aed317c4313e73c19278024ad60258417",
+      "sha256": "f131c40531dccd85ad5075a7278d8b250858fa3c630ef2b11ccc8fefda13d3e0",
       "upstream_path": "dlls/weapons/CShockRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {
@@ -7512,7 +7533,7 @@
       "upstream_path": "dlls/weapons/CShockRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -7523,6 +7544,9 @@
         },
         {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-csniperrifle-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7552,7 +7576,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "8706b183a00bc644db22db0cf55cde7302620a6356313eecded1d2e1a52b1f5a",
+      "sha256": "c8bdd92f73db7d452c5588ea36fbe164ee790aa5d80048bab08059aaa5fd3a79",
       "upstream_path": "dlls/weapons/CSniperRifle.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.h": {
@@ -7649,6 +7673,9 @@
         },
         {
           "rule": "weapon-prediction-spore-reload-in"
+        },
+        {
+          "rule": "op4-csporelauncher-initialize-prediction-state"
         }
       ],
       "origin": "op4",
@@ -7686,7 +7713,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "eec7955be347223c0aeb50df83fa85d7315494c2ac7908253a4b96342278b600",
+      "sha256": "5a1f2be39d728fa2d0eebd6a925f616b2e05bd0e3a0739548e493b0eb7fcf58b",
       "upstream_path": "dlls/weapons/CSporeLauncher.cpp"
     },
     "src/game/server/op4/dlls/weapons/CSporeLauncher.h": {
@@ -8111,7 +8138,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "0da67afebe17b68f0ea68e4b92d8895c3efda26e0b9867700984f7543145a4e2"
+      "sha256": "c80e2793fe01a6b65d3844790b990f7c7d9993141687dd000d55187e9d244ac6"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",

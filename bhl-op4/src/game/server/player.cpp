@@ -3661,7 +3661,10 @@ void CBasePlayer::Spawn(void)
 	// dont let uninitialized value here hurt the player
 	m_flFallVelocity = 0;
 
-	g_pGameRules->SetDefaultPlayerTeam(this);
+	if (!g_pGameRules->IsCTF())
+		g_pGameRules->SetDefaultPlayerTeam(this);
+	else if (m_iTeamNum == CTFTeam::None)
+		pev->iuser1 = OBS_ROAMING;
 	g_pGameRules->GetPlayerSpawnSpot(this);
 
 	// Move all player spectators to new traget origin (bugfix for pmove/PAS issue)
@@ -3722,6 +3725,33 @@ void CBasePlayer::Spawn(void)
 	m_flNextFullupdate[1] = gpGlobals->time;
 
 	g_pGameRules->PlayerSpawn(this);
+
+	// CTF players without a team enter observer mode until they choose one.
+	if (g_pGameRules->IsCTF() && m_iTeamNum == CTFTeam::None)
+	{
+		pev->effects |= EF_NODRAW;
+		pev->iuser1 = OBS_ROAMING;
+		pev->solid = SOLID_NOT;
+		pev->movetype = MOVETYPE_NOCLIP;
+		pev->takedamage = DAMAGE_NO;
+		m_iHideHUD = HIDEHUD_WEAPONS | HIDEHUD_HEALTH;
+		m_afPhysicsFlags |= PFLAG_OBSERVER;
+		pev->flags |= FL_SPECTATOR;
+
+		MESSAGE_BEGIN(MSG_ALL, gmsgSpectator);
+		WRITE_BYTE(entindex());
+		WRITE_BYTE(1);
+		MESSAGE_END();
+
+		MESSAGE_BEGIN(MSG_ONE, gmsgTeamFull, NULL, pev);
+		WRITE_BYTE(0);
+		MESSAGE_END();
+
+		m_pGoalEnt = NULL;
+		m_iNewTeamNum = CTFTeam::None;
+		m_iCurrentMenu = MENU_TEAM;
+		Player_Menu();
+	}
 }
 
 void CBasePlayer ::Precache(void)

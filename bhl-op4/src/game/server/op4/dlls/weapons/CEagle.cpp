@@ -61,6 +61,8 @@ void CEagle::Spawn()
 	SET_MODEL(edict(), "models/w_desert_eagle.mdl");
 
 	m_iDefaultAmmo = DEAGLE_DEFAULT_GIVE;
+	m_bSpotVisible = false;	m_bLaserActive = false;
+	m_pLaser = nullptr;
 
 	FallInit();
 }

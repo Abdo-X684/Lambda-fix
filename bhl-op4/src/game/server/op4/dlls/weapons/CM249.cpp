@@ -72,6 +72,9 @@ void CM249::Spawn()
 	m_iDefaultAmmo = M249_DEFAULT_GIVE;
 
 	m_bAlternatingEject = false;
+	m_bReloading = false;
+	m_flReloadStartTime = 0;	m_flReloadStart = 0;
+	m_flNextAnimTime = 0;
 
 	FallInit(); // get ready to fall down.
 }

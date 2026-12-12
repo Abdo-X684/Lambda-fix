@@ -54,6 +54,7 @@ void CPenguin::Spawn()
 	FallInit();
 
 	m_iDefaultAmmo = PENGUIN_MAX_CLIP;
+	m_fJustThrown = false;
 	pev->sequence = 1;
 	pev->animtime = gpGlobals->time;
 	pev->framerate = 1;

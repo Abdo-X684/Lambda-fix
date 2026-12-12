@@ -198,8 +198,11 @@
 // Adv options: About
 "BHL_AdvOptions_About"				"О моде"
 "BHL_AdvOptions_Multiplayer"				"Мультиплеер"
-"BHL_AdvOptions_About_BHL"			"Bugfixed and Improved Half-Life Release"
+"BHL_AdvOptions_About_BHL"			"Lambda-fix"
 "BHL_AdvOptions_About_Version"		"Версия: "
+"BHL_AdvOptions_About_MadeBy"	"Автор: Abdo-X684"
+"BHL_AdvOptions_About_Homepage"	"Домашняя страница Lambda-fix на GitHub"
+"BHL_AdvOptions_About_Issues"	"Сообщить о проблеме на GitHub"
 "BHL_AdvOptions_About_NewVersion"	"Последняя версия: "
 "BHL_AdvOptions_About_NoUpdater"	"Н/Д (апдейтер не включен)"
 "BHL_AdvOptions_About_Unknown"		"Н/Д"

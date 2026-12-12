@@ -56,6 +56,7 @@ void CKnife::Spawn()
 	SET_MODEL(edict(), "models/w_knife.mdl");
 
 	m_iClip = WEAPON_NOCLIP;
+	m_iSwing = 0;
 
 	FallInit();
 }

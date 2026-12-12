@@ -91,6 +91,46 @@ class WeaponPredictionStateTests(unittest.TestCase):
         self.assertIn('gSkillData.plrDmgPipewrench / 2', wrench)
         self.assertIn('m_iSwingMode = data.m_fInSpecialReload;', wrench)
 
+    def test_stateful_op4_weapon_spawn_resets_prediction_fields(self):
+        expected = {
+            'CDisplacer': ('m_Mode = DisplacerMode::STARTED', 'm_flStartTime = 0',
+                           'm_flSoundDelay = 0', 'm_iImplodeCounter = 0', 'm_iSoundState = 0'),
+            'CEagle': ('m_bLaserActive = false', 'm_pLaser = nullptr'),
+            'CGrapple': ('m_pTip = nullptr', 'm_pBeam = nullptr',
+                         'm_FireState = FireState::OFF', 'm_bMissed = false',
+                         'm_bMomentaryStuck = false'),
+            'CKnife': ('m_iSwing = 0',),
+            'CM249': ('m_bAlternatingEject = false', 'm_bReloading = false',
+                      'm_flReloadStart = 0'),
+            'CPenguin': ('m_fJustThrown = false',),
+            'CPipewrench': ('m_iSwingMode = SWING_NONE', 'm_iSwing = 0',
+                            'm_flBigSwingStart = 0'),
+            'CShockRifle': ('m_flRechargeTime = 0', 'm_flSoundDelay = 0'),
+            'CSniperRifle': ('m_bReloading = false', 'm_flReloadStart = 0'),
+            'CSporeLauncher': ('m_ReloadState = ReloadState::NOT_RELOADING',
+                               'm_flNextReload = 0'),
+        }
+        folder = ROOT / 'server/op4/dlls/weapons'
+        for weapon, fields in expected.items():
+            source = (folder / f'{weapon}.cpp').read_text()
+            start = source.index(f'void {weapon}::Spawn()')
+            brace = source.index('{', start)
+            depth = 0
+            end = None
+            for pos in range(brace, len(source)):
+                if source[pos] == '{':
+                    depth += 1
+                elif source[pos] == '}':
+                    depth -= 1
+                    if depth == 0:
+                        end = pos + 1
+                        break
+            self.assertIsNotNone(end, f'{weapon}::Spawn is unbalanced')
+            spawn = source[start:end]
+            for field in fields:
+                with self.subTest(weapon=weapon, field=field):
+                    self.assertIn(field, spawn)
+
     def test_prediction_weapon_indices_are_bounded(self):
         client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
         guard = 'from->client.m_iId <= 0 || from->client.m_iId >= MAX_WEAPONS || !g_pWpns[from->client.m_iId]'

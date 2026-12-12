@@ -635,8 +635,14 @@ class Builder:
                             key=lambda v: tuple(map(int, v.split("_", 1)[1].split(".")))) \
                         if glibc_versions else "none"
             exported = set(re.findall(r"^\S+ T (\S+)$", dyn, re.M))
+            try:
+                recorded_path = str(p.relative_to(ROOT))
+            except ValueError:
+                # External output directories are useful for isolated builds;
+                # preserve their absolute path instead of failing after link.
+                recorded_path = str(p.resolve())
             info[name] = {
-                "path": str(p.relative_to(ROOT)), "bytes": p.stat().st_size,
+                "path": recorded_path, "bytes": p.stat().st_size,
                 "sha256": sha256(p),
                 "elf32": "ELF32" in hdr and "Intel 80386" in hdr,
                 "exported_symbol_count": len(exported),

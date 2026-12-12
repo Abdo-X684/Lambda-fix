@@ -65,11 +65,39 @@ class UserReportedFixesTests(unittest.TestCase):
         urls = (ROOT / "bhl-op4/src/common/bhl_urls.h").read_text()
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
         code = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.cpp").read_text()
+        english = (ROOT / "bhl-op4/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt").read_text()
         self.assertIn('https://github.com/Abdo-X684/Lambda-fix"', urls)
-        self.assertIn('https://github.com/Abdo-X684/Lambda-fix/issues', resource)
-        self.assertIn('Report a problem on GitHub', code)
-        self.assertIn('Lambda-fix - Opposing Force', (ROOT / "bhl-op4/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt").read_text())
+        self.assertIn('https://github.com/Abdo-X684/Lambda-fix/issues', urls)
+        self.assertIn('BHL_AdvOptions_About_Homepage', resource)
+        self.assertIn('BHL_AdvOptions_About_Issues', resource)
+        self.assertIn('BHL_AUTHOR_URL', code)
+        self.assertIn('"BHL_AdvOptions_About_BHL"', english)
+        self.assertIn('"BHL_AdvOptions_About_MadeBy"', english)
+        self.assertIn('"BHL_AdvOptions_About_Homepage"', english)
+        self.assertIn('"BHL_AdvOptions_About_Issues"', english)
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
+
+    def test_about_page_contains_only_requested_items_in_order(self):
+        resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
+        overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
+        expected = ["BHLLabel", "VerTextLabel", "VerLabel", "MadeByLink", "GitHubLink", "IssuesLink", "OSSCredits"]
+        positions = [resource.index(f'"{name}"') for name in expected]
+        self.assertEqual(positions, sorted(positions))
+        self.assertEqual(resource, overlay)
+        for obsolete in ("LatestVerTextLabel", "LatestVerLabel", "UpdateLable", "CheckUpdatesButton", "AghlLink", "AutoCheck"):
+            self.assertNotIn(f'"{obsolete}"', resource)
+
+    def test_ctf_spawn_puts_unassigned_players_in_team_selection(self):
+        source = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
+        spawn = source.split("void CBasePlayer::Spawn(void)", 1)[1].split(
+            "void CBasePlayer ::Precache(void)", 1)[0]
+        self.assertIn("if (!g_pGameRules->IsCTF())", spawn)
+        self.assertIn("else if (m_iTeamNum == CTFTeam::None)", spawn)
+        self.assertIn("m_iCurrentMenu = MENU_TEAM;", spawn)
+        self.assertIn("m_iNewTeamNum = CTFTeam::None;", spawn)
+        self.assertIn("m_afPhysicsFlags |= PFLAG_OBSERVER;", spawn)
+        self.assertIn("Player_Menu();", spawn)
+        self.assertIn("op4-ctf-player-spawn-team-selection", (ROOT / "merge/bhl_base.py").read_text())
 
     def test_ctf_team_menu_auto_assign_uses_jointeam_five(self):
         source = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
@@ -133,12 +161,14 @@ class UserReportedFixesTests(unittest.TestCase):
     def test_about_includes_project_version_and_author_links(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
         code = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.cpp").read_text()
-        self.assertIn('"labelText"\t\t"Made by Abdo-X684"', resource)
-        self.assertIn('https://github.com/Abdo-X684', resource)
-        self.assertIn('"Made by Abdo-X684"', code)
+        self.assertIn('"labelText" "#BHL_AdvOptions_About_MadeBy"', resource)
+        self.assertIn('"labelText" "#BHL_AdvOptions_About_Homepage"', resource)
+        self.assertIn('"labelText" "#BHL_AdvOptions_About_Issues"', resource)
+        self.assertIn('BHL_AUTHOR_URL', code)
+        self.assertIn('BHL_ISSUES_URL', code)
         self.assertIn('LF_VERSION "0.5.0-beta"', (ROOT / "bhl-op4/src/common/appversion.h.in").read_text())
         overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
-        self.assertIn('"labelText"\t\t"Made by Abdo-X684"', overlay)
+        self.assertEqual(resource, overlay)
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()
         self.assertIn('DEFAULT_VERSION = "0.5.0-beta"', package)
         cmake = (ROOT / "bhl-op4/CMakeLists.txt").read_text()

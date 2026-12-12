@@ -66,6 +66,7 @@ void CSniperRifle::Spawn()
 	SET_MODEL(edict(), "models/w_m40a1.mdl");
 
 	m_iDefaultAmmo = SNIPERRIFLE_DEFAULT_GIVE;
+	m_bReloading = false;	m_flReloadStart = 0;
 
 	FallInit(); // get ready to fall down.
 }

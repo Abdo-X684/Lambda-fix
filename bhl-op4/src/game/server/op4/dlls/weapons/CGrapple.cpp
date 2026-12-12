@@ -86,8 +86,11 @@ void CGrapple::Spawn()
 	m_iClip = WEAPON_NOCLIP;
 
 	m_pTip = nullptr;
-
-	m_bGrappling = false;
+	m_pBeam = nullptr;
+	m_FireState = FireState::OFF;
+	m_flShootTime = 0;	m_flDamageTime = 0;
+	m_bGrappling = false;	m_bMissed = false;
+	m_bMomentaryStuck = false;
 
 	FallInit();
 }

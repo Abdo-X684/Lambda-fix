@@ -1667,6 +1667,75 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         rec["edited_after_import"] = description
         rec["patch_rules"] = [{"rule": rule, "description": description}]
 
+    # Preserve the OP4 CTF spawn/menu lifecycle in the active BHL player class.
+    # The native implementation lives in the reference tree, which is not part
+    # of the compiled target; port only the CTF-specific branch so regular HL
+    # and co-op spawning remain unchanged.
+    player_rel = "src/game/server/player.cpp"
+    player_path = tree / player_rel
+    player_text = player_path.read_text(errors="surrogateescape")
+    spawn_replacements = (
+        (
+            '\tg_pGameRules->SetDefaultPlayerTeam(this);\n'
+            '\tg_pGameRules->GetPlayerSpawnSpot(this);\n',
+            '\tif (!g_pGameRules->IsCTF())\n'
+            '\t\tg_pGameRules->SetDefaultPlayerTeam(this);\n'
+            '\telse if (m_iTeamNum == CTFTeam::None)\n'
+            '\t\tpev->iuser1 = OBS_ROAMING;\n'
+            '\tg_pGameRules->GetPlayerSpawnSpot(this);\n',
+            "op4-ctf-player-spawn-team-selection",
+        ),
+        (
+            '\tg_pGameRules->PlayerSpawn(this);\n}\n\nvoid CBasePlayer ::Precache(void)',
+            '\tg_pGameRules->PlayerSpawn(this);\n\n'
+            '\t// CTF players without a team enter observer mode until they choose one.\n'
+            '\tif (g_pGameRules->IsCTF() && m_iTeamNum == CTFTeam::None)\n'
+            '\t{\n'
+            '\t\tpev->effects |= EF_NODRAW;\n'
+            '\t\tpev->iuser1 = OBS_ROAMING;\n'
+            '\t\tpev->solid = SOLID_NOT;\n'
+            '\t\tpev->movetype = MOVETYPE_NOCLIP;\n'
+            '\t\tpev->takedamage = DAMAGE_NO;\n'
+            '\t\tm_iHideHUD = HIDEHUD_WEAPONS | HIDEHUD_HEALTH;\n'
+            '\t\tm_afPhysicsFlags |= PFLAG_OBSERVER;\n'
+            '\t\tpev->flags |= FL_SPECTATOR;\n\n'
+            '\t\tMESSAGE_BEGIN(MSG_ALL, gmsgSpectator);\n'
+            '\t\tWRITE_BYTE(entindex());\n'
+            '\t\tWRITE_BYTE(1);\n'
+            '\t\tMESSAGE_END();\n\n'
+            '\t\tMESSAGE_BEGIN(MSG_ONE, gmsgTeamFull, NULL, pev);\n'
+            '\t\tWRITE_BYTE(0);\n'
+            '\t\tMESSAGE_END();\n\n'
+            '\t\tm_pGoalEnt = NULL;\n'
+            '\t\tm_iNewTeamNum = CTFTeam::None;\n'
+            '\t\tm_iCurrentMenu = MENU_TEAM;\n'
+            '\t\tPlayer_Menu();\n'
+            '\t}\n'
+            '}\n\nvoid CBasePlayer ::Precache(void)',
+            "op4-ctf-player-spawn-team-selection",
+        ),
+    )
+    applied_rules = []
+    for old, new, rule in spawn_replacements:
+        if new in player_text:
+            continue
+        if player_text.count(old) != 1:
+            raise RuntimeError(f"expected one CTF spawn anchor in {player_rel}: {rule}")
+        player_text = player_text.replace(old, new, 1)
+        applied_rules.append(rule)
+    if applied_rules:
+        player_path.write_text(player_text, errors="surrogateescape")
+        rec = provenance[player_rel]
+        rec["action"] = "verbatim+edit"
+        rec["sha256"] = sha256(player_path)
+        rec["edited_after_import"] = (
+            "Keep CTF players unassigned in observer mode and open team selection at spawn.")
+        rules = rec.setdefault("patch_rules", [])
+        for rule in applied_rules:
+            entry = {"rule": rule, "description": rec["edited_after_import"]}
+            if entry not in rules:
+                rules.append(entry)
+
 
 def apply_op4_hud_localization_patch(tree: Path, provenance: dict) -> None:
     """Patch the BHL VGUI/HUD sources before settings localization overrides."""
@@ -1803,8 +1872,10 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "Load the English BHL dictionary when the active locale lacks any required Advanced Options tokens."),
         "advanced-options-null-safe-input-labels": (
             "Use English fallback labels instead of formatting null localization pointers."),
-        "about-lambda-fix-title": "Identify the About page as Lambda-fix for Opposing Force.",
-        "about-lambda-fix-project-label": "Point the About page at the Lambda-fix GitHub project.",
+        "about-lambda-fix-title": "Use the requested Lambda-fix About-page title.",
+        "about-lambda-fix-project-label": "Label and link the Lambda-fix homepage in About.",
+        "about-author-label": "Add the requested author, homepage, and issues labels to About.",
+        "about-issues-label": "Add the project issues link to the About page.",
         "green-main-hud-default": "Use green as the default main HUD color.",
         "ctf-class-menu-english": "Add the original two-team OP4 character choices to the English menu dictionary.",
         "ctf-class-menu-russian": "Add the original two-team OP4 character choices to the Russian menu dictionary.",
@@ -1858,10 +1929,16 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              "ctf-set-menu-team-message"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
-            ("Bugfixed and Improved Half-Life Release", "Lambda-fix - Opposing Force",
+            ("Bugfixed and Improved Half-Life Release", "Lambda-fix",
              "about-lambda-fix-title"),
             ("Visit GitHub repository (releases, wiki, etc)",
-             "Visit the Lambda-fix project on GitHub", "about-lambda-fix-project-label"),
+             "Homepage: Lambda-fix on GitHub", "about-lambda-fix-project-label"),
+            ('"BHL_AdvOptions_About_Version"\t\t"Version: "',
+             '"BHL_AdvOptions_About_Version"\t\t"Version: "\n'
+             '"BHL_AdvOptions_About_MadeBy"\t"Made by Abdo-X684"\n'
+             '"BHL_AdvOptions_About_Homepage"\t"Homepage: Lambda-fix on GitHub"\n'
+             '"BHL_AdvOptions_About_Issues"\t"Issues: Report a problem on GitHub"',
+             "about-author-label"),
             ('"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"',
              '"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"\n'
              '\n// Opposing Force CTF character selection\n'
@@ -1883,6 +1960,16 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              "ctf-class-menu-english"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
+            ("Bugfixed and Improved Half-Life Release", "Lambda-fix",
+             "about-lambda-fix-title"),
+            ("Посетить репозиторий GitHub (релизы, вики, и т.д.)",
+             "Главная страница Lambda-fix на GitHub", "about-lambda-fix-project-label"),
+            ('"BHL_AdvOptions_About_Version"\t\t"Версия: "',
+             '"BHL_AdvOptions_About_Version"\t\t"Версия: "\n'
+             '"BHL_AdvOptions_About_MadeBy"\t"Автор: Abdo-X684"\n'
+             '"BHL_AdvOptions_About_Homepage"\t"Главная страница Lambda-fix на GitHub"\n'
+             '"BHL_AdvOptions_About_Issues"\t"Сообщить о проблеме на GitHub"',
+             "about-author-label"),
             ('"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"',
              '"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"\n'
              '\n// Выбор персонажа Opposing Force CTF\n'
@@ -1973,9 +2060,8 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "crash-handler-wine-detection",
             "bool IsRunningUnderWine() const noexcept"),
         (
-            "\t\tfprintf(file, \"Stack trace (may be incorrect since no engine PDBs are available):\\n\");\n"
-            "\t\tfflush(file);\n\n"
-            "\t\t// Run StackWalker - if it crashes (e.g. in Wine with dbghelp.dll issues),\n",
+            "\t\tfprintf(file, \"Stack trace (may be incorrect since no engine PDBs are available):\\n\");\n\n"
+            "\t\tint options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;\n",
             "\t\tfprintf(file, \"Stack trace (may be incorrect since no engine PDBs are available):\\n\");\n"
             "\t\tif (IsRunningUnderWine())\n"
             "\t\t{\n"
@@ -1983,7 +2069,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "\t\t\tfflush(file);\n"
             "\t\t\treturn;\n"
             "\t\t}\n\t\tfflush(file);\n\n"
-            "\t\t// Run StackWalker - if it crashes (e.g. in Wine with dbghelp.dll issues),\n",
+            "\t\tint options = StackWalker::RetrieveSymbol | StackWalker::RetrieveLine | StackWalker::SymAll;\n",
             "crash-handler-skip-wine-stackwalk",
             "Stack walking skipped under Wine"),
         (
@@ -3391,16 +3477,78 @@ void CSniperRifle::SetWeaponData(const weapon_data_t& data)
         "op4-pipewrench-sync-swing-sequence")
     replace_once(
         "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
-        "\t\t0.0, g_vecZero, g_vecZero, 0, 0, 0,\n"
-        "\t\t0.0, 0, static_cast<int>(tr.flFraction < 1));\n",
-        "\t\t0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,\n"
-        "\t\t0, 0, static_cast<int>(tr.flFraction < 1));\n",
+        "\t\t\t0.0, g_vecZero, g_vecZero, 0, 0, 0,\n"
+        "\t\t\t0.0, 0, static_cast<int>(tr.flFraction < 1));\n",
+        "\t\t\t0.0, g_vecZero, g_vecZero, 0, 0, swingIndex,\n"
+        "\t\t\t0, 0, static_cast<int>(tr.flFraction < 1));\n",
         "op4-pipewrench-sync-swing-sequence")
     replace_once(
         "src/game/server/op4/dlls/weapons/CPipewrench.cpp",
         "\t\tswitch (((m_iSwing++) % 2) + 1)\n",
         "\t\tswitch (swingIndex % 3)\n",
         "op4-pipewrench-sync-swing-sequence")
+
+    # These are stateful OP4 weapons whose C++ members are not guaranteed to
+    # be initialized by the engine when an edict's private data is reused.
+    # Start each weapon in a deterministic, inactive state before prediction
+    # can serialize it or its first idle/attack path can read the fields.
+    spawn_initializers = {
+        "CDisplacer": (
+            "\tm_iDefaultAmmo = DISPLACER_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = DISPLACER_DEFAULT_GIVE;\n"
+            "\tm_Mode = DisplacerMode::STARTED;\n"
+            "\tm_flStartTime = 0;\n\tm_flSoundDelay = 0;\n"
+            "\tm_iImplodeCounter = 0;\tm_iSoundState = 0;\n",
+        ),
+        "CEagle": (
+            "\tm_iDefaultAmmo = DEAGLE_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = DEAGLE_DEFAULT_GIVE;\n"
+            "\tm_bSpotVisible = false;\tm_bLaserActive = false;\n"
+            "\tm_pLaser = nullptr;\n",
+        ),
+        "CGrapple": (
+            "\tm_pTip = nullptr;\n\n\tm_bGrappling = false;\n",
+            "\tm_pTip = nullptr;\n\tm_pBeam = nullptr;\n"
+            "\tm_FireState = FireState::OFF;\n"
+            "\tm_flShootTime = 0;\tm_flDamageTime = 0;\n"
+            "\tm_bGrappling = false;\tm_bMissed = false;\n"
+            "\tm_bMomentaryStuck = false;\n",
+        ),
+        "CKnife": (
+            "\tm_iClip = WEAPON_NOCLIP;\n",
+            "\tm_iClip = WEAPON_NOCLIP;\n\tm_iSwing = 0;\n",
+        ),
+        "CM249": (
+            "\tm_bAlternatingEject = false;\n",
+            "\tm_bAlternatingEject = false;\n\tm_bReloading = false;\n"
+            "\tm_flReloadStartTime = 0;\tm_flReloadStart = 0;\n"
+            "\tm_flNextAnimTime = 0;\n",
+        ),
+        "CPenguin": (
+            "\tm_iDefaultAmmo = PENGUIN_MAX_CLIP;\n",
+            "\tm_iDefaultAmmo = PENGUIN_MAX_CLIP;\n\tm_fJustThrown = false;\n",
+        ),
+        "CShockRifle": (
+            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = SHOCKRIFLE_DEFAULT_GIVE;\n"
+            "\tm_flRechargeTime = 0;\tm_flSoundDelay = 0;\n",
+        ),
+        "CSniperRifle": (
+            "\tm_iDefaultAmmo = SNIPERRIFLE_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = SNIPERRIFLE_DEFAULT_GIVE;\n"
+            "\tm_bReloading = false;\tm_flReloadStart = 0;\n",
+        ),
+        "CSporeLauncher": (
+            "\tm_iDefaultAmmo = SPORELAUNCHER_DEFAULT_GIVE;\n",
+            "\tm_iDefaultAmmo = SPORELAUNCHER_DEFAULT_GIVE;\n"
+            "\tm_ReloadState = ReloadState::NOT_RELOADING;\n"
+            "\tm_flNextReload = 0;\n",
+        ),
+    }
+    for class_name, (old, new) in spawn_initializers.items():
+        replace_once(
+            f"src/game/server/op4/dlls/weapons/{class_name}.cpp",
+            old, new, f"op4-{class_name.lower()}-initialize-prediction-state")
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.

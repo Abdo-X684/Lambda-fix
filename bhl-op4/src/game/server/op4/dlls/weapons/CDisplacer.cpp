@@ -69,6 +69,10 @@ void CDisplacer::Spawn()
 	SET_MODEL(edict(), "models/w_displacer.mdl");
 
 	m_iDefaultAmmo = DISPLACER_DEFAULT_GIVE;
+	m_Mode = DisplacerMode::STARTED;
+	m_flStartTime = 0;
+	m_flSoundDelay = 0;
+	m_iImplodeCounter = 0;	m_iSoundState = 0;
 
 	FallInit();
 }
