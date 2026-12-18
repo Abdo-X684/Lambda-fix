@@ -54,7 +54,8 @@ def check_dll(data: bytes, label: str) -> None:
         raise ValueError(f"{label}: expected an i386 PE32 DLL")
 
 
-def build(evidence_dir: Path, output: Path, version: str) -> Path:
+def build(evidence_dir: Path, output: Path, version: str,
+          omit_opfor_server: bool = False) -> Path:
     if not VERSION_PATTERN.fullmatch(version):
         raise ValueError(f"expected a SemVer version such as 1.0.0 or 1.0.0-beta.1: {version}")
     if sha(BASE.read_bytes()) != BASE_SHA256:
@@ -104,7 +105,12 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
     for name in list(files):
         if name.startswith("gearbox_addon/ui/gfx/ctf/"):
             del files[name]
-    files["gearbox_addon/dlls/opfor.dll"] = opfor_server
+    if omit_opfor_server:
+        # Diagnostic bundle: let GoldSrc fall back to the installed gearbox
+        # server DLL, isolating the addon client from our custom opfor.dll.
+        files.pop("gearbox_addon/dlls/opfor.dll", None)
+    else:
+        files["gearbox_addon/dlls/opfor.dll"] = opfor_server
     files["gearbox_addon/cl_dlls/client.dll"] = client
     liblists = [name for name in files if name.lower().endswith("liblist.gam")]
     if liblists:
@@ -134,15 +140,37 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
     if license_path.is_file():
         files["docs/licenses/BXT-MIT.txt"] = license_path.read_bytes()
 
+    package_role = (
+        "This diagnostic package intentionally omits `gearbox_addon/dlls/opfor.dll`; "
+        "GoldSrc should fall back to the installed `gearbox/dlls/opfor.dll`. It is "
+        "for isolating client-side crashes, not a complete server release."
+        if omit_opfor_server else
+        "The Win32 client and merged Opposing Force game server are both included."
+    )
+    install_caution = (
+        "This diagnostic replaces the `gearbox_addon` overlay only; it does not modify retail game files or save directories."
+        if omit_opfor_server else
+        "Back up an existing `gearbox_addon` folder and saves before installing."
+    )
     readme = f"""# Lambda-fix {version} — Windows beta
 
-This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The Win32 client and merged Opposing Force game server were built together with MSVC.
+This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). {package_role}
 
-The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
+The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. {install_caution}
 
 Requires legitimate Half-Life and Opposing Force installations. Retail maps, models, sounds, music, and other game assets are not included. See `INSTALL.md`, `docs/RUNTIME_TESTS.md`, `docs/SOURCE_CODE.md`, and `docs/LICENSES.md`.
 """
-    install = """# Windows installation
+    install = ("""# Windows diagnostic installation
+
+This diagnostic archive omits `gearbox_addon/dlls/opfor.dll`; it relies on the retail `gearbox/dlls/opfor.dll`. It keeps the custom client DLL. Do not overwrite the retail `gearbox/` directory.
+
+1. Install Half-Life and Opposing Force.
+2. Remove the previous `gearbox_addon` folder, then extract this archive into the Half-Life directory. The archive supplies a fresh `gearbox_addon/` overlay.
+3. Start Opposing Force, enable **Allow custom addon content** in Video options, then quit.
+4. Launch with `hl.exe -game gearbox -console`.
+
+This is a diagnostic test, not a complete release. If the crash remains, the custom OP4 server DLL was not the sole cause; if it stops, that DLL is implicated but runtime behavior still needs further testing.
+""" if omit_opfor_server else """# Windows installation
 
 No `liblist.gam` is included or changed by this package. The reported `map:_monsters` entry remains unresolved; identifying its source and confirming the target GameUI's behavior is still required.
 
@@ -152,7 +180,7 @@ No `liblist.gam` is included or changed by this package. The reported `map:_mons
 4. Launch with `hl.exe -game gearbox -console`.
 
 The engine loads `gearbox_addon` as extra content while running the retail `gearbox` game. To revert, remove `gearbox_addon` and disable the custom-addon option.
-"""
+""")
     files["README.md"] = readme.encode()
     files["INSTALL.md"] = install.encode()
     files["docs/README.md"] = readme.encode()
@@ -166,7 +194,8 @@ This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shoc
 - Source commit: `{commit}`
 - Windows Actions run: https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}
 - Client SHA-256: `{sha(client)}`
-- Full Opposing Force server SHA-256 (packaged as `opfor.dll`): `{sha(opfor_server)}`
+- Full Opposing Force server SHA-256 (build evidence): `{sha(opfor_server)}`
+- Addon server bundled: `{not omit_opfor_server}`
 
 The source and build scripts are available in the linked repository commit. No GitHub Release is created by this workflow.
 """.encode()
@@ -198,6 +227,8 @@ The source and build scripts are available in the linked repository commit. No G
         "source_commit": commit,
         "windows_workflow_run": run,
         "in_game_tested": False,
+        "client_only_diagnostic": omit_opfor_server,
+        "addon_opfor_server_included": not omit_opfor_server,
         "shock_rifle_native_empty_ammo_behavior_preserved": True,
         "shock_rifle_reported_glitch_verified_fixed": False,
         "retail_game_assets_included": False,
@@ -221,10 +252,14 @@ The source and build scripts are available in the linked repository commit. No G
     with zipfile.ZipFile(output) as archive:
         if archive.testzip() is not None:
             raise ValueError("new package failed ZIP integrity check")
-        archive_liblists = [name for name in archive.namelist()
+        archive_names = set(archive.namelist())
+        archive_liblists = [name for name in archive_names
                             if name.lower().endswith("liblist.gam")]
         if archive_liblists:
             raise ValueError(f"package must not include a synthetic liblist.gam: {archive_liblists}")
+        has_addon_opfor = "gearbox_addon/dlls/opfor.dll" in archive_names
+        if has_addon_opfor == omit_opfor_server:
+            raise ValueError("package OP4 server presence does not match diagnostic mode")
     output.with_suffix(output.suffix + ".sha256").write_text(
         f"{sha(output.read_bytes())}  {output.name}\n", encoding="ascii")
     print(f"{output} {sha(output.read_bytes())} ({len(files)} files)")
@@ -236,10 +271,12 @@ def main() -> int:
     parser.add_argument("--evidence", type=Path, default=DEFAULT_EVIDENCE)
     parser.add_argument("--version", default=DEFAULT_VERSION)
     parser.add_argument("--output", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--omit-opfor-server", action="store_true",
+                        help="diagnostic package: use the installed gearbox server DLL")
     args = parser.parse_args()
     evidence = args.evidence if args.evidence.is_absolute() else ROOT / args.evidence
     output = args.output if args.output.is_absolute() else ROOT / args.output
-    build(evidence, output, args.version)
+    build(evidence, output, args.version, omit_opfor_server=args.omit_opfor_server)
     return 0
 
 

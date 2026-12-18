@@ -19,6 +19,10 @@ on:
         description: "Package DLLs from an already successful Windows build; do not compile"
         type: boolean
         default: false
+      client_only_diagnostic:
+        description: "Omit addon opfor.dll to isolate client crashes and fall back to gearbox/dlls/opfor.dll"
+        type: boolean
+        default: false
       package_version:
         description: "Windows package/release SemVer (for example 1.0.0 or 1.0.0-beta.1)"
         type: string
@@ -210,12 +214,16 @@ jobs:
         shell: pwsh
         env:
           PACKAGE_VERSION: ${{ inputs.package_version }}
+          CLIENT_ONLY_DIAGNOSTIC: ${{ inputs.client_only_diagnostic }}
         run: |
           $output = "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION/lambda-fix-windows-$env:PACKAGE_VERSION.zip"
+          $diagnosticArgs = @()
+          if ($env:CLIENT_ONLY_DIAGNOSTIC -eq "true") { $diagnosticArgs += "--omit-opfor-server" }
           python tools/package_op4_current_windows.py `
             --evidence build-evidence/op4-weapon-prediction `
             --version "$env:PACKAGE_VERSION" `
-            --output $output
+            --output $output `
+            @diagnosticArgs
           if ($env:PACKAGE_VERSION -eq "1.0.0") { python tools/check_about_version.py }
 
       - name: Upload MSVC-ABI DLLs
@@ -294,6 +302,7 @@ jobs:
         env:
           BUILD_RUN_ID: ${{ inputs.build_run_id }}
           PACKAGE_VERSION: ${{ inputs.package_version }}
+          CLIENT_ONLY_DIAGNOSTIC: ${{ inputs.client_only_diagnostic }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
@@ -313,10 +322,15 @@ jobs:
             --run "$BUILD_RUN_ID" \
             --source-commit "$source_commit" \
             --out build-evidence/op4-weapon-prediction
+          package_args=()
+          if [[ "$CLIENT_ONLY_DIAGNOSTIC" == "true" ]]; then
+            package_args+=(--omit-opfor-server)
+          fi
           python tools/package_op4_current_windows.py \
             --evidence build-evidence/op4-weapon-prediction \
             --version "$PACKAGE_VERSION" \
-            --output "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip"
+            --output "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip" \
+            "${package_args[@]}"
 
       - name: Upload gearbox_addon package
         uses: actions/upload-artifact@v4
