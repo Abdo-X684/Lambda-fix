@@ -1679,9 +1679,8 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         detail = (team_menu_result.stderr or team_menu_result.stdout).strip()
         raise SystemExit(f"failed applying team-menu popup patch: {detail}")
 
-    # CTF portraits are loaded on demand after the menu becomes a popup. Force
-    # a fresh VGUI filesystem lookup so custom-addon-mounted TGA files are not
-    # left as an empty cached texture from an earlier search-path state.
+    # Force a fresh VGUI filesystem lookup when a menu requests a TGA image;
+    # this keeps resolution tied to the active game's mounted search paths.
     tga_rel = "src/game/client/vgui/tga_image.cpp"
     tga_path = tree / tga_rel
     tga_text = tga_path.read_text(errors="surrogateescape")
@@ -1693,7 +1692,7 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         tga_text = tga_text.replace(tga_old, tga_new, 1)
     draw_old = "\tvgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, false);"
     draw_new = (
-        "\t// Force a fresh filesystem lookup after custom-addon search paths are available.\n"
+        "\t// Force a fresh filesystem lookup for the requested VGUI image.\n"
         "\tvgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, true);")
     if draw_new not in tga_text:
         if tga_text.count(draw_old) != 1:
@@ -1942,7 +1941,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             if rule not in rules:
                 rules.append(rule)
         if rel == "src/game/client/vgui/class_menu.cpp":
-            description = "Restore the OP4 palette and paint packaged .tga portraits through a dedicated local VGUI panel and CTGAImage renderer."
+            description = "Restore the OP4 palette and load stock gearbox CTF portraits through the mounted game search path."
             rules = rec.setdefault("patch_rules", [])
             rule = {"rule": "op4-ctf-class-menu-visual-restoration", "description": description}
             if rule not in rules:
@@ -2449,28 +2448,6 @@ def apply_builtin_about_fallback(tree: Path, provenance: dict) -> None:
     provenance[rel].setdefault("merge_rules", []).append({"rule": "about-title-lambda-fix-fallback"})
 
 
-def apply_ctf_character_portraits(tree: Path, provenance: dict) -> None:
-    """Include the checked-in CTF portrait illustrations in generated trees."""
-    source_root = ROOT / "merge/overrides/ctf-character-portraits"
-    if not source_root.is_dir():
-        raise RuntimeError(f"missing CTF portrait assets: {source_root}")
-    for source in sorted(p for p in source_root.rglob("*") if p.is_file()):
-        rel = source.relative_to(source_root).as_posix()
-        target = tree / rel
-        target.parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy2(source, target)
-        provenance[rel] = {
-            "origin": "local-ui",
-            "commit": "local",
-            "action": "lambda-fix-ctf-character-portrait",
-            "sha256": sha256(target),
-            "patch_rules": [{
-                "rule": "lambda-fix-ctf-character-portraits",
-                "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-            }],
-        }
-
-
 def _build_into(out: Path) -> dict:
     if not BHL.is_dir() or not OP4.is_dir():
         raise SystemExit("missing pinned upstreams: run `make fetch` first")
@@ -2493,7 +2470,6 @@ def _build_into(out: Path) -> dict:
     # --- Named local BHL-source fixes (kept across regenerated trees) ------
     apply_bhl_source_fixes(out, prov)
     apply_builtin_about_fallback(out, prov)
-    apply_ctf_character_portraits(out, prov)
 
     # --- ADD verbatim OP4 subsystem files ---------------------------------
     for src_rel, dst_rel in ADD_DIRS.items():

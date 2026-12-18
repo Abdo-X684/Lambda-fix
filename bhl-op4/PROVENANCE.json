@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 78,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "7c75963784cf6af8accb5ba670168afa0f0997a6c3cd0ad445edcd75be4ff088",
+    "tree_sha256": "51f781d49171b95f79c71e60f7b2d7d47cca30ff4eeaaa97ef05e670ed1e6fb8",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 616
   },
@@ -844,174 +844,6 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "1e493db898d0baeea73498573ab327f40739d6f2fe76da4f05d016f12899120b"
-    },
-    "gamedir/ui/gfx/ctf/bm_barney.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "8e02401bedccb5978a37e435b31bd5ea87c7da2c136cb6f53b34e5d8ef500081"
-    },
-    "gamedir/ui/gfx/ctf/bm_cleansuit.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "dc39ece9199fda4fc1275edcfeee61f52bba4229e70a649857d4151b5e3bc5e0"
-    },
-    "gamedir/ui/gfx/ctf/bm_gina.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "2ad9489ff124739b0194e2ca3078f8a8fe530a66380bbdf47d6167e8c72b2fce"
-    },
-    "gamedir/ui/gfx/ctf/bm_gordon.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "b8cdd6c3fac69a6a96230d1194a620b95414afb06ff873d1ff6d94eb8cedc280"
-    },
-    "gamedir/ui/gfx/ctf/bm_otis.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "c8196097be0cfb2577e31eaf559711ebe3e7c23b56cafaa2d56c4ea97ce9d93b"
-    },
-    "gamedir/ui/gfx/ctf/bm_random.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "a6dec7692852b5f4cf7098e7b7cdf830fd2772af79f9b0c1f33b1538c692b7dc"
-    },
-    "gamedir/ui/gfx/ctf/bm_scientist.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "8d139f95f03538b642ed3679c7b3b8945169d79c351a38e63a622b6da8055532"
-    },
-    "gamedir/ui/gfx/ctf/of_adrian.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "f30224d75df8de63eb8235050c01c687fe5099c8c051cc2e9015d482dcc8410a"
-    },
-    "gamedir/ui/gfx/ctf/of_drillsgt.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "27285674355291c7fb84a7394a42d2ac6a6da1b2f8a59bbe0f0c09cf6b38602a"
-    },
-    "gamedir/ui/gfx/ctf/of_grunt.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "f1179c515f7880410e2a568eba577bb6d5692e05334875e6be6a8c794e4a3b18"
-    },
-    "gamedir/ui/gfx/ctf/of_random.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "ca0dd1651f8ff605b25acdaec99b9ff525ef9d53e65bfd70d54f9103c0391fea"
-    },
-    "gamedir/ui/gfx/ctf/of_recruit.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "46864d42acc63ad40fd720301a43f960e4cf3066b11ef5ce3e2183dc2e860d12"
-    },
-    "gamedir/ui/gfx/ctf/of_squadleader.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "939b6b3c46694ac06a270f00e0c9b8d7b5625a733edc1558a4f21cbb6a8e71b4"
-    },
-    "gamedir/ui/gfx/ctf/of_tower.tga": {
-      "action": "lambda-fix-ctf-character-portrait",
-      "commit": "local",
-      "origin": "local-ui",
-      "patch_rules": [
-        {
-          "description": "Package project-created illustrations used by the OP4 CTF character menu.",
-          "rule": "lambda-fix-ctf-character-portraits"
-        }
-      ],
-      "sha256": "cf7d80412f4b3ce4e869fd5e7ac77917dbdbaf60770b75617952031b0760273c"
     },
     "gamedir/ui/resource/Chat.res": {
       "action": "verbatim",
@@ -3844,11 +3676,11 @@
           "rule": "op4-ctf-character-menu"
         },
         {
-          "description": "Restore the OP4 palette and paint packaged .tga portraits through a dedicated local VGUI panel and CTGAImage renderer.",
+          "description": "Restore the OP4 palette and load stock gearbox CTF portraits through the mounted game search path.",
           "rule": "op4-ctf-class-menu-visual-restoration"
         }
       ],
-      "sha256": "6106d37f343dad710c94de8b6d1fdfc8000124a781466a625587d4fc30b56f5a"
+      "sha256": "aa4cf41b44003cded26187582f1c88477f3ebbb681f321924064c1663be5e4e5"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
@@ -4043,15 +3875,15 @@
     "src/game/client/vgui/tga_image.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Force a fresh texture lookup when loading portraits from mounted custom-addon content.",
+      "edited_after_import": "Force a fresh filesystem lookup for requested VGUI TGA images.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Force a fresh texture lookup when loading portraits from mounted custom-addon content.",
+          "description": "Force a fresh filesystem lookup for requested VGUI TGA images.",
           "rule": "ctf-portrait-addon-reload"
         }
       ],
-      "sha256": "65ee95c4453fc7a72c40787afb124d5f7e1985b0dd202dc71bb2582b16129a88"
+      "sha256": "0f427adcaf9449b839ee95be00745a63dfcff03faa06a21a3de60a7ca6b88ceb"
     },
     "src/game/client/vgui/tga_image.h": {
       "action": "verbatim",

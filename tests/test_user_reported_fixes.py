@@ -373,18 +373,18 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetArmedColor(Color(194, 202, 54, 255), Color(143, 143, 54, 125))", menu)
         self.assertIn("SetDepressedColor(Color(194, 202, 54, 255)", menu)
         self.assertIn("SetColor(Color(255, 255, 255, 255))", menu)
-        for team_prefix in ("bm_", "of_"):
-            assets = ROOT / "bhl-op4/gamedir/ui/gfx/ctf"
-            names = [line.split('"')[1] for line in menu.splitlines()
-                     if f"gfx/ctf/{team_prefix}" in line]
-            self.assertTrue(names)
-            for path in names:
-                self.assertTrue(path.endswith(".tga"), path)
-                self.assertTrue((ROOT / "bhl-op4/gamedir/ui" / path).is_file(), path)
-                self.assertTrue((ROOT / "merge/overrides/ctf-character-portraits/gamedir/ui/gfx/ctf" /
-                                 Path(path).name).is_file(), path)
-        self.assertIn("Load portraits only once the CTF popup is active", menu)
-        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(CHARACTER_PORTRAITS"))
+        stock_names = (
+            "Barney", "Cleansuit", "Gina", "Gordon", "Otis", "Scientist", "Civ_Random",
+            "SquadLeader", "DrillSgt", "Grunt", "Recruit", "Adrian", "Tower", "Op4_Random",
+        )
+        for name in stock_names:
+            self.assertIn(f'"{name}"', menu)
+        self.assertIn('"gfx/vgui/%d_%s.tga"', menu)
+        self.assertIn("ScreenWidth < 640 ? 320 : 640", menu)
+        self.assertIn("Load the team-specific stock images after the team is selected", menu)
+        self.assertIn("g_pFullFileSystem->FileExists(imageFilePath)", menu)
+        self.assertIn("Stock OP4 CTF portrait is missing from gearbox search paths", menu)
+        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(imageFilePath)"))
 
     def test_ctf_welcome_precedes_team_and_character_menus(self):
         viewport = (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text()
@@ -709,38 +709,34 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("op4-ctf-team-spawn-selection", generator)
         self.assertIn("const int offset = RANDOM_LONG(0, count - 1)", generator)
 
-    def test_ctf_character_menu_displays_packaged_team_portraits(self):
+    def test_ctf_character_menu_loads_stock_gearbox_portraits(self):
         menu = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp").read_text()
         header = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.h").read_text()
         package = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        generator = (ROOT / "merge/bhl_base.py").read_text()
         portraits = (
-            "bm_barney", "bm_cleansuit", "bm_gina", "bm_gordon", "bm_otis",
-            "bm_scientist", "bm_random", "of_squadleader", "of_drillsgt",
-            "of_grunt", "of_recruit", "of_adrian", "of_tower", "of_random",
+            "Barney", "Cleansuit", "Gina", "Gordon", "Otis", "Scientist", "Civ_Random",
+            "SquadLeader", "DrillSgt", "Grunt", "Recruit", "Adrian", "Tower", "Op4_Random",
         )
         for name in portraits:
-            source_image = ROOT / f"bhl-op4/gamedir/ui/gfx/ctf/{name}.tga"
-            overlay_image = ROOT / f"merge/overrides/ctf-character-portraits/gamedir/ui/gfx/ctf/{name}.tga"
-            self.assertTrue(source_image.is_file())
-            self.assertTrue(overlay_image.is_file())
-            self.assertEqual(source_image.read_bytes(), overlay_image.read_bytes())
-            image_header = source_image.read_bytes()[:18]
-            self.assertEqual(image_header[2], 2)  # uncompressed true-color TGA
-            self.assertEqual(image_header[16], 24)  # opaque RGB, no unsupported alpha channel
-            self.assertIn(name, menu)
+            self.assertIn(f'"{name}"', menu)
+        self.assertIn('"gfx/vgui/%d_%s.tga"', menu)
+        self.assertIn("ScreenWidth < 640 ? 320 : 640", menu)
+        self.assertIn("new CTGAImage(imageFilePath)", menu)
         self.assertIn("SetPortrait(m_pPortraits[teamIndex][i])", menu)
         self.assertIn("class CPortraitPanel : public vgui2::Panel", menu)
         self.assertIn("m_pImage->Paint();", menu)
         self.assertNotIn("#include <vgui_controls/ImagePanel.h>", menu)
         self.assertNotIn("m_pPortraitPanels[i]->SetImage", menu)
         self.assertIn("delete m_pPortraits[teamIndex][i];", menu)
-        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(CHARACTER_PORTRAITS"))
+        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(imageFilePath)"))
         self.assertIn("CTGAImage *m_pPortraits[2][7]", header)
         image = (ROOT / "bhl-op4/src/game/client/vgui/tga_image.cpp").read_text()
         self.assertIn("CreateNewTextureID(true)", image)
         self.assertIn("DrawSetTextureFile(m_iTextureID, pFilePath, true, true)", image)
-        self.assertIn('gearbox_addon/ui/gfx/ctf/{portrait.name}', package)
-        self.assertIn("apply_ctf_character_portraits(out, prov)", (ROOT / "merge/bhl_base.py").read_text())
+        self.assertIn('if name.startswith("gearbox_addon/ui/gfx/ctf/")', package)
+        self.assertNotIn('files[f"gearbox_addon/ui/gfx/ctf/{portrait.name}"]', package)
+        self.assertNotIn("apply_ctf_character_portraits", generator)
 
     def test_about_builtin_fallback_uses_lambda_fix_branding(self):
         fallback = (ROOT / "bhl-op4/src/game/client/client_vgui.cpp").read_text()

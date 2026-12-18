@@ -1,5 +1,6 @@
 #include <vgui_controls/Button.h>
 #include <vgui_controls/Panel.h>
+#include <FileSystem.h>
 #include <keydefs.h>
 #include "class_menu.h"
 #include "client_vgui.h"
@@ -48,25 +49,11 @@ private:
 	CTGAImage *m_pImage = nullptr;
 };
 
+// These names match OP4 Updated's sCTFClassSelection table. The original
+// class menu resolves them from gearbox/gfx/vgui/{320,640}_<name>.tga.
 constexpr const char *CHARACTER_PORTRAITS[2][7] = {
-	{
-		VGUI2_ROOT_DIR "gfx/ctf/bm_barney.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_cleansuit.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_gina.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_gordon.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_otis.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_scientist.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/bm_random.tga",
-	},
-	{
-		VGUI2_ROOT_DIR "gfx/ctf/of_squadleader.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_drillsgt.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_grunt.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_recruit.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_adrian.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_tower.tga",
-		VGUI2_ROOT_DIR "gfx/ctf/of_random.tga",
-	},
+	{"Barney", "Cleansuit", "Gina", "Gordon", "Otis", "Scientist", "Civ_Random"},
+	{"SquadLeader", "DrillSgt", "Grunt", "Recruit", "Adrian", "Tower", "Op4_Random"},
 };
 
 constexpr const char *CHARACTER_LABELS[2][7] = {
@@ -164,11 +151,17 @@ void CClassMenu::Activate(int teamNumber)
 	ShowPanel(true);
 	MakePopup();
 
-	// Load portraits only once the CTF popup is active. The addon search paths
-	// may not be mounted when the viewport constructs its panels at startup.
+	// Load the team-specific stock images after the team is selected.
 	for (int i = 0; i < 7; ++i)
 	{
-		m_pPortraits[teamIndex][i] = new CTGAImage(CHARACTER_PORTRAITS[teamIndex][i]);
+		char imageFilePath[256];
+		const int resolution = ScreenWidth < 640 ? 320 : 640;
+		V_snprintf(imageFilePath, sizeof(imageFilePath), "gfx/vgui/%d_%s.tga",
+			resolution, CHARACTER_PORTRAITS[teamIndex][i]);
+		if (!g_pFullFileSystem || !g_pFullFileSystem->FileExists(imageFilePath))
+			Warning("Stock OP4 CTF portrait is missing from gearbox search paths: %s\n", imageFilePath);
+
+		m_pPortraits[teamIndex][i] = new CTGAImage(imageFilePath);
 		m_pPortraits[teamIndex][i]->SetSize(42, 42);
 		m_pPortraits[teamIndex][i]->SetColor(Color(255, 255, 255, 255));
 		static_cast<CPortraitPanel *>(m_pPortraitPanels[i])->SetPortrait(m_pPortraits[teamIndex][i]);

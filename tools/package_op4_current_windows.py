@@ -99,6 +99,11 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
     # inherited file; this package must not fabricate Opposing Force identity
     # or claim an unverified GameUI map filter.
     files.pop("gearbox_addon/liblist.gam", None)
+    # The old base ZIP carried project-created CTF images. The current client
+    # loads stock Opposing Force portraits from gearbox/gfx/vgui instead.
+    for name in list(files):
+        if name.startswith("gearbox_addon/ui/gfx/ctf/"):
+            del files[name]
     files["gearbox_addon/dlls/opfor.dll"] = opfor_server
     files["gearbox_addon/cl_dlls/client.dll"] = client
     liblists = [name for name in files if name.lower().endswith("liblist.gam")]
@@ -123,10 +128,6 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
         legacy_file = language_file.replace(".utf8.txt", ".txt")
         files[f"gearbox_addon/ui/resource/language/{legacy_file}"] = legacy_localization_bytes(language_path)
 
-    portraits = ROOT / "bhl-op4/gamedir/ui/gfx/ctf"
-    for portrait in sorted(portraits.glob("*.tga")):
-        files[f"gearbox_addon/ui/gfx/ctf/{portrait.name}"] = portrait.read_bytes()
-
     from tools.package_release import licenses_text
     files["docs/LICENSES.md"] = licenses_text('windows').encode("utf-8")
     license_path = ROOT / "licenses/BXT-MIT.txt"
@@ -137,7 +138,7 @@ def build(evidence_dir: Path, output: Path, version: str) -> Path:
 
 This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The Win32 client and merged Opposing Force game server were built together with MSVC.
 
-The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. CTF character portraits are packaged and reloaded through the mounted addon search path. These source-level properties are not proof that the reported glitches are fixed in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
+The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. Back up an existing `gearbox_addon` folder and saves before installing.
 
 Requires legitimate Half-Life and Opposing Force installations. Retail maps, models, sounds, music, and other game assets are not included. See `INSTALL.md`, `docs/RUNTIME_TESTS.md`, `docs/SOURCE_CODE.md`, and `docs/LICENSES.md`.
 """
@@ -158,7 +159,7 @@ The engine loads `gearbox_addon` as extra content while running the retail `gear
     files["docs/INSTALL.md"] = install.encode()
     files["docs/RUNTIME_TESTS.md"] = b"""# Runtime test status
 
-This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shock Rifle attack methods match pinned OP4 Updated behavior apart from BHL interface compatibility; no per-weapon prediction or recharge override is applied. CTF portraits request a fresh texture lookup after menu activation. None of these source-level properties establishes that the reported issues are fixed in-game. Pipewrench behavior, Shock Rifle timing/animations, multiplayer portrait display, second-server startup, and native-server compatibility still require runtime testing. Build, source, and archive checks do not establish runtime correctness.
+This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shock Rifle attack methods match pinned OP4 Updated behavior apart from BHL interface compatibility; no per-weapon prediction or recharge override is applied. The class menu requests the stock, resolution-specific portraits from `gearbox/gfx/vgui`, but that lookup has not been confirmed in-game. None of these source-level properties establishes that the reported issues are fixed in-game. Pipewrench behavior, Shock Rifle timing/animations, multiplayer portrait display, second-server startup, and native-server compatibility still require runtime testing. Build, source, and archive checks do not establish runtime correctness.
 """
     files["docs/SOURCE_CODE.md"] = f"""# Source and build evidence
 

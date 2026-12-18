@@ -15,7 +15,7 @@ CTGAImage::CTGAImage(const char *pFilePath)
 
 void CTGAImage::LoadImage(const char *pFilePath)
 {
-	// Force a fresh filesystem lookup after custom-addon search paths are available.
+	// Force a fresh filesystem lookup for the requested VGUI image.
 	vgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, true);
 }
 
