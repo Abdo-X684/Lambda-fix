@@ -49,36 +49,41 @@ def prepare(out: Path) -> None:
     for name in ("sr_core.cpp", "sr_core.h", "sr_route_data.h"):
         shutil.copy2(SPEEDRUN / name, out / "game_shared" / name)
 
+    # Register BHL/speedrun systems only after OP4 has finished spawning and
+    # activating every map entity. CWorld::Spawn runs much earlier, while the
+    # world is still in its Precache lifecycle and user messages are not linked.
     world = out / "dlls/world.cpp"
     text = world.read_text(encoding="utf-8")
-    text = replace_exact(
-        text,
-        '#include "extdll.h"\n#include "util.h"',
-        '#include "extdll.h"\n#include "bhl_systems.h"\n'
-        '#include "sr_server.h"\n#include "util.h"',
-        "dlls/world.cpp includes")
-    text = replace_exact(
-        text,
-        "void CWorld::Spawn()\n{\n\tg_fGameOver = false;",
-        "void CWorld::Spawn()\n{\n\tBHL_Server_Init();\n"
-        "\tSR_Server_OnMapSpawn(STRING(gpGlobals->mapname));\n"
-        "\tg_fGameOver = false;",
-        "dlls/world.cpp spawn hook")
-    world.write_text(text, encoding="utf-8")
+    if '#include "bhl_systems.h"' in text or '#include "sr_server.h"' in text:
+        raise SystemExit("dlls/world.cpp unexpectedly contains early server hooks")
+    if "SR_Server_OnMapSpawn" in text or "BHL_Server_Init" in text:
+        raise SystemExit("dlls/world.cpp must not run integrations during CWorld::Spawn")
 
     client = out / "dlls/client.cpp"
     text = client.read_text(encoding="utf-8")
     text = replace_exact(
         text,
         '#include "extdll.h"\n#include "util.h"',
-        '#include "extdll.h"\n#include "sr_server.h"\n#include "util.h"',
+        '#include "extdll.h"\n#include "bhl_systems.h"\n'
+        '#include "sr_server.h"\n#include "util.h"',
         "dlls/client.cpp includes")
     text = replace_exact(
         text,
-        "void ClientPutInServer(edict_t* pEntity)\n{\n\tCBasePlayer* pPlayer;",
-        "void ClientPutInServer(edict_t* pEntity)\n{\n"
-        "\tSR_Server_OnClientPutInServer(pEntity);\n\tCBasePlayer* pPlayer;",
+        "\tpPlayer->Spawn();\n\n\t// Reset interpolation during first frame",
+        "\tpPlayer->Spawn();\n\tSR_Server_OnClientPutInServer(pEntity);\n\n"
+        "\t// Reset interpolation during first frame",
         "dlls/client.cpp player hook")
+    text = replace_exact(
+        text,
+        "\t// Link user messages here to make sure first client can get them...\n"
+        "\tLinkUserMessages();\n}",
+        "\t// Link user messages here to make sure first client can get them...\n"
+        "\tLinkUserMessages();\n\n"
+        "\t// Engine/API-dependent integration is safe after map activation and\n"
+        "\t// user-message registration, unlike the earlier CWorld::Spawn hook.\n"
+        "\tBHL_Server_Init();\n"
+        "\tSR_Server_OnMapSpawn(STRING(gpGlobals->mapname));\n}",
+        "dlls/client.cpp post-activation server hook")
     client.write_text(text, encoding="utf-8")
 
     messages = out / "dlls/UserMessages.cpp"
@@ -174,11 +179,22 @@ def verify(tree: Path) -> list[str]:
             f"missing game_shared/{name}")
 
     world = (tree / "dlls/world.cpp").read_text(encoding="utf-8")
-    chk("BHL_Server_Init();" in world, "world.cpp missing BHL_Server_Init")
-    chk("SR_Server_OnMapSpawn" in world, "world.cpp missing map split hook")
+    chk("BHL_Server_Init" not in world and "SR_Server_OnMapSpawn" not in world,
+        "world.cpp must not invoke integration hooks during early CWorld::Spawn")
     client = (tree / "dlls/client.cpp").read_text(encoding="utf-8")
-    chk("SR_Server_OnClientPutInServer" in client,
-        "client.cpp missing player hook")
+    activate_start = client.find("void ServerActivate(")
+    activate_end = client.find("void PlayerPreThink(", activate_start)
+    activate = client[activate_start:activate_end] if activate_start >= 0 and activate_end > activate_start else ""
+    chk("LinkUserMessages();" in activate,
+        "ServerActivate missing OP4 LinkUserMessages")
+    chk(activate.find("LinkUserMessages();") < activate.find("BHL_Server_Init();")
+        < activate.find("SR_Server_OnMapSpawn(STRING(gpGlobals->mapname));"),
+        "BHL/speedrun server hooks must run after user-message linking")
+    client_put_start = client.find("void ClientPutInServer(")
+    client_put_end = client.find('#include "voice_gamemgr.h"', client_put_start)
+    client_put = client[client_put_start:client_put_end] if client_put_start >= 0 and client_put_end > client_put_start else ""
+    chk(client_put.find("pPlayer->Spawn();") < client_put.find("SR_Server_OnClientPutInServer(pEntity);"),
+        "client hook must run only after the player entity has spawned")
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")
