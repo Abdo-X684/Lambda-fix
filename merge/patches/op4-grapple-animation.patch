@@ -1,0 +1,30 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index a3c3f29..89c2346 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -36,6 +36,7 @@
+ #include "game.h"
+ #include "hltv.h"
+ #include "op4/dlls/rope/CRope.h"
++#include "op4/op4_compat.h"
+ 
+ // #define DUCKFIX
+ 
+@@ -1139,6 +1140,17 @@ void CBasePlayer::SetAnimation(PLAYER_ANIM playerAnim)
+ 			m_IdealActivity = ACT_WALK;
+ 		}
+ 		break;
++	case PLAYER_GRAPPLE:
++		if (FBitSet(pev->flags, FL_ONGROUND))
++		{
++			if (pev->waterlevel > 1)
++				m_IdealActivity = speed == 0 ? ACT_HOVER : ACT_SWIM;
++			else
++				m_IdealActivity = ACT_WALK;
++		}
++		else
++			m_IdealActivity = speed == 0 ? ACT_HOVER : ACT_SWIM;
++		break;
+ 	}
+ 
+ 	switch (m_IdealActivity)

@@ -1,0 +1,62 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index 3774e35..d55f2f9 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -4828,8 +4828,7 @@ void CBasePlayer ::UpdateClientData(void)
+ 		WRITE_BYTE(m_iFlashBattery);
+ 		MESSAGE_END();
+ 
+-		if (g_pGameRules->IsMultiplayer())
+-			RefreshCustomHUD(this);
++		RefreshCustomHUD(this);
+ 		if (g_pGameRules->IsCTF())
+ 			m_iClientItems = ~m_iItems; // ResetHUD clears icons; resend the current state.
+ 		InitStatusBar();
+diff --git a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.h b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.h
+index 1cd8a9a..ddf9dc4 100644
+--- a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.h
++++ b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.h
+@@ -20,6 +20,10 @@ class CBasePlayer;
+ class CHUDIconTrigger : public CBaseToggle
+ {
+ public:
++	int Save(CSave& save) override;
++	int Restore(CRestore& restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
++
+ 	void Spawn() override;
+ 
+ 	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
+diff --git a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
+index 61e136a..48fe98b 100644
+--- a/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
++++ b/src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp
+@@ -22,6 +22,19 @@
+ #include "CHUDIconTrigger.h"
+ #include "op4_compat_late.h"
+ 
++TYPEDESCRIPTION CHUDIconTrigger::m_SaveData[] =
++{
++	DEFINE_FIELD(CHUDIconTrigger, m_flNextActiveTime, FIELD_TIME),
++	DEFINE_FIELD(CHUDIconTrigger, m_nCustomIndex, FIELD_INTEGER),
++	DEFINE_FIELD(CHUDIconTrigger, m_iszCustomName, FIELD_STRING),
++	DEFINE_FIELD(CHUDIconTrigger, m_fIsActive, FIELD_CHARACTER),
++	DEFINE_FIELD(CHUDIconTrigger, m_nLeft, FIELD_INTEGER),
++	DEFINE_FIELD(CHUDIconTrigger, m_nTop, FIELD_INTEGER),
++	DEFINE_FIELD(CHUDIconTrigger, m_nWidth, FIELD_INTEGER),
++	DEFINE_FIELD(CHUDIconTrigger, m_nHeight, FIELD_INTEGER),
++};
++IMPLEMENT_SAVERESTORE(CHUDIconTrigger, CBaseToggle);
++
+ LINK_ENTITY_TO_CLASS(ctf_hudicon, CHUDIconTrigger);
+ 
+ void CHUDIconTrigger::Spawn()
+@@ -126,7 +139,7 @@ void CHUDIconTrigger::KeyValue(KeyValueData* pkvd)
+ 		{ pkvd->fHandled = TRUE; return; }
+ 	}
+ 
+-	return;
++	CBaseToggle::KeyValue(pkvd);
+ }
+ 
+ void CHUDIconTrigger::UpdateUser(CBaseEntity* pPlayer)

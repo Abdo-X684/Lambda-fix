@@ -1,0 +1,78 @@
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+index 0000000..0000000 100644
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -135,0 +135,5 @@ int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
++	// Match-timer messages are multiplayer state. Ignore late packets while
++	// running locally so a just-disconnected server cannot repopulate it.
++	if (gEngfuncs.GetMaxClients() <= 1)
++		return 0;
++
+@@ -154,0 +159,22 @@ void CHudTimer::DoResync(void)
++
++void CHudTimer::ResetMultiplayerSession()
++{
++	m_flSynced = false;
++	m_flEndTime = 0;
++	m_flEffectiveTime = 0;
++	m_bDelayTimeleftReading = true;
++	m_szNextmap[0] = 0;
++	m_eAgVersion = SV_AG_UNKNOWN;
++	m_flNextSyncTime = 0;
++	m_iReceivedSize = 0;
++	m_iReceivedPackets = 0;
++	m_iReceivedPacketsCount = 0;
++	m_bNeedWriteTimer = true;
++	m_bNeedWriteNextmap = true;
++
++	if (g_timerSocket != NULL)
++	{
++		NetCloseSocket(g_timerSocket);
++		g_timerSocket = NULL;
++	}
++	g_eRulesRequestStatus = SOCKET_NONE;
++}
+@@ -358,7 +385,6 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTime, double latency)
+ 	if (*(int *)m_szPacketBuffer != -1 /*0xFFFFFFFF*/ || m_szPacketBuffer[4] != 'E')
+ 	{
+ 		return;
+ 	}
+ 
+-	m_flSynced = true;
+ 	g_eRulesRequestStatus = SOCKET_IDLE;
+ 	m_flNextSyncTime = fTime + 10; // Don't sync offten, we get update notifications via svc_print
+ 
+@@ -379,6 +405,7 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTime, double latency)
+ 	{
+ 		float timeleft = atof(value);
+ 		if (timeleft > 0)
+ 		{
++			m_flSynced = true;
+ 			float endtime = timeleft + (int)(fTime - latency + 0.5);
+ 			if (fabs(m_flEndTime - endtime) > 1.5)
+ 				m_flEndTime = endtime;
+@@ -460,0 +460,2 @@ void CHudTimer::Think(void)
++			// Start a fresh rules query on every new multiplayer session.
++			ResetMultiplayerSession();
++			m_flNextSyncTime = flTime;
+@@ -470,1 +473,1 @@ void CHudTimer::Think(void)
+-	if (m_flNextSyncTime <= flTime)
++	if (bMultiplayer && m_flNextSyncTime <= flTime)
+@@ -697,7 +726,13 @@ void CHudTimer::Draw(float fTime)
+ 	switch (hud_timer)
+ 	{
+-	case 1: // time left
+-		if (currentTime > 0 && timeleft > 0)
++	case 1: // multiplayer time left
++		// hud_timer is the match countdown, not a single-player campaign timer.
++		// Never render it in a local game: mp_timeleft and Timer messages can
++		// survive a server transition long enough to look like stale SP state.
++		// In multiplayer, wait for an authoritative time-left value before
++		// showing the countdown; the initial timelimit is only a guess.
++		if (gEngfuncs.GetMaxClients() > 1 && currentTime > 0 && timeleft > 0 &&
++			(m_flSynced || (m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
+ 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
+ 		break;
+@@ -735,1 +770,1 @@ void CHudTimer::Draw(float fTime)
+-	if (m_szNextmap[0] && timeleft < 60 && timeleft >= 0 && m_flEndTime > 0 && (hud_nextmap == 2 || (hud_nextmap == 1 && timeleft >= 37)))
++	if (gEngfuncs.GetMaxClients() > 1 && m_szNextmap[0] && timeleft < 60 && timeleft >= 0 && m_flEndTime > 0 && (hud_nextmap == 2 || (hud_nextmap == 1 && timeleft >= 37)))

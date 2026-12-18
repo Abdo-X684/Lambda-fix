@@ -1,0 +1,524 @@
+diff --git a/src/game/server/op4/dlls/CDrillSergeant.cpp b/src/game/server/op4/dlls/CDrillSergeant.cpp
+index b33c558..72569b4 100644
+--- a/src/game/server/op4/dlls/CDrillSergeant.cpp
++++ b/src/game/server/op4/dlls/CDrillSergeant.cpp
+@@ -106,10 +106,10 @@ LINK_ENTITY_TO_CLASS(monster_drillsergeant, CDrillSergeant);
+ 
+ TYPEDESCRIPTION CDrillSergeant::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(CDrillSergeant, m_fGunDrawn, FIELD_BOOLEAN),
++		DEFINE_FIELD(CDrillSergeant, m_fGunDrawn, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CDrillSergeant, m_painTime, FIELD_TIME),
+ 		DEFINE_FIELD(CDrillSergeant, m_checkAttackTime, FIELD_TIME),
+-		DEFINE_FIELD(CDrillSergeant, m_lastAttackCheck, FIELD_BOOLEAN),
++		DEFINE_FIELD(CDrillSergeant, m_lastAttackCheck, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CDrillSergeant, m_flPlayerDamage, FIELD_FLOAT),
+ };
+ 
+diff --git a/src/game/server/op4/dlls/COFSquadTalkMonster.cpp b/src/game/server/op4/dlls/COFSquadTalkMonster.cpp
+index 5de394a..32a32fb 100644
+--- a/src/game/server/op4/dlls/COFSquadTalkMonster.cpp
++++ b/src/game/server/op4/dlls/COFSquadTalkMonster.cpp
+@@ -38,7 +38,7 @@ TYPEDESCRIPTION COFSquadTalkMonster::m_SaveData[] =
+ 		DEFINE_ARRAY(COFSquadTalkMonster, m_hSquadMember, FIELD_EHANDLE, MAX_SQUAD_MEMBERS - 1),
+ 
+ 		// DEFINE_FIELD( COFSquadTalkMonster, m_afSquadSlots, FIELD_INTEGER ), // these need to be reset after transitions!
+-		DEFINE_FIELD(COFSquadTalkMonster, m_fEnemyEluded, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFSquadTalkMonster, m_fEnemyEluded, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFSquadTalkMonster, m_flLastEnemySightTime, FIELD_TIME),
+ 
+ 		DEFINE_FIELD(COFSquadTalkMonster, m_iMySlot, FIELD_INTEGER),
+diff --git a/src/game/server/op4/dlls/CRecruit.cpp b/src/game/server/op4/dlls/CRecruit.cpp
+index e5d5b62..9dd535d 100644
+--- a/src/game/server/op4/dlls/CRecruit.cpp
++++ b/src/game/server/op4/dlls/CRecruit.cpp
+@@ -106,10 +106,10 @@ LINK_ENTITY_TO_CLASS(monster_recruit, CRecruit);
+ 
+ TYPEDESCRIPTION CRecruit::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(CRecruit, m_fGunDrawn, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRecruit, m_fGunDrawn, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRecruit, m_painTime, FIELD_TIME),
+ 		DEFINE_FIELD(CRecruit, m_checkAttackTime, FIELD_TIME),
+-		DEFINE_FIELD(CRecruit, m_lastAttackCheck, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRecruit, m_lastAttackCheck, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRecruit, m_flPlayerDamage, FIELD_FLOAT),
+ };
+ 
+diff --git a/src/game/server/op4/dlls/geneworm.cpp b/src/game/server/op4/dlls/geneworm.cpp
+index bb9e1d9..8fc3732 100644
+--- a/src/game/server/op4/dlls/geneworm.cpp
++++ b/src/game/server/op4/dlls/geneworm.cpp
+@@ -71,11 +71,11 @@ TYPEDESCRIPTION COFGeneWormCloud::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(COFGeneWormCloud, m_lastTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWormCloud, m_maxFrame, FIELD_FLOAT),
+-		DEFINE_FIELD(COFGeneWormCloud, m_bLaunched, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWormCloud, m_bLaunched, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWormCloud, m_fadeScale, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWormCloud, m_fadeRender, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWormCloud, m_damageTimer, FIELD_FLOAT),
+-		DEFINE_FIELD(COFGeneWormCloud, m_fSinking, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWormCloud, m_fSinking, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(COFGeneWormCloud, CBaseEntity);
+@@ -271,9 +271,9 @@ TYPEDESCRIPTION COFGeneWormSpawn::m_SaveData[] =
+ 		DEFINE_FIELD(COFGeneWormSpawn, m_maxFrame, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWormSpawn, m_flBirthTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWormSpawn, m_flWarpTime, FIELD_FLOAT),
+-		DEFINE_FIELD(COFGeneWormSpawn, m_bLaunched, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFGeneWormSpawn, m_bWarping, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFGeneWormSpawn, m_bTrooperDropped, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWormSpawn, m_bLaunched, FIELD_CHARACTER),
++		DEFINE_FIELD(COFGeneWormSpawn, m_bWarping, FIELD_CHARACTER),
++		DEFINE_FIELD(COFGeneWormSpawn, m_bTrooperDropped, FIELD_CHARACTER),
+ 		DEFINE_ARRAY(COFGeneWormSpawn, m_pBeam, FIELD_CLASSPTR, GENEWORM_SPAWN_BEAM_COUNT),
+ 		DEFINE_FIELD(COFGeneWormSpawn, m_iBeams, FIELD_INTEGER),
+ };
+@@ -671,21 +671,21 @@ TYPEDESCRIPTION COFGeneWorm::m_SaveData[] =
+ 		DEFINE_FIELD(COFGeneWorm, m_flHitTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWorm, m_flNextMeleeTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWorm, m_flNextRangeTime, FIELD_FLOAT),
+-		DEFINE_FIELD(COFGeneWorm, m_fRightEyeHit, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFGeneWorm, m_fLeftEyeHit, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFGeneWorm, m_fGetMad, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFGeneWorm, m_fOrificeHit, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWorm, m_fRightEyeHit, FIELD_CHARACTER),
++		DEFINE_FIELD(COFGeneWorm, m_fLeftEyeHit, FIELD_CHARACTER),
++		DEFINE_FIELD(COFGeneWorm, m_fGetMad, FIELD_CHARACTER),
++		DEFINE_FIELD(COFGeneWorm, m_fOrificeHit, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWorm, m_flOrificeOpenTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWorm, m_orificeGlow, FIELD_CLASSPTR),
+-		DEFINE_FIELD(COFGeneWorm, m_fSpawningTrooper, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWorm, m_fSpawningTrooper, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWorm, m_flSpawnTrooperTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFGeneWorm, m_iHitTimes, FIELD_INTEGER),
+ 		DEFINE_FIELD(COFGeneWorm, m_iMaxHitTimes, FIELD_INTEGER),
+-		DEFINE_FIELD(COFGeneWorm, m_fSpitting, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWorm, m_fSpitting, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWorm, m_flSpitStartTime, FIELD_TIME),
+-		DEFINE_FIELD(COFGeneWorm, m_fActivated, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWorm, m_fActivated, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWorm, m_flDeathStart, FIELD_TIME),
+-		DEFINE_FIELD(COFGeneWorm, m_fHasEntered, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFGeneWorm, m_fHasEntered, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFGeneWorm, m_flMadDelayTime, FIELD_FLOAT),
+ };
+ 
+diff --git a/src/game/server/op4/dlls/hfgrunt.cpp b/src/game/server/op4/dlls/hfgrunt.cpp
+index 4d279ca..33c316a 100644
+--- a/src/game/server/op4/dlls/hfgrunt.cpp
++++ b/src/game/server/op4/dlls/hfgrunt.cpp
+@@ -197,9 +197,9 @@ TYPEDESCRIPTION CHFGrunt::m_SaveData[] =
+ 		DEFINE_FIELD(CHFGrunt, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( CHFGrunt, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(CHFGrunt, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(CHFGrunt, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CHFGrunt, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CHFGrunt, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(CHFGrunt, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(CHFGrunt, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(CHFGrunt, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CHFGrunt, m_cClipSize, FIELD_INTEGER),
+ 		DEFINE_FIELD(CHFGrunt, m_voicePitch, FIELD_INTEGER),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+diff --git a/src/game/server/op4/dlls/hgrunt_ally.cpp b/src/game/server/op4/dlls/hgrunt_ally.cpp
+index e91a029..796338a 100644
+--- a/src/game/server/op4/dlls/hgrunt_ally.cpp
++++ b/src/game/server/op4/dlls/hgrunt_ally.cpp
+@@ -272,9 +272,9 @@ TYPEDESCRIPTION CHGruntAlly::m_SaveData[] =
+ 		DEFINE_FIELD(CHGruntAlly, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( CHGruntAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(CHGruntAlly, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(CHGruntAlly, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CHGruntAlly, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CHGruntAlly, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(CHGruntAlly, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(CHGruntAlly, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(CHGruntAlly, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CHGruntAlly, m_cClipSize, FIELD_INTEGER),
+ 		//	DEFINE_FIELD( CHGruntAlly, m_voicePitch, FIELD_INTEGER ),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+diff --git a/src/game/server/op4/dlls/hgrunt_medic.cpp b/src/game/server/op4/dlls/hgrunt_medic.cpp
+index 11ca0ac..be8888c 100644
+--- a/src/game/server/op4/dlls/hgrunt_medic.cpp
++++ b/src/game/server/op4/dlls/hgrunt_medic.cpp
+@@ -279,32 +279,32 @@ LINK_ENTITY_TO_CLASS(monster_human_medic_ally, COFMedicAlly);
+ 
+ TYPEDESCRIPTION COFMedicAlly::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(COFMedicAlly, m_lastAttackCheck, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFMedicAlly, m_lastAttackCheck, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFMedicAlly, m_flNextGrenadeCheck, FIELD_TIME),
+ 		DEFINE_FIELD(COFMedicAlly, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( COFMedicAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(COFMedicAlly, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(COFMedicAlly, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFMedicAlly, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFMedicAlly, m_cClipSize, FIELD_INTEGER),
+ 		//	DEFINE_FIELD( COFMedicAlly, m_voicePitch, FIELD_INTEGER ),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+ 		//  DEFINE_FIELD( CShotgun, m_iShotgunShell, FIELD_INTEGER ),
+ 		DEFINE_FIELD(COFMedicAlly, m_iSentence, FIELD_INTEGER),
+ 		DEFINE_FIELD(COFMedicAlly, m_flFollowCheckTime, FIELD_FLOAT),
+-		DEFINE_FIELD(COFMedicAlly, m_fFollowChecking, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fFollowChecked, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFMedicAlly, m_fFollowChecking, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fFollowChecked, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFMedicAlly, m_flLastRejectAudio, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFMedicAlly, m_iBlackOrWhite, FIELD_INTEGER),
+ 		DEFINE_FIELD(COFMedicAlly, m_iHealCharge, FIELD_INTEGER),
+-		DEFINE_FIELD(COFMedicAlly, m_fUseHealing, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fHealing, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFMedicAlly, m_fUseHealing, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fHealing, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFMedicAlly, m_flLastUseTime, FIELD_TIME),
+ 		DEFINE_FIELD(COFMedicAlly, m_hNewTargetEnt, FIELD_EHANDLE),
+-		DEFINE_FIELD(COFMedicAlly, m_fGunHolstered, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fHypoHolstered, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFMedicAlly, m_fHealActive, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFMedicAlly, m_fGunHolstered, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fHypoHolstered, FIELD_CHARACTER),
++		DEFINE_FIELD(COFMedicAlly, m_fHealActive, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFMedicAlly, m_iWeaponIdx, FIELD_INTEGER),
+ 		DEFINE_FIELD(COFMedicAlly, m_flLastShot, FIELD_TIME),
+ };
+diff --git a/src/game/server/op4/dlls/hgrunt_torch.cpp b/src/game/server/op4/dlls/hgrunt_torch.cpp
+index db00909..3af6a99 100644
+--- a/src/game/server/op4/dlls/hgrunt_torch.cpp
++++ b/src/game/server/op4/dlls/hgrunt_torch.cpp
+@@ -244,24 +244,24 @@ TYPEDESCRIPTION COFTorchAlly::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(COFTorchAlly, m_painTime, FIELD_TIME),
+ 		DEFINE_FIELD(COFTorchAlly, m_checkAttackTime, FIELD_TIME),
+-		DEFINE_FIELD(COFTorchAlly, m_lastAttackCheck, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFTorchAlly, m_lastAttackCheck, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFTorchAlly, m_flNextGrenadeCheck, FIELD_TIME),
+ 		DEFINE_FIELD(COFTorchAlly, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( COFTorchAlly, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(COFTorchAlly, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(COFTorchAlly, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFTorchAlly, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFTorchAlly, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFTorchAlly, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(COFTorchAlly, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(COFTorchAlly, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFTorchAlly, m_cClipSize, FIELD_INTEGER),
+ 		//	DEFINE_FIELD( COFTorchAlly, m_voicePitch, FIELD_INTEGER ),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+ 		//  DEFINE_FIELD( CShotgun, m_iShotgunShell, FIELD_INTEGER ),
+ 		DEFINE_FIELD(COFTorchAlly, m_iSentence, FIELD_INTEGER),
+ 		DEFINE_FIELD(COFTorchAlly, m_iBlackOrWhite, FIELD_INTEGER),
+-		DEFINE_FIELD(COFTorchAlly, m_fUseTorch, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFTorchAlly, m_fGunHolstered, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFTorchAlly, m_fTorchHolstered, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFTorchAlly, m_fTorchActive, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFTorchAlly, m_fUseTorch, FIELD_CHARACTER),
++		DEFINE_FIELD(COFTorchAlly, m_fGunHolstered, FIELD_CHARACTER),
++		DEFINE_FIELD(COFTorchAlly, m_fTorchHolstered, FIELD_CHARACTER),
++		DEFINE_FIELD(COFTorchAlly, m_fTorchActive, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFTorchAlly, m_pTorchBeam, FIELD_CLASSPTR),
+ 		DEFINE_FIELD(COFTorchAlly, m_flLastShot, FIELD_TIME),
+ };
+diff --git a/src/game/server/op4/dlls/male_assassin.cpp b/src/game/server/op4/dlls/male_assassin.cpp
+index 1d8e6c1..360b84a 100644
+--- a/src/game/server/op4/dlls/male_assassin.cpp
++++ b/src/game/server/op4/dlls/male_assassin.cpp
+@@ -228,9 +228,9 @@ TYPEDESCRIPTION CMOFAssassin::m_SaveData[] =
+ 		DEFINE_FIELD(CMOFAssassin, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( CMOFAssassin, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(CMOFAssassin, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(CMOFAssassin, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CMOFAssassin, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CMOFAssassin, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(CMOFAssassin, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(CMOFAssassin, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(CMOFAssassin, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CMOFAssassin, m_cClipSize, FIELD_INTEGER),
+ 		DEFINE_FIELD(CMOFAssassin, m_voicePitch, FIELD_INTEGER),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+@@ -238,7 +238,7 @@ TYPEDESCRIPTION CMOFAssassin::m_SaveData[] =
+ 		DEFINE_FIELD(CMOFAssassin, m_iSentence, FIELD_INTEGER),
+ 		DEFINE_FIELD(CMOFAssassin, m_iAssassinHead, FIELD_INTEGER),
+ 		DEFINE_FIELD(CMOFAssassin, m_flLastShot, FIELD_TIME),
+-		DEFINE_FIELD(CMOFAssassin, m_fStandingGround, FIELD_BOOLEAN),
++		DEFINE_FIELD(CMOFAssassin, m_fStandingGround, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CMOFAssassin, m_flStandGroundRange, FIELD_FLOAT),
+ };
+ 
+diff --git a/src/game/server/op4/dlls/nuclearbomb.cpp b/src/game/server/op4/dlls/nuclearbomb.cpp
+index 0743503..178422a 100644
+--- a/src/game/server/op4/dlls/nuclearbomb.cpp
++++ b/src/game/server/op4/dlls/nuclearbomb.cpp
+@@ -180,7 +180,7 @@ public:
+ 
+ TYPEDESCRIPTION COFNuclearBomb::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(COFNuclearBomb, m_fOn, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFNuclearBomb, m_fOn, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COFNuclearBomb, m_flLastPush, FIELD_TIME),
+ 		DEFINE_FIELD(COFNuclearBomb, m_iPushCount, FIELD_INTEGER),
+ };
+diff --git a/src/game/server/op4/dlls/op4mortar.cpp b/src/game/server/op4/dlls/op4mortar.cpp
+index 19181f9..04b3544 100644
+--- a/src/game/server/op4/dlls/op4mortar.cpp
++++ b/src/game/server/op4/dlls/op4mortar.cpp
+@@ -50,7 +50,7 @@ TYPEDESCRIPTION CMortarShell::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CMortarShell, m_velocity, FIELD_INTEGER),
+ 		DEFINE_FIELD(CMortarShell, m_flIgniteTime, FIELD_TIME),
+-		DEFINE_FIELD(CMortarShell, m_iSoundedOff, FIELD_BOOLEAN),
++		DEFINE_FIELD(CMortarShell, m_iSoundedOff, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(CMortarShell, CGrenade);
+@@ -302,7 +302,7 @@ TYPEDESCRIPTION COp4Mortar::m_SaveData[] =
+ 		DEFINE_FIELD(COp4Mortar, d_x, FIELD_INTEGER),
+ 		DEFINE_FIELD(COp4Mortar, d_y, FIELD_INTEGER),
+ 		DEFINE_FIELD(COp4Mortar, m_lastupdate, FIELD_FLOAT),
+-		DEFINE_FIELD(COp4Mortar, m_playsound, FIELD_BOOLEAN),
++		DEFINE_FIELD(COp4Mortar, m_playsound, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COp4Mortar, m_updated, FIELD_INTEGER),
+ 		DEFINE_FIELD(COp4Mortar, m_direction, FIELD_INTEGER),
+ 		DEFINE_FIELD(COp4Mortar, m_start, FIELD_VECTOR),
+@@ -316,7 +316,7 @@ TYPEDESCRIPTION COp4Mortar::m_SaveData[] =
+ 		DEFINE_FIELD(COp4Mortar, m_iEnemyType, FIELD_INTEGER),
+ 		DEFINE_FIELD(COp4Mortar, m_fireDelay, FIELD_FLOAT),
+ 		DEFINE_FIELD(COp4Mortar, m_trackDelay, FIELD_FLOAT),
+-		DEFINE_FIELD(COp4Mortar, m_tracking, FIELD_BOOLEAN),
++		DEFINE_FIELD(COp4Mortar, m_tracking, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COp4Mortar, m_zeroYaw, FIELD_FLOAT),
+ 		DEFINE_FIELD(COp4Mortar, m_vGunAngle, FIELD_VECTOR),
+ 		DEFINE_FIELD(COp4Mortar, m_vIdealGunVector, FIELD_VECTOR),
+diff --git a/src/game/server/op4/dlls/otis.cpp b/src/game/server/op4/dlls/otis.cpp
+index deaae96..72b16b4 100644
+--- a/src/game/server/op4/dlls/otis.cpp
++++ b/src/game/server/op4/dlls/otis.cpp
+@@ -131,10 +131,10 @@ LINK_ENTITY_TO_CLASS(monster_otis, COtis);
+ 
+ TYPEDESCRIPTION COtis::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(COtis, m_fGunDrawn, FIELD_BOOLEAN),
++		DEFINE_FIELD(COtis, m_fGunDrawn, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COtis, m_painTime, FIELD_TIME),
+ 		DEFINE_FIELD(COtis, m_checkAttackTime, FIELD_TIME),
+-		DEFINE_FIELD(COtis, m_lastAttackCheck, FIELD_BOOLEAN),
++		DEFINE_FIELD(COtis, m_lastAttackCheck, FIELD_CHARACTER),
+ 		DEFINE_FIELD(COtis, m_flPlayerDamage, FIELD_FLOAT),
+ 		DEFINE_FIELD(COtis, m_iOtisBody, FIELD_INTEGER),
+ 		DEFINE_FIELD(COtis, m_iOtisHead, FIELD_INTEGER),
+diff --git a/src/game/server/op4/dlls/pitworm_up.cpp b/src/game/server/op4/dlls/pitworm_up.cpp
+index 397e3a6..5ea8715 100644
+--- a/src/game/server/op4/dlls/pitworm_up.cpp
++++ b/src/game/server/op4/dlls/pitworm_up.cpp
+@@ -229,9 +229,9 @@ TYPEDESCRIPTION COFPitWormUp::m_SaveData[] =
+ 		DEFINE_FIELD(COFPitWormUp, m_pBeam, FIELD_CLASSPTR),
+ 		DEFINE_FIELD(COFPitWormUp, m_pSprite, FIELD_CLASSPTR),
+ 
+-		DEFINE_FIELD(COFPitWormUp, m_fAttacking, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFPitWormUp, m_fLockHeight, FIELD_BOOLEAN),
+-		DEFINE_FIELD(COFPitWormUp, m_fLockYaw, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFPitWormUp, m_fAttacking, FIELD_CHARACTER),
++		DEFINE_FIELD(COFPitWormUp, m_fLockHeight, FIELD_CHARACTER),
++		DEFINE_FIELD(COFPitWormUp, m_fLockYaw, FIELD_CHARACTER),
+ 
+ 		DEFINE_FIELD(COFPitWormUp, m_iWasHit, FIELD_INTEGER),
+ 
+@@ -241,9 +241,9 @@ TYPEDESCRIPTION COFPitWormUp::m_SaveData[] =
+ 		DEFINE_FIELD(COFPitWormUp, m_flNextRangeTime, FIELD_TIME),
+ 		DEFINE_FIELD(COFPitWormUp, m_flDeathStartTime, FIELD_TIME),
+ 
+-		DEFINE_FIELD(COFPitWormUp, m_fFirstSighting, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFPitWormUp, m_fFirstSighting, FIELD_CHARACTER),
+ 
+-		DEFINE_FIELD(COFPitWormUp, m_fTopLevelLocked, FIELD_BOOLEAN),
++		DEFINE_FIELD(COFPitWormUp, m_fTopLevelLocked, FIELD_CHARACTER),
+ 
+ 		DEFINE_FIELD(COFPitWormUp, m_flLastBlinkTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(COFPitWormUp, m_flLastBlinkInterval, FIELD_FLOAT),
+diff --git a/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp b/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp
+index 9c5d562..c9f8c02 100644
+--- a/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp
++++ b/src/game/server/op4/dlls/rope/CElectrifiedWire.cpp
+@@ -24,7 +24,7 @@
+ 
+ TYPEDESCRIPTION CElectrifiedWire::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(CElectrifiedWire, m_bIsActive, FIELD_BOOLEAN),
++		DEFINE_FIELD(CElectrifiedWire, m_bIsActive, FIELD_CHARACTER),
+ 
+ 		DEFINE_FIELD(CElectrifiedWire, m_iTipSparkFrequency, FIELD_INTEGER),
+ 		DEFINE_FIELD(CElectrifiedWire, m_iBodySparkFrequency, FIELD_INTEGER),
+diff --git a/src/game/server/op4/dlls/rope/CRope.cpp b/src/game/server/op4/dlls/rope/CRope.cpp
+index 00323a7..87c2cf5 100644
+--- a/src/game/server/op4/dlls/rope/CRope.cpp
++++ b/src/game/server/op4/dlls/rope/CRope.cpp
+@@ -49,8 +49,8 @@ static const char* const g_pszCreakSounds[] =
+ TYPEDESCRIPTION CRope::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CRope, m_uiSegments, FIELD_INTEGER),
+-		DEFINE_FIELD(CRope, m_bToggle, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CRope, m_bInitialDeltaTime, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRope, m_bToggle, FIELD_CHARACTER),
++		DEFINE_FIELD(CRope, m_bInitialDeltaTime, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRope, m_flLastTime, FIELD_TIME),
+ 		DEFINE_FIELD(CRope, m_vecLastEndPos, FIELD_POSITION_VECTOR),
+ 		DEFINE_FIELD(CRope, m_vecGravity, FIELD_VECTOR),
+@@ -58,18 +58,18 @@ TYPEDESCRIPTION CRope::m_SaveData[] =
+ 		DEFINE_FIELD(CRope, m_flSpringDampning, FIELD_FLOAT),
+ 		DEFINE_FIELD(CRope, m_uiNumSamples, FIELD_INTEGER),
+ 		DEFINE_FIELD(CRope, m_SpringCnt, FIELD_INTEGER),
+-		DEFINE_FIELD(CRope, m_bObjectAttached, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRope, m_bObjectAttached, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRope, m_uiAttachedObjectsSegment, FIELD_INTEGER),
+ 		DEFINE_FIELD(CRope, m_flDetachTime, FIELD_TIME),
+ 		DEFINE_ARRAY(CRope, seg, FIELD_CLASSPTR, CRope::MAX_SEGMENTS),
+ 		DEFINE_ARRAY(CRope, altseg, FIELD_CLASSPTR, CRope::MAX_SEGMENTS),
+ 		DEFINE_ARRAY(CRope, m_CurrentSys, FIELD_CLASSPTR, CRope::MAX_SAMPLES),
+ 		DEFINE_ARRAY(CRope, m_TargetSys, FIELD_CLASSPTR, CRope::MAX_SAMPLES),
+-		DEFINE_FIELD(CRope, m_bDisallowPlayerAttachment, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRope, m_bDisallowPlayerAttachment, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRope, m_iszBodyModel, FIELD_STRING),
+ 		DEFINE_FIELD(CRope, m_iszEndingModel, FIELD_STRING),
+ 		DEFINE_FIELD(CRope, m_flAttachedObjectsOffset, FIELD_FLOAT),
+-		DEFINE_FIELD(CRope, m_bMakeSound, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRope, m_bMakeSound, FIELD_CHARACTER),
+ };
+ 
+ LINK_ENTITY_TO_CLASS(env_rope, CRope);
+diff --git a/src/game/server/op4/dlls/rope/CRopeSegment.cpp b/src/game/server/op4/dlls/rope/CRopeSegment.cpp
+index ec505af..b8772b0 100644
+--- a/src/game/server/op4/dlls/rope/CRopeSegment.cpp
++++ b/src/game/server/op4/dlls/rope/CRopeSegment.cpp
+@@ -29,8 +29,8 @@ TYPEDESCRIPTION CRopeSegment::m_SaveData[] =
+ 		DEFINE_FIELD(CRopeSegment, m_pSample, FIELD_CLASSPTR),
+ 		DEFINE_FIELD(CRopeSegment, m_iszModelName, FIELD_STRING),
+ 		DEFINE_FIELD(CRopeSegment, m_flDefaultMass, FIELD_FLOAT),
+-		DEFINE_FIELD(CRopeSegment, m_bCauseDamage, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CRopeSegment, m_bCanBeGrabbed, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRopeSegment, m_bCauseDamage, FIELD_CHARACTER),
++		DEFINE_FIELD(CRopeSegment, m_bCanBeGrabbed, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRopeSegment, m_LastDamageTime, FIELD_TIME),
+ };
+ 
+diff --git a/src/game/server/op4/dlls/shocktrooper.cpp b/src/game/server/op4/dlls/shocktrooper.cpp
+index d69f402..fa21abd 100644
+--- a/src/game/server/op4/dlls/shocktrooper.cpp
++++ b/src/game/server/op4/dlls/shocktrooper.cpp
+@@ -208,9 +208,9 @@ TYPEDESCRIPTION CShockTrooper::m_SaveData[] =
+ 		DEFINE_FIELD(CShockTrooper, m_flNextPainTime, FIELD_TIME),
+ 		//	DEFINE_FIELD( CShockTrooper, m_flLastEnemySightTime, FIELD_TIME ), // don't save, go to zero
+ 		DEFINE_FIELD(CShockTrooper, m_vecTossVelocity, FIELD_VECTOR),
+-		DEFINE_FIELD(CShockTrooper, m_fThrowGrenade, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CShockTrooper, m_fStanding, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CShockTrooper, m_fFirstEncounter, FIELD_BOOLEAN),
++		DEFINE_FIELD(CShockTrooper, m_fThrowGrenade, FIELD_CHARACTER),
++		DEFINE_FIELD(CShockTrooper, m_fStanding, FIELD_CHARACTER),
++		DEFINE_FIELD(CShockTrooper, m_fFirstEncounter, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CShockTrooper, m_cClipSize, FIELD_INTEGER),
+ 		DEFINE_FIELD(CShockTrooper, m_voicePitch, FIELD_INTEGER),
+ 		//  DEFINE_FIELD( CShotgun, m_iBrassShell, FIELD_INTEGER ),
+diff --git a/src/game/server/op4/dlls/weapons/CEagle.cpp b/src/game/server/op4/dlls/weapons/CEagle.cpp
+index 427f77e..77969cb 100644
+--- a/src/game/server/op4/dlls/weapons/CEagle.cpp
++++ b/src/game/server/op4/dlls/weapons/CEagle.cpp
+@@ -28,8 +28,8 @@
+ #ifndef CLIENT_DLL
+ TYPEDESCRIPTION CEagle::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(CEagle, m_bSpotVisible, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CEagle, m_bLaserActive, FIELD_BOOLEAN),
++		DEFINE_FIELD(CEagle, m_bSpotVisible, FIELD_CHARACTER),
++		DEFINE_FIELD(CEagle, m_bLaserActive, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(CEagle, CEagle::BaseClass);
+diff --git a/src/game/server/op4/dlls/weapons/CM249.cpp b/src/game/server/op4/dlls/weapons/CM249.cpp
+index 4510e75..0079aa0 100644
+--- a/src/game/server/op4/dlls/weapons/CM249.cpp
++++ b/src/game/server/op4/dlls/weapons/CM249.cpp
+@@ -29,7 +29,7 @@ TYPEDESCRIPTION CM249::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CM249, m_flReloadStartTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(CM249, m_flReloadStart, FIELD_FLOAT),
+-		DEFINE_FIELD(CM249, m_bReloading, FIELD_BOOLEAN),
++		DEFINE_FIELD(CM249, m_bReloading, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CM249, m_iFire, FIELD_INTEGER),
+ 		DEFINE_FIELD(CM249, m_iSmoke, FIELD_INTEGER),
+ 		DEFINE_FIELD(CM249, m_iLink, FIELD_INTEGER),
+diff --git a/src/game/server/op4/dlls/weapons/CPenguin.cpp b/src/game/server/op4/dlls/weapons/CPenguin.cpp
+index 996edc7..9390255 100644
+--- a/src/game/server/op4/dlls/weapons/CPenguin.cpp
++++ b/src/game/server/op4/dlls/weapons/CPenguin.cpp
+@@ -26,7 +26,7 @@
+ //TODO: this isn't in vanilla Op4 so it won't save properly there
+ TYPEDESCRIPTION CPenguin::m_SaveData[] =
+ 	{
+-		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_BOOLEAN),
++		DEFINE_FIELD(CPenguin, m_fJustThrown, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(CPenguin, CPenguin::BaseClass);
+diff --git a/src/game/server/op4/dlls/weapons/CSniperRifle.cpp b/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
+index 5eef6ba..52b190b 100644
+--- a/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
++++ b/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
+@@ -28,7 +28,7 @@
+ TYPEDESCRIPTION CSniperRifle::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CSniperRifle, m_flReloadStart, FIELD_TIME),
+-		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSniperRifle, m_bReloading, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(CSniperRifle, CSniperRifle::BaseClass);
+diff --git a/src/game/server/op4/dlls/weapons/CSpore.cpp b/src/game/server/op4/dlls/weapons/CSpore.cpp
+index 0eb34a6..8a320c8 100644
+--- a/src/game/server/op4/dlls/weapons/CSpore.cpp
++++ b/src/game/server/op4/dlls/weapons/CSpore.cpp
+@@ -29,7 +29,7 @@ TYPEDESCRIPTION CSpore::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CSpore, m_SporeType, FIELD_INTEGER),
+ 		DEFINE_FIELD(CSpore, m_flIgniteTime, FIELD_TIME),
+-		DEFINE_FIELD(CSpore, m_bIsAI, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpore, m_bIsAI, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CSpore, m_hSprite, FIELD_EHANDLE)};
+ 
+ IMPLEMENT_SAVERESTORE(CSpore, CSpore::BaseClass);
+diff --git a/src/game/server/plats.cpp b/src/game/server/plats.cpp
+index 604eeec..b9784cd 100644
+--- a/src/game/server/plats.cpp
++++ b/src/game/server/plats.cpp
+@@ -946,11 +946,11 @@ TYPEDESCRIPTION CSpriteTrain::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CSpriteTrain, m_sounds, FIELD_INTEGER),
+ 		DEFINE_FIELD(CSpriteTrain, m_pevCurrentTarget, FIELD_EVARS),
+-		DEFINE_FIELD(CSpriteTrain, m_activated, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpriteTrain, m_activated, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CSpriteTrain, m_maxFrame, FIELD_FLOAT),
+ 		DEFINE_FIELD(CSpriteTrain, m_lastTime, FIELD_TIME),
+-		DEFINE_FIELD(CSpriteTrain, m_waiting, FIELD_BOOLEAN),
+-		DEFINE_FIELD(CSpriteTrain, m_nexting, FIELD_BOOLEAN),
++		DEFINE_FIELD(CSpriteTrain, m_waiting, FIELD_CHARACTER),
++		DEFINE_FIELD(CSpriteTrain, m_nexting, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CSpriteTrain, m_nextTime, FIELD_FLOAT),
+ 		DEFINE_FIELD(CSpriteTrain, m_waitTime, FIELD_FLOAT),
+ };
+diff --git a/src/game/server/op4/dlls/rope/CRopeSample.cpp b/src/game/server/op4/dlls/rope/CRopeSample.cpp
+index 89340b6..36896fa 100644
+--- a/src/game/server/op4/dlls/rope/CRopeSample.cpp
++++ b/src/game/server/op4/dlls/rope/CRopeSample.cpp
+@@ -26,7 +26,7 @@ TYPEDESCRIPTION CRopeSample::m_SaveData[] =
+ 		DEFINE_FIELD(CRopeSample, m_Data.mVelocity, FIELD_VECTOR),
+ 		DEFINE_FIELD(CRopeSample, m_Data.mForce, FIELD_VECTOR),
+ 		DEFINE_FIELD(CRopeSample, m_Data.mExternalForce, FIELD_VECTOR),
+-		DEFINE_FIELD(CRopeSample, m_Data.mApplyExternalForce, FIELD_BOOLEAN),
++		DEFINE_FIELD(CRopeSample, m_Data.mApplyExternalForce, FIELD_CHARACTER),
+ 		DEFINE_FIELD(CRopeSample, m_Data.mMassReciprocal, FIELD_FLOAT),
+ 		DEFINE_FIELD(CRopeSample, m_pMasterRope, FIELD_CLASSPTR),
+ };

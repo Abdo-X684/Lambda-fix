@@ -1,0 +1,32 @@
+diff --git a/src/game/server/util.cpp b/src/game/server/util.cpp
+index a04d0a6..abf1b08 100644
+--- a/src/game/server/util.cpp
++++ b/src/game/server/util.cpp
+@@ -2421,6 +2421,11 @@ int CRestore::ReadFields(const char *pname, void *pBaseData, TYPEDESCRIPTION *pF
+ 	int lastField, fileCount;
+ 	HEADER header;
+ 
++	// Optional trailing blocks may be absent in older saves. Do not read or
++	// rewind a marker unless its complete header is available.
++	if (!m_pdata || m_pdata->pCurrentData - m_pdata->pBaseData > m_pdata->bufferSize - 2 * (int)sizeof(short))
++		return 0;
++
+ 	i = ReadShort();
+ 	ASSERT(i == sizeof(int)); // First entry should be an int
+ 
+diff --git a/src/game/server/op4/dlls/weapons/CGrapple.cpp b/src/game/server/op4/dlls/weapons/CGrapple.cpp
+index 7d4bbe2..04fd435 100644
+--- a/src/game/server/op4/dlls/weapons/CGrapple.cpp
++++ b/src/game/server/op4/dlls/weapons/CGrapple.cpp
+@@ -552,8 +552,10 @@ void CGrapple::CreateBeam()
+ void CGrapple::UpdateEffect()
+ {
+ #ifndef CLIENT_DLL
+-	if (!m_pBeam || !m_pTip)
++	if (!m_pTip)
+ 		CreateEffect();
++	else if (!m_pBeam)
++		CreateBeam();
+ #endif
+ }
+ 

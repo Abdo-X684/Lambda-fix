@@ -1,0 +1,25 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index adec1fb..2c11374 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -5137,6 +5137,11 @@ void CBasePlayer ::EnableControl(BOOL fControl)
+ // set crosshair position to point to enemey
+ //=========================================================
+ Vector CBasePlayer ::GetAutoaimVector(float flDelta)
++{
++	return GetAutoaimVectorFromPoint(GetGunPosition(), flDelta);
++}
++
++Vector CBasePlayer::GetAutoaimVectorFromPoint(const Vector &source, float flDelta)
+ {
+ 	if (g_iSkillLevel == SKILL_HARD)
+ 	{
+@@ -5144,7 +5149,7 @@ Vector CBasePlayer ::GetAutoaimVector(float flDelta)
+ 		return gpGlobals->v_forward;
+ 	}
+ 
+-	Vector vecSrc = GetGunPosition();
++	Vector vecSrc = source; // BHL AutoaimDeflection takes a mutable reference.
+ 	float flDist = 8192;
+ 
+ 	// always use non-sticky autoaim

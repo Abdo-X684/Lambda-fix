@@ -1,0 +1,33 @@
+diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
+--- a/src/game/server/client.cpp
++++ b/src/game/server/client.cpp
+@@ -905,8 +905,15 @@
+ 		CBasePlayer *runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(1));
+ 		if (runner && runner->IsConnected())
+ 		{
+-			// Start when the first player joins of0a0. Manual start works on any map.
+-			if (!g_runTimerAutoStartUsed && !g_runTimerStarted && FStrEq(STRING(gpGlobals->mapname), "of0a0"))
++			// Read the local player's archived choices through GoldSrc userinfo.
++			// The first enabled trigger starts an idle timer; neither resets a run.
++			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
++			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
++			const bool startCampaign = campaign && atoi(campaign) != 0;
++			const char *of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
++			const bool startOf1a1 = of1a1 && atoi(of1a1) != 0;
++			if (!g_runTimerAutoStartUsed && !g_runTimerStarted &&
++				((startCampaign && FStrEq(mapName, "of0a0")) || (startOf1a1 && FStrEq(mapName, "of1a1"))))
+ 			{
+ 				g_runTimerSeconds = 0.0;
+ 				g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
+diff --git a/src/game/client/hud/timer.cpp b/src/game/client/hud/timer.cpp
+--- a/src/game/client/hud/timer.cpp
++++ b/src/game/client/hud/timer.cpp
+@@ -33,6 +33,8 @@
+ 
+ ConVar hud_run_timer_color("hud_run_timer_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Speedrun timer color");
+ ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
++ConVar cl_run_start_campaign("cl_run_start_campaign", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of0a0");
++ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");
+ 
+ CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
+ {

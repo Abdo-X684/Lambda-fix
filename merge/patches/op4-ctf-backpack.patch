@@ -1,0 +1,70 @@
+diff --git a/src/game/server/player.h b/src/game/server/player.h
+index a0ad6a2..81c92f7 100644
+--- a/src/game/server/player.h
++++ b/src/game/server/player.h
+@@ -161,6 +161,8 @@ public:
+ 	float m_flShieldTime = 0;
+ 	float m_flNextHEVCharge = 0;
+ 	float m_flNextHealthCharge = 0;
++	float m_flNextAmmoCharge = 0;
++	float m_flNextBackpackGrenade = 0;
+ 	float m_flJumpTime = 0;
+ 	bool m_fPlayingAChargeSound = false;
+ 	bool m_fPlayingHChargeSound = false;
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+index 366f996..c76d968 100644
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -902,6 +902,38 @@ void CHalfLifeCTFplay::PlayerThink(CBasePlayer* pPlayer)
+ 		}
+ 	}
+ 
++	// BHL weapons do not implement OP4 IncrementAmmo, so map their specific
++	// ammo here; imported OP4 weapons retain their own virtual implementations.
++	if (pPlayer->IsAlive() && (pPlayer->m_iItems & CTFItem::Backpack) &&
++	    pPlayer->m_pActiveItem && pPlayer->m_flNextAmmoCharge <= gpGlobals->time)
++	{
++		CBasePlayerItem *item = pPlayer->m_pActiveItem;
++		const char *ammo = nullptr;
++		int maxAmmo = 0;
++		switch (item->m_iId)
++		{
++		case WEAPON_GLOCK: case WEAPON_MP5: ammo = "9mm"; maxAmmo = _9MM_MAX_CARRY; break;
++		case WEAPON_PYTHON: ammo = "357"; maxAmmo = _357_MAX_CARRY; break;
++		case WEAPON_SHOTGUN: ammo = "buckshot"; maxAmmo = BUCKSHOT_MAX_CARRY; break;
++		case WEAPON_CROSSBOW: ammo = "bolts"; maxAmmo = BOLT_MAX_CARRY; break;
++		case WEAPON_RPG: ammo = "rockets"; maxAmmo = ROCKET_MAX_CARRY; break;
++		case WEAPON_GAUSS: case WEAPON_EGON: ammo = "uranium"; maxAmmo = URANIUM_MAX_CARRY; break;
++		case WEAPON_HANDGRENADE: ammo = "Hand Grenade"; maxAmmo = HANDGRENADE_MAX_CARRY; break;
++		default:
++			if (item->GetWeaponPtr())
++				static_cast<CBasePlayerWeapon*>(item->GetWeaponPtr())->IncrementAmmo(pPlayer);
++			break;
++		}
++		if (ammo && pPlayer->GiveAmmo(1, const_cast<char *>(ammo), maxAmmo) >= 0)
++			EMIT_SOUND(pPlayer->edict(), CHAN_STATIC, "ctf/pow_backpack.wav", 0.5, ATTN_NORM);
++		if (item->m_iId == WEAPON_MP5 && pPlayer->m_flNextBackpackGrenade < gpGlobals->time)
++		{
++			pPlayer->GiveAmmo(1, "ARgrenades", M203_GRENADE_MAX_CARRY);
++			pPlayer->m_flNextBackpackGrenade = gpGlobals->time + 10;
++		}
++		pPlayer->m_flNextAmmoCharge = gpGlobals->time + 0.75;
++	}
++
+ 	const auto vecSrc = pPlayer->GetGunPosition();
+ 
+ 	UTIL_MakeVectors(pPlayer->pev->v_angle);
+@@ -917,11 +949,11 @@ void CHalfLifeCTFplay::PlayerThink(CBasePlayer* pPlayer)
+ 		UTIL_TraceLine(vecSrc, vecSrc + 1280.0 * gpGlobals->v_forward, dont_ignore_monsters, pPlayer->edict(), &tr);
+ 	}
+ 
+-	if (0 != gmsgPlayerBrowse && tr.flFraction < 1.0 && pPlayer->m_iLastPlayerTrace != g_engfuncs.pfnIndexOfEdict(tr.pHit))
++	if (0 != gmsgPlayerBrowse && tr.flFraction < 1.0 && tr.pHit && pPlayer->m_iLastPlayerTrace != g_engfuncs.pfnIndexOfEdict(tr.pHit))
+ 	{
+ 		auto pOther = CBaseEntity::Instance(tr.pHit);
+ 
+-		if (!pOther->IsPlayer())
++		if (!pOther || !pOther->IsPlayer())
+ 		{
+ 			g_engfuncs.pfnMessageBegin(MSG_ONE, gmsgPlayerBrowse, nullptr, pPlayer->edict());
+ 			g_engfuncs.pfnWriteByte(0);

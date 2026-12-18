@@ -1,0 +1,125 @@
+diff --git a/src/game/client/hud_redraw.cpp b/src/game/client/hud_redraw.cpp
+--- a/src/game/client/hud_redraw.cpp
++++ b/src/game/client/hud_redraw.cpp
+@@ -42,8 +42,21 @@
+ 
+ ConVar hud_colortext("hud_colortext", "1", FCVAR_BHL_ARCHIVE);
+ ConVar hud_takesshots("hud_takesshots", "0", FCVAR_ARCHIVE, "Whether or not to automatically take screenshots at the end of a round");
+-ConVar default_fov("default_fov", "90", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view");
++ConVar default_fov("default_fov", "0", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE, "Default horizontal field of view; 0 selects by aspect ratio");
+ ConVar cl_useslowdown("cl_useslowdown", "2", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");
++
++int GetEffectiveDefaultFov()
++{
++	const int configured = default_fov.GetInt();
++	if (configured > 0)
++		return configured;
++	// Pick once per client session, after the viewport dimensions are available.
++	// Do not change a player's view when the window is resized during play.
++	static int automaticFov = 0;
++	if (!automaticFov && ScreenWidth > 0 && ScreenHeight > 0)
++		automaticFov = ScreenWidth * 2 >= ScreenHeight * 3 ? 104 : 90;
++	return automaticFov ? automaticFov : 90;
++}
+ 
+ // Think
+ void CHud::Think(void)
+@@ -67,7 +80,7 @@
+ 	newfov = HUD_GetFOV();
+ 	if (newfov == 0)
+ 	{
+-		m_iFOV = default_fov.GetInt();
++		m_iFOV = GetEffectiveDefaultFov();
+ 	}
+ 	else
+ 	{
+@@ -77,7 +90,7 @@
+ 	// the clients fov is actually set in the client data update section of the hud
+ 
+ 	// Set a new sensitivity
+-	if (m_iFOV == default_fov.GetInt())
++	if (m_iFOV == GetEffectiveDefaultFov())
+ 	{
+ 		// reset to saved sensitivity
+ 		m_flMouseSensitivity = 0;
+@@ -85,13 +98,13 @@
+ 	else
+ 	{
+ 		// set a new sensitivity that is proportional to the change from the FOV default
+-		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)default_fov.GetInt()) * zoom_sensitivity_ratio.GetFloat();
++		m_flMouseSensitivity = IN_GetMouseSensitivity() * ((float)newfov / (float)GetEffectiveDefaultFov()) * zoom_sensitivity_ratio.GetFloat();
+ 	}
+ 
+ 	// think about default fov
+ 	if (m_iFOV == 0)
+ 	{ // only let players adjust up in fov,  and only if they are not overriden by something else
+-		m_iFOV = max(default_fov.GetInt(), 90);
++		m_iFOV = max(GetEffectiveDefaultFov(), 90);
+ 	}
+ 
+ 	if (gEngfuncs.IsSpectateOnly())
+diff --git a/src/game/client/hud.h b/src/game/client/hud.h
+--- a/src/game/client/hud.h
++++ b/src/game/client/hud.h
+@@ -361,6 +361,7 @@
+ extern ConVar hud_dim;
+ extern ConVar hud_custom;
+ extern ConVar default_fov;
++int GetEffectiveDefaultFov();
+ 
+ extern int g_iPlayerClass;
+ extern int g_iTeamNumber;
+diff --git a/src/game/client/hud_msg.cpp b/src/game/client/hud_msg.cpp
+--- a/src/game/client/hud_msg.cpp
++++ b/src/game/client/hud_msg.cpp
+@@ -161,7 +161,7 @@
+ 
+ 	int newfov = READ_BYTE();
+-	int def_fov = default_fov.GetInt();
++	int def_fov = GetEffectiveDefaultFov();
+ 
+ 	//Weapon prediction already takes care of changing the fog. ( g_lastFOV ).
+ 	if (cl_lw && cl_lw->value)
+diff --git a/src/game/client/hud/strafeguide.cpp b/src/game/client/hud/strafeguide.cpp
+--- a/src/game/client/hud/strafeguide.cpp
++++ b/src/game/client/hud/strafeguide.cpp
+@@ -38,7 +38,7 @@
+ 	if (!hud_strafeguide.GetBool())
+ 		return;
+ 
+-	double fov = default_fov.GetFloat() / 180 * M_PI / 2;
++	double fov = GetEffectiveDefaultFov() / 180 * M_PI / 2;
+ 	double zoom = hud_strafeguide_zoom.GetFloat();
+ 
+ 	int size = gHUD.m_iFontHeight;
+diff --git a/src/game/client/hud/spectator.cpp b/src/game/client/hud/spectator.cpp
+--- a/src/game/client/hud/spectator.cpp
++++ b/src/game/client/hud/spectator.cpp
+@@ -1904,5 +1904,5 @@
+ 	g_iUser2 = 0; // fake not target until first camera command
+ 
+ 	// reset HUD FOV
+-	gHUD.m_iFOV = CVAR_GET_FLOAT("default_fov");
+-}
++	gHUD.m_iFOV = GetEffectiveDefaultFov();
++}
+diff --git a/src/game/client/StudioModelRenderer.cpp b/src/game/client/StudioModelRenderer.cpp
+--- a/src/game/client/StudioModelRenderer.cpp
++++ b/src/game/client/StudioModelRenderer.cpp
+@@ -1633,7 +1633,7 @@
+ {
+ 	return CClientOpenGL::Get().IsAvailable() && // OpenGL mode
+ 	    cl_viewmodel_fov.GetBool() && // viewmodel FOV is changed
+-	    g_flRenderFOV == default_fov.GetFloat(); // weapon is not zoomed in
++	    g_flRenderFOV == GetEffectiveDefaultFov(); // weapon is not zoomed in
+ }
+ 
+ void CStudioModelRenderer::StudioAdjustViewmodelAttachments(Vector &vOrigin)
+@@ -1750,7 +1750,7 @@
+ 	if (cl_viewmodel_fov.GetFloat() < 1 || cl_viewmodel_fov.GetFloat() > 179)
+ 		return;
+ 
+-	if (g_flRenderFOV != default_fov.GetFloat())
++	if (g_flRenderFOV != GetEffectiveDefaultFov())
+ 		// Weapon is zoomed in - don't change the viewmodel FOV
+ 		return;

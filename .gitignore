@@ -1,0 +1,81 @@
+# Generated output - never commit (recreate with make verify / make merge)
+/build/
+/dist/
+/.cache/
+.venv/
+__pycache__/
+*.pyc
+*.o
+*.obj
+*.so
+*.dll
+*.lib
+*.pdb
+
+# The two libraries built from bhl-op4/ are deliberate, documented evidence
+# (docs/BHL_BASE_BUILD.md). They are NOT the legacy dist/dlls binaries.
+!build-evidence/bhl-base/client.so
+!build-evidence/bhl-base/hl.so
+# The Windows PE32 twin is also deliberate, documented evidence
+# (docs/BHL_WINDOWS_BUILD.md). Linux files above remain untouched.
+!build-evidence/bhl-windows/client.dll
+!build-evidence/bhl-windows/hl.dll
+!build-evidence/bhl-windows/SDL2.lib
+# Playable BHL-root mod folder (supersedes the legacy OP4-root dist kit)
+!build-evidence/bhl-base/mod/cl_dlls/client.so
+!build-evidence/bhl-base/mod/dlls/hl.so
+!build-evidence/bhl-base/mod/cl_dlls/client.dll
+!build-evidence/bhl-base/mod/dlls/hl.dll
+CMakeFiles/
+CMakeCache.txt
+cmake_install.cmake
+Testing/
+
+# Editors / OS
+.vscode/
+.idea/
+.DS_Store
+
+# ---------------------------------------------------------------------------
+# Licensing: do not commit Valve game assets or retail binaries.
+# The repository is public. These files are not redistributable.
+# ---------------------------------------------------------------------------
+# Valve maps (Half-Life: Opposing Force .bsp)
+*.bsp
+# Retail 2002 server DLL and any stock Valve binary
+/opfor.dll
+/gearbox/
+# Crash dumps: contain process memory, loaded module paths and stack data
+*.dmp
+*.mdmp
+
+# Experimental locally built unified server; not a release package.
+!build-evidence/unified-experimental/hl.so
+!build-evidence/unified-experimental/hl.dll
+!build-evidence/unified-experimental/client.dll
+!build-evidence/four-fixes-experimental/hl.dll
+!build-evidence/four-fixes-experimental/client.dll
+
+!build-evidence/preferences-experimental/hl.dll
+!build-evidence/preferences-experimental/client.dll
+
+!build-evidence/hud-localization-experimental/hl.dll
+!build-evidence/hud-localization-experimental/client.dll
+
+!build-evidence/sniper-shock-experimental/hl.dll
+!build-evidence/sniper-shock-experimental/client.dll
+
+!build-evidence/sniper-fov-diagnostic/hl.dll
+!build-evidence/sniper-fov-diagnostic/client.dll
+
+!build-evidence/op4-skill-diagnostic/hl.dll
+!build-evidence/op4-skill-diagnostic/client.dll
+
+!build-evidence/op4-run-timer/hl.dll
+!build-evidence/op4-run-timer/client.dll
+
+!build-evidence/op4-run-timer-custom/hl.dll
+!build-evidence/op4-run-timer-custom/client.dll
+
+!build-evidence/op4-weapon-prediction/hl.dll
+!build-evidence/op4-weapon-prediction/client.dll

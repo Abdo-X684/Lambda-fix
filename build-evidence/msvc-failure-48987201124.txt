@@ -1,0 +1,23 @@
+
+  msvc-build.log:758:            Creating library D:/a/Lambda-fix/Lambda-fix/build-msvc/src/game/client/Release/client.lib and object D:/a/Lambda-fix/Lambda-fix/build-msvc/src/game/client/Release/client.exp
+> msvc-build.log:759:     1>hl_weapons.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::GetWeaponData(struct weapon_data_s &)" (?GetWeaponData@CShockRifle@@UAEXAAUweapon_data_s@@@Z) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:760:     1>CShockRifle.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::GetWeaponData(struct weapon_data_s &)" (?GetWeaponData@CShockRifle@@UAEXAAUweapon_data_s@@@Z) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:761:     1>hl_weapons.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::SetWeaponData(struct weapon_data_s const &)" (?SetWeaponData@CShockRifle@@UAEXABUweapon_data_s@@@Z) 
+[D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:762:     1>CShockRifle.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::SetWeaponData(struct weapon_data_s const &)" (?SetWeaponData@CShockRifle@@UAEXABUweapon_data_s@@@Z) 
+[D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:763:     1>D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\Release\client.dll : fatal error LNK1120: 2 unresolved externals [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:764:     1>Done Building Project "D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj" (default targets) -- FAILED.
+  msvc-build.log:765:
+  msvc-build.log:769:       (Link target) -> 
+> msvc-build.log:770:         hl_weapons.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::GetWeaponData(struct weapon_data_s &)" (?GetWeaponData@CShockRifle@@UAEXAAUweapon_data_s@@@Z) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:771:         CShockRifle.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::GetWeaponData(struct weapon_data_s &)" (?GetWeaponData@CShockRifle@@UAEXAAUweapon_data_s@@@Z) [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:772:         hl_weapons.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::SetWeaponData(struct weapon_data_s const &)" (?SetWeaponData@CShockRifle@@UAEXABUweapon_data_s@@@Z) 
+[D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:773:         CShockRifle.obj : error LNK2001: unresolved external symbol "public: virtual void __thiscall CShockRifle::SetWeaponData(struct weapon_data_s const &)" (?SetWeaponData@CShockRifle@@UAEXABUweapon_data_s@@@Z) 
+[D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+> msvc-build.log:774:         D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\Release\client.dll : fatal error LNK1120: 2 unresolved externals [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
+  msvc-build.log:775:
+  msvc-build.log:776:    0 Warning(s)
+
+

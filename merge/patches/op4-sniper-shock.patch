@@ -1,0 +1,60 @@
+diff --git a/src/game/server/decals.h b/src/game/server/decals.h
+--- a/src/game/server/decals.h
++++ b/src/game/server/decals.h
+@@ -62,6 +62,15 @@
+ 	DECAL_SMALLSCORCH3, // Small scorch mark
+ 	DECAL_MOMMABIRTH, // Big momma birth splatter
+ 	DECAL_MOMMASPLAT,
++	DECAL_SPR_SPLT1,
++	DECAL_SPR_SPLT2,
++	DECAL_SPR_SPLT3,
++	DECAL_OFSCORCH1,
++	DECAL_OFSCORCH2,
++	DECAL_OFSCORCH3,
++	DECAL_OFSMSCORCH1,
++	DECAL_OFSMSCORCH2,
++	DECAL_OFSMSCORCH3,
+ };
+ 
+ typedef struct
+diff --git a/src/game/server/world.cpp b/src/game/server/world.cpp
+--- a/src/game/server/world.cpp
++++ b/src/game/server/world.cpp
+@@ -93,6 +93,15 @@
+ 	{ "{smscorch3", 0 }, // DECAL_SMALLSCORCH3,	// Small scorch mark
+ 	{ "{mommablob", 0 }, // DECAL_MOMMABIRTH		// BM Birth spray
+ 	{ "{mommablob", 0 }, // DECAL_MOMMASPLAT		// BM Mortar spray?? need decal
++	{ "{spr_splt1", 0 }, // DECAL_SPR_SPLT1
++	{ "{spr_splt2", 0 }, // DECAL_SPR_SPLT2
++	{ "{spr_splt3", 0 }, // DECAL_SPR_SPLT3
++	{ "{ofscorch1", 0 }, // DECAL_OFSCORCH1
++	{ "{ofscorch2", 0 }, // DECAL_OFSCORCH2
++	{ "{ofscorch3", 0 }, // DECAL_OFSCORCH3
++	{ "{ofsmscorch1", 0 }, // DECAL_OFSMSCORCH1
++	{ "{ofsmscorch2", 0 }, // DECAL_OFSMSCORCH2
++	{ "{ofsmscorch3", 0 }, // DECAL_OFSMSCORCH3
+ };
+ 
+ /*
+diff --git a/src/game/server/op4/dlls/weapons/CSniperRifle.cpp b/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
+--- a/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
++++ b/src/game/server/op4/dlls/weapons/CSniperRifle.cpp
+@@ -232,13 +232,12 @@
+ void CSniperRifle::ToggleZoom()
+ {
+-	if (m_pPlayer->m_iFOV == 0)
+-	{
+-		m_pPlayer->m_iFOV = 18;
+-	}
+-	else
+-	{
+-		m_pPlayer->m_iFOV = 0;
+-	}
++	// The HUD SetFOV message controls the displayed view, while pev->fov is
++	// also copied into predicted client data every frame. Keep both values in
++	// sync or prediction immediately restores the unzoomed view.
++	const int fov = m_pPlayer->m_iFOV == 0 ? 18 : 0;
++	m_pPlayer->m_iFOV = fov;
++	m_pPlayer->pev->fov = fov;
++	m_pPlayer->m_iClientFOV = -1; // force the next UpdateClientData to send SetFOV
+ }

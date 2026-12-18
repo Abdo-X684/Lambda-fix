@@ -1,0 +1,13 @@
+diff --git a/src/game/server/h_cycler.cpp b/src/game/server/h_cycler.cpp
+index 298ec35..33e095b 100644
+--- a/src/game/server/h_cycler.cpp
++++ b/src/game/server/h_cycler.cpp
+@@ -368,7 +368,7 @@ class CWreckage : public CBaseMonster
+ 	void Precache(void);
+ 	void Think(void);
+ 
+-	int m_flStartTime;
++	float m_flStartTime;
+ };
+ TYPEDESCRIPTION CWreckage::m_SaveData[] = {
+ 	DEFINE_FIELD(CWreckage, m_flStartTime, FIELD_TIME),

@@ -1,0 +1,19 @@
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+index 4d9316b..5906cf3 100644
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -2762,12 +2762,12 @@ void CTriggerCTFGeneric::Touch(CBaseEntity* pOther)
+ 			pOtherPlayer->m_iOffense += score;
+ 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgCTFScore, 0, 0);
+ 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
+-			g_engfuncs.pfnWriteByte(pOtherPlayer->m_iCTFScore);
++			g_engfuncs.pfnWriteByte((pOtherPlayer->m_iCTFScore > 255) ? 255 : ((pOtherPlayer->m_iCTFScore < 0) ? 0 : pOtherPlayer->m_iCTFScore));
+ 			g_engfuncs.pfnMessageEnd();
+ 
+ 			g_engfuncs.pfnMessageBegin(MSG_ALL, gmsgScoreInfo, 0, 0);
+ 			g_engfuncs.pfnWriteByte(pOtherPlayer->entindex());
+-			g_engfuncs.pfnWriteShort(pev->frags);
++			g_engfuncs.pfnWriteShort(pOtherPlayer->pev->frags);
+ 			g_engfuncs.pfnWriteShort(pOtherPlayer->m_iDeaths);
+ 			g_engfuncs.pfnMessageEnd();
+ 

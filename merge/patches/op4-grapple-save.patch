@@ -1,0 +1,135 @@
+diff --git a/src/game/server/op4/dlls/weapons/CGrapple.h b/src/game/server/op4/dlls/weapons/CGrapple.h
+index 4f26643..f816e99 100644
+--- a/src/game/server/op4/dlls/weapons/CGrapple.h
++++ b/src/game/server/op4/dlls/weapons/CGrapple.h
+@@ -83,6 +83,7 @@ private:
+ 	void EndAttack();
+ 
+ 	void CreateEffect();
++	void CreateBeam();
+ 	void UpdateEffect();
+ 	void DestroyEffect();
+ 
+diff --git a/src/game/server/op4/dlls/weapons/CGrapple.cpp b/src/game/server/op4/dlls/weapons/CGrapple.cpp
+index 9aabb39..7d4bbe2 100644
+--- a/src/game/server/op4/dlls/weapons/CGrapple.cpp
++++ b/src/game/server/op4/dlls/weapons/CGrapple.cpp
+@@ -39,8 +39,13 @@ extern cvar_t oldgrapple;
+ TYPEDESCRIPTION CGrapple::m_SaveData[] =
+ 	{
+ 		DEFINE_FIELD(CGrapple, m_pBeam, FIELD_CLASSPTR),
++		DEFINE_FIELD(CGrapple, m_pTip, FIELD_CLASSPTR),
+ 		DEFINE_FIELD(CGrapple, m_flShootTime, FIELD_TIME),
++		DEFINE_FIELD(CGrapple, m_flDamageTime, FIELD_TIME),
+ 		DEFINE_FIELD(CGrapple, m_FireState, FIELD_INTEGER),
++		DEFINE_FIELD(CGrapple, m_bGrappling, FIELD_CHARACTER),
++		DEFINE_FIELD(CGrapple, m_bMissed, FIELD_CHARACTER),
++		DEFINE_FIELD(CGrapple, m_bMomentaryStuck, FIELD_CHARACTER),
+ };
+ 
+ IMPLEMENT_SAVERESTORE(CGrapple, CGrapple::BaseClass);
+@@ -151,6 +156,18 @@ void CGrapple::PrimaryAttack()
+ 
+ 	UTIL_MakeVectors(m_pPlayer->pev->v_angle + m_pPlayer->pev->punchangle);
+ 
++#ifndef CLIENT_DLL
++	// A temporary beam is not saved; reconnect it without replacing the tip.
++	if (m_pTip && !m_pBeam)
++		CreateBeam();
++	// Old saves never stored the tip. A fired grapple cannot resume without it.
++	if (!m_pTip && m_FireState != FireState::OFF && m_flShootTime == 0)
++	{
++		EndAttack();
++		return;
++	}
++#endif
++
+ 	if (m_pTip)
+ 	{
+ 		if (m_pTip->IsStuck())
+@@ -512,18 +529,21 @@ void CGrapple::CreateEffect()
+ 
+ 	m_pTip->SetPosition(vecOrigin, vecAngles, m_pPlayer);
+ 
+-	if (!m_pBeam)
++	CreateBeam();
++#endif
++}
++
++void CGrapple::CreateBeam()
++{
++#ifndef CLIENT_DLL
++	if (!m_pBeam && m_pTip && m_pPlayer)
+ 	{
+ 		m_pBeam = CBeam::BeamCreate("sprites/tongue.spr", 16);
+-
++		if (!m_pBeam) return;
+ 		m_pBeam->EntsInit(m_pTip->entindex(), m_pPlayer->entindex());
+-
+ 		m_pBeam->SetFlags(BEAM_FSOLID);
+-
+ 		m_pBeam->SetBrightness(100.0);
+-
+ 		m_pBeam->SetEndAttachment(1);
+-
+ 		m_pBeam->pev->spawnflags |= SF_BEAM_TEMPORARY;
+ 	}
+ #endif
+diff --git a/src/game/server/op4/dlls/weapons/CGrappleTip.h b/src/game/server/op4/dlls/weapons/CGrappleTip.h
+index 2067de4..cbf5595 100644
+--- a/src/game/server/op4/dlls/weapons/CGrappleTip.h
++++ b/src/game/server/op4/dlls/weapons/CGrappleTip.h
+@@ -30,6 +30,12 @@ public:
+ public:
+ 	using BaseClass = CBaseEntity;
+ 
++#ifndef CLIENT_DLL
++	int Save(CSave& save) override;
++	int Restore(CRestore& restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
++#endif
++
+ 	void Precache() override;
+ 
+ 	void Spawn() override;
+diff --git a/src/game/server/op4/dlls/weapons/CGrappleTip.cpp b/src/game/server/op4/dlls/weapons/CGrappleTip.cpp
+index bc9ddcc..391069f 100644
+--- a/src/game/server/op4/dlls/weapons/CGrappleTip.cpp
++++ b/src/game/server/op4/dlls/weapons/CGrappleTip.cpp
+@@ -28,6 +28,36 @@ extern cvar_t oldgrapple;
+ #include "CGrappleTip.h"
+ #include "op4_compat_late.h"
+ 
++#ifndef CLIENT_DLL
++TYPEDESCRIPTION CGrappleTip::m_SaveData[] =
++{
++	DEFINE_FIELD(CGrappleTip, m_GrappleType, FIELD_INTEGER),
++	DEFINE_FIELD(CGrappleTip, m_bIsStuck, FIELD_CHARACTER),
++	DEFINE_FIELD(CGrappleTip, m_bMissed, FIELD_CHARACTER),
++	DEFINE_FIELD(CGrappleTip, m_hGrappleTarget, FIELD_EHANDLE),
++	DEFINE_FIELD(CGrappleTip, m_vecOriginOffset, FIELD_VECTOR),
++};
++
++int CGrappleTip::Save(CSave& save)
++{
++	if (!BaseClass::Save(save)) return 0;
++	return save.WriteFields("CGrappleTip", this, m_SaveData, ARRAYSIZE(m_SaveData));
++}
++
++int CGrappleTip::Restore(CRestore& restore)
++{
++	if (!BaseClass::Restore(restore)) return 0;
++	// Older saves contain only base fields. ReadFields rewinds on a missing block.
++	m_GrappleType = TargetClass::NOT_A_TARGET;
++	m_bIsStuck = false;
++	m_bMissed = false;
++	m_hGrappleTarget = nullptr;
++	m_vecOriginOffset = g_vecZero;
++	restore.ReadFields("CGrappleTip", this, m_SaveData, ARRAYSIZE(m_SaveData));
++	return 1;
++}
++#endif
++
+ LINK_ENTITY_TO_CLASS(grapple_tip, CGrappleTip);
+ 
+ namespace

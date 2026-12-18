@@ -1,0 +1,118 @@
+diff --git a/src/game/server/basemonster.h b/src/game/server/basemonster.h
+index dae3598..74374da 100644
+--- a/src/game/server/basemonster.h
++++ b/src/game/server/basemonster.h
+@@ -97,6 +97,7 @@ public:
+ 	float m_flDistTooFar; // if enemy farther away than this, bits_COND_ENEMY_TOOFAR set in CheckEnemy
+ 	float m_flDistLook; // distance monster sees (Default 2048)
+ 
++	bool m_DisallowItemDropping = false; // Inverted so old saves preserve the default.
+ 	int m_iTriggerCondition; // for scripted AI, this is the condition that will cause the activation of the monster's TriggerTarget
+ 	string_t m_iszTriggerTarget; // name of target that should be fired.
+ 
+diff --git a/src/game/server/monsters.cpp b/src/game/server/monsters.cpp
+index 05d6694..71a85ff 100644
+--- a/src/game/server/monsters.cpp
++++ b/src/game/server/monsters.cpp
+@@ -104,6 +104,7 @@ TYPEDESCRIPTION CBaseMonster::m_SaveData[] = {
+ 	DEFINE_FIELD(CBaseMonster, m_flHungryTime, FIELD_TIME),
+ 	DEFINE_FIELD(CBaseMonster, m_flDistTooFar, FIELD_FLOAT),
+ 	DEFINE_FIELD(CBaseMonster, m_flDistLook, FIELD_FLOAT),
++	DEFINE_FIELD(CBaseMonster, m_DisallowItemDropping, FIELD_CHARACTER),
+ 	DEFINE_FIELD(CBaseMonster, m_iTriggerCondition, FIELD_INTEGER),
+ 	DEFINE_FIELD(CBaseMonster, m_iszTriggerTarget, FIELD_STRING),
+ 
+@@ -2962,6 +2963,11 @@ void CBaseMonster ::KeyValue(KeyValueData *pkvd)
+ 		m_iTriggerCondition = atoi(pkvd->szValue);
+ 		pkvd->fHandled = TRUE;
+ 	}
++	else if (FStrEq(pkvd->szKeyName, "allow_item_dropping"))
++	{
++		m_DisallowItemDropping = atoi(pkvd->szValue) == 0;
++		pkvd->fHandled = TRUE;
++	}
+ 	else
+ 	{
+ 		CBaseToggle::KeyValue(pkvd);
+@@ -3368,6 +3374,9 @@ CBaseEntity *CBaseMonster ::DropItem(char *pszItemName, const Vector &vecPos, co
+ 		return NULL;
+ 	}
+ 
++	if (m_DisallowItemDropping)
++		return NULL;
++
+ 	CBaseEntity *pItem = CBaseEntity::Create(pszItemName, vecPos, vecAng, edict());
+ 
+ 	if (pItem)
+diff --git a/src/game/server/talkmonster.h b/src/game/server/talkmonster.h
+index e20bf25..d27e69b 100644
+--- a/src/game/server/talkmonster.h
++++ b/src/game/server/talkmonster.h
+@@ -162,6 +162,7 @@ public:
+ 	float m_useTime; // Don't allow +USE until this time
+ 	int m_iszUse; // Custom +USE sentence group (follow)
+ 	int m_iszUnUse; // Custom +USE sentence group (stop following)
++	bool m_fStartSuspicious = false;
+ 
+ 	float m_flLastSaidSmelled; // last time we talked about something that stinks
+ 	float m_flStopTalkTime; // when in the future that I'll be done saying this sentence.
+diff --git a/src/game/server/talkmonster.cpp b/src/game/server/talkmonster.cpp
+index 17a0639..cb693c1 100644
+--- a/src/game/server/talkmonster.cpp
++++ b/src/game/server/talkmonster.cpp
+@@ -41,6 +41,7 @@ TYPEDESCRIPTION CTalkMonster::m_SaveData[] = {
+ 	DEFINE_FIELD(CTalkMonster, m_useTime, FIELD_TIME),
+ 	DEFINE_FIELD(CTalkMonster, m_iszUse, FIELD_STRING),
+ 	DEFINE_FIELD(CTalkMonster, m_iszUnUse, FIELD_STRING),
++	DEFINE_FIELD(CTalkMonster, m_fStartSuspicious, FIELD_CHARACTER),
+ 	DEFINE_FIELD(CTalkMonster, m_flLastSaidSmelled, FIELD_TIME),
+ 	DEFINE_FIELD(CTalkMonster, m_flStopTalkTime, FIELD_TIME),
+ 	DEFINE_FIELD(CTalkMonster, m_hTalkTarget, FIELD_EHANDLE),
+@@ -1216,6 +1217,8 @@ void CTalkMonster ::PrescheduleThink(void)
+ 	{
+ 		SetConditions(bits_COND_CLIENT_UNSEEN);
+ 	}
++	if (m_fStartSuspicious && !HasMemory(bits_MEMORY_PROVOKED))
++		Remember(bits_MEMORY_PROVOKED);
+ }
+ 
+ // try to smell something
+@@ -1340,6 +1343,11 @@ void CTalkMonster::KeyValue(KeyValueData *pkvd)
+ 		m_iszUnUse = ALLOC_STRING(pkvd->szValue);
+ 		pkvd->fHandled = TRUE;
+ 	}
++	else if (FStrEq(pkvd->szKeyName, "suspicious"))
++	{
++		m_fStartSuspicious = atoi(pkvd->szValue) != 0;
++		pkvd->fHandled = TRUE;
++	}
+ 	else
+ 		CBaseMonster::KeyValue(pkvd);
+ }
+diff --git a/src/game/server/world.cpp b/src/game/server/world.cpp
+index ce0fa7c..3dceb20 100644
+--- a/src/game/server/world.cpp
++++ b/src/game/server/world.cpp
+@@ -460,6 +460,9 @@ LINK_ENTITY_TO_CLASS(worldspawn, CWorld);
+ #define SF_WORLD_DARK      0x0001 // Fade from black at startup
+ #define SF_WORLD_TITLE     0x0002 // Display game title at startup
+ #define SF_WORLD_FORCETEAM 0x0004 // Force teams
++#ifndef SF_WORLD_CTF
++#define SF_WORLD_CTF 0x0008 // OP4 CTF gamemode
++#endif
+ 
+ extern DLL_GLOBAL BOOL g_fGameOver;
+ float g_flWeaponCheat;
+@@ -734,6 +737,12 @@ void CWorld ::KeyValue(KeyValueData *pkvd)
+ 		}
+ 		pkvd->fHandled = TRUE;
+ 	}
++	else if (FStrEq(pkvd->szKeyName, "defaultctf"))
++	{
++		if (atoi(pkvd->szValue))
++			pev->spawnflags |= SF_WORLD_CTF;
++		pkvd->fHandled = TRUE;
++	}
+ 	else
+ 		CBaseEntity::KeyValue(pkvd);
+ }

@@ -1,0 +1,24 @@
+diff --git a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+index 661e553..a10d544 100644
+--- a/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
++++ b/src/game/server/op4/dlls/weapons/CDisplacerBall.cpp
+@@ -181,7 +181,7 @@ void CDisplacerBall::BallTouch(CBaseEntity* pOther)
+ 
+ 			auto pOwner = CBaseEntity::Instance(pev->owner);
+ 
+-			if (pOwner->IsPlayer())
++			if (pOwner && pOwner->IsPlayer())
+ 			{
+ 				auto pOwnerPlayer = static_cast<CBasePlayer*>(pOwner);
+ 
+@@ -318,8 +318,8 @@ void CDisplacerBall::KillThink()
+ 	if (CBaseEntity* pTarget = m_hDisplacedTarget)
+ 	{
+ 		pTarget->SetThink(&CBaseEntity::SUB_Remove);
+-
+-		//TODO: no next think? - Solokiller
++		// Killed entities may have no scheduled think; ensure removal runs.
++		pTarget->pev->nextthink = gpGlobals->time + 0.1;
+ 	}
+ 
+ 	SetThink(&CDisplacerBall::ExplodeThink);

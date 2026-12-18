@@ -1,0 +1,140 @@
+diff --git a/src/game/client/hud/ag/ag_ctf.h b/src/game/client/hud/ag/ag_ctf.h
+index e1baf4a..ec6fc75 100644
+--- a/src/game/client/hud/ag/ag_ctf.h
++++ b/src/game/client/hud/ag/ag_ctf.h
+@@ -27,6 +27,9 @@ public:
+ 	int MsgFunc_FlagTimer(const char *pszName, int iSize, void *pbuf);
+ 	int MsgFunc_PlyrBrowse(const char *pszName, int iSize, void *pbuf);
+ 	int MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf);
++	int MsgFunc_PlayerIcon(const char *pszName, int iSize, void *pbuf);
++	unsigned int GetPlayerItems(int player) const;
++	void ClearPlayerItems(int player);
+ 
+ private:
+ 	enum enumFlagStatus
+@@ -55,6 +58,7 @@ private:
+ 		int score = 0;
+ 		bool active = false;
+ 	} m_ServerFlags[2];
++	unsigned int m_PlayerItems[MAX_PLAYERS + 1]{};
+ 	int m_iFlagStatus1;
+ 	int m_iFlagStatus2;
+ 	bool m_bTimerActive = false;
+diff --git a/src/game/client/hud/ag/ag_ctf.cpp b/src/game/client/hud/ag/ag_ctf.cpp
+index 2472535..095ad22 100644
+--- a/src/game/client/hud/ag/ag_ctf.cpp
++++ b/src/game/client/hud/ag/ag_ctf.cpp
+@@ -45,6 +45,7 @@ void AgHudCTF::Init()
+ 	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlayerBrowse");
+ 	HookMessage<&AgHudCTF::MsgFunc_PlyrBrowse>("PlyrBrowse"); // legacy OP4 name
+ 	HookMessage<&AgHudCTF::MsgFunc_CTFScore>("CTFScore");
++	HookMessage<&AgHudCTF::MsgFunc_PlayerIcon>("PlayerIcon");
+ 
+ 	m_iFlags = 0;
+ 	m_iFlagStatus1 = Off;
+@@ -87,7 +88,10 @@ void AgHudCTF::VidInit()
+ void AgHudCTF::InitHudData()
+ {
+ 	for (int player = 1; player <= MAX_PLAYERS; ++player)
++	{
+ 		GetPlayerInfo(player)->SetCTFScore(0);
++		ClearPlayerItems(player);
++	}
+ 
+ 	for (auto& flag : m_ServerFlags)
+ 		flag = server_flag_icon_t{};
+@@ -321,3 +325,37 @@ int AgHudCTF::MsgFunc_CTFScore(const char *pszName, int iSize, void *pbuf)
+ 	}
+ 	return 1;
+ }
++
++// PlayerIcon protocol: player index, active state, slot (flag or powerup), item bit.
++int AgHudCTF::MsgFunc_PlayerIcon(const char *pszName, int iSize, void *pbuf)
++{
++	if (iSize < 4)
++		return 1;
++	BEGIN_READ(pbuf, iSize);
++	const int player = READ_BYTE();
++	const bool active = READ_BYTE() != 0;
++	const int slot = READ_BYTE();
++	const unsigned int item = static_cast<unsigned int>(READ_BYTE());
++	if (player < 1 || player > MAX_PLAYERS || (slot != 0 && slot != 1))
++		return 1;
++	const unsigned int flags = CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag;
++	const unsigned int allowed = slot == 1 ? flags : CTFItem::ItemsMask;
++	if (!item)
++		m_PlayerItems[player] &= ~allowed;
++	else if (active)
++		m_PlayerItems[player] |= item & allowed;
++	else
++		m_PlayerItems[player] &= ~(item & allowed);
++	return 1;
++}
++
++unsigned int AgHudCTF::GetPlayerItems(int player) const
++{
++	return player >= 1 && player <= MAX_PLAYERS ? m_PlayerItems[player] : 0;
++}
++
++void AgHudCTF::ClearPlayerItems(int player)
++{
++	if (player >= 1 && player <= MAX_PLAYERS)
++		m_PlayerItems[player] = 0;
++}
+diff --git a/src/game/client/vgui/score_panel.cpp b/src/game/client/vgui/score_panel.cpp
+index 2781804..32c250b 100644
+--- a/src/game/client/vgui/score_panel.cpp
++++ b/src/game/client/vgui/score_panel.cpp
+@@ -19,6 +19,8 @@
+ #include "vgui/client_viewport.h"
+ #include "vgui/score_panel.h"
+ #include "vgui/avatar_image.h"
++#include "hud/ag/ag_ctf.h"
++#include "ctf/CTFDefs.h"
+ 
+ #define STEAM_PROFILE_URL "http://steamcommunity.com/profiles/"
+ 
+@@ -611,6 +613,21 @@ void CScorePanel::UpdateClientInfo(int client)
+ 		{
+ 			snprintf(buf, sizeof(buf), "%s", pi->GetDisplayName(gHUD.GetColorCodeAction() == ColorCodeAction::Strip));
+ 		}
++		// VGUI's scoreboard cannot draw GoldSrc SPR sprites in its image list.
++		// Show compact item labels until matching VGUI icon assets are available.
++		const unsigned int items = AgHudCTF::Get() ? AgHudCTF::Get()->GetPlayerItems(client) : 0;
++		auto appendItem = [&buf](const char *label) {
++			const size_t used = strlen(buf);
++			if (used < sizeof(buf) - 1)
++				snprintf(buf + used, sizeof(buf) - used, " %s", label);
++		};
++		if (items & CTFItem::BlackMesaFlag) appendItem("[BM flag]");
++		if (items & CTFItem::OpposingForceFlag) appendItem("[OF flag]");
++		if (items & CTFItem::LongJump) appendItem("[LJ]");
++		if (items & CTFItem::PortableHEV) appendItem("[HEV]");
++		if (items & CTFItem::Backpack) appendItem("[Pack]");
++		if (items & CTFItem::Acceleration) appendItem("[Speed]");
++		if (items & CTFItem::Regeneration) appendItem("[Regen]");
+ 		playerKv->SetString("name", buf);
+ 
+ 		// SteamID
+diff --git a/src/game/client/player_info.cpp b/src/game/client/player_info.cpp
+index eb7a0a8..d4f53c1 100644
+--- a/src/game/client/player_info.cpp
++++ b/src/game/client/player_info.cpp
+@@ -9,6 +9,7 @@
+ #include "engine_patches.h"
+ #include "vgui/client_viewport.h"
+ #include "vgui/score_panel.h"
++#include "hud/ag/ag_ctf.h"
+ 
+ CPlayerInfo CPlayerInfo::m_sPlayerInfo[MAX_PLAYERS + 1];
+ static CPlayerInfo *s_ThisPlayerInfo = nullptr;
+@@ -381,6 +382,9 @@ CPlayerInfo *CPlayerInfo::Update()
+ 
+ 	if (bIsConnected != bWasConnected)
+ 	{
++		// Disconnected slots can be reused; discard the previous player's CTF items.
++		if (!bIsConnected && AgHudCTF::Get())
++			AgHudCTF::Get()->ClearPlayerItems(m_iIndex);
+ 		// Player connected or disconnected
+ 		m_szSteamID[0] = '\0';
+ 		m_szRealName[0] = '\0';

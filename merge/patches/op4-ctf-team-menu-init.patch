@@ -1,0 +1,18 @@
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -1,3 +1,13 @@
+ 	DisplayTeamFlags(pPlayer);
+ 
++	// Some CTF maps enter InitHUD without going through the normal team-menu
++	// transition. Always request team selection for an unassigned player so
++	// map-specific entity/startup ordering cannot leave the join menu missing.
++	if (pPlayer->m_iTeamNum == CTFTeam::None &&
++		(pPlayer->m_iCurrentMenu == MENU_NONE || pPlayer->m_iCurrentMenu == MENU_DEFAULT) &&
++		OBS_NONE == pPlayer->pev->iuser1)
++	{
++		pPlayer->m_iCurrentMenu = MENU_TEAM;
++		pPlayer->Player_Menu();
++	}
++
+ 	auto v2 = 60.0f * timelimit.value;

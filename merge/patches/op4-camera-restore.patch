@@ -1,0 +1,81 @@
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+index 89c2346..e9c796c 100644
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -103,6 +103,7 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
+ 	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
+ 	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
+ 	DEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),
++	DEFINE_FIELD(CBasePlayer, m_hViewEntity, FIELD_EHANDLE),
+ 
+ 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
+ 	DEFINE_FIELD(CBasePlayer, m_afPhysicsFlags, FIELD_INTEGER),
+@@ -2120,6 +2121,15 @@ void CBasePlayer::PreThink(void)
+ 	else
+ 		m_iHideHUD |= HIDEHUD_FLASHLIGHT;
+ 
++	// Restore the camera after entities and the client have been restored.
++	if (m_bResetViewEntity)
++	{
++		m_bResetViewEntity = false;
++		CBaseEntity *viewEntity = m_hViewEntity;
++		if (viewEntity)
++			SET_VIEW(edict(), viewEntity->edict());
++	}
++
+ 	// JOHN: checks if new client data (for HUD and view control) needs to be sent to the client
+ 	UpdateClientData();
+ 
+@@ -3663,6 +3673,8 @@ void CBasePlayer::Spawn(void)
+ 	m_HackedGunPos = Vector(0, 32, 0);
+ 
+ 	// Reset view entity
++	m_hViewEntity = NULL;
++	m_bResetViewEntity = false;
+ 	SET_VIEW(edict(), edict());
+ 
+ 	if (m_iPlayerSound == SOUNDLIST_EMPTY)
+@@ -3760,6 +3772,8 @@ int CBasePlayer::Restore(CRestore &restore)
+ 		return 0;
+ 
+ 	int status = restore.ReadFields("PLAYER", this, m_playerSaveData, ARRAYSIZE(m_playerSaveData));
++	if (status)
++		m_bResetViewEntity = true;
+ 
+ 	m_bConnected = TRUE;
+ 
+diff --git a/src/game/server/player.h b/src/game/server/player.h
+index 8b33501..1e8d2be 100644
+--- a/src/game/server/player.h
++++ b/src/game/server/player.h
+@@ -122,6 +122,8 @@ public:
+ 	Vector m_vecPushBoost;
+ 	BOOL m_bPushBoostArmed;
+ 	EHANDLE m_hPushBoostSource;
++	EHANDLE m_hViewEntity;
++	bool m_bResetViewEntity = false;
+ 
+ 	edict_t *m_pentSndLast; // last sound entity to modify player room type
+ 	float m_flSndRoomtype; // last roomtype set by sound entity
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+index 1a5ec19..4d9316b 100644
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -2239,6 +2239,7 @@ void CTriggerCamera::Use(CBaseEntity *pActivator, CBaseEntity *pCaller, USE_TYPE
+ 	}
+ 
+ 	SET_VIEW(pActivator->edict(), edict());
++	((CBasePlayer *)pActivator)->m_hViewEntity = this;
+ 
+ 	SET_MODEL(ENT(pev), STRING(pActivator->pev->model));
+ 
+@@ -2262,6 +2263,9 @@ void CTriggerCamera::FollowTarget()
+ 			SET_VIEW(m_hPlayer->edict(), m_hPlayer->edict());
+ 			((CBasePlayer *)((CBaseEntity *)m_hPlayer))->EnableControl(TRUE);
+ 		}
++		CBasePlayer *player = (CBasePlayer *)((CBaseEntity *)m_hPlayer);
++		player->m_hViewEntity = NULL;
++		player->m_bResetViewEntity = false;
+ 		SUB_UseTargets(this, USE_TOGGLE, 0);
+ 		pev->avelocity = Vector(0, 0, 0);
+ 		m_state = 0;

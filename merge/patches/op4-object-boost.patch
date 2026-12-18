@@ -1,0 +1,134 @@
+diff --git a/src/game/server/func_break.cpp b/src/game/server/func_break.cpp
+--- a/src/game/server/func_break.cpp
++++ b/src/game/server/func_break.cpp
+@@ -26,6 +26,7 @@
+ #include "func_break.h"
+ #include "decals.h"
+ #include "explode.h"
++#include "player.h"
+ 
+ extern DLL_GLOBAL Vector g_vecAttackDir;
+ 
+@@ -57,6 +58,7 @@
+ 	"weapon_satchel", // 19
+ 	"weapon_snark", // 20
+ 	"weapon_hornetgun", // 21
++	"weapon_penguin", // 22 (OP4)
+ };
+ 
+ void CBreakable::KeyValue(KeyValueData *pkvd)
+@@ -917,11 +919,8 @@
+ 
+ 	if (pOther->IsPlayer())
+ 	{
+-		// JoshA: Used to check for FORWARD too and logic was inverted
+-		// from comment which seems wrong.
+-		// Fixed to just check for USE being not set for PUSH.
+-		// Should have the right effect.
+-		if (push && !!(pevToucher->button & IN_USE)) // Don't push unless the player is not useing (pull)
++		// Use() handles a pull. Do not accumulate a second time via Touch().
++		if (push && ((pevToucher->button & IN_USE) || !(pevToucher->button & IN_FORWARD)))
+ 			return;
+ 		playerTouch = 1;
+ 	}
+@@ -943,33 +942,27 @@
+ 	else
+ 		factor = 0.25;
+ 
+-	// This used to be added every 'frame', but to be consistent at high fps,
+-	// now act as if it's added at a constant rate with a fudge factor.
+-	extern cvar_t sv_pushable_fixed_tick_fudge;
++	// OP4-style accumulation: pulls are not clamped to MaxSpeed. Record the
++	// peak while +use is held and transfer it only when that key is released.
++	pev->velocity.x += pevToucher->velocity.x * factor;
++	pev->velocity.y += pevToucher->velocity.y * factor;
+ 
+-	if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
++	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
++	if (playerTouch && !push && (pevToucher->button & IN_USE))
+ 	{
+-		factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
++		CBasePlayer *player = static_cast<CBasePlayer *>(pOther);
++		Vector boxVelocity(pev->velocity.x, pev->velocity.y, 0);
++		if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
++			player->m_vecPushBoost = boxVelocity;
++		player->m_bPushBoostArmed = true;
+ 	}
+-
+-	// JoshA: Always apply this if pushing, or if under the player's velocity.
+-	if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
+-		pev->velocity.x += pevToucher->velocity.x * factor;
+-	if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
+-		pev->velocity.y += pevToucher->velocity.y * factor;
+-
+-	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+-	if (length > MaxSpeed())
++	if (push && length > MaxSpeed())
+ 	{
+-		pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
+-		pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
++		pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
++		pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
+ 	}
+ 	if (playerTouch)
+ 	{
+-		// JoshA: Match the player to our pushable's velocity.
+-		// Previously this always happened, but it should only
+-		// happen if the player is pushing (or rather, being pushed.)
+-		// This either stops the player in their tracks or nudges them along.
+ 		if (push)
+ 		{
+ 			pevToucher->velocity.x = pev->velocity.x;
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -98,6 +98,8 @@
+ 	DEFINE_FIELD(CBasePlayer, m_afButtonLast, FIELD_INTEGER),
+ 	DEFINE_FIELD(CBasePlayer, m_afButtonPressed, FIELD_INTEGER),
+ 	DEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),
++	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
++	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
+ 
+ 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
+ 	DEFINE_FIELD(CBasePlayer, m_afPhysicsFlags, FIELD_INTEGER),
+@@ -2040,6 +2042,17 @@
+ 	m_afButtonPressed = buttonsChanged & pev->button; // The changed ones still down are "pressed"
+ 	m_afButtonReleased = buttonsChanged & (~pev->button); // The ones not down are "released"
+ 
++	if (m_bPushBoostArmed && (!(pev->button & IN_USE) || pev->deadflag != DEAD_NO))
++	{
++		if ((m_afButtonReleased & IN_USE) && pev->deadflag == DEAD_NO)
++		{
++			pev->velocity.x = m_vecPushBoost.x;
++			pev->velocity.y = m_vecPushBoost.y;
++		}
++		m_bPushBoostArmed = false;
++		m_vecPushBoost = g_vecZero;
++	}
++
+ 	g_pGameRules->PlayerThink(this);
+ 
+ 	if (g_fGameOver)
+@@ -3373,6 +3386,8 @@
+ 
+ void CBasePlayer::Spawn(void)
+ {
++	m_bPushBoostArmed = false;
++	m_vecPushBoost = g_vecZero;
+ 	m_flStartCharge = gpGlobals->time;
+ 	m_bConnected = TRUE;
+ 
+diff --git a/src/game/server/player.h b/src/game/server/player.h
+--- a/src/game/server/player.h
++++ b/src/game/server/player.h
+@@ -117,6 +117,10 @@
+ 	int m_afButtonPressed;
+ 	int m_afButtonReleased;
+ 
++	// Per-player pending object boost, consumed on +use release.
++	Vector m_vecPushBoost;
++	BOOL m_bPushBoostArmed;
++
+ 	edict_t *m_pentSndLast; // last sound entity to modify player room type
+ 	float m_flSndRoomtype; // last roomtype set by sound entity
+ 	float m_flSndRange; // dist from player to sound entity

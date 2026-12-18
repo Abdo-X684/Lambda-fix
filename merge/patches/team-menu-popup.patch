@@ -1,0 +1,24 @@
+--- a/src/game/client/vgui/team_menu.cpp
++++ b/src/game/client/vgui/team_menu.cpp
+@@ -20,0 +21 @@
++	SetKeyBoardInputEnabled(true);
+@@ -194,4 +195,15 @@
+-	if (state != IsVisible())
+-	{
+-		SetVisible(state);
+-	}
++	if (state)
++	{
++		// The team menu is created as a normal child of the viewport. Promote it
++		// to a popup when opened so it is above the HUD and receives input.
++		MakePopup();
++		SetKeyBoardInputEnabled(true);
++		SetMouseInputEnabled(true);
++	}
++	else
++	{
++		SetMouseInputEnabled(false);
++		SetKeyBoardInputEnabled(false);
++	}
++
++	SetVisible(state);

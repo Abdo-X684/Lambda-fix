@@ -1,0 +1,19 @@
+{
+  "kind": "goldsrc-linux-binaries",
+  "arch": "ELF32 i386",
+  "compiler": "zig c++ -target x86-linux-gnu",
+  "cfg": "release",
+  "tree": "/home/user/Bugfixhl-speedrun-op4/build/merged-real",
+  "files": {
+    "client.so": {
+      "bytes": 9246868,
+      "sha256": "1aa6d65927e9afaeb39660e82f91c961719aa356dd8e263a63d25ad99004a3a9",
+      "elf32": true
+    },
+    "hl.so": {
+      "bytes": 15969500,
+      "sha256": "302b8ebd6e15c1180338d74cc526af258dac2ebd1911c04b0a31ffd247dbe4e4",
+      "elf32": true
+    }
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "build_run": "46931327596",
+  "source_commit": "cf04c42392011de1a33610afecfde31684f9a7b3",
+  "sha256": "82f523fbdf7c79e9dac599b614a0eb75670c822b27b70efe364c9e0affec9b23",
+  "bytes": 1698816,
+  "architecture": "PE32 i386 MSVC",
+  "verified_exports": [
+    "GetEntityAPI",
+    "GetEntityAPI2",
+    "GiveFnptrsToDll",
+    "func_pushable",
+    "monster_geneworm",
+    "monster_gonome",
+    "monster_pitdrone",
+    "monster_player",
+    "trigger_geneworm_hit"
+  ],
+  "runtime_tested": false,
+  "note": "Experimental evidence only, not a release or a tested mod package.",
+  "client": {
+    "sha256": "7538b18bd411fb22324c6efa71d69a4d6c79bde212ea7009368b512d4e6f5fef",
+    "bytes": 2074112
+  }
+}

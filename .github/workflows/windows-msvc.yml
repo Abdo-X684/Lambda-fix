@@ -1,0 +1,384 @@
+name: Build MSVC-ABI Windows DLLs
+
+on:
+  workflow_dispatch:
+    inputs:
+      publish_branch:
+        description: "Commit failure diagnostics to this branch"
+        type: boolean
+        default: false
+      publish_build_outputs:
+        description: "Commit rebuilt DLLs and package files to this branch"
+        type: boolean
+        default: false
+      package_release:
+        description: "Create and upload a Windows ZIP only after runtime validation"
+        type: boolean
+        default: false
+      package_only:
+        description: "Package DLLs from an already successful Windows build; do not compile"
+        type: boolean
+        default: false
+      package_version:
+        description: "Windows package/release SemVer (for example 1.0.0 or 1.0.0-beta.1)"
+        type: string
+        default: "1.0.0"
+      publish_release:
+        description: "Create or update a GitHub prerelease for the generated package"
+        type: boolean
+        default: false
+      build_run_id:
+        description: "Successful Windows build run whose msvc-dlls artifact should be packaged"
+        type: string
+        default: "48760363908"
+      publish_package:
+        description: "Commit the generated ZIP and checksum to this branch"
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: write
+
+jobs:
+  msvc:
+    if: ${{ !inputs.package_only }}
+    runs-on: windows-2022
+    env:
+      VCPKG_DEFAULT_TRIPLET: x86-windows-static
+      VCPKG_DEFAULT_HOST_TRIPLET: x64-windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+          persist-credentials: true
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: Restore pinned upstream source cache
+        uses: actions/cache@v4
+        with:
+          path: .cache/upstreams
+          key: upstreams-${{ runner.os }}-${{ hashFiles('upstreams.json', 'tools/verify_bhl_base.py') }}
+
+      - name: Fetch pinned upstreams and check the committed BHL-based tree (no regeneration)
+        shell: pwsh
+        run: |
+          python -m merge.cli fetch
+          python -m merge.bhl_base --check
+          python -c "import sys; sys.path.insert(0, 'tools'); import verify_bhl_base as v; assert v.ensure_source_sdk(True); print('source_sdk ready')"
+          python -c "import shutil, pathlib; shutil.copytree('.cache/upstreams/hl1_source_sdk', 'bhl-op4/source_sdk', dirs_exist_ok=True); print('source_sdk copied')"
+          git clone --depth 1 https://github.com/alliedmodders/metamod-hl1.git bhl-op4/external/metamod
+
+      - uses: lukka/get-cmake@latest
+        with:
+          cmakeVersion: 3.30.9
+
+      - uses: lukka/run-vcpkg@v11
+        with:
+          vcpkgGitCommitId: 47313591da1d14a8a9b209f4bee39d29acc39b31
+          vcpkgJsonGlob: '**/bhl-op4/vcpkg.json'
+          runVcpkgInstall: true
+
+      - name: Persist the vcpkg root before MSVC resets it
+        shell: pwsh
+        run: |
+          Add-Content -Path $env:GITHUB_ENV -Value "CUSTOM_VCPKG_ROOT=$env:VCPKG_ROOT"
+
+      - name: Restore SDL2 x86 import-library cache
+        uses: actions/cache@v4
+        with:
+          path: ${{ runner.temp }}/vcpkg-sdl2-x86
+          key: vcpkg-sdl2-x86-${{ hashFiles('bhl-op4/vcpkg.json') }}
+          restore-keys: |
+            vcpkg-sdl2-x86-
+
+      - name: Install cached SDL2 and locate DirectInput import libraries
+        shell: pwsh
+        run: |
+          & "$env:CUSTOM_VCPKG_ROOT\vcpkg.exe" install sdl2:x86-windows --host-triplet x64-windows "--x-install-root=$env:RUNNER_TEMP/vcpkg-sdl2-x86"
+          $sdl = Get-ChildItem -Path "$env:RUNNER_TEMP/vcpkg-sdl2-x86" -Filter SDL2.lib -Recurse | Select-Object -First 1
+          if (-not $sdl) { throw "SDL2.lib not found in vcpkg" }
+          Copy-Item $sdl.FullName "bhl-op4/lib/public/SDL2.lib" -Force
+          $root = 'C:\Program Files (x86)\Windows Kits\10\Lib'
+          $dinput = Get-ChildItem -Path $root -Recurse -Filter dinput8.lib -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like '*\um\x86\*' } | Select-Object -First 1
+          $dxguid = Get-ChildItem -Path $root -Recurse -Filter dxguid.lib -ErrorAction SilentlyContinue |
+            Where-Object { $_.FullName -like '*\um\x86\*' } | Select-Object -First 1
+          if (-not $dinput -or -not $dxguid) { throw "Windows SDK dinput8.lib/dxguid.lib not found" }
+          New-Item -ItemType Directory -Force -Path "bhl-op4/external/windows/dinput/lib" | Out-Null
+          Copy-Item $dinput.FullName "bhl-op4/external/windows/dinput/lib/dinput8.lib" -Force
+          Copy-Item $dxguid.FullName "bhl-op4/external/windows/dinput/lib/dxguid.lib" -Force
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Restore incremental MSVC/CMake build cache
+        uses: actions/cache@v4
+        with:
+          path: build-msvc
+          key: msvc-win32-release-${{ hashFiles('.github/workflows/windows-msvc.yml', 'bhl-op4/CMakeLists.txt', 'bhl-op4/vcpkg.json', 'bhl-op4/src/**/*.cpp', 'bhl-op4/src/**/*.h') }}
+          restore-keys: |
+            msvc-win32-release-
+
+      - name: Configure MSVC/Win32 CMake build
+        shell: pwsh
+        run: |
+          cmake -S bhl-op4 -B build-msvc -G "Visual Studio 17 2022" -A Win32 `
+            -DCMAKE_TOOLCHAIN_FILE="$env:CUSTOM_VCPKG_ROOT/scripts/buildsystems/vcpkg.cmake" `
+            -DVCPKG_TARGET_TRIPLET=x86-windows-static `
+            -DVCPKG_HOST_TRIPLET=x64-windows `
+            -DVCPKG_MANIFEST_MODE=ON `
+            -DUSE_UPDATER=OFF `
+            -DAUTO_DEPLOY=OFF `
+            -DGENERATE_AMXX_OFFSETS=OFF `
+            -DBUILD_TESTING=ON `
+            -DCMAKE_BUILD_TYPE=Release
+
+      - name: Prepare the full Opposing Force server source
+        shell: pwsh
+        run: |
+          python tools/prepare_op4_msvc_server.py --out build/op4-msvc
+
+      - name: Build the full Opposing Force opfor.dll with MSVC
+        shell: pwsh
+        run: |
+          msbuild build/op4-msvc/projects/vs2019/projects.sln /t:hldll /p:Configuration=Release /p:Platform=Win32 /m /nologo
+          $dll = Get-ChildItem -Path build/op4-msvc/projects/vs2019 -Recurse -Filter opfor.dll | Select-Object -First 1
+          if (-not $dll) { throw "opfor.dll was not produced from the full OP4 SDK" }
+          New-Item -ItemType Directory -Force -Path build-msvc/full-op4-server | Out-Null
+          Copy-Item $dll.FullName build-msvc/full-op4-server/opfor.dll -Force
+
+      - name: Build client.dll and hl.dll with MSVC
+        shell: pwsh
+        run: |
+          cmake --build build-msvc --config Release --target client server -- /m /v:n 2>&1 | Tee-Object -FilePath msvc-build.log
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+
+      - name: Preserve MSVC failure diagnostics on the branch
+        if: ${{ failure() && inputs.publish_branch }}
+        shell: pwsh
+        env:
+          BRANCH: ${{ github.ref_name }}
+        run: |
+          $branch = $env:BRANCH
+          if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") { throw "Cannot determine the dispatched branch" }
+          $diagnostic = "build-evidence/msvc-failure-$env:GITHUB_RUN_ID.txt"
+          $patterns = 'error [A-Z]+\d+|fatal error|Cannot open include file|LNK\d+|MSB\d+|FAILED:|CMake Error|unresolved external'
+          $matches = Select-String -Path msvc-build.log -Pattern $patterns -Context 1,2 | Select-Object -Last 200
+          if (-not $matches) { $matches = Get-Content msvc-build.log -Tail 200 }
+          $matches | Out-String -Width 300 | Set-Content -Encoding utf8 $diagnostic
+          Write-Host "MSVC diagnostics captured in $diagnostic"
+          git config user.name "arena-bot"
+          git config user.email "arena-bot@users.noreply.github.com"
+          git add -f $diagnostic
+          git commit -m "Record Windows build diagnostics for run $env:GITHUB_RUN_ID"
+          git push origin "HEAD:$branch"
+
+      - name: Upload MSVC build log
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: msvc-build-log
+          path: msvc-build.log
+          if-no-files-found: ignore
+
+      - name: Verify PE loader shape for Wine
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pefile
+          python tools/check_msvc_pe.py build-msvc/src/game/client/Release/client.dll
+          python tools/check_msvc_pe.py build-msvc/src/game/server/Release/hl.dll
+          python tools/check_msvc_pe.py build-msvc/full-op4-server/opfor.dll
+
+      - name: Record this run's matching DLLs and build provenance
+        shell: pwsh
+        run: |
+          python tools/record_msvc_package_evidence.py `
+            --client build-msvc/src/game/client/Release/client.dll `
+            --server build-msvc/src/game/server/Release/hl.dll `
+            --opfor-server build-msvc/full-op4-server/opfor.dll `
+            --run "$env:GITHUB_RUN_ID" `
+            --source-commit "$env:GITHUB_SHA" `
+            --out build-evidence/op4-weapon-prediction
+
+      - name: Build the versioned Windows beta package
+        if: ${{ inputs.package_release }}
+        shell: pwsh
+        env:
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          $output = "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION/lambda-fix-windows-$env:PACKAGE_VERSION.zip"
+          python tools/package_op4_current_windows.py `
+            --evidence build-evidence/op4-weapon-prediction `
+            --version "$env:PACKAGE_VERSION" `
+            --output $output
+          if ($env:PACKAGE_VERSION -eq "1.0.0") { python tools/check_about_version.py }
+
+      - name: Upload MSVC-ABI DLLs
+        uses: actions/upload-artifact@v4
+        with:
+          name: msvc-dlls
+          path: |
+            build-msvc/src/game/client/Release/client.dll
+            build-msvc/src/game/server/Release/hl.dll
+            build-msvc/full-op4-server/opfor.dll
+          if-no-files-found: error
+
+      - name: Upload versioned Windows package and evidence
+        if: ${{ inputs.package_release }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-fix-windows-${{ inputs.package_version }}
+          path: |
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/
+            build-evidence/op4-weapon-prediction/
+          if-no-files-found: error
+
+      - name: Publish rebuilt DLLs and package to the current branch
+        if: ${{ inputs.publish_build_outputs }}
+        shell: pwsh
+        env:
+          BRANCH: ${{ github.ref_name }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          PACKAGE_RELEASE: ${{ inputs.package_release }}
+        run: |
+          $branch = $env:BRANCH
+          if ([string]::IsNullOrWhiteSpace($branch) -or $branch -eq "HEAD") { throw "Cannot determine the dispatched branch" }
+          git config user.name "arena-bot"
+          git config user.email "arena-bot@users.noreply.github.com"
+          Copy-Item "build-msvc/src/game/client/Release/client.dll" "build-evidence/bhl-windows/client.dll" -Force
+          Copy-Item "build-msvc/src/game/server/Release/hl.dll" "build-evidence/bhl-windows/hl.dll" -Force
+          Copy-Item "build-msvc/full-op4-server/opfor.dll" "build-evidence/bhl-windows/opfor.dll" -Force
+          Copy-Item "build-msvc/src/game/client/Release/client.dll" "build-evidence/bhl-base/mod/cl_dlls/client.dll" -Force
+          python tools/update_windows_manifest.py
+          git add -f build-evidence/bhl-windows/client.dll build-evidence/bhl-windows/hl.dll build-evidence/bhl-windows/opfor.dll build-evidence/bhl-windows/MANIFEST.json build-evidence/bhl-windows/WINDOWS_MANIFEST.json build-evidence/bhl-windows/SOURCES.sha256 build-evidence/bhl-base/mod/cl_dlls/client.dll
+          git add -f build-evidence/op4-weapon-prediction/client.dll build-evidence/op4-weapon-prediction/hl.dll build-evidence/op4-weapon-prediction/opfor.dll build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
+          if ($env:PACKAGE_RELEASE -eq "true") {
+            git add -f "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION"
+          }
+          if (git diff --cached --quiet) {
+            Write-Host "No Windows DLL or package changes to publish"
+          } else {
+            git commit -m "Build Windows beta $env:PACKAGE_VERSION"
+            git pull --rebase origin $branch
+            git push origin "HEAD:$branch"
+          }
+
+  package-existing-build:
+    if: ${{ inputs.package_only && inputs.package_release }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Download DLLs from the successful Windows build
+        uses: actions/download-artifact@v4
+        with:
+          name: msvc-dlls
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.build_run_id }}
+          path: build-artifacts
+
+      - name: Record build identity and assemble gearbox_addon ZIP
+        shell: bash
+        env:
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          source_commit="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}" --jq .head_sha)"
+          mapfile -t clients < <(find build-artifacts -type f -iname client.dll)
+          mapfile -t servers < <(find build-artifacts -type f -iname hl.dll)
+          mapfile -t opfor_servers < <(find build-artifacts -type f -iname opfor.dll)
+          if [[ ${#clients[@]} -ne 1 || ${#servers[@]} -ne 1 || ${#opfor_servers[@]} -ne 1 ]]; then
+            echo "Expected exactly one client.dll, hl.dll, and full OP4 opfor.dll in the build artifact" >&2
+            find build-artifacts -type f -print >&2
+            exit 1
+          fi
+          python tools/record_msvc_package_evidence.py \
+            --client "${clients[0]}" \
+            --server "${servers[0]}" \
+            --opfor-server "${opfor_servers[0]}" \
+            --run "$BUILD_RUN_ID" \
+            --source-commit "$source_commit" \
+            --out build-evidence/op4-weapon-prediction
+          python tools/package_op4_current_windows.py \
+            --evidence build-evidence/op4-weapon-prediction \
+            --version "$PACKAGE_VERSION" \
+            --output "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip"
+
+      - name: Upload gearbox_addon package
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-fix-windows-${{ inputs.package_version }}
+          path: |
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip.sha256
+          if-no-files-found: error
+
+      - name: Publish ZIP and checksum to the current branch
+        if: ${{ inputs.publish_package }}
+        shell: bash
+        env:
+          BRANCH: ${{ github.ref_name }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+        run: |
+          set -euo pipefail
+          if [[ -z "$BRANCH" || "$BRANCH" == "HEAD" ]]; then
+            echo "Cannot determine the dispatched branch" >&2
+            exit 1
+          fi
+          git config user.name "arena-bot"
+          git config user.email "arena-bot@users.noreply.github.com"
+          git add -f \
+            "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip" \
+            "build-evidence/bhl-windows-mod/$PACKAGE_VERSION/lambda-fix-windows-$PACKAGE_VERSION.zip.sha256"
+          if git diff --cached --quiet; then
+            echo "Windows package is already current on $BRANCH"
+          else
+            git commit -m "Add Windows gearbox_addon package $PACKAGE_VERSION"
+            git push origin "HEAD:$BRANCH"
+          fi
+
+      - name: Publish Windows package as a GitHub prerelease
+        if: ${{ inputs.publish_release }}
+        shell: bash
+        env:
+          BUILD_RUN_ID: ${{ inputs.build_run_id }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          tag="v${PACKAGE_VERSION}"
+          source_commit="$(gh api "repos/${GITHUB_REPOSITORY}/actions/runs/${BUILD_RUN_ID}" --jq .head_sha)"
+          package="build-evidence/bhl-windows-mod/${PACKAGE_VERSION}/lambda-fix-windows-${PACKAGE_VERSION}.zip"
+          checksum="${package}.sha256"
+          notes_file="$(mktemp)"
+          cat > "$notes_file" <<EOF
+          Lambda-fix Windows beta package ${PACKAGE_VERSION}.
+
+          Built with MSVC/Win32 from source commit ${source_commit} using Windows build run ${BUILD_RUN_ID}. The DLLs passed the PE checks and the package passed ZIP validation. This package has not been tested inside the game.
+          EOF
+          title="Lambda-fix Windows ${PACKAGE_VERSION}"
+          if gh release view "$tag" >/dev/null 2>&1; then
+            gh release upload "$tag" "$package" "$checksum" --clobber
+            gh release edit "$tag" --title "$title" --notes-file "$notes_file" --prerelease
+          else
+            gh release create "$tag" "$package" "$checksum" \
+              --target "$source_commit" \
+              --title "$title" \
+              --notes-file "$notes_file" \
+              --prerelease
+          fi
+          gh release view "$tag" --json name,tagName,isPrerelease,assets,url

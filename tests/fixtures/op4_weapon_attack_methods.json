@@ -1,0 +1,16 @@
+{
+  "pinned_upstream": "halflife-op4-updated @ 5368be7f8eba",
+  "functions": {
+    "CPipewrench.cpp": {
+      "SecondaryAttack": "18560f145eb2e43fac4fe8dc321289c233a627c30d6db0d9b0013842e4fdb7b2",
+      "Swing": "e8f99ad4c1993699dca1533538a2df1fe7a69cc0ff4238f4ef9a5e63d280c612",
+      "BigSwing": "a71e9b525a64755bbdf0332d3b467b626689d47175f54a66e9c6f791ed8f6b01",
+      "WeaponIdle": "3b7ab906efc94e9438646b32e7ca16d35e8aba7400035ddbcdb778117ec57a49"
+    },
+    "CShockRifle.cpp": {
+      "PrimaryAttack": "9f8d3d4da681e76099155336eb0238f4f63b67e25cd4d0e621829e44c7b4ceed",
+      "ItemPostFrame": "f74cd8f56c798377fe08ed16ea493bb0fdcdf1a4f6565e3467f1d8366f40a14b",
+      "RechargeAmmo": "a1e008bc3b5baad6b8fd5f5d8b090b96d3e0ceae8470cb626e923df8c57a02b6"
+    }
+  }
+}

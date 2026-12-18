@@ -1,0 +1,52 @@
+diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
+index 79ed213..1a5ec19 100644
+--- a/src/game/server/triggers.cpp
++++ b/src/game/server/triggers.cpp
+@@ -2466,6 +2466,13 @@ void CTriggerXenReturn::ReturnTouch(CBaseEntity *pOther)
+ 		pPlayer->pev->gravity = 1.0;
+ 
+ 		pPlayer->m_SndRoomtype = pPlayer->m_DisplacerSndRoomtype;
++		// BHL sends room type directly rather than through UpdateClientData.
++		pPlayer->m_pentSndLast = NULL;
++		pPlayer->m_flSndRange = 0;
++		pPlayer->m_flSndRoomtype = static_cast<float>(pPlayer->m_SndRoomtype);
++		MESSAGE_BEGIN(MSG_ONE, SVC_ROOMTYPE, NULL, pPlayer->edict());
++		WRITE_SHORT(pPlayer->m_SndRoomtype);
++		MESSAGE_END();
+ 
+ 		EMIT_SOUND(pPlayer->edict(), CHAN_WEAPON, "weapons/displacer_self.wav", RANDOM_FLOAT(0.8, 0.9), ATTN_NORM);
+ 	}
+@@ -2476,6 +2483,9 @@ void CTriggerXenReturn::ReturnTouch(CBaseEntity *pOther)
+ class CTriggerPlayerFreeze : public CBaseDelay
+ {
+ public:
++	int Save(CSave &save) override;
++	int Restore(CRestore &restore) override;
++	static TYPEDESCRIPTION m_SaveData[];
+ 	void Spawn() override;
+ 
+ 	void Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value) override;
+@@ -2484,6 +2494,11 @@ public:
+ 	bool m_bUnFrozen;
+ };
+ 
++TYPEDESCRIPTION CTriggerPlayerFreeze::m_SaveData[] = {
++	DEFINE_FIELD(CTriggerPlayerFreeze, m_bUnFrozen, FIELD_CHARACTER),
++};
++IMPLEMENT_SAVERESTORE(CTriggerPlayerFreeze, CBaseDelay);
++
+ LINK_ENTITY_TO_CLASS(trigger_playerfreeze, CTriggerPlayerFreeze);
+ 
+ void CTriggerPlayerFreeze::Spawn()
+diff --git a/src/game/server/sound.cpp b/src/game/server/sound.cpp
+index 99bc851..96eba99 100644
+--- a/src/game/server/sound.cpp
++++ b/src/game/server/sound.cpp
+@@ -970,6 +970,7 @@ void CEnvSound ::Think(void)
+ 			// new entity is closer to player, so it wins.
+ 			pPlayer->m_pentSndLast = ENT(pev);
+ 			pPlayer->m_flSndRoomtype = m_flRoomtype;
++			pPlayer->m_SndRoomtype = static_cast<int>(m_flRoomtype);
+ 			pPlayer->m_flSndRange = flRange;
+ 
+ 			// send room_type command to player's server.
