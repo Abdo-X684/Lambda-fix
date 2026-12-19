@@ -326,7 +326,8 @@ class BhlBaseTreeTests(unittest.TestCase):
         verbatim = [(rel, rec) for rel, rec in self.prov["files"].items()
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
-        self.assertGreaterEqual(len(verbatim), 616)  # BHL files touched by merge rules are not verbatim
+        self.assertEqual(len(verbatim), self.prov["base"]["verbatim_files"])
+        self.assertGreater(len(verbatim), 600)  # Most BHL files remain byte-for-byte upstream
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel

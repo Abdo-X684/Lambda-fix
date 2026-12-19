@@ -63,12 +63,17 @@ void CTFGoalFlag::PlaceItem()
 
 void CTFGoalFlag::ReturnFlag()
 {
-	if (pev->owner)
+	if (pev->owner && !FNullEnt(pev->owner))
 	{
-		auto player = ((CBasePlayer *)GET_PRIVATE(pev->owner));
-		player->m_pFlag = nullptr;
-		player->m_iItems = static_cast<CTFItem::CTFItem>(player->m_iItems & ~(CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag));
+		CBaseEntity *owner = CBaseEntity::Instance(pev->owner);
+		if (owner && owner->IsPlayer())
+		{
+			auto player = static_cast<CBasePlayer *>(owner);
+			player->m_pFlag = nullptr;
+			player->m_iItems = static_cast<CTFItem::CTFItem>(player->m_iItems & ~(CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag));
+		}
 	}
+	pev->owner = nullptr;
 
 	SetTouch(nullptr);
 	SetThink(nullptr);

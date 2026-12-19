@@ -3334,6 +3334,7 @@ def _build_into(out: Path) -> dict:
     apply_multiplayer_timer_sync(out, prov)
     apply_multiplayer_stability_guards(out, prov)
     apply_multiplayer_pause_policy(out, prov)
+    apply_startup_ctf_crash_safety(out, prov)
     apply_motd_before_ctf_menus(out, prov)
 
     apply_bounded_rule_response_parser(out, prov)
@@ -3432,6 +3433,236 @@ def _build_into(out: Path) -> dict:
     return report
 
 
+
+
+def apply_startup_ctf_crash_safety(tree: Path, provenance: dict) -> None:
+    """Harden map startup, CTF map data, and asynchronous server callbacks."""
+    def edit(rel: str, anchor: str, replacement: str, rule: str, description: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if replacement not in text:
+            if text.count(anchor) != 1:
+                raise RuntimeError(f"startup safety {rule}: anchor drift in {rel}")
+            path.write_text(text.replace(anchor, replacement, 1), errors="surrogateescape")
+        record = provenance[rel]
+        record["sha256"] = sha256(path)
+        record["action"] = "bhl+op4-merge"
+        entry = {"rule": rule, "description": description}
+        if entry not in record.setdefault("merge_rules", []):
+            record["merge_rules"].append(entry)
+
+    world = "src/game/server/world.cpp"
+    edit(world,
+         "void CWorld ::Spawn(void)\n{\n",
+         "void CWorld ::Spawn(void)\n{\n"
+         "\t// The engine can reuse/recreate the world entity while this DLL's\n"
+         "\t// static storage survives a map transition. Rebind the singleton.\n"
+         "\tWorld = this;\n\n",
+         "world-singleton-rebound-on-spawn",
+         "Rebind CWorld::World to the active worldspawn each time a map starts." )
+    edit(world,
+         "\tg_pGameRules = InstallGameRules(this);\n",
+         "\tg_pGameRules = InstallGameRules(this);\n"
+         "\tif (!g_pGameRules)\n"
+         "\t{\n"
+         "\t\tALERT(at_error, \"Could not install game rules; aborting world precache\\n\");\n"
+         "\t\treturn;\n"
+         "\t}\n",
+         "world-rules-install-failure-guard",
+         "Stop world precaching immediately if game-rule construction fails.")
+    edit(world,
+         "\tpSoundEnt = GetClassPtr((CSoundEnt *)NULL);\n"
+         "\tpSoundEnt->Spawn();\n\n"
+         "\tif (!pSoundEnt)\n"
+         "\t{\n"
+         "\t\tALERT(at_console, \"**COULD NOT CREATE SOUNDENT**\\n\");\n"
+         "\t}\n",
+         "\tpSoundEnt = GetClassPtr((CSoundEnt *)NULL);\n"
+         "\tif (!pSoundEnt)\n"
+         "\t{\n"
+         "\t\tALERT(at_error, \"Could not create sound entity; aborting world precache\\n\");\n"
+         "\t\treturn;\n"
+         "\t}\n"
+         "\tpSoundEnt->Spawn();\n",
+         "world-sound-entity-checked-before-spawn",
+         "Check the sound entity before invoking Spawn and stop initialization on failure.")
+
+    player = "src/game/server/player.cpp"
+    edit(player,
+         "void CBasePlayer::Spawn(void)\n{\n",
+         "void CBasePlayer::Spawn(void)\n{\n"
+         "\tif (!g_pGameRules)\n"
+         "\t{\n"
+         "\t\tALERT(at_error, \"Player spawn skipped: game rules are not installed\\n\");\n"
+         "\t\tpev->solid = SOLID_NOT;\n"
+         "\t\tpev->movetype = MOVETYPE_NONE;\n"
+         "\t\tpev->takedamage = DAMAGE_NO;\n"
+         "\t\treturn;\n"
+         "\t}\n\n",
+         "player-spawn-requires-installed-rules",
+         "Avoid dereferencing a missing rules object during player initialization.")
+
+    detect = "src/game/server/op4/dlls/ctf/CTFDetect.cpp"
+    edit(detect,
+         "\t\tstrcpy(g_szScoreIconNameBM, pkvd->szValue);",
+         "\t\tUTIL_strncpy(g_szScoreIconNameBM, pkvd->szValue, 40);",
+         "ctf-score-icon-name-bounds-bm",
+         "Bound the map-provided Black Mesa score-icon name to its 40-byte buffer.")
+    edit(detect,
+         "\t\tstrcpy(g_szScoreIconNameOF, pkvd->szValue);",
+         "\t\tUTIL_strncpy(g_szScoreIconNameOF, pkvd->szValue, 40);",
+         "ctf-score-icon-name-bounds-of",
+         "Bound the map-provided Opposing Force score-icon name to its 40-byte buffer.")
+
+    flag = "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp"
+    edit(flag,
+         "\tif (pev->owner)\n"
+         "\t{\n"
+         "\t\tauto player = ((CBasePlayer *)GET_PRIVATE(pev->owner));\n"
+         "\t\tplayer->m_pFlag = nullptr;\n"
+         "\t\tplayer->m_iItems = static_cast<CTFItem::CTFItem>(player->m_iItems & ~(CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag));\n"
+         "\t}\n",
+         "\tif (pev->owner && !FNullEnt(pev->owner))\n"
+         "\t{\n"
+         "\t\tCBaseEntity *owner = CBaseEntity::Instance(pev->owner);\n"
+         "\t\tif (owner && owner->IsPlayer())\n"
+         "\t\t{\n"
+         "\t\t\tauto player = static_cast<CBasePlayer *>(owner);\n"
+         "\t\t\tplayer->m_pFlag = nullptr;\n"
+         "\t\t\tplayer->m_iItems = static_cast<CTFItem::CTFItem>(player->m_iItems & ~(CTFItem::BlackMesaFlag | CTFItem::OpposingForceFlag));\n"
+         "\t\t}\n"
+         "\t}\n"
+         "\tpev->owner = nullptr;\n",
+         "ctf-return-flag-owner-lifecycle-guard",
+         "Validate the flag carrier before dereferencing it and always clear the owner link.")
+
+    server = "src/game/server/CBugfixedServer.cpp"
+    path = tree / server
+    text = path.read_text(errors="surrogateescape")
+    helper_anchor = "static CBugfixedServer g_staticserver;\n"
+    helper = (helper_anchor
+              + "\nstatic bool IsValidClientIndex(int index)\n{\n"
+              + "\treturn gpGlobals && index >= 1 && index <= MAX_PLAYERS && index <= gpGlobals->maxClients;\n"
+              + "}\n")
+    if helper not in text:
+        if text.count(helper_anchor) != 1:
+            raise RuntimeError("startup safety client-index helper anchor drift")
+        text = text.replace(helper_anchor, helper, 1)
+
+    substitutions = (
+        ("void CBugfixedServer::ClientConnect(edict_t *pEntity)\n{\n\tint idx = ENTINDEX(pEntity);\n",
+         "void CBugfixedServer::ClientConnect(edict_t *pEntity)\n{\n"
+         "\tif (!pEntity || !gpGlobals)\n\t\treturn;\n\tint idx = ENTINDEX(pEntity);\n"
+         "\tif (!IsValidClientIndex(idx))\n\t\treturn;\n"),
+        ("void CBugfixedServer::PlayerPostThink(edict_t *pEntity)\n{\n\tint idx = ENTINDEX(pEntity);\n",
+         "void CBugfixedServer::PlayerPostThink(edict_t *pEntity)\n{\n"
+         "\tif (!pEntity || !gpGlobals)\n\t\treturn;\n\tint idx = ENTINDEX(pEntity);\n"
+         "\tif (!IsValidClientIndex(idx))\n\t\treturn;\n"),
+        ("{\n\tint idx = ENTINDEX(pEnt);\n\tif (idx < 1 || idx > gpGlobals->maxClients)\n\t\treturn; // Invalid pEnt\n",
+         "{\n\tif (!pEnt || !cvarName || !value || !gpGlobals)\n\t\treturn;\n"
+         "\tint idx = ENTINDEX(pEnt);\n\tif (!IsValidClientIndex(idx))\n\t\treturn; // Invalid pEnt\n"),
+        ("bool CBugfixedServer::IsClientSupportsReceived(int index)\n{\n\treturn m_pClientInfo[index].isSupportsReceived;\n}",
+         "bool CBugfixedServer::IsClientSupportsReceived(int index)\n{\n"
+         "\treturn IsValidClientIndex(index) && m_pClientInfo[index].isSupportsReceived;\n}"),
+        ("void CBugfixedServer::ResetPlayerData(int idx)\n{\n\tm_pClientInfo[idx] = bhl_client_info_t();\n}",
+         "void CBugfixedServer::ResetPlayerData(int idx)\n{\n"
+         "\tif (IsValidClientIndex(idx))\n\t\tm_pClientInfo[idx] = bhl_client_info_t();\n}"),
+        ("void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)\n{\n\tbhl_client_info_t &clientInfo = m_pClientInfo[ENTINDEX(pEntity)];\n",
+         "void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)\n{\n"
+         "\tif (!pEntity)\n\t\treturn;\n\tint index = ENTINDEX(pEntity);\n"
+         "\tif (!IsValidClientIndex(index))\n\t\treturn;\n"
+         "\tbhl_client_info_t &clientInfo = m_pClientInfo[index];\n"),
+        ("void CBugfixedServer::QueryClientCvars(edict_t *pEntity)\n{\n",
+         "void CBugfixedServer::QueryClientCvars(edict_t *pEntity)\n{\n"
+         "\tif (!pEntity)\n\t\treturn;\n"),
+        ("void CBugfixedServer::OnClientSupportsReceived(edict_t *pEntity)\n{\n\tCBasePlayer *pPlayer = static_cast<CBasePlayer *>(CBaseEntity::Instance(pEntity));\n",
+         "void CBugfixedServer::OnClientSupportsReceived(edict_t *pEntity)\n{\n"
+         "\tif (!pEntity || !gpGlobals)\n\t\treturn;\n"
+         "\tint index = ENTINDEX(pEntity);\n"
+         "\tif (!IsValidClientIndex(index))\n\t\treturn;\n"
+         "\tCBaseEntity *entity = CBaseEntity::Instance(pEntity);\n"
+         "\tCBasePlayer *pPlayer = entity && entity->IsPlayer() ? static_cast<CBasePlayer *>(entity) : nullptr;\n"),
+        ("\tif (pPlayer && pPlayer->m_fGameHUDInitialized\n"
+         "\t    && g_pGameRules->IsMultiplayer()\n"
+         "\t    && sv_bhl_defer_motd.GetBool())\n",
+         "\tif (pPlayer && pPlayer->m_fGameHUDInitialized\n"
+         "\t    && g_pGameRules && g_pGameRules->IsMultiplayer()\n"
+         "\t    && sv_bhl_defer_motd.GetBool())\n"),
+        ("\tm_pClientInfo[ENTINDEX(pEntity)].isSupportsReceived = true;",
+         "\tm_pClientInfo[index].isSupportsReceived = true;"),
+    )
+    for anchor, replacement in substitutions:
+        if replacement not in text:
+            if text.count(anchor) != 1:
+                raise RuntimeError("startup safety client callback anchor drift")
+            text = text.replace(anchor, replacement, 1)
+    for signature, method in (
+        ("bhl::E_ClientSupports CBugfixedServer::GetClientSupports(int idx)", "supports"),
+        ("bool CBugfixedServer::GetColorSupport(int idx)", "color"),
+        ("bool CBugfixedServer::IsClientVersionValid(int idx)", "version-valid"),
+        ("const IGameVersion *CBugfixedServer::GetClientVersion(int idx)", "version"),
+    ):
+        start = text.index(signature)
+        end = text.index("\n}", start) + 2
+        body = text[start:end]
+        if "if (!IsValidClientIndex(idx))" not in body:
+            old = "\tif (idx < 1 || idx > gpGlobals->maxClients)"
+            if body.count(old) != 1:
+                raise RuntimeError(f"startup safety client getter anchor drift: {method}")
+            body = body.replace(old, "\tif (!IsValidClientIndex(idx))", 1)
+            text = text[:start] + body + text[end:]
+    for method in ("ShowMotdFromString", "ShowMotdFromFile", "SetPlayerScore"):
+        signature = f"void CBugfixedServer::{method}"
+        start = text.index(signature)
+        end = text.index("\n}", start) + 2
+        body = text[start:end]
+        if "if (!IsValidClientIndex(idx))" not in body:
+            old = "\tif (idx < 1 || idx > gpGlobals->maxClients)"
+            if body.count(old) != 1:
+                raise RuntimeError(f"startup safety client API anchor drift: {method}")
+            body = body.replace(old, "\tif (!IsValidClientIndex(idx))", 1)
+            text = text[:start] + body + text[end:]
+    if text != path.read_text(errors="surrogateescape"):
+        path.write_text(text, errors="surrogateescape")
+    rec = provenance[server]
+    rec["sha256"] = sha256(path)
+    rec["action"] = "bhl+op4-merge"
+    rules = rec.setdefault("merge_rules", [])
+    for rule in (
+        "serverapi-client-index-bounds", "serverapi-callback-null-guards",
+        "serverapi-game-rules-null-guard", "serverapi-player-instance-guard",
+    ):
+        entry = {"rule": rule}
+        if entry not in rules:
+            rules.append(entry)
+
+    windows_crash = "src/game/client/engine_patches_windows.cpp"
+    edit(windows_crash,
+         "\t\t\ttime_t timestamp = time(nullptr);\n"
+         "\t\t\tlocaltime_s(&m_CrashTime, &timestamp);\n"
+         "\t\t\tstrftime(m_szCrashFileName, sizeof(m_szCrashFileName), \"crash-%Y-%m-%d-%H-%M-%S\", &m_CrashTime);",
+         "\t\t\ttime_t timestamp = time(nullptr);\n"
+         "\t\t\tlocaltime_s(&m_CrashTime, &timestamp);\n"
+         "\t\t\tchar crashTimestamp[64];\n"
+         "\t\t\tstrftime(crashTimestamp, sizeof(crashTimestamp), \"crash-%Y-%m-%d-%H-%M-%S\", &m_CrashTime);\n"
+         "\t\t\tchar tempPath[MAX_PATH];\n"
+         "\t\t\tDWORD tempPathLength = GetTempPathA((DWORD)sizeof(tempPath), tempPath);\n"
+         "\t\t\tint pathLength = -1;\n"
+         "\t\t\tif (tempPathLength > 0 && tempPathLength < MAX_PATH)\n"
+         "\t\t\t\tpathLength = snprintf(m_szCrashFileName, sizeof(m_szCrashFileName), \"%sLambda-fix-%s\", tempPath, crashTimestamp);\n"
+         "\t\t\tif (pathLength < 0 || pathLength >= (int)sizeof(m_szCrashFileName) - 5)\n"
+         "\t\t\t\tstrftime(m_szCrashFileName, sizeof(m_szCrashFileName), \"crash-%Y-%m-%d-%H-%M-%S\", &m_CrashTime);",
+         "crash-report-user-temp-path",
+         "Write crash reports and dumps under the user's temporary directory, with a working-directory fallback.")
+
+    client = "src/game/server/client.cpp"
+    edit(client,
+         "void CvarValue2(const edict_t *pEnt, int requestID, const char *cvarName, const char *value)\n{\n\tserverapi()->CvarValueCallback(pEnt, requestID, cvarName, value);\n}",
+         "void CvarValue2(const edict_t *pEnt, int requestID, const char *cvarName, const char *value)\n{\n"
+         "\tif (!pEnt || !cvarName || !value)\n\t\treturn;\n"
+         "\tserverapi()->CvarValueCallback(pEnt, requestID, cvarName, value);\n}",
+         "cvar-value-callback-payload-guard",
+         "Reject null cvar reply payloads before forwarding them to the server API.")
 
 
 def apply_multiplayer_pause_policy(tree: Path, provenance: dict) -> None:

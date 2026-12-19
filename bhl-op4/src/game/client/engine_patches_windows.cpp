@@ -849,7 +849,15 @@ public:
 
 			time_t timestamp = time(nullptr);
 			localtime_s(&m_CrashTime, &timestamp);
-			strftime(m_szCrashFileName, sizeof(m_szCrashFileName), "crash-%Y-%m-%d-%H-%M-%S", &m_CrashTime);
+			char crashTimestamp[64];
+			strftime(crashTimestamp, sizeof(crashTimestamp), "crash-%Y-%m-%d-%H-%M-%S", &m_CrashTime);
+			char tempPath[MAX_PATH];
+			DWORD tempPathLength = GetTempPathA((DWORD)sizeof(tempPath), tempPath);
+			int pathLength = -1;
+			if (tempPathLength > 0 && tempPathLength < MAX_PATH)
+				pathLength = snprintf(m_szCrashFileName, sizeof(m_szCrashFileName), "%sLambda-fix-%s", tempPath, crashTimestamp);
+			if (pathLength < 0 || pathLength >= (int)sizeof(m_szCrashFileName) - 5)
+				strftime(m_szCrashFileName, sizeof(m_szCrashFileName), "crash-%Y-%m-%d-%H-%M-%S", &m_CrashTime);
 
 			CreateCrashReport(pExceptionInfo);
 			CreateMiniDump(pExceptionInfo);

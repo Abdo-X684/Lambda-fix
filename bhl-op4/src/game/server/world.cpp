@@ -469,6 +469,10 @@ float g_flWeaponCheat;
 
 void CWorld ::Spawn(void)
 {
+	// The engine can reuse/recreate the world entity while this DLL's
+	// static storage survives a map transition. Rebind the singleton.
+	World = this;
+
 	/* LF-BANNER: identify the DLL that is actually running. If this line does
 	 * not appear in the server console, the game is not loading our opfor.dll. */
 	ALERT(at_console, "\n=== Lambda-fix server build 1.0.0 (map entities + ammo autoswitch) loaded ===\n");
@@ -499,6 +503,11 @@ void CWorld ::Precache(void)
 	}
 
 	g_pGameRules = InstallGameRules(this);
+	if (!g_pGameRules)
+	{
+		ALERT(at_error, "Could not install game rules; aborting world precache\n");
+		return;
+	}
 	// Establish pause policy before clients can issue Escape/pause on a new map.
 	if (g_pGameRules)
 		CVAR_SET_FLOAT("pausable", g_pGameRules->IsMultiplayer() ? 0.0f : 1.0f);
@@ -508,12 +517,12 @@ void CWorld ::Precache(void)
 	///!!!LATER - do we want a sound ent in deathmatch? (sjb)
 	//pSoundEnt = CBaseEntity::Create( "soundent", g_vecZero, g_vecZero, edict() );
 	pSoundEnt = GetClassPtr((CSoundEnt *)NULL);
-	pSoundEnt->Spawn();
-
 	if (!pSoundEnt)
 	{
-		ALERT(at_console, "**COULD NOT CREATE SOUNDENT**\n");
+		ALERT(at_error, "Could not create sound entity; aborting world precache\n");
+		return;
 	}
+	pSoundEnt->Spawn();
 
 	InitBodyQue();
 

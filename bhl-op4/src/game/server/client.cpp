@@ -2186,5 +2186,7 @@ int AllowLagCompensation(void)
 // request ID you supplied earlier, the name of the cvar you requested and the value of that cvar.
 void CvarValue2(const edict_t *pEnt, int requestID, const char *cvarName, const char *value)
 {
+	if (!pEnt || !cvarName || !value)
+		return;
 	serverapi()->CvarValueCallback(pEnt, requestID, cvarName, value);
 }

@@ -10,6 +10,11 @@
 #include "player.h"
 
 static CBugfixedServer g_staticserver;
+
+static bool IsValidClientIndex(int index)
+{
+	return gpGlobals && index >= 1 && index <= MAX_PLAYERS && index <= gpGlobals->maxClients;
+}
 EXPOSE_SINGLE_INTERFACE_GLOBALVAR(CBugfixedServer, IBugfixedServer, IBUGFIXEDSERVER_NAME, g_staticserver);
 
 ConVar sv_bhl_query_vars("sv_bhl_query_vars", "0", FCVAR_SERVER, "Enable querying of client capability and version cvars");
@@ -36,7 +41,11 @@ void CBugfixedServer::Init()
 
 void CBugfixedServer::ClientConnect(edict_t *pEntity)
 {
+	if (!pEntity || !gpGlobals)
+		return;
 	int idx = ENTINDEX(pEntity);
+	if (!IsValidClientIndex(idx))
+		return;
 
 	ResetPlayerData(idx);
 	const char *authId = GETPLAYERAUTHID(pEntity);
@@ -69,7 +78,11 @@ void CBugfixedServer::ClientConnect(edict_t *pEntity)
 
 void CBugfixedServer::PlayerPostThink(edict_t *pEntity)
 {
+	if (!pEntity || !gpGlobals)
+		return;
 	int idx = ENTINDEX(pEntity);
+	if (!IsValidClientIndex(idx))
+		return;
 
 	if (sv_bhl_query_vars.GetBool()
 	    && !m_pClientInfo[idx].isAuthed
@@ -82,8 +95,10 @@ void CBugfixedServer::PlayerPostThink(edict_t *pEntity)
 
 void CBugfixedServer::CvarValueCallback(const edict_t *pEnt, int requestID, const char *cvarName, const char *value)
 {
+	if (!pEnt || !cvarName || !value || !gpGlobals)
+		return;
 	int idx = ENTINDEX(pEnt);
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 		return; // Invalid pEnt
 
 	if (requestID == REQUESTID_VERSION)
@@ -110,17 +125,23 @@ void CBugfixedServer::CvarValueCallback(const edict_t *pEnt, int requestID, cons
 
 bool CBugfixedServer::IsClientSupportsReceived(int index)
 {
-	return m_pClientInfo[index].isSupportsReceived;
+	return IsValidClientIndex(index) && m_pClientInfo[index].isSupportsReceived;
 }
 
 void CBugfixedServer::ResetPlayerData(int idx)
 {
-	m_pClientInfo[idx] = bhl_client_info_t();
+	if (IsValidClientIndex(idx))
+		m_pClientInfo[idx] = bhl_client_info_t();
 }
 
 void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)
 {
-	bhl_client_info_t &clientInfo = m_pClientInfo[ENTINDEX(pEntity)];
+	if (!pEntity)
+		return;
+	int index = ENTINDEX(pEntity);
+	if (!IsValidClientIndex(index))
+		return;
+	bhl_client_info_t &clientInfo = m_pClientInfo[index];
 
 	if (pEntity->v.flags & FL_FAKECLIENT)
 	{
@@ -164,6 +185,8 @@ void CBugfixedServer::CheckClientSteamID(edict_t *pEntity)
 
 void CBugfixedServer::QueryClientCvars(edict_t *pEntity)
 {
+	if (!pEntity)
+		return;
 	g_engfuncs.pfnQueryClientCvarValue2(pEntity, "aghl_supports", REQUESTID_SUPPORTS);
 	g_engfuncs.pfnQueryClientCvarValue2(pEntity, "aghl_version", REQUESTID_VERSION);
 	g_engfuncs.pfnQueryClientCvarValue2(pEntity, "hud_colortext", REQUESTID_COLOR);
@@ -177,14 +200,20 @@ void CBugfixedServer::QueryUnsupportedClientCvars(edict_t *pEntity)
 
 void CBugfixedServer::OnClientSupportsReceived(edict_t *pEntity)
 {
-	CBasePlayer *pPlayer = static_cast<CBasePlayer *>(CBaseEntity::Instance(pEntity));
+	if (!pEntity || !gpGlobals)
+		return;
+	int index = ENTINDEX(pEntity);
+	if (!IsValidClientIndex(index))
+		return;
+	CBaseEntity *entity = CBaseEntity::Instance(pEntity);
+	CBasePlayer *pPlayer = entity && entity->IsPlayer() ? static_cast<CBasePlayer *>(entity) : nullptr;
 
 	if (pPlayer && pPlayer->m_fGameHUDInitialized
-	    && g_pGameRules->IsMultiplayer()
+	    && g_pGameRules && g_pGameRules->IsMultiplayer()
 	    && sv_bhl_defer_motd.GetBool())
 		static_cast<CHalfLifeMultiplay *>(g_pGameRules)->SendDefaultMOTDToClient(pEntity);
 
-	m_pClientInfo[ENTINDEX(pEntity)].isSupportsReceived = true;
+	m_pClientInfo[index].isSupportsReceived = true;
 }
 
 //----------------------------------------------------------------------------------------------------
@@ -208,7 +237,7 @@ const IGameVersion *CBugfixedServer::GetServerVersion()
 
 bhl::E_ClientSupports CBugfixedServer::GetClientSupports(int idx)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::GetClientSupports(): invalid player id (%d)\n", idx);
 		return bhl::E_ClientSupports::None;
@@ -218,7 +247,7 @@ bhl::E_ClientSupports CBugfixedServer::GetClientSupports(int idx)
 
 bool CBugfixedServer::GetColorSupport(int idx)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::GetColorSupport(): invalid player id (%d)\n", idx);
 		return false;
@@ -228,7 +257,7 @@ bool CBugfixedServer::GetColorSupport(int idx)
 
 bool CBugfixedServer::IsClientVersionValid(int idx)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::IsClientVersionValid(): invalid player id (%d)\n", idx);
 		return false;
@@ -238,7 +267,7 @@ bool CBugfixedServer::IsClientVersionValid(int idx)
 
 const IGameVersion *CBugfixedServer::GetClientVersion(int idx)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::IsClientVersionValid(): invalid player id (%d)\n", idx);
 		return nullptr;
@@ -263,7 +292,7 @@ void CBugfixedServer::SetAutomaticMotd(bhl::E_MotdType type, bool state)
 
 void CBugfixedServer::ShowMotdFromString(bhl::E_MotdType type, int idx, const char *cstr)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::ShowMotdFromString(): invalid player id (%d)\n", idx);
 		return;
@@ -296,7 +325,7 @@ void CBugfixedServer::ShowMotdFromString(bhl::E_MotdType type, int idx, const ch
 
 void CBugfixedServer::ShowMotdFromFile(bhl::E_MotdType type, int idx, const char *file)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::ShowMotdFromFile(): invalid player id (%d)\n", idx);
 		return;
@@ -333,7 +362,7 @@ void CBugfixedServer::ShowMotdFromFile(bhl::E_MotdType type, int idx, const char
 
 void CBugfixedServer::SetPlayerScore(int idx, int frags, int deaths)
 {
-	if (idx < 1 || idx > gpGlobals->maxClients)
+	if (!IsValidClientIndex(idx))
 	{
 		UTIL_LogPrintf("CBugfixedServer::SetPlayerScore(): invalid player id (%d)\n", idx);
 		return;

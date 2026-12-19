@@ -3668,6 +3668,15 @@ edict_t* EntSelectSpawnPoint(CBasePlayer* pPlayer)
 
 void CBasePlayer::Spawn(void)
 {
+	if (!g_pGameRules)
+	{
+		ALERT(at_error, "Player spawn skipped: game rules are not installed\n");
+		pev->solid = SOLID_NOT;
+		pev->movetype = MOVETYPE_NONE;
+		pev->takedamage = DAMAGE_NO;
+		return;
+	}
+
 	m_pRope = nullptr;
 	m_bIsClimbing = FALSE;
 	m_bPushBoostArmed = false;

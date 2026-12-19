@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 78,
+    "merged_files": 80,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "c87ea9386eb10c5033a7c57f904758b8cfb6a57f0e8fa2d5486904249cdae281",
+    "tree_sha256": "b02fb567f13dacd88c7892d1ad310c08659ab454615cef7befecae383a354691",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 616
+    "verbatim_files": 614
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1907,9 +1907,15 @@
       "sha256": "94a7b53a524f28244bafa514f9705fa2bfc842542d302ceb23126887633cadc3"
     },
     "src/game/client/engine_patches_windows.cpp": {
-      "action": "verbatim+edit",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
       "edited_after_import": "Brand crash reports as Lambda-fix, prevent nested reporter faults, skip Wine's fragile dbghelp stack walk, and run ServerBrowser cleanup outside DllMain's loader lock.",
+      "merge_rules": [
+        {
+          "description": "Write crash reports and dumps under the user's temporary directory, with a working-directory fallback.",
+          "rule": "crash-report-user-temp-path"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -1941,7 +1947,7 @@
           "rule": "crash-handler-reentrancy-state"
         }
       ],
-      "sha256": "c1af26c37229eb71cd9e6dcdc0d5e3f38e85a753327f283872f9aaac8d80492c"
+      "sha256": "735be28bc374582ca636a03cda42763791c2e20eae3c743d470b9384909bfc42"
     },
     "src/game/client/entity.cpp": {
       "action": "bhl+op4-merge",
@@ -3947,10 +3953,24 @@
       "sha256": "b2280d17c47acf3a27f81be7110399bab11b5a8d4e4897fb1fcda2a5a58d2b22"
     },
     "src/game/server/CBugfixedServer.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "serverapi-client-index-bounds"
+        },
+        {
+          "rule": "serverapi-callback-null-guards"
+        },
+        {
+          "rule": "serverapi-game-rules-null-guard"
+        },
+        {
+          "rule": "serverapi-player-instance-guard"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "0c17ad7db3c0188f1bfa9f6a4e954f44652d1a8f417a53f42cb91d8940a4625b"
+      "sha256": "2d429e4b681f038f63bc2a0a5766ec9eb8953ba6001bd81f2e50bbd7ae242b21"
     },
     "src/game/server/CBugfixedServer.h": {
       "action": "verbatim",
@@ -4182,6 +4202,10 @@
         },
         {
           "rule": "observer-target-edict-guard"
+        },
+        {
+          "description": "Reject null cvar reply payloads before forwarding them to the server API.",
+          "rule": "cvar-value-callback-payload-guard"
         }
       ],
       "origin": "bugfixhl",
@@ -4191,7 +4215,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "e89bf9c851f607b1c658d3086f32d174f3cd59416773eb049f8398f2f29a9baf"
+      "sha256": "e7ae56d481e8029e190108a566ee629e5b8fb18e1987cd9f8b6e8951bbbf5797"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -5507,8 +5531,18 @@
       "upstream_path": "dlls/ctf/CTFDefs.h"
     },
     "src/game/server/op4/dlls/ctf/CTFDetect.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "description": "Bound the map-provided Black Mesa score-icon name to its 40-byte buffer.",
+          "rule": "ctf-score-icon-name-bounds-bm"
+        },
+        {
+          "description": "Bound the map-provided Opposing Force score-icon name to its 40-byte buffer.",
+          "rule": "ctf-score-icon-name-bounds-of"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -5528,7 +5562,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "b54256a4060cabbf1625a412eb76d83f6e888bb0ae1107a853a625aae927a034",
+      "sha256": "040a600b252b55919386669563cbe8636f3ab1a8470f4edb569f3065e3d00afc",
       "upstream_path": "dlls/ctf/CTFDetect.cpp"
     },
     "src/game/server/op4/dlls/ctf/CTFDetect.h": {
@@ -5607,7 +5641,7 @@
       "upstream_path": "dlls/ctf/CTFGoalBase.h"
     },
     "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -5618,6 +5652,10 @@
         },
         {
           "rule": "op4-scoreinfo-size"
+        },
+        {
+          "description": "Validate the flag carrier before dereferencing it and always clear the owner link.",
+          "rule": "ctf-return-flag-owner-lifecycle-guard"
         }
       ],
       "origin": "op4",
@@ -5639,7 +5677,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "8310eef7f0487e4e06b946ac82739e02fe412d8e54cb8914164d1b94825c2e7f",
+      "sha256": "d43c22ee1457f8852b8ab8c58d4014c0639083d77f6120fa39ad7eafd847d2cd",
       "upstream_path": "dlls/ctf/CTFGoalFlag.cpp"
     },
     "src/game/server/op4/dlls/ctf/CTFGoalFlag.h": {
@@ -8122,6 +8160,10 @@
         },
         {
           "rule": "op4-rope-restore-guard"
+        },
+        {
+          "description": "Avoid dereferencing a missing rules object during player initialization.",
+          "rule": "player-spawn-requires-installed-rules"
         }
       ],
       "origin": "bugfixhl",
@@ -8131,7 +8173,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "5803e5fe4aa32ccbee5c9b7d29e4a23f8aaaf891496182bd9648ab190539255c"
+      "sha256": "14cb1fe48695bcd79247596e9190a1b58d23d9b4f35c9f9a3a180249ee53bda2"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -8558,6 +8600,18 @@
         },
         {
           "rule": "op4-monster-map-options"
+        },
+        {
+          "description": "Rebind CWorld::World to the active worldspawn each time a map starts.",
+          "rule": "world-singleton-rebound-on-spawn"
+        },
+        {
+          "description": "Stop world precaching immediately if game-rule construction fails.",
+          "rule": "world-rules-install-failure-guard"
+        },
+        {
+          "description": "Check the sound entity before invoking Spawn and stop initialization on failure.",
+          "rule": "world-sound-entity-checked-before-spawn"
         }
       ],
       "origin": "bugfixhl",
@@ -8567,7 +8621,7 @@
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "a7f9e0bcba92e9b48859b93685cd2c5290810c88ef4dcb18c5757b4b014fa8c1"
+      "sha256": "965f9cf7518e50eb2654da25264f71e39b6be763607b39a8326e1fea3286ec10"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",

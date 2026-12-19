@@ -58,12 +58,12 @@ void CTFDetect::KeyValue(KeyValueData* pkvd)
 	}
 	else if (FStrEq("score_icon_namebm", pkvd->szKeyName))
 	{
-		strcpy(g_szScoreIconNameBM, pkvd->szValue);
+		UTIL_strncpy(g_szScoreIconNameBM, pkvd->szValue, 40);
 		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("score_icon_nameof", pkvd->szKeyName))
 	{
-		strcpy(g_szScoreIconNameOF, pkvd->szValue);
+		UTIL_strncpy(g_szScoreIconNameOF, pkvd->szValue, 40);
 		{ pkvd->fHandled = TRUE; return; }
 	}
 	else if (FStrEq("map_score_max", pkvd->szKeyName))
