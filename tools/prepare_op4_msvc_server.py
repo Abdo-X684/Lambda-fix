@@ -186,6 +186,16 @@ def prepare(out: Path) -> None:
         'if (modDirectoryName.length() == strlen(prefix) && '\
         'strnicmp(modDirectoryName.c_str(), prefix, strlen(prefix)) == 0)',
         "filesystem_utils.cpp exact game-directory match")
+    text = replace_exact(
+        text,
+        '\tconst std::string& modDirectoryName = FileSystem_GetModDirectoryName();\n',
+        '\tconst std::string& modDirectoryName = FileSystem_GetModDirectoryName();\n'
+        '\t// Opposing Force is the supported Valve game directory for this DLL.\n'
+        '\t// Do not reject the retail gearbox game when running as gearbox_addon.\n'
+        '\tif (modDirectoryName.length() == strlen("gearbox") && '\
+        'strnicmp(modDirectoryName.c_str(), "gearbox", strlen("gearbox")) == 0)\n'
+        '\t\treturn false;\n',
+        "filesystem_utils.cpp allow intended Opposing Force directory")
     filesystem_utils.write_text(text, encoding="utf-8")
 
     # LF-PUSHABLE: HL25 broke func_pushable; repair it in the tree that actually
@@ -308,6 +318,11 @@ def verify(tree: Path) -> list[str]:
         encoding="utf-8")
     chk('modDirectoryName.length() == strlen(prefix) && strnicmp(' in filesystem_utils,
         "filesystem_utils.cpp must match complete mod directory names")
+    gearbox_exception = filesystem_utils.find('strnicmp(modDirectoryName.c_str(), "gearbox", strlen("gearbox")) == 0')
+    prefix_loop = filesystem_utils.find('for (const auto prefix : ValveGameDirectoryPrefixes)')
+    chk(gearbox_exception >= 0 and gearbox_exception < prefix_loop
+        and 'return false;' in filesystem_utils[gearbox_exception:prefix_loop],
+        "filesystem_utils.cpp must allow gearbox as the intended Opposing Force game directory")
 
     # LF-PUSHABLE: the shipped opfor.dll must contain the framerate-independent
     # push/pull code, not the frametime-scaled impulse that HL25 broke.
