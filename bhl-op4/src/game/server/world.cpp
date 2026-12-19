@@ -510,7 +510,10 @@ void CWorld ::Precache(void)
 	}
 	// Establish pause policy before clients can issue Escape/pause on a new map.
 	if (g_pGameRules)
-		CVAR_SET_FLOAT("pausable", g_pGameRules->IsMultiplayer() ? 0.0f : 1.0f);
+	{
+		const bool isMultiplayerServer = g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1;
+		CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);
+	}
 
 	//!!!UNDONE why is there so much Spawn code in the Precache function? I'll just keep it here
 

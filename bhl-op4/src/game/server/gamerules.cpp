@@ -40,7 +40,8 @@ ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - 
 //=========================================================
 void CGameRules::Think(void)
 {
-	const float shouldBePausable = IsMultiplayer() ? 0.0f : 1.0f;
+	const bool isMultiplayerServer = IsMultiplayer() || gpGlobals->maxClients > 1;
+	const float shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f;
 	if (CVAR_GET_FLOAT("pausable") != shouldBePausable)
 	{
 		CVAR_SET_FLOAT("pausable", shouldBePausable);

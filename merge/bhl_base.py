@@ -2091,8 +2091,8 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         "about-homepage-github-label": "Label the repository homepage link as GitHub.",
         "about-report-issues-label": "Label the project issue link as Report issues.",
         "green-main-hud-default": "Use green as the default main HUD color.",
-        "ctf-class-menu-english": "Add the original two-team OP4 character choices to the English menu dictionary.",
-        "ctf-class-menu-russian": "Add the original two-team OP4 character choices to the Russian menu dictionary.",
+        "ctf-class-menu-english": "Add localized OP4 character names, detail titles, and cancel text to the English menu dictionary.",
+        "ctf-class-menu-russian": "Add localized OP4 character names, detail titles, and cancel text to the Russian menu dictionary.",
         "ctf-class-menu-english-fallback": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
         "ctf-set-menu-team-message": "Read the OP4 SetMenuTeam message so the class menu shows the correct team's characters.",
     }
@@ -2138,22 +2138,37 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         ],
         "src/game/client/client_vgui.cpp": [
             ('\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n};',
-             '\t{"BHL_AdvOptions_Models_NoViewModel", L"Hide weapon view model"},\n'
-             '\t{"BHL_CTF_SelectCharacter", L"Select your character"},\n'
-             '\t{"BHL_CTF_Character_Barney", L"1. Barney"},\n'
-             '\t{"BHL_CTF_Character_Cleansuit", L"2. Clean-suit"},\n'
-             '\t{"BHL_CTF_Character_Gina", L"3. Gina"},\n'
-             '\t{"BHL_CTF_Character_Gordon", L"4. Gordon"},\n'
-             '\t{"BHL_CTF_Character_Otis", L"5. Otis"},\n'
-             '\t{"BHL_CTF_Character_Scientist", L"6. Scientist"},\n'
-             '\t{"BHL_CTF_Character_Random_BM", L"7. Random Black Mesa character"},\n'
-             '\t{"BHL_CTF_Character_SquadLeader", L"1. Squad Leader"},\n'
-             '\t{"BHL_CTF_Character_DrillSgt", L"2. Drill Sergeant"},\n'
-             '\t{"BHL_CTF_Character_Grunt", L"3. Grunt"},\n'
-             '\t{"BHL_CTF_Character_Recruit", L"4. Recruit"},\n'
-             '\t{"BHL_CTF_Character_Adrian", L"5. Adrian Shephard"},\n'
-             '\t{"BHL_CTF_Character_Tower", L"6. Tower"},\n'
-             '\t{"BHL_CTF_Character_Random_OF", L"7. Random Opposing Force character"},\n};',
+             '\t{\"BHL_AdvOptions_Models_NoViewModel\", L\"Hide weapon view model\"},\n'
+             '\t{\"BHL_CTF_SelectCharacter\", L\"Select Your Character\"},\n'
+             '\t{\"BHL_CTF_Cancel\", L\"Cancel\"},\n'
+             '\t{\"BHL_CTF_Character_Barney\", L\"Barney\"},\n'
+             '\t{\"BHL_CTF_Character_Cleansuit\", L\"Cleansuit Sci.\"},\n'
+             '\t{\"BHL_CTF_Character_Gina\", L\"Gina\"},\n'
+             '\t{\"BHL_CTF_Character_Gordon\", L\"Dr. Freeman\"},\n'
+             '\t{\"BHL_CTF_Character_Otis\", L\"Otis\"},\n'
+             '\t{\"BHL_CTF_Character_Scientist\", L\"Walter\"},\n'
+             '\t{\"BHL_CTF_Character_Random_BM\", L\"Random\"},\n'
+             '\t{\"BHL_CTF_Character_SquadLeader\", L\"Squad Leader\"},\n'
+             '\t{\"BHL_CTF_Character_DrillSgt\", L\"Drill Sergeant\"},\n'
+             '\t{\"BHL_CTF_Character_Grunt\", L\"Grunt\"},\n'
+             '\t{\"BHL_CTF_Character_Recruit\", L\"Recruit\"},\n'
+             '\t{\"BHL_CTF_Character_Adrian\", L\"Adrian Shephard\"},\n'
+             '\t{\"BHL_CTF_Character_Tower\", L\"Tower\"},\n'
+             '\t{\"BHL_CTF_Character_Random_OF\", L\"Random\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Barney\", L\"Barney\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Cleansuit\", L\"Cleansuit Scientist\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Gina\", L\"Gina\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Gordon\", L\"Dr. Freeman\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Otis\", L\"Otis\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Scientist\", L\"Walter\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Random_BM\", L\"Random\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_SquadLeader\", L\"Squad Leader\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_DrillSgt\", L\"Drill Sergeant\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Grunt\", L\"Grunt\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Recruit\", L\"Recruit\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Adrian\", L\"Adrian Shephard\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Tower\", L\"Tower\"},\n'
+             '\t{\"BHL_CTF_ClassTitle_Random_OF\", L\"Random\"},\n};',
              "ctf-class-menu-english-fallback"),
         ],
         "src/game/client/hud.cpp": [
@@ -2176,21 +2191,36 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             ('"BHL_AdvOptions_About_OSSCredits"\t"Used Open Source software"',
              '"BHL_AdvOptions_About_OSSCredits"\t"Used Open source software"\n'
              '\n// Opposing Force CTF character selection\n'
-             '"BHL_CTF_SelectCharacter"\t"Select your character"\n'
-             '"BHL_CTF_Character_Barney"\t"1. Barney"\n'
-             '"BHL_CTF_Character_Cleansuit"\t"2. Clean-suit"\n'
-             '"BHL_CTF_Character_Gina"\t"3. Gina"\n'
-             '"BHL_CTF_Character_Gordon"\t"4. Gordon"\n'
-             '"BHL_CTF_Character_Otis"\t"5. Otis"\n'
-             '"BHL_CTF_Character_Scientist"\t"6. Scientist"\n'
-             '"BHL_CTF_Character_Random_BM"\t"7. Random Black Mesa character"\n'
-             '"BHL_CTF_Character_SquadLeader"\t"1. Squad Leader"\n'
-             '"BHL_CTF_Character_DrillSgt"\t"2. Drill Sergeant"\n'
-             '"BHL_CTF_Character_Grunt"\t"3. Grunt"\n'
-             '"BHL_CTF_Character_Recruit"\t"4. Recruit"\n'
-             '"BHL_CTF_Character_Adrian"\t"5. Adrian Shephard"\n'
-             '"BHL_CTF_Character_Tower"\t"6. Tower"\n'
-             '"BHL_CTF_Character_Random_OF"\t"7. Random Opposing Force character"',
+             '\"BHL_CTF_SelectCharacter\"\t\"Select Your Character\"\n'
+             '\"BHL_CTF_Cancel\"\t\"Cancel\"\n'
+             '\"BHL_CTF_Character_Barney\"\t\"Barney\"\n'
+             '\"BHL_CTF_Character_Cleansuit\"\t\"Cleansuit Sci.\"\n'
+             '\"BHL_CTF_Character_Gina\"\t\"Gina\"\n'
+             '\"BHL_CTF_Character_Gordon\"\t\"Dr. Freeman\"\n'
+             '\"BHL_CTF_Character_Otis\"\t\"Otis\"\n'
+             '\"BHL_CTF_Character_Scientist\"\t\"Walter\"\n'
+             '\"BHL_CTF_Character_Random_BM\"\t\"Random\"\n'
+             '\"BHL_CTF_Character_SquadLeader\"\t\"Squad Leader\"\n'
+             '\"BHL_CTF_Character_DrillSgt\"\t\"Drill Sergeant\"\n'
+             '\"BHL_CTF_Character_Grunt\"\t\"Grunt\"\n'
+             '\"BHL_CTF_Character_Recruit\"\t\"Recruit\"\n'
+             '\"BHL_CTF_Character_Adrian\"\t\"Adrian Shephard\"\n'
+             '\"BHL_CTF_Character_Tower\"\t\"Tower\"\n'
+             '\"BHL_CTF_Character_Random_OF\"\t\"Random\"\n'
+             '\"BHL_CTF_ClassTitle_Barney\"\t\"Barney\"\n'
+             '\"BHL_CTF_ClassTitle_Cleansuit\"\t\"Cleansuit Scientist\"\n'
+             '\"BHL_CTF_ClassTitle_Gina\"\t\"Gina\"\n'
+             '\"BHL_CTF_ClassTitle_Gordon\"\t\"Dr. Freeman\"\n'
+             '\"BHL_CTF_ClassTitle_Otis\"\t\"Otis\"\n'
+             '\"BHL_CTF_ClassTitle_Scientist\"\t\"Walter\"\n'
+             '\"BHL_CTF_ClassTitle_Random_BM\"\t\"Random\"\n'
+             '\"BHL_CTF_ClassTitle_SquadLeader\"\t\"Squad Leader\"\n'
+             '\"BHL_CTF_ClassTitle_DrillSgt\"\t\"Drill Sergeant\"\n'
+             '\"BHL_CTF_ClassTitle_Grunt\"\t\"Grunt\"\n'
+             '\"BHL_CTF_ClassTitle_Recruit\"\t\"Recruit\"\n'
+             '\"BHL_CTF_ClassTitle_Adrian\"\t\"Adrian Shephard\"\n'
+             '\"BHL_CTF_ClassTitle_Tower\"\t\"Tower\"\n'
+             '\"BHL_CTF_ClassTitle_Random_OF\"\t\"Random\"',
              "ctf-class-menu-english"),
         ],
         "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
@@ -2205,21 +2235,36 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             ('"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"',
              '"BHL_AdvOptions_About_OSSCredits"\t"Использованное ПО с открытым исходным кодом"\n'
              '\n// Выбор персонажа Opposing Force CTF\n'
-             '"BHL_CTF_SelectCharacter"\t"Выберите персонажа"\n'
-             '"BHL_CTF_Character_Barney"\t"1. Барни"\n'
-             '"BHL_CTF_Character_Cleansuit"\t"2. В защитном костюме"\n'
-             '"BHL_CTF_Character_Gina"\t"3. Джина"\n'
-             '"BHL_CTF_Character_Gordon"\t"4. Гордон"\n'
-             '"BHL_CTF_Character_Otis"\t"5. Отис"\n'
-             '"BHL_CTF_Character_Scientist"\t"6. Учёный"\n'
-             '"BHL_CTF_Character_Random_BM"\t"7. Случайный персонаж Black Mesa"\n'
-             '"BHL_CTF_Character_SquadLeader"\t"1. Командир отряда"\n'
-             '"BHL_CTF_Character_DrillSgt"\t"2. Сержант-инструктор"\n'
-             '"BHL_CTF_Character_Grunt"\t"3. Солдат"\n'
-             '"BHL_CTF_Character_Recruit"\t"4. Новобранец"\n'
-             '"BHL_CTF_Character_Adrian"\t"5. Адриан Шепард"\n'
-             '"BHL_CTF_Character_Tower"\t"6. Тауэр"\n'
-             '"BHL_CTF_Character_Random_OF"\t"7. Случайный персонаж Opposing Force"',
+             '\"BHL_CTF_SelectCharacter\"\t\"Выберите персонажа\"\n'
+             '\"BHL_CTF_Cancel\"\t\"Отмена\"\n'
+             '\"BHL_CTF_Character_Barney\"\t\"Барни\"\n'
+             '\"BHL_CTF_Character_Cleansuit\"\t\"Учёный в костюме\"\n'
+             '\"BHL_CTF_Character_Gina\"\t\"Джина\"\n'
+             '\"BHL_CTF_Character_Gordon\"\t\"Доктор Фримен\"\n'
+             '\"BHL_CTF_Character_Otis\"\t\"Отис\"\n'
+             '\"BHL_CTF_Character_Scientist\"\t\"Уолтер\"\n'
+             '\"BHL_CTF_Character_Random_BM\"\t\"Случайный\"\n'
+             '\"BHL_CTF_Character_SquadLeader\"\t\"Командир отряда\"\n'
+             '\"BHL_CTF_Character_DrillSgt\"\t\"Сержант-инструктор\"\n'
+             '\"BHL_CTF_Character_Grunt\"\t\"Солдат\"\n'
+             '\"BHL_CTF_Character_Recruit\"\t\"Новобранец\"\n'
+             '\"BHL_CTF_Character_Adrian\"\t\"Адриан Шепард\"\n'
+             '\"BHL_CTF_Character_Tower\"\t\"Тауэр\"\n'
+             '\"BHL_CTF_Character_Random_OF\"\t\"Случайный\"\n'
+             '\"BHL_CTF_ClassTitle_Barney\"\t\"Барни\"\n'
+             '\"BHL_CTF_ClassTitle_Cleansuit\"\t\"Учёный в костюме\"\n'
+             '\"BHL_CTF_ClassTitle_Gina\"\t\"Джина\"\n'
+             '\"BHL_CTF_ClassTitle_Gordon\"\t\"Доктор Фримен\"\n'
+             '\"BHL_CTF_ClassTitle_Otis\"\t\"Отис\"\n'
+             '\"BHL_CTF_ClassTitle_Scientist\"\t\"Уолтер\"\n'
+             '\"BHL_CTF_ClassTitle_Random_BM\"\t\"Случайный\"\n'
+             '\"BHL_CTF_ClassTitle_SquadLeader\"\t\"Командир отряда\"\n'
+             '\"BHL_CTF_ClassTitle_DrillSgt\"\t\"Сержант-инструктор\"\n'
+             '\"BHL_CTF_ClassTitle_Grunt\"\t\"Солдат\"\n'
+             '\"BHL_CTF_ClassTitle_Recruit\"\t\"Новобранец\"\n'
+             '\"BHL_CTF_ClassTitle_Adrian\"\t\"Адриан Шепард\"\n'
+             '\"BHL_CTF_ClassTitle_Tower\"\t\"Тауэр\"\n'
+             '\"BHL_CTF_ClassTitle_Random_OF\"\t\"Случайный\"',
              "ctf-class-menu-russian"),
         ],
     }
@@ -3334,6 +3379,7 @@ def _build_into(out: Path) -> dict:
     apply_multiplayer_timer_sync(out, prov)
     apply_multiplayer_stability_guards(out, prov)
     apply_multiplayer_pause_policy(out, prov)
+    apply_welcome_cam_before_gameplay(out, prov)
     apply_startup_ctf_crash_safety(out, prov)
     apply_motd_before_ctf_menus(out, prov)
 
@@ -3702,6 +3748,70 @@ def apply_multiplayer_pause_policy(tree: Path, provenance: dict) -> None:
         if rule not in rules:
             rules.append(rule)
 
+
+
+def apply_welcome_cam_before_gameplay(tree: Path, provenance: dict) -> None:
+    """Hold first-time multiplayer joins in the welcome camera across rulesets."""
+    edits = {
+        "src/game/server/player.cpp": [
+            (
+                "\tg_pGameRules->PlayerSpawn(this);\n\n\t// CTF players without a team enter observer mode until they choose one.\n",
+                "\t// Keep every multiplayer ruleset (including CTF overrides) on the welcome\n"
+                "\t// camera until the player acknowledges the welcome screen with a button.\n"
+                "\tif (g_pGameRules->IsMultiplayer() && !m_bPutInServer && mp_welcomecam.GetBool())\n"
+                "\t{\n"
+                "\t\tm_flNextAttack = mp_welcomecam_delay.GetFloat();\n"
+                "\t\tStartWelcomeCam();\n"
+                "\t\treturn;\n"
+                "\t}\n\n"
+                "\tg_pGameRules->PlayerSpawn(this);\n\n\t// CTF players without a team enter observer mode until they choose one.\n",
+                "multiplayer-welcome-cam-before-ruleset-spawn",
+            ),
+            (
+                "\t\telse if (m_afButtonPressed & IN_ATTACK)\n\t\t{\n"
+                "\t\t\tStopWelcomeCam();\n\t\t}\n",
+                "\t\telse if (m_afButtonPressed != 0)\n\t\t{\n"
+                "\t\t\tStopWelcomeCam();\n\t\t}\n",
+                "welcome-cam-dismisses-on-any-button",
+            ),
+        ],
+        "src/game/server/multiplay_gamerules.cpp": [
+            (
+                "\t// Start welcome cam for new players\n"
+                "\tif (!pPlayer->m_bPutInServer && mp_welcomecam.GetBool() != 0)\n"
+                "\t{\n"
+                "\t\t// don't let him spawn as soon as he enters the server\n"
+                "\t\t// give enough time to plugins to send the player to spectator mode\n"
+                "\t\tpPlayer->m_flNextAttack = mp_welcomecam_delay.GetFloat();\n\n"
+                "\t\tpPlayer->StartWelcomeCam();\n"
+                "\t\treturn;\n"
+                "\t}\n\n",
+                "",
+                "welcome-cam-moved-to-shared-player-spawn",
+            ),
+        ],
+    }
+    for rel, file_edits in edits.items():
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        changed = False
+        for old, new, rule in file_edits:
+            if (new and new in text) or (not new and old not in text):
+                continue
+            if text.count(old) != 1:
+                raise RuntimeError(f"welcome camera rule {rule}: anchor drift in {rel}")
+            text = text.replace(old, new, 1)
+            changed = True
+        if changed:
+            path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", [])
+        for _, _, rule in file_edits:
+            entry = {"rule": rule}
+            if entry not in rec["merge_rules"]:
+                rec["merge_rules"].append(entry)
+        rec["action"] = "bhl+op4-merge"
 
 
 def apply_motd_before_ctf_menus(tree: Path, provenance: dict) -> None:
@@ -4116,9 +4226,10 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
     # Pipewrench attack methods and event playback stay byte-for-byte aligned
     # with pinned OP4 Updated; only the BHL API compatibility signatures differ.
 
-    # The engine's Escape pause is controlled by the server-side `pausable`
-    # cvar. Some multiplayer maps/configs leave it enabled, so keep it aligned
-    # with the active ruleset; single-player remains pausable.
+    # Escape pause is controlled by the server-side `pausable` cvar. Some
+    # hosts use more than one client slot without deathmatch rules, so identify
+    # multiplayer hosting by either the ruleset or the server slot count.
+    # Single-player with one client slot remains pausable.
     rules_rel = "src/game/server/gamerules.cpp"
     rules_path = tree / rules_rel
     rules = rules_path.read_text(errors="surrogateescape")
@@ -4128,7 +4239,8 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
     )
     rules_pause_guard = (
         "void CGameRules::Think(void)\n{\n"
-        "\tconst float shouldBePausable = IsMultiplayer() ? 0.0f : 1.0f;\n"
+        "\tconst bool isMultiplayerServer = IsMultiplayer() || gpGlobals->maxClients > 1;\n"
+        "\tconst float shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f;\n"
         "\tif (CVAR_GET_FLOAT(\"pausable\") != shouldBePausable)\n"
         "\t{\n"
         "\t\tCVAR_SET_FLOAT(\"pausable\", shouldBePausable);\n"
@@ -4143,7 +4255,7 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
         rec = provenance[rules_rel]
         rec["sha256"] = sha256(rules_path)
         rec.setdefault("merge_rules", []).append(
-            {"rule": "multiplayer-pause-disabled-singleplayer-only"})
+            {"rule": "multiplayer-pause-disabled-for-hosted-multiplayer"})
         rec["action"] = "bhl+op4-merge"
 
     # Think keeps map scripts from re-enabling pause; set the initial state as
@@ -4156,7 +4268,10 @@ def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
         world_anchor
         + "\t// Establish pause policy before clients can issue Escape/pause on a new map.\n"
         + "\tif (g_pGameRules)\n"
-        + "\t\tCVAR_SET_FLOAT(\"pausable\", g_pGameRules->IsMultiplayer() ? 0.0f : 1.0f);\n"
+        + "\t{\n"
+        + "\t\tconst bool isMultiplayerServer = g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1;\n"
+        + "\t\tCVAR_SET_FLOAT(\"pausable\", isMultiplayerServer ? 0.0f : 1.0f);\n"
+        + "\t}\n"
     )
     if world_guard not in world:
         if world.count(world_anchor) != 1:

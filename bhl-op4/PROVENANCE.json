@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 80,
+    "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "844df65797d5eba9a0ba6413ac5af1432f163310bf950199224328cecc615df0",
+    "tree_sha256": "88ccd0b7f3e8a59a58aae41c39b438020c75bf2e0858e74c66dcb032e36acb77",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 614
+    "verbatim_files": 613
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -864,10 +864,11 @@
       "sha256": "b16cc3dd2a42ed6baf9f54733bf9f3d1afeab3117adff8cfcb1dc4afe654bc16"
     },
     "gamedir/ui/resource/ClientScheme.res": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "98df658b7d5ef017d93305b2051ace73209ecc563f3fe9725647da120a62d258"
+      "sha256": "6ae13c3da4f9db2ab57884b4836b6ce553a2155bc7033af148e74d6b4ce83839"
     },
     "gamedir/ui/resource/ClientSchemeBase.res": {
       "action": "verbatim",
@@ -968,7 +969,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "4486575ca8b29a9a7d4b496b36472cd764b3a028b78d617799ef4f0b8538fe32"
+      "sha256": "6fe14c839524ffa67658c7b73186670c1a52334cf5e0a4c76e669c304622e7e6"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "verbatim+edit",
@@ -985,7 +986,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "35a45bb72728c81bae13cf85164cb3c3bddb3a0ed02b5af0c6403f2ff9e0026e"
+      "sha256": "4cc6431c81f1001c4815819bdc065efe289a3eaf9099e4ab316a3fb7980d7cef"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -1820,7 +1821,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "1cb4a143d90002d5645b077b7b52f3b4a8d679edbdfd92737c75784f6f78f55f"
+      "sha256": "1a37073d2dbe4364d73337b15b381cf212efc70edc89c249496605c2d3707bbe"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -3693,7 +3694,7 @@
           "rule": "op4-ctf-class-menu-visual-restoration"
         }
       ],
-      "sha256": "aa4cf41b44003cded26187582f1c88477f3ebbb681f321924064c1663be5e4e5"
+      "sha256": "6c782bb572195ce5e486f15301df0f36d4567b6a9d0974963ba5c50f7bc0440e"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
@@ -3706,7 +3707,7 @@
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "36c04a61ddce34520883520fb3f019fd4ee86ea9a8813c816566c1c9ab199650"
+      "sha256": "79ca79ae880871c82da487e415823f49293092dfadd771005ea4b8dc62057d00"
     },
     "src/game/client/vgui/client_motd.cpp": {
       "action": "bhl+op4-merge",
@@ -3742,7 +3743,7 @@
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "f4b76cb99f6c1d6c14f7c832465a85e9d085bf3635ffce6d32631063d6c8588b"
+      "sha256": "e135951d6d15fbc3e7aafb591b7c91b869e12d4a0c34167fb4549a29855ef4d8"
     },
     "src/game/client/vgui/client_viewport.h": {
       "action": "verbatim+edit",
@@ -4414,14 +4415,14 @@
           "rule": "op4-reported-regressions"
         },
         {
-          "rule": "multiplayer-pause-disabled-singleplayer-only"
+          "rule": "multiplayer-pause-disabled-for-hosted-multiplayer"
         },
         {
           "rule": "op4-audit-findings"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "488ffe05db4b7f442c87f9ddee9590c5d5532abe009243158d12abe75f02b263"
+      "sha256": "5c385f8aba19ad0ff4cfdc4066e448de95bf15bd1680848f7db25c320c36ac39"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -4702,10 +4703,15 @@
       "sha256": "24811a62e799e18aaeaa056d42bf9f1064169aea5f6bb074cb0863a7bf2d5921"
     },
     "src/game/server/multiplay_gamerules.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "welcome-cam-moved-to-shared-player-spawn"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "de661c48cce9f047f0f96d8b510f7278c4791b8c3b1b6c0ce4678c973577a5c3"
+      "sha256": "cebe2780eb923de55ceaf0320eaccced155b180038abec468f3da8ca3f279d43"
     },
     "src/game/server/nihilanth.cpp": {
       "action": "verbatim",
@@ -8162,6 +8168,12 @@
           "rule": "op4-rope-restore-guard"
         },
         {
+          "rule": "multiplayer-welcome-cam-before-ruleset-spawn"
+        },
+        {
+          "rule": "welcome-cam-dismisses-on-any-button"
+        },
+        {
           "description": "Avoid dereferencing a missing rules object during player initialization.",
           "rule": "player-spawn-requires-installed-rules"
         }
@@ -8173,7 +8185,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "14cb1fe48695bcd79247596e9190a1b58d23d9b4f35c9f9a3a180249ee53bda2"
+      "sha256": "c9c784f8d14d07471b749f8a4178f64f597a96baef7111ff2a094d864f10b06d"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -8621,7 +8633,7 @@
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "965f9cf7518e50eb2654da25264f71e39b6be763607b39a8326e1fea3286ec10"
+      "sha256": "98f72fe7caa16a8eeb4c6cf47f65af4179063a7c1147c841cb2b51a235457967"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",

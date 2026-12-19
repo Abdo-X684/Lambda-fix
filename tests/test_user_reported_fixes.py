@@ -1,10 +1,12 @@
 """Regression coverage for the user-reported Windows package issues."""
 from pathlib import Path
 import hashlib
+import tempfile
 import json
 import re
 import unittest
 
+from merge.bhl_base import apply_welcome_cam_before_gameplay
 from tools.package_op4_current_windows import VERSION_PATTERN, legacy_localization_bytes
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -284,15 +286,22 @@ class UserReportedFixesTests(unittest.TestCase):
         source = (ROOT / "bhl-op4/src/game/server/gamerules.cpp").read_text()
         think = source.split("void CGameRules::Think(void)", 1)[1].split(
             "BOOL CGameRules::CanHaveAmmo", 1)[0]
-        self.assertIn("IsMultiplayer() ? 0.0f : 1.0f", think)
+        self.assertIn("IsMultiplayer() || gpGlobals->maxClients > 1", think)
+        self.assertIn("shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f", think)
         self.assertIn('CVAR_GET_FLOAT("pausable")', think)
         self.assertIn('CVAR_SET_FLOAT("pausable", shouldBePausable);', think)
+        multiplayer = (ROOT / "bhl-op4/src/game/server/multiplay_gamerules.cpp").read_text()
+        multiplayer_think = multiplayer.split("void CHalfLifeMultiplay ::Think(void)", 1)[1].split(
+            "void CHalfLifeMultiplay ::RefreshSkillData", 1)[0]
+        self.assertIn("CGameRules::Think();", multiplayer_think)
         world = (ROOT / "bhl-op4/src/game/server/world.cpp").read_text()
         install = world.split("g_pGameRules = InstallGameRules(this);", 1)[1].split(
             "//!!!UNDONE", 1)[0]
-        self.assertIn('CVAR_SET_FLOAT("pausable", g_pGameRules->IsMultiplayer() ? 0.0f : 1.0f);', install)
+        self.assertIn("g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1", install)
+        self.assertIn('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);', install)
         generator = (ROOT / "merge/bhl_base.py").read_text()
-        self.assertIn("multiplayer-pause-disabled-singleplayer-only", generator)
+        self.assertIn("multiplayer-pause-disabled-for-hosted-multiplayer", generator)
+        self.assertGreaterEqual(generator.count("gpGlobals->maxClients > 1"), 2)
         self.assertIn("multiplayer-pause-disabled-before-first-think", generator)
         ctf = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
         ctf_think = ctf.split("void CHalfLifeCTFplay::Think()", 1)[1].split(
@@ -304,6 +313,85 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("else", coop_think)
         self.assertIn("CGameRules::Think();", coop_think)
         self.assertIn("op4-multiplayer-pause-policy-in-derived-rules", generator)
+
+    def test_multiplayer_welcome_camera_precedes_spawn_and_dismisses_on_any_button(self):
+        player = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
+        spawn = player.split("void CBasePlayer::Spawn(void)", 1)[1].split(
+            "void CBasePlayer ::Precache(void)", 1)[0]
+        welcome = spawn.split("// Keep every multiplayer ruleset", 1)[1].split(
+            "// CTF players without a team enter observer mode", 1)[0]
+        self.assertIn("g_pGameRules->IsMultiplayer()", welcome)
+        self.assertIn("!m_bPutInServer", welcome)
+        self.assertIn("mp_welcomecam.GetBool()", welcome)
+        self.assertIn("m_flNextAttack = mp_welcomecam_delay.GetFloat();", welcome)
+        self.assertIn("StartWelcomeCam();", welcome)
+        self.assertIn("return;", welcome)
+        self.assertLess(spawn.index("StartWelcomeCam();"), spawn.index("g_pGameRules->PlayerSpawn(this);"))
+
+        buttons = player.split("// Welcome cam buttons handling", 1)[1].split(
+            "if (pev->deadflag >= DEAD_DYING)", 1)[0]
+        self.assertIn("else if (m_afButtonPressed != 0)", buttons)
+        self.assertIn("StopWelcomeCam();", buttons)
+        self.assertNotIn("m_afButtonPressed & IN_ATTACK", buttons)
+
+        # CTF has its own PlayerSpawn override, so the common CBasePlayer path
+        # must gate first spawn before dispatching to any ruleset.
+        ctf = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
+        ctf_spawn = ctf.split("void CHalfLifeCTFplay::PlayerSpawn", 1)[1].split(
+            "void CHalfLifeCTFplay::PlayerThink", 1)[0]
+        self.assertNotIn("StartWelcomeCam", ctf_spawn)
+        self.assertIn("multiplayer-welcome-cam-before-ruleset-spawn", (ROOT / "merge/bhl_base.py").read_text())
+        self.assertIn("welcome-cam-dismisses-on-any-button", (ROOT / "merge/bhl_base.py").read_text())
+
+    def test_welcome_cam_merge_rule_recreates_the_fix_idempotently(self):
+        with tempfile.TemporaryDirectory() as temp_dir:
+            server = Path(temp_dir) / "src/game/server"
+            server.mkdir(parents=True)
+            player_path = server / "player.cpp"
+            multiplayer_path = server / "multiplay_gamerules.cpp"
+            expected_player = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
+            expected_multiplayer = (ROOT / "bhl-op4/src/game/server/multiplay_gamerules.cpp").read_text()
+
+            old_player = expected_player.replace(
+                "\t\telse if (m_afButtonPressed != 0)",
+                "\t\telse if (m_afButtonPressed & IN_ATTACK)",
+                1,
+            )
+            start = old_player.index("\t// Keep every multiplayer ruleset")
+            end = old_player.index("\tg_pGameRules->PlayerSpawn(this);", start)
+            old_player = old_player[:start] + old_player[end:]
+            player_path.write_text(old_player)
+
+            welcome_rule = (
+                "\t// Start welcome cam for new players\n"
+                "\tif (!pPlayer->m_bPutInServer && mp_welcomecam.GetBool() != 0)\n"
+                "\t{\n"
+                "\t\t// don't let him spawn as soon as he enters the server\n"
+                "\t\t// give enough time for plugins to send the player to spectator mode\n"
+                "\t\tpPlayer->m_flNextAttack = mp_welcomecam_delay.GetFloat();\n\n"
+                "\t\tpPlayer->StartWelcomeCam();\n"
+                "\t\treturn;\n"
+                "\t}\n\n"
+            )
+            old_multiplayer = expected_multiplayer.replace(
+                "\tCBaseEntity* pWeaponEntity = NULL;\n\n",
+                "\tCBaseEntity* pWeaponEntity = NULL;\n\n" + welcome_rule,
+                1,
+            )
+            multiplayer_path.write_text(old_multiplayer)
+            provenance = {
+                "src/game/server/player.cpp": {"merge_rules": []},
+                "src/game/server/multiplay_gamerules.cpp": {"merge_rules": []},
+            }
+
+            apply_welcome_cam_before_gameplay(Path(temp_dir), provenance)
+            self.assertEqual(player_path.read_text(), expected_player)
+            self.assertEqual(multiplayer_path.read_text(), expected_multiplayer)
+            first_pass = (player_path.read_text(), multiplayer_path.read_text())
+            apply_welcome_cam_before_gameplay(Path(temp_dir), provenance)
+            self.assertEqual((player_path.read_text(), multiplayer_path.read_text()), first_pass)
+            self.assertEqual(len(provenance["src/game/server/player.cpp"]["merge_rules"]), 2)
+            self.assertEqual(len(provenance["src/game/server/multiplay_gamerules.cpp"]["merge_rules"]), 1)
 
     def test_ctf_spawn_puts_unassigned_players_in_team_selection(self):
         source = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
@@ -356,12 +444,18 @@ class UserReportedFixesTests(unittest.TestCase):
 
     def test_ctf_class_selection_uses_op4_character_lists_and_selectchar(self):
         menu = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp").read_text()
-        self.assertIn('"#BHL_CTF_Character_Barney"', menu)
-        self.assertIn('"#BHL_CTF_Character_SquadLeader"', menu)
+        self.assertIn('"BHL_CTF_Character_Barney"', menu)
+        self.assertIn('"BHL_CTF_Character_SquadLeader"', menu)
         self.assertIn('gEngfuncs.pfnServerCmd(command)', menu)
         self.assertIn('"selectchar %d"', menu)
         self.assertIn('gEngfuncs.pfnServerCmd("cancelmenu")', menu)
         self.assertIn('SelectCharacter(code - vgui2::KEY_0)', menu)
+        self.assertIn('SelectCharacter(slot + 1)', menu)
+        self.assertIn('RequestFocus();', menu)
+        self.assertIn('m_pClassMenu->SlotInput(iSlot)', (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text())
+        self.assertIn("PreviewCharacter(m_iCharacter)", menu)
+        self.assertIn('"BHL_CTF_ClassTitle_Barney"', menu)
+        self.assertIn('"BHL_CTF_ClassTitle_SquadLeader"', menu)
         viewport = (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text()
         self.assertIn('m_pClassMenu->Activate(m_iMenuTeam)', viewport)
         self.assertIn('MsgFunc_SetMenuTeam>("SetMenuTeam")', (ROOT / "bhl-op4/src/game/client/hud.cpp").read_text())
@@ -382,9 +476,14 @@ class UserReportedFixesTests(unittest.TestCase):
         menu = menu_path.read_text()
         override = (ROOT / "merge/overrides/advanced-options/src/game/client/vgui/class_menu.cpp").read_text()
         self.assertEqual(menu, override)
-        self.assertIn("SetDefaultColor(Color(143, 143, 54, 255)", menu)
-        self.assertIn("SetArmedColor(Color(194, 202, 54, 255), Color(143, 143, 54, 125))", menu)
-        self.assertIn("SetDepressedColor(Color(194, 202, 54, 255)", menu)
+        self.assertIn("const Color Op4Gold(255, 170, 0, 255);", menu)
+        self.assertIn("const Color Op4Green(0, 112, 0, 255);", menu)
+        self.assertIn('ScaleX(40, wide)', menu)
+        self.assertIn('ScaleX(124, wide)', menu)
+        self.assertIn('infoWide - textX - ScaleX(5, wide)', menu)
+        self.assertIn("SetDefaultColor(Op4Gold", menu)
+        self.assertIn("SetArmedColor(Color(255, 255, 255, 255)", menu)
+        self.assertIn("SetDepressedColor(Color(255, 255, 255, 255)", menu)
         self.assertIn("SetColor(Color(255, 255, 255, 255))", menu)
         stock_names = (
             "Barney", "Cleansuit", "Gina", "Gordon", "Otis", "Scientist", "Civ_Random",
@@ -392,12 +491,22 @@ class UserReportedFixesTests(unittest.TestCase):
         )
         for name in stock_names:
             self.assertIn(f'"{name}"', menu)
-        self.assertIn('"gfx/vgui/%d_%s.tga"', menu)
-        self.assertIn("ScreenWidth < 640 ? 320 : 640", menu)
-        self.assertIn("Load the team-specific stock images after the team is selected", menu)
-        self.assertIn("g_pFullFileSystem->FileExists(imageFilePath)", menu)
-        self.assertIn("Stock OP4 CTF portrait is missing from gearbox search paths", menu)
-        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(imageFilePath)"))
+        self.assertIn('"gfx/vgui/640_%s.tga"', menu)
+        self.assertIn("if (ScreenWidth >= 640)", menu)
+        self.assertIn("LoadCharacterDetails(character);", menu)
+        self.assertIn("ReadTgaDimensions(imagePath, imageWide, imageTall)", menu)
+        self.assertIn("new CTGAImage(imagePath)", menu)
+        self.assertIn("SetPortrait(m_pPreviewImage, imageWide, imageTall)", menu)
+        self.assertIn('"classes/short_%s.txt"', menu)
+        self.assertIn("void OnCursorEntered() override", menu)
+        self.assertIn("m_pOwner->PreviewCharacter(m_iCharacter)", menu)
+        self.assertIn("class CClassMenuCancelButton", menu)
+        self.assertIn("m_pOwner->Repaint();", menu)
+        self.assertIn('GetFont("CTFMenuTitle")', menu)
+        self.assertIn('GetFont("CTFMenuBriefing")', menu)
+        scheme = (ROOT / "bhl-op4/gamedir/ui/resource/ClientScheme.res").read_text()
+        self.assertIn('"CTFMenuTitle"', scheme)
+        self.assertIn('"name" "Hemi Head 426"', scheme)
 
     def test_ctf_welcome_precedes_team_and_character_menus(self):
         viewport = (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text()
@@ -792,17 +901,16 @@ class UserReportedFixesTests(unittest.TestCase):
         )
         for name in portraits:
             self.assertIn(f'"{name}"', menu)
-        self.assertIn('"gfx/vgui/%d_%s.tga"', menu)
-        self.assertIn("ScreenWidth < 640 ? 320 : 640", menu)
-        self.assertIn("new CTGAImage(imageFilePath)", menu)
-        self.assertIn("SetPortrait(m_pPortraits[teamIndex][i])", menu)
+        self.assertIn('"gfx/vgui/640_%s.tga"', menu)
+        self.assertIn("if (ScreenWidth >= 640)", menu)
+        self.assertIn("new CTGAImage(imagePath)", menu)
+        self.assertIn("SetPortrait(m_pPreviewImage, imageWide, imageTall)", menu)
         self.assertIn("class CPortraitPanel : public vgui2::Panel", menu)
         self.assertIn("m_pImage->Paint();", menu)
         self.assertNotIn("#include <vgui_controls/ImagePanel.h>", menu)
         self.assertNotIn("m_pPortraitPanels[i]->SetImage", menu)
-        self.assertIn("delete m_pPortraits[teamIndex][i];", menu)
-        self.assertLess(menu.index("ShowPanel(true);"), menu.index("new CTGAImage(imageFilePath)"))
-        self.assertIn("CTGAImage *m_pPortraits[2][7]", header)
+        self.assertIn("delete m_pPreviewImage;", menu)
+        self.assertIn("CTGAImage *m_pPreviewImage", header)
         image = (ROOT / "bhl-op4/src/game/client/vgui/tga_image.cpp").read_text()
         self.assertIn("CreateNewTextureID(true)", image)
         self.assertIn("DrawSetTextureFile(m_iTextureID, pFilePath, true, true)", image)

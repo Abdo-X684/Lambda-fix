@@ -480,6 +480,9 @@ bool CClientViewport::SlotInput(int iSlot)
 	// "slot9" == 8
 	// "slot0" == 9
 
+	if (m_pClassMenu && m_pClassMenu->IsVisible() && m_pClassMenu->SlotInput(iSlot))
+		return true;
+
 	if (m_pCommandMenu->IsVisible())
 	{
 		m_pCommandMenu->SlotInput(iSlot);

@@ -2173,7 +2173,7 @@ void CBasePlayer::PreThink(void)
 		{
 			StopWelcomeCam();
 		}
-		else if (m_afButtonPressed & IN_ATTACK)
+		else if (m_afButtonPressed != 0)
 		{
 			StopWelcomeCam();
 		}
@@ -3794,6 +3794,15 @@ void CBasePlayer::Spawn(void)
 	m_flNextChatTime = 0; // Not using gpGlobals->time - see Host_Say
 	m_flNextFullupdate[0] = gpGlobals->time;
 	m_flNextFullupdate[1] = gpGlobals->time;
+
+	// Keep every multiplayer ruleset (including CTF overrides) on the welcome
+	// camera until the player acknowledges the welcome screen with a button.
+	if (g_pGameRules->IsMultiplayer() && !m_bPutInServer && mp_welcomecam.GetBool())
+	{
+		m_flNextAttack = mp_welcomecam_delay.GetFloat();
+		StartWelcomeCam();
+		return;
+	}
 
 	g_pGameRules->PlayerSpawn(this);
 
