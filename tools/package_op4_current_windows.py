@@ -201,7 +201,7 @@ The source and build scripts are available in the linked repository commit. No G
 """.encode()
     files["docs/RELEASE_NOTES.md"] = f"""# {version}
 
-- Restrict the `impulse 101` penguin grant to multiplayer.
+- Preserve the pinned OP4 Updated `impulse 101` behavior verbatim: no Penguin grant or extra-ammo overrides.
 - Preserve the pinned OP4 Updated Pipewrench attack methods and event callback, aside from BHL API compatibility signatures.
 - Preserve the pinned OP4 Updated Shock Rifle attack, underwater discharge, empty-ammo, and recharge behavior without per-weapon overrides.
 - Remove unsafe ServerBrowser thread termination from DLL detach.

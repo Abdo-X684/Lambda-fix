@@ -3,9 +3,9 @@
 
 The package needs OP4's *real* server DLL, not BugfixedHL's Half-Life server
 with a handful of OP4 weapons. This script starts from the pinned clean
-``halflife-op4-updated`` SDK, adds the BHL server cvars and speedrun hooks, and
-extends ``impulse 101`` with the OP4 weapon/ammo set; the penguin remains
-multiplayer-only and is never granted in single-player.
+``halflife-op4-updated`` SDK and adds the BHL server cvars and speedrun hooks.
+It preserves the upstream OP4 Updated ``impulse 101`` implementation verbatim:
+no Penguin grant and no extra ammunition overrides.
 
 It does not build the DLL: CI does that with MSVC. ``--check`` prepares the
 tree in a temporary directory and verifies every patch without MSVC.
@@ -159,21 +159,6 @@ def prepare(out: Path) -> None:
         "dlls/UserMessages.cpp SRSplit")
     messages.write_text(text, encoding="utf-8")
 
-    player = out / "dlls/player.cpp"
-    text = player.read_text(encoding="utf-8")
-    old = ('\t\tGiveNamedItem("weapon_displacer");\n'
-           '\t\t//TODO: not given\n'
-           '\t\t//GiveNamedItem( "ammo_762" );\n')
-    new = ('\t\tGiveNamedItem("weapon_displacer");\n'
-           '\t\tif (g_pGameRules->IsMultiplayer())\n'
-           '\t\t\tGiveNamedItem("weapon_penguin");\n'
-           '\t\tGiveNamedItem("ammo_556");\n'
-           '\t\tGiveNamedItem("ammo_762");\n'
-           '\t\tGiveNamedItem("ammo_spore");\n'
-           '\t\tGiveNamedItem("ammo_357");\n')
-    text = replace_exact(text, old, new, "dlls/player.cpp impulse 101")
-    player.write_text(text, encoding="utf-8")
-
     # `gearbox_addon` is the required mod directory, but the upstream check
     # used prefix matching and therefore misclassified it as the stock
     # `gearbox` game. Compare complete directory names so gearbox_addon is
@@ -293,13 +278,22 @@ def verify(tree: Path) -> list[str]:
     chk(split_guard in sr_server and "if (split.map != map)" in sr_server,
         "sr_server.cpp must reject failed splits before reading the previous split")
     player = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
-    chk('if (g_pGameRules->IsMultiplayer())\n\t\t\tGiveNamedItem("weapon_penguin");' in player,
-        "player.cpp impulse 101 must give the penguin only in multiplayer")
-    chk(player.count('GiveNamedItem("weapon_penguin");') == 1,
-        "player.cpp must have exactly one conditional penguin grant")
+    upstream_player = (UPSTREAM / "dlls/player.cpp").read_text(encoding="utf-8")
+
+    def impulse_101_block(source: str) -> str:
+        cheat_start = source.find("void CBasePlayer::CheatImpulseCommands")
+        impulse_start = source.find("case 101:", cheat_start)
+        impulse_end = source.find("case 102:", impulse_start)
+        return source[impulse_start:impulse_end] if cheat_start >= 0 and impulse_start > cheat_start and impulse_end > impulse_start else ""
+
+    impulse_body = impulse_101_block(player)
+    chk(bool(impulse_body) and impulse_body == impulse_101_block(upstream_player),
+        "player.cpp must preserve pinned OP4 Updated impulse 101 verbatim")
+    chk('GiveNamedItem("weapon_penguin")' not in impulse_body,
+        "OP4 Updated impulse 101 must not grant the Penguin")
     for item in ("ammo_556", "ammo_762", "ammo_spore"):
-        chk(f'GiveNamedItem("{item}");' in player,
-            f"player.cpp impulse 101 missing {item}")
+        chk(f'GiveNamedItem("{item}")' not in impulse_body,
+            f"OP4 Updated impulse 101 must not add ammo override {item}")
     pipewrench = (tree / "dlls/weapons/CPipewrench.cpp").read_text(encoding="utf-8")
     expected_pipewrench_timings = {
         "GetNextAttackDelay(0.75)": 2,  # regular misses

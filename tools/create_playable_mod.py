@@ -7,8 +7,8 @@ The folder is a real GoldSrc mod directory:
   * the BHL VGUI2 client DLLs (Windows + Linux), including all ten OP4
     weapon prediction sources
   * a patched, MSVC-built OP4 SDK server ``dlls/opfor.dll`` with OP4's
-    campaign/entities/gamerules, BHL server cvars, speedrun hooks and an
-    ``impulse 101`` that gives all ten OP4 weapons
+    campaign/entities/gamerules, BHL server cvars and speedrun hooks; its
+    ``impulse 101`` matches pinned OP4 Updated behavior
   * OP4 identity: ``of0a0``, ``ofboot0``, appid 50, OP4 ``delta.lst``,
     ``fallback_dir gearbox``
   * BHL's UTF-16LE VGUI2 localisation files, so menu tokens are not shown
@@ -96,8 +96,8 @@ Put this folder next to `valve/` and `gearbox/`, then launch
 * `startmap "of0a0"`, `trainmap "ofboot0"`, `steam_appid.txt = 50`, OP4
   `delta.lst` and `fallback_dir "gearbox"` give the real OP4 campaign.
 * Windows `dlls/opfor.dll` is built from the full OP4 SDK server, with
-  BHL `sv_bhl_*` cvars, speedrun hooks, and a patched `impulse 101` that
-  gives the nine OP4 weapons (no penguin, no extra ammo). It has OP4's monsters,
+  BHL `sv_bhl_*` cvars and speedrun hooks. Its `impulse 101` is preserved
+  verbatim from pinned OP4 Updated. It has OP4's monsters,
   gamerules and entities, not the Half-Life campaign.
 * Linux uses the installed `../gearbox/dlls/opfor.so`; the custom BHL
   client still loads from this mod. Linux therefore lacks the BHL server
@@ -235,10 +235,10 @@ def build() -> None:
         "root": "BugfixedHL-Rebased gamedir + OP4 SDK server",
         "campaign": {"startmap": "of0a0", "trainmap": "ofboot0", "steam_appid": 50},
         # Windows ships the patched OP4 SDK server from
-        # prepare_op4_msvc_server.py, whose impulse 101 also gives the Penguin
-        # (ten weapons). The Linux row is the stock installed server.
+        # prepare_op4_msvc_server.py with upstream OP4 Updated impulse behavior.
+        # The Linux row is the stock installed server.
         "server": {
-            "windows": "dlls/opfor.dll (patched OP4 SDK, BHL cvars, speedrun hooks, all-ten impulse 101)",
+            "windows": "dlls/opfor.dll (patched OP4 SDK, BHL cvars, speedrun hooks, upstream impulse 101)",
             "linux": "../gearbox/dlls/opfor.so (stock installed OP4 server)",
         },
         "binaries": {

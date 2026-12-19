@@ -34,11 +34,24 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('files["gearbox_addon/ui/resource/TeamMenu.res"]', package)
         self.assertIn('(resource_root / "TeamMenu.res").read_bytes()', package)
 
-    def test_impulse_penguin_is_conditionally_multiplayer_only(self):
+    def test_windows_impulse_101_preserves_pinned_op4_updated_behavior(self):
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
-        self.assertIn('if (g_pGameRules->IsMultiplayer())\\n', prepare)
-        self.assertIn('GiveNamedItem("weapon_penguin");', prepare)
-        self.assertIn("must give the penguin only in multiplayer", prepare)
+        self.assertIn("impulse_body == impulse_101_block(upstream_player)", prepare)
+        self.assertIn("must preserve pinned OP4 Updated impulse 101 verbatim", prepare)
+        upstream = (ROOT / ".cache/upstreams/op4/dlls/player.cpp").read_text()
+        cheat = upstream.split("void CBasePlayer::CheatImpulseCommands", 1)[1]
+        impulse = cheat.split("case 101:", 1)[1].split("case 102:", 1)[0]
+        for weapon in (
+            "weapon_eagle", "weapon_sporelauncher", "weapon_shockrifle",
+            "weapon_knife", "weapon_m249", "weapon_pipewrench",
+            "weapon_grapple", "weapon_sniperrifle", "weapon_displacer",
+        ):
+            with self.subTest(weapon=weapon):
+                self.assertIn(f'GiveNamedItem("{weapon}")', impulse)
+        self.assertNotIn('GiveNamedItem("weapon_penguin")', impulse)
+        for ammo in ("ammo_556", "ammo_762", "ammo_spore"):
+            with self.subTest(ammo=ammo):
+                self.assertNotIn(f'GiveNamedItem("{ammo}")', impulse)
 
     def test_weapon_attack_paths_match_pinned_op4_updated(self):
         expected = json.loads((ROOT / "tests/fixtures/op4_weapon_attack_methods.json").read_text())

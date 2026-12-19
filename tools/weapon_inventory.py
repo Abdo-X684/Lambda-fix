@@ -318,8 +318,9 @@ is a separate monster entity in `dlls/shockroach.cpp`.
 * Music: `setup_op4_media.bat` copies the original MP3s from `gearbox/media` only;
   there is no MP3 in the ZIP and no generated music. Details are in `SOURCE_AUDIT.md`.
 * `autoexec.cfg` sets `sv_oldweapons 0`; `op4weapons.cfg` gives the ten weapons
-  and ammo via F9. The patched Windows server also makes `impulse 101` give them,
-  including `weapon_penguin`; Linux uses F9/F10 with the original `gearbox` server.
+  and ammo via F9. Windows `impulse 101` is kept identical to pinned OP4 Updated:
+  it grants its nine OP4 weapons but not Penguin or extra ammo. Linux uses F9/F10
+  with the original `gearbox` server.
 * Linux: `client.so` `{linux_client['bytes']}` bytes, sha256
   `{linux_client['sha256']}`, linked against `GLIBC_2.17`; the old `hl.so` server
   (`{linux_server['bytes']}` bytes) is not in the package and uses

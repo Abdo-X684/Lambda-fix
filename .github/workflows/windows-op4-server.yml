@@ -62,7 +62,7 @@ jobs:
           if (git diff --cached --quiet) {
             Write-Host "No opfor.dll changes to publish"
           } else {
-            git commit -m "Build full OP4 server DLL with BHL systems and all-ten impulse 101"
+            git commit -m "Build full OP4 server DLL with upstream impulse 101"
             git pull --rebase origin $branch
             git push origin "HEAD:$branch"
           }
