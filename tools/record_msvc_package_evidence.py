@@ -62,9 +62,9 @@ def main() -> int:
             "bytes": opfor_server.stat().st_size,
             "sha256": sha(opfor_server),
             "source": "pinned halflife-op4-updated SDK with Lambda-fix integration",
-            "package_destination": "gearbox_addon/dlls/opfor.dll",
+            "package_destination": "gearbox/dlls/opfor.dll",
         },
-        "note": "The addon server is the full OP4 server DLL; hl.dll is retained as separate BHL build evidence. Build/PE checks are not an in-game test.",
+        "note": "The full OP4 server DLL is intended for the active gearbox/dlls path; hl.dll is separate BHL build evidence. Build/PE checks are not an in-game test.",
     }
     (args.out / "WINDOWS_MANIFEST.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")

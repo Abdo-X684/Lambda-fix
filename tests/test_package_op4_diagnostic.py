@@ -46,7 +46,7 @@ class DiagnosticPackageTests(unittest.TestCase):
                 "bytes": len(dlls["opfor_server"]),
                 "sha256": hashlib.sha256(dlls["opfor_server"]).hexdigest(),
                 "source": "pinned halflife-op4-updated SDK with Lambda-fix integration",
-                "package_destination": "gearbox_addon/dlls/opfor.dll",
+                "package_destination": "gearbox/dlls/opfor.dll",
             },
         }
         (evidence_dir / "WINDOWS_MANIFEST.json").write_text(
@@ -56,8 +56,10 @@ class DiagnosticPackageTests(unittest.TestCase):
     def _make_base(self, root: Path) -> Path:
         base = root / "base.zip"
         with zipfile.ZipFile(base, "w") as archive:
-            archive.writestr("gearbox_addon/dlls/opfor.dll", b"old opfor")
-            archive.writestr("gearbox_addon/cl_dlls/client.dll", b"old client")
+            archive.writestr("gearbox_addon/dlls/opfor.dll", b"old addon opfor")
+            archive.writestr("gearbox_addon/cl_dlls/client.dll", b"old addon client")
+            archive.writestr("gearbox/dlls/opfor.dll", b"old active opfor")
+            archive.writestr("gearbox/cl_dlls/client.dll", b"old active client")
             archive.writestr("gearbox_addon/liblist.gam", b"stale")
         return base
 
@@ -76,21 +78,26 @@ class DiagnosticPackageTests(unittest.TestCase):
 
     def test_diagnostic_package_omits_only_custom_server_and_identifies_mode(self):
         files = self._build(omit_server=True)
+        self.assertNotIn("gearbox/dlls/opfor.dll", files)
+        self.assertIn("gearbox/cl_dlls/client.dll", files)
         self.assertNotIn("gearbox_addon/dlls/opfor.dll", files)
-        self.assertIn("gearbox_addon/cl_dlls/client.dll", files)
+        self.assertNotIn("gearbox_addon/cl_dlls/client.dll", files)
         self.assertNotIn("gearbox_addon/liblist.gam", files)
         manifest = json.loads(files["MANIFEST.json"])
         self.assertTrue(manifest["client_only_diagnostic"])
-        self.assertFalse(manifest["addon_opfor_server_included"])
-        self.assertIn(b"retail `gearbox/dlls/opfor.dll`", files["INSTALL.md"])
-        self.assertIn(b"diagnostic test", files["INSTALL.md"])
+        self.assertFalse(manifest["active_opfor_server_included"])
+        self.assertIn(b"leaves `gearbox/dlls/opfor.dll` untouched", files["INSTALL.md"])
 
     def test_default_package_keeps_custom_server(self):
         files = self._build(omit_server=False)
-        self.assertEqual(files["gearbox_addon/dlls/opfor.dll"], self._dll(b"op4-server"))
+        self.assertEqual(files["gearbox/dlls/opfor.dll"], self._dll(b"op4-server"))
+        self.assertEqual(files["gearbox/cl_dlls/client.dll"], self._dll(b"client"))
+        self.assertNotIn("gearbox_addon/dlls/opfor.dll", files)
+        self.assertNotIn("gearbox_addon/cl_dlls/client.dll", files)
         manifest = json.loads(files["MANIFEST.json"])
         self.assertFalse(manifest["client_only_diagnostic"])
-        self.assertTrue(manifest["addon_opfor_server_included"])
+        self.assertTrue(manifest["active_opfor_server_included"])
+        self.assertEqual(manifest["active_opfor_server_dll_path"], "gearbox/dlls/opfor.dll")
 
 
 if __name__ == "__main__":
