@@ -34,7 +34,10 @@ void CCvarColor::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	m_pPreview->SetPaintBackgroundEnabled(true);
 	m_pPreview->SetBgColor(m_NewColor);
 	m_pPreview->SetBorder(pScheme->GetBorder("DepressedBorder"));
-	m_pBtn->SetPos(52, 0);
+	// The parent is only 128px wide. Set the button's size as well as its
+	// position; the VGUI default button width otherwise overflows and is
+	// clipped by the parent, truncating the visible color control.
+	m_pBtn->SetBounds(52, 0, GetWide() - 52, TALL);
 }
 
 void CCvarColor::OnCommand(const char *pCmd)

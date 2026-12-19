@@ -609,6 +609,16 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetPaintBackgroundEnabled(false);", constructor)
         self.assertIn("SetPaintBorderEnabled(false);", constructor)
 
+    def test_color_button_is_bounded_inside_its_preview_control(self):
+        source = (ROOT / "bhl-op4/src/game/client/gameui/options/cvar_color.cpp").read_text()
+        overlay = (ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/cvar_color.cpp").read_text()
+        self.assertEqual(source, overlay)
+        apply_scheme = source.split("void CCvarColor::ApplySchemeSettings", 1)[1].split(
+            "void CCvarColor::OnCommand", 1)[0]
+        self.assertIn("SetSize(128, TALL);", apply_scheme)
+        self.assertIn("m_pBtn->SetBounds(52, 0, GetWide() - 52, TALL);", apply_scheme)
+        self.assertNotIn("m_pBtn->SetPos(52, 0);", apply_scheme)
+
     def test_color_picker_has_room_for_all_controls_and_bottom_actions(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/ColorPicker.res").read_text()
         overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/ColorPicker.res").read_text()

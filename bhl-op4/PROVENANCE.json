@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 78,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "22ed9ceefba408ea36d6877bdc54719ef1dfbba4d3479cfa1d22be64477dab2f",
+    "tree_sha256": "7c91d0396cdf2a5c0545574f40238e6303863bd1542bace7fe1a727f0d6b71e4",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 616
   },
@@ -2144,7 +2144,7 @@
       "commit": "4d32095e3c33",
       "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "9f7200cb8644c37b4af0541e371a34fb3052183c9d6549a4898f81dd824160c9"
+      "sha256": "0a248a84df2d219669e59f69dda0452f7d871547badedcabbd60ba6585264987"
     },
     "src/game/client/gameui/options/cvar_color.h": {
       "action": "verbatim+edit",
