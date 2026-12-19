@@ -86,8 +86,17 @@ void SplitNow(const char* map) {
         return;
     }
     SR_TRY {
-        g_Timer.SplitAt(map);
+        // The engine build disables C++ exceptions, so RunTimer reports invalid
+        // state/order by returning -1 instead of throwing. Never assume a split
+        // was appended: back() on an empty vector is undefined behavior and a
+        // failed route transition must not rebroadcast a stale split.
+        if (g_Timer.SplitAt(map) < 0 || g_Timer.Splits().empty()) {
+            return;
+        }
         const sr::Split& split = g_Timer.Splits().back();
+        if (split.map != map) {
+            return;
+        }
         if (SrCvar("sr_splits_announce", 1.0f) != 0.0f) {
             ALERT(at_console, "[BHLxOP4] split %s: %s (%c%s vs PB)\n", map,
                   sr::FormatTime(split.at).c_str(), split.delta < 0 ? '-' : '+',

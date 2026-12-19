@@ -198,6 +198,10 @@ def verify(tree: Path) -> list[str]:
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")
+    sr_server = (tree / "dlls/sr_server.cpp").read_text(encoding="utf-8")
+    split_guard = "if (g_Timer.SplitAt(map) < 0 || g_Timer.Splits().empty())"
+    chk(split_guard in sr_server and "if (split.map != map)" in sr_server,
+        "sr_server.cpp must reject failed splits before reading the previous split")
     player = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
     chk('if (g_pGameRules->IsMultiplayer())\n\t\t\tGiveNamedItem("weapon_penguin");' in player,
         "player.cpp impulse 101 must give the penguin only in multiplayer")
