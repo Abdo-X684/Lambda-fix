@@ -599,6 +599,16 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("!optionsDialogVisible", viewport)
         self.assertIn("m_iNextOptionsPreloadFrame = frame + 4;", viewport)
 
+    def test_fullscreen_gameui_viewport_is_transparent_over_game_background(self):
+        viewport_path = ROOT / "bhl-op4/src/game/client/gameui/gameui_viewport.cpp"
+        viewport = viewport_path.read_text()
+        overlay = (ROOT / "merge/overrides/advanced-options/src/game/client/gameui/gameui_viewport.cpp").read_text()
+        self.assertEqual(viewport, overlay)
+        constructor = viewport.split("CGameUIViewport::CGameUIViewport()", 1)[1].split(
+            "CGameUIViewport::~CGameUIViewport()", 1)[0]
+        self.assertIn("SetPaintBackgroundEnabled(false);", constructor)
+        self.assertIn("SetPaintBorderEnabled(false);", constructor)
+
     def test_color_picker_has_room_for_all_controls_and_bottom_actions(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/ColorPicker.res").read_text()
         overlay = (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/options/ColorPicker.res").read_text()

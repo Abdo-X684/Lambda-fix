@@ -26,6 +26,11 @@ CGameUIViewport::CGameUIViewport()
 	SetParent(g_pEngineVGui->GetPanel(PANEL_GAMEUIDLL));
 	SetScheme(vgui2::scheme()->LoadSchemeFromFile(VGUI2_ROOT_DIR "resource/ClientSourceScheme.res", "ClientSourceScheme"));
 	SetProportional(false);
+	// This is a full-screen transparent overlay above the game scene. If its
+	// panel background paints with ControlBG, the entire main menu becomes a
+	// flat olive-green field and hides the actual background.
+	SetPaintBackgroundEnabled(false);
+	SetPaintBorderEnabled(false);
 	SetKeyBoardInputEnabled(false);
 	SetMouseInputEnabled(false);
 	SetSize(0, 0);

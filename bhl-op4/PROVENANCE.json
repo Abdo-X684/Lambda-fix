@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 78,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "51f781d49171b95f79c71e60f7b2d7d47cca30ff4eeaaa97ef05e670ed1e6fb8",
+    "tree_sha256": "22ed9ceefba408ea36d6877bdc54719ef1dfbba4d3479cfa1d22be64477dab2f",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 616
   },
@@ -2018,7 +2018,7 @@
           "rule": "color-picker-viewport-popup"
         }
       ],
-      "sha256": "2b492b0988e60bcc313e4a1062e35446c376662ddc826cde1d15a58dbd43f9a1"
+      "sha256": "3d55b22c15547b6c5181386e9386eb51366e64f409d2d1b3ab8c82fc9af8ccb9"
     },
     "src/game/client/gameui/gameui_viewport.h": {
       "action": "verbatim+edit",
@@ -3875,11 +3875,11 @@
     "src/game/client/vgui/tga_image.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Force a fresh filesystem lookup for requested VGUI TGA images.",
+      "edited_after_import": "Force a fresh texture lookup when loading portraits from mounted custom-addon content.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Force a fresh filesystem lookup for requested VGUI TGA images.",
+          "description": "Force a fresh texture lookup when loading portraits from mounted custom-addon content.",
           "rule": "ctf-portrait-addon-reload"
         }
       ],
