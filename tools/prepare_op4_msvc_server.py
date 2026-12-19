@@ -42,6 +42,69 @@ def prepare(out: Path) -> None:
     out.parent.mkdir(parents=True, exist_ok=True)
     shutil.copytree(UPSTREAM, out, ignore=shutil.ignore_patterns(".git"))
 
+    # Prevent startup null dereferences in the actual OP4 DLL shipped by the
+    # Windows package (the BHL server tree is built separately and does not
+    # provide these guards to gearbox_addon/dlls/opfor.dll).
+    world = out / "dlls/world.cpp"
+    text = world.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        '\tg_pGameRules = InstallGameRules(this);\n',
+        '\tg_pGameRules = InstallGameRules(this);\n'
+        '\tif (!g_pGameRules)\n'
+        '\t{\n'
+        '\t\tALERT(at_error, "Could not install game rules; aborting world precache\\n");\n'
+        '\t\treturn;\n'
+        '\t}\n',
+        "dlls/world.cpp game-rules startup guard")
+    text = replace_exact(
+        text,
+        '\tPrecache();\n\tCItemCTF::m_pLastSpawn = nullptr;\n\n'
+        '\tif (g_pGameRules->IsCTF())',
+        '\tPrecache();\n'
+        '\tif (!g_pGameRules)\n'
+        '\t{\n'
+        '\t\tALERT(at_error, "World spawn aborted: game rules are unavailable\\n");\n'
+        '\t\treturn;\n'
+        '\t}\n'
+        '\tCItemCTF::m_pLastSpawn = nullptr;\n\n'
+        '\tif (g_pGameRules->IsCTF())',
+        "dlls/world.cpp post-precache game-rules guard")
+    text = replace_exact(
+        text,
+        '\tpSoundEnt = GetClassPtr((CSoundEnt*)NULL);\n'
+        '\tpSoundEnt->Spawn();\n\n'
+        '\tif (!pSoundEnt)\n\t{\n'
+        '\t\tALERT(at_console, "**COULD NOT CREATE SOUNDENT**\\n");\n'
+        '\t}\n',
+        '\tpSoundEnt = GetClassPtr((CSoundEnt*)NULL);\n'
+        '\tif (!pSoundEnt)\n'
+        '\t{\n'
+        '\t\tALERT(at_error, "Could not create sound entity; aborting world precache\\n");\n'
+        '\t\treturn;\n'
+        '\t}\n'
+        '\tpSoundEnt->Spawn();\n',
+        "dlls/world.cpp sound-entity guard")
+    world.write_text(text, encoding="utf-8")
+
+    player = out / "dlls/player.cpp"
+    text = player.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        'void CBasePlayer::Spawn()\n{\n\tm_flStartCharge = gpGlobals->time;',
+        'void CBasePlayer::Spawn()\n{\n'
+        '\tif (!g_pGameRules)\n'
+        '\t{\n'
+        '\t\tALERT(at_error, "Player spawn skipped: game rules are unavailable\\n");\n'
+        '\t\tpev->solid = SOLID_NOT;\n'
+        '\t\tpev->movetype = MOVETYPE_NONE;\n'
+        '\t\tpev->takedamage = DAMAGE_NO;\n'
+        '\t\treturn;\n'
+        '\t}\n\n'
+        '\tm_flStartCharge = gpGlobals->time;',
+        "dlls/player.cpp game-rules spawn guard")
+    player.write_text(text, encoding="utf-8")
+
     # BHL server systems + speedrun core.
     for name in ("bhl_server.cpp", "bhl_server.h", "bhl_systems.h",
                  "sr_server.cpp", "sr_server.h"):
@@ -181,6 +244,23 @@ def verify(tree: Path) -> list[str]:
     world = (tree / "dlls/world.cpp").read_text(encoding="utf-8")
     chk("BHL_Server_Init" not in world and "SR_Server_OnMapSpawn" not in world,
         "world.cpp must not invoke integration hooks during early CWorld::Spawn")
+    chk('Could not install game rules; aborting world precache' in world
+        and 'if (!g_pGameRules)' in world,
+        "world.cpp must stop safely if InstallGameRules fails")
+    chk('World spawn aborted: game rules are unavailable' in world,
+        "world.cpp must not dereference missing rules after Precache")
+    chk(world.find('if (!pSoundEnt)') < world.find('pSoundEnt->Spawn();'),
+        "world.cpp must validate the sound entity before Spawn")
+    chk('Could not create sound entity; aborting world precache' in world,
+        "world.cpp missing sound-entity startup failure diagnostic")
+    player = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
+    spawn_start = player.find("void CBasePlayer::Spawn()")
+    spawn_rules = player.find("if (!g_pGameRules)", spawn_start)
+    first_rules_use = player.find("g_pGameRules->", spawn_start)
+    chk(spawn_start >= 0 and spawn_rules >= 0 and spawn_rules < first_rules_use,
+        "player.cpp must guard game rules before the player spawn path")
+    chk('Player spawn skipped: game rules are unavailable' in player,
+        "player.cpp missing game-rules startup diagnostic")
     client = (tree / "dlls/client.cpp").read_text(encoding="utf-8")
     activate_start = client.find("void ServerActivate(")
     activate_end = client.find("void PlayerPreThink(", activate_start)

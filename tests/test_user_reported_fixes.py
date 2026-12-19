@@ -695,6 +695,25 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("color-picker-viewport-popup-centering", generator)
         self.assertIn("full-screen GameUI viewport", generator)
 
+    def test_color_picker_enforces_full_frame_and_child_bounds(self):
+        source_path = ROOT / "bhl-op4/src/game/client/gameui/options/color_picker.cpp"
+        overlay_path = ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/color_picker.cpp"
+        source = source_path.read_text()
+        self.assertEqual(source, overlay_path.read_text())
+        layout = source.split("LoadControlSettings(VGUI2_ROOT_DIR \"resource/options/ColorPicker.res\");", 1)[1].split(
+            "InvalidateLayout();", 1)[0]
+        self.assertIn("SetBounds(0, 0, 480, 320);", layout)
+        for bounds in (
+            "m_pPickerPanel->SetBounds(148, 28, 320, 180);",
+            "m_pBarPanel->SetBounds(148, 208, 320, 20);",
+            "m_pPreviewPanel->SetBounds(20, 38, 118, 160);",
+            "m_pRgbTextPanel->SetBounds(20, 246, 118, 24);",
+            "m_pOkButton->SetBounds(306, 280, 72, 24);",
+            "m_pCancelButton->SetBounds(386, 280, 72, 24);",
+        ):
+            with self.subTest(bounds=bounds):
+                self.assertIn(bounds, layout)
+
     def test_advanced_options_keeps_its_multiplayer_page(self):
         dialog = (ROOT / "bhl-op4/src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
         self.assertIn("options_multiplayer_root.h", dialog)

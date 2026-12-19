@@ -250,6 +250,19 @@ CColorPicker::CColorPicker(vgui2::Panel *parent, const char *panelName, const ch
 	m_pCancelButton = new vgui2::Button(this, "CancelBtn", "#VGUI_Cancel", this, "CancelClicked");
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/ColorPicker.res");
+
+	// The shipped VGUI resource is not consistently applying the root frame
+	// bounds on all GoldSrc builds. Keep the popup and every child in a known
+	// 480x320 layout so the picker cannot collapse to the default Frame size
+	// and clip its controls (the color page remains behind it).
+	SetBounds(0, 0, 480, 320);
+	m_pPickerPanel->SetBounds(148, 28, 320, 180);
+	m_pBarPanel->SetBounds(148, 208, 320, 20);
+	m_pPreviewPanel->SetBounds(20, 38, 118, 160);
+	m_pRgbTextPanel->SetBounds(20, 246, 118, 24);
+	m_pOkButton->SetBounds(306, 280, 72, 24);
+	m_pCancelButton->SetBounds(386, 280, 72, 24);
+
 	InvalidateLayout();
 	MakePopup();
 	SetVisible(false); // Hide by default
