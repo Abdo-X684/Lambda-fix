@@ -1,3 +1,4 @@
+#include <cstdlib>
 #include <tier1/KeyValues.h>
 #include "gameui/options/cvar_combo_box.h"
 #include "hud.h"
@@ -21,34 +22,44 @@ int CCVarComboBox::AddItem(const char *itemText, const char *cvarValue)
 
 void CCVarComboBox::ResetData()
 {
-	if (m_pCvar)
+	if (!m_pCvar)
+		return;
+
+	// Keep the control deterministic if a config contains an unsupported value.
+	// The first item is each option's safe/default choice (e.g. HUD scale Auto).
+	vgui2::Menu *pMenu = GetMenu();
+	const int itemCount = pMenu->GetItemCount();
+	if (itemCount <= 0)
+		return;
+
+	int selectedItem = 0;
+	const int currentValue = std::atoi(m_pCvar->string);
+	for (int i = 0; i < itemCount; i++)
 	{
-		// Find the item with the current value
-		vgui2::Menu *pMenu = GetMenu();
-		int itemCount = pMenu->GetItemCount();
-
-		for (int i = 0; i < itemCount; i++)
+		KeyValues *pUserData = pMenu->GetItemUserData(i);
+		if (pUserData && std::atoi(pUserData->GetString("value", "")) == currentValue)
 		{
-			// Null for disabled items
-			KeyValues *pUserData = pMenu->GetItemUserData(i);
-
-			if (pUserData && !strcmp(pUserData->GetString("value"), m_pCvar->string))
-			{
-				// Found it
-				ActivateItem(i);
-				break;
-			}
+			selectedItem = i;
+			break;
 		}
 	}
+	ActivateItem(selectedItem);
 }
 
 void CCVarComboBox::ApplyChanges()
 {
-	if (m_pCvar)
-	{
-		const char *value = GetActiveItemUserData()->GetString("value");
-		char cmd[256];
-		snprintf(cmd, sizeof(cmd), "%s \"%s\"", m_pCvar->name, value);
-		gEngfuncs.pfnClientCmd(cmd);
-	}
+	if (!m_pCvar)
+		return;
+
+	KeyValues *pUserData = GetActiveItemUserData();
+	if (!pUserData)
+		return;
+
+	const char *value = pUserData->GetString("value");
+	if (!value || !value[0])
+		return;
+
+	char cmd[256];
+	snprintf(cmd, sizeof(cmd), "%s \"%s\"", m_pCvar->name, value);
+	gEngfuncs.pfnClientCmd(cmd);
 }

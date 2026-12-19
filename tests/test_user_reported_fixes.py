@@ -609,6 +609,26 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetPaintBackgroundEnabled(false);", constructor)
         self.assertIn("SetPaintBorderEnabled(false);", constructor)
 
+    def test_advanced_cvar_combo_handles_invalid_values_and_missing_selection(self):
+        source = (ROOT / "bhl-op4/src/game/client/gameui/options/cvar_combo_box.cpp").read_text()
+        override = (ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/cvar_combo_box.cpp").read_text()
+        self.assertEqual(source, override)
+        reset = source.split("void CCVarComboBox::ResetData()", 1)[1].split(
+            "void CCVarComboBox::ApplyChanges()", 1)[0]
+        self.assertIn("if (!m_pCvar)", reset)
+        self.assertIn("if (itemCount <= 0)", reset)
+        self.assertIn("int selectedItem = 0;", reset)
+        self.assertIn("ActivateItem(selectedItem);", reset)
+        self.assertIn("std::atoi(pUserData->GetString(\"value\", \"\")) == currentValue", reset)
+        apply = source.split("void CCVarComboBox::ApplyChanges()", 1)[1]
+        self.assertIn("if (!m_pCvar)", apply)
+        self.assertIn("KeyValues *pUserData = GetActiveItemUserData();", apply)
+        self.assertIn("if (!pUserData)", apply)
+        self.assertIn('pUserData->GetString("value")', apply)
+        self.assertIn("if (!value || !value[0])", apply)
+        self.assertIn('advanced-options-combobox-null-safe-apply',
+                      (ROOT / "merge/bhl_base.py").read_text())
+
     def test_color_button_is_bounded_inside_its_preview_control(self):
         source = (ROOT / "bhl-op4/src/game/client/gameui/options/cvar_color.cpp").read_text()
         overlay = (ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/cvar_color.cpp").read_text()

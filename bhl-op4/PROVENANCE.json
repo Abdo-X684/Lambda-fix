@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 78,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "7c91d0396cdf2a5c0545574f40238e6303863bd1542bace7fe1a727f0d6b71e4",
+    "tree_sha256": "c87ea9386eb10c5033a7c57f904758b8cfb6a57f0e8fa2d5486904249cdae281",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 616
   },
@@ -2154,10 +2154,17 @@
       "sha256": "2c9a5c00c6fb9111f9bd3884afc278c8bebfc89ce535abd07f31cc1dc60da18a"
     },
     "src/game/client/gameui/options/cvar_combo_box.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Select a safe default for unsupported cvar values and guard missing active-item data before applying.",
       "origin": "bugfixhl",
-      "sha256": "24ab63a97378cd8e218581e47f8e4687a9462a52e2f62db72c8d79a838d7eeff"
+      "patch_rules": [
+        {
+          "description": "Select a safe default for unsupported cvar values and guard missing active-item data before applying.",
+          "rule": "advanced-options-combobox-null-safe-apply"
+        }
+      ],
+      "sha256": "c90c395459c08f8ed73ad5fcd13d3ebfe574e8a6b8d0854c23c43e5895aae353"
     },
     "src/game/client/gameui/options/cvar_combo_box.h": {
       "action": "verbatim",

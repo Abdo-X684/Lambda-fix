@@ -196,6 +196,14 @@ class BhlBaseTreeTests(unittest.TestCase):
             provenance[picker_rel] = {"origin": "bugfixhl", "action": "verbatim"}
             apply_advanced_options_overrides(tree, provenance)
 
+            combo_rel = "src/game/client/gameui/options/cvar_combo_box.cpp"
+            combo = (tree / combo_rel).read_text()
+            self.assertIn("if (!pUserData)", combo)
+            self.assertIn("ActivateItem(selectedItem);", combo)
+            self.assertTrue(any(
+                rule.get("rule") == "advanced-options-combobox-null-safe-apply"
+                for rule in provenance[combo_rel]["patch_rules"]))
+
             dialog_rel = "src/game/client/gameui/options/adv_options_dialog.cpp"
             dialog = (tree / dialog_rel).read_text()
             self.assertIn("EnableApplyButton(false);", dialog)

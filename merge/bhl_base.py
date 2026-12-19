@@ -1953,6 +1953,13 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rule = {"rule": "color-picker-procedural-selector-marker", "description": description}
             if rule not in rules:
                 rules.append(rule)
+        if rel == "src/game/client/gameui/options/cvar_combo_box.cpp":
+            description = "Select a safe default for unsupported cvar values and guard missing active-item data before applying."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "advanced-options-combobox-null-safe-apply", "description": description}
+            if rule not in rules:
+                rules.append(rule)
         if rel == "gamedir/ui/resource/options/ColorPicker.res":
             description = "Keep the picker within its Advanced Options parent and reposition its RGB/footer controls."
             rec["edited_after_import"] = description
