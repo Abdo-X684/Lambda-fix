@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Assemble the versioned Windows beta from matching MSVC DLL evidence.
 
-Install the built game DLLs in the active Opposing Force mod paths under
-``gearbox/``; the ``gearbox_addon`` tree is used only for content/resources.
-No synthetic ``liblist.gam`` is shipped. Launch with ``-game gearbox``.
+The ``gearbox_addon`` directory is an addon overlay alongside retail ``gearbox``.
+No synthetic ``liblist.gam`` is shipped: the source of the ``map:_monsters``
+entry has not been identified, and the target GameUI's ``mpfilter`` behavior
+has not been verified. Launch with ``-game gearbox`` after enabling custom
+addon content in the video options.
 """
 from __future__ import annotations
 
@@ -81,7 +83,7 @@ def build(evidence_dir: Path, output: Path, version: str,
     if (opfor_evidence.get("source") !=
             "pinned halflife-op4-updated SDK with Lambda-fix integration"
             or opfor_evidence.get("package_destination") !=
-            "gearbox/dlls/opfor.dll"):
+            "gearbox_addon/dlls/opfor.dll"):
         raise ValueError("missing provenance for the full Opposing Force server DLL")
     if opfor_server == bhl_server:
         raise ValueError("refusing to package the generic BHL hl.dll as opfor.dll")
@@ -103,16 +105,13 @@ def build(evidence_dir: Path, output: Path, version: str,
     for name in list(files):
         if name.startswith("gearbox_addon/ui/gfx/ctf/"):
             del files[name]
-    # These are executable modules, not ordinary addon resources. GoldSrc
-    # resolves liblist.gam's DLL paths against the active game directory, so
-    # placing them only under gearbox_addon does not replace the loaded DLLs.
-    files.pop("gearbox_addon/dlls/opfor.dll", None)
-    files.pop("gearbox_addon/cl_dlls/client.dll", None)
-    files.pop("gearbox/dlls/opfor.dll", None)
-    files.pop("gearbox/cl_dlls/client.dll", None)
-    files["gearbox/cl_dlls/client.dll"] = client
-    if not omit_opfor_server:
-        files["gearbox/dlls/opfor.dll"] = opfor_server
+    if omit_opfor_server:
+        # Diagnostic bundle: let GoldSrc fall back to the installed gearbox
+        # server DLL, isolating the addon client from our custom opfor.dll.
+        files.pop("gearbox_addon/dlls/opfor.dll", None)
+    else:
+        files["gearbox_addon/dlls/opfor.dll"] = opfor_server
+    files["gearbox_addon/cl_dlls/client.dll"] = client
     liblists = [name for name in files if name.lower().endswith("liblist.gam")]
     if liblists:
         raise ValueError(f"the addon package must not synthesize or replace liblist.gam: {liblists}")
@@ -142,16 +141,16 @@ def build(evidence_dir: Path, output: Path, version: str,
         files["docs/licenses/BXT-MIT.txt"] = license_path.read_bytes()
 
     package_role = (
-        "This client-only diagnostic replaces `gearbox/cl_dlls/client.dll` and leaves "
-        "the installed `gearbox/dlls/opfor.dll` unchanged, to isolate client-side issues."
+        "This diagnostic package intentionally omits `gearbox_addon/dlls/opfor.dll`; "
+        "GoldSrc should fall back to the installed `gearbox/dlls/opfor.dll`. It is "
+        "for isolating client-side crashes, not a complete server release."
         if omit_opfor_server else
-        "The Win32 client and merged Opposing Force server are installed at the active "
-        "`gearbox/cl_dlls/client.dll` and `gearbox/dlls/opfor.dll` paths."
+        "The Win32 client and merged Opposing Force game server are both included."
     )
     install_caution = (
-        "Back up `gearbox/cl_dlls/client.dll` and the existing `gearbox_addon` folder before installing."
+        "This diagnostic replaces the `gearbox_addon` overlay only; it does not modify retail game files or save directories."
         if omit_opfor_server else
-        "Back up `gearbox/cl_dlls/client.dll`, `gearbox/dlls/opfor.dll`, and any existing `gearbox_addon` folder before installing."
+        "Back up an existing `gearbox_addon` folder and saves before installing."
     )
     readme = f"""# Lambda-fix {version} — Windows beta
 
@@ -163,23 +162,24 @@ Requires legitimate Half-Life and Opposing Force installations. Retail maps, mod
 """
     install = ("""# Windows diagnostic installation
 
-This diagnostic archive replaces `gearbox/cl_dlls/client.dll` but leaves `gearbox/dlls/opfor.dll` untouched so the retail server is used. Back up the client DLL before installing.
+This diagnostic archive omits `gearbox_addon/dlls/opfor.dll`; it relies on the retail `gearbox/dlls/opfor.dll`. It keeps the custom client DLL. Do not overwrite the retail `gearbox/` directory.
 
 1. Install Half-Life and Opposing Force.
-2. Extract the archive into the Half-Life directory, allowing it to replace `gearbox/cl_dlls/client.dll`.
-3. Launch with `hl.exe -game gearbox -console`.
-
-This isolates the custom client from the custom OP4 server. It is diagnostic, not a complete release, and has not been runtime-tested.
-""" if omit_opfor_server else """# Windows installation
-
-This archive replaces the active Opposing Force game DLLs. Back up the existing `gearbox/cl_dlls/client.dll` and `gearbox/dlls/opfor.dll` before installing. It does not replace or synthesize `liblist.gam`.
-
-1. Install Half-Life and Opposing Force.
-2. Back up those two DLLs, then extract this archive into the Half-Life directory and allow the replacements under `gearbox/`.
-3. Keep the `gearbox_addon/` content directory beside `gearbox/`; enable **Allow custom addon content** in Video options for the UI/resource overrides.
+2. Remove the previous `gearbox_addon` folder, then extract this archive into the Half-Life directory. The archive supplies a fresh `gearbox_addon/` overlay.
+3. Start Opposing Force, enable **Allow custom addon content** in Video options, then quit.
 4. Launch with `hl.exe -game gearbox -console`.
 
-To revert, restore the two backups and remove `gearbox_addon/`. This package has passed build and archive checks, but has not been tested inside the game.
+This is a diagnostic test, not a complete release. If the crash remains, the custom OP4 server DLL was not the sole cause; if it stops, that DLL is implicated but runtime behavior still needs further testing.
+""" if omit_opfor_server else """# Windows installation
+
+No `liblist.gam` is included or changed by this package. The reported `map:_monsters` entry remains unresolved; identifying its source and confirming the target GameUI's behavior is still required.
+
+1. Install Half-Life and Opposing Force, then back up or remove any older `gearbox_addon` folder.
+2. Extract the archive into the Half-Life directory so `gearbox_addon/`, `gearbox/`, and `valve/` are siblings. Do not replace the retail `gearbox/` folder.
+3. Start Opposing Force, enable **Allow custom addon content** in Video options, then quit.
+4. Launch with `hl.exe -game gearbox -console`.
+
+The engine loads `gearbox_addon` as extra content while running the retail `gearbox` game. To revert, remove `gearbox_addon` and disable the custom-addon option.
 """)
     files["README.md"] = readme.encode()
     files["INSTALL.md"] = install.encode()
@@ -195,7 +195,7 @@ This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shoc
 - Windows Actions run: https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}
 - Client SHA-256: `{sha(client)}`
 - Full Opposing Force server SHA-256 (build evidence): `{sha(opfor_server)}`
-- Active Opposing Force server replacement bundled: `{not omit_opfor_server}`
+- Addon server bundled: `{not omit_opfor_server}`
 
 The source and build scripts are available in the linked repository commit. No GitHub Release is created by this workflow.
 """.encode()
@@ -219,19 +219,16 @@ The source and build scripts are available in the linked repository commit. No G
         "kind": "goldsrc-windows-mod-beta",
         "version": version,
         "platform": "Windows Win32 / PE32 i386",
-        "mod_directory": "gearbox",
+        "mod_directory": "gearbox_addon",
         "game_directory": "gearbox",
-        "addon_content_directory": "gearbox_addon",
-        "install_model": "active-game-dll-replacement-plus-addon-content",
-        "active_client_dll_path": "gearbox/cl_dlls/client.dll",
-        "active_opfor_server_dll_path": None if omit_opfor_server else "gearbox/dlls/opfor.dll",
+        "install_model": "gearbox-addon",
         "liblist_gam_included": False,
         "map_monsters_filter_verified": False,
         "source_commit": commit,
         "windows_workflow_run": run,
         "in_game_tested": False,
         "client_only_diagnostic": omit_opfor_server,
-        "active_opfor_server_included": not omit_opfor_server,
+        "addon_opfor_server_included": not omit_opfor_server,
         "shock_rifle_native_empty_ammo_behavior_preserved": True,
         "shock_rifle_reported_glitch_verified_fixed": False,
         "retail_game_assets_included": False,
@@ -260,12 +257,9 @@ The source and build scripts are available in the linked repository commit. No G
                             if name.lower().endswith("liblist.gam")]
         if archive_liblists:
             raise ValueError(f"package must not include a synthetic liblist.gam: {archive_liblists}")
-        has_active_opfor = "gearbox/dlls/opfor.dll" in archive_names
-        has_active_client = "gearbox/cl_dlls/client.dll" in archive_names
-        if has_active_opfor == omit_opfor_server or not has_active_client:
-            raise ValueError("active game DLL destinations do not match package mode")
-        if "gearbox_addon/dlls/opfor.dll" in archive_names or "gearbox_addon/cl_dlls/client.dll" in archive_names:
-            raise ValueError("executable DLLs must not be packaged only in the addon search path")
+        has_addon_opfor = "gearbox_addon/dlls/opfor.dll" in archive_names
+        if has_addon_opfor == omit_opfor_server:
+            raise ValueError("package OP4 server presence does not match diagnostic mode")
     output.with_suffix(output.suffix + ".sha256").write_text(
         f"{sha(output.read_bytes())}  {output.name}\n", encoding="ascii")
     print(f"{output} {sha(output.read_bytes())} ({len(files)} files)")
