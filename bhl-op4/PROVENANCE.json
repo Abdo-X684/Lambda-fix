@@ -3694,7 +3694,7 @@
           "rule": "op4-ctf-class-menu-visual-restoration"
         }
       ],
-      "sha256": "6c782bb572195ce5e486f15301df0f36d4567b6a9d0974963ba5c50f7bc0440e"
+      "sha256": "f95537f6eed7955d76fd71e642ef9690931f22aa4b42d7be1dd2648dea9d11a8"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",

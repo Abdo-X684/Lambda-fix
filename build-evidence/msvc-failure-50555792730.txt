@@ -3,7 +3,7 @@
 > msvc-build.log:271:     1>D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\client\vgui\class_menu.cpp(417,22): error C2440: 'static_cast': cannot convert from 'byte *' to 'char *' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
   msvc-build.log:272:         (compiling source file '../../../../bhl-op4/src/game/client/vgui/class_menu.cpp')
   msvc-build.log:273:             D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\client\vgui\class_menu.cpp(417,22):
-  msvc-build.log:326:       (ClCompile target) -> 
+  msvc-build.log:326:       (ClCompile target) ->
 > msvc-build.log:327:         D:\a\Lambda-fix\Lambda-fix\bhl-op4\src\game\client\vgui\class_menu.cpp(417,22): error C2440: 'static_cast': cannot convert from 'byte *' to 'char *' [D:\a\Lambda-fix\Lambda-fix\build-msvc\src\game\client\client.vcxproj]
   msvc-build.log:328:
   msvc-build.log:329:    0 Warning(s)

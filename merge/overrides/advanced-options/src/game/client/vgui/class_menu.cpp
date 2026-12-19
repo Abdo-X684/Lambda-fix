@@ -414,7 +414,7 @@ void CClassMenu::LoadCharacterDetails(int character)
 	char descriptionPath[256];
 	V_snprintf(descriptionPath, sizeof(descriptionPath), "classes/short_%s.txt",
 	           CHARACTER_ASSETS[teamIndex][character]);
-	char *description = static_cast<char *>(gEngfuncs.COM_LoadFile(descriptionPath, 5, nullptr));
+	char *description = reinterpret_cast<char *>(gEngfuncs.COM_LoadFile(descriptionPath, 5, nullptr));
 	const wchar_t *fallback = character == 6 ? RANDOM_CHARACTER_DESCRIPTION : L"Class Description not available.";
 	wchar_t wideDescription[4096];
 	if (description && g_pVGuiLocalize)
