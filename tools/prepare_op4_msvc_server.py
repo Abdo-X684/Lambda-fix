@@ -141,10 +141,10 @@ def prepare(out: Path) -> None:
         "dlls/player.cpp wait for welcome acknowledgement")
     text = replace_exact(
         text,
-        '\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
-        '\tm_afPhysicsFlags &= PFLAG_OBSERVER;\n',
-        '\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
-        '\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
+        '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
+        '\t\tm_afPhysicsFlags &= PFLAG_OBSERVER;\n',
+        '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
+        '\t\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
         "dlls/player.cpp clear observer physics state after CTF character selection")
     player.write_text(text, encoding="utf-8")
 
@@ -159,6 +159,7 @@ def prepare(out: Path) -> None:
         '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
         '\t\t{\n'
         '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
         '\t\t\tpPlayer->Spawn();\n'
         '\t\t}\n'
         '\t\treturn true;\n'
@@ -192,6 +193,7 @@ def prepare(out: Path) -> None:
         '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
         '\t\t{\n'
         '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
         '\t\t\tpPlayer->Spawn();\n'
         '\t\t}\n'
         '\t\treturn true;\n'
@@ -211,6 +213,7 @@ def prepare(out: Path) -> None:
         '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
         '\t\t{\n'
         '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
         '\t\t\tpPlayer->Spawn();\n'
         '\t\t}\n'
         '\t\tpPlayer->m_iCurrentMenu = MENU_TEAM;\n',
@@ -413,6 +416,8 @@ def verify(tree: Path) -> list[str]:
         chk('"endmotd"' in rules_file and 'm_bAwaitingWelcomeAck = false' in rules_file
             and 'pPlayer->Spawn();' in rules_file,
             f"{mode} game rules must release the welcome gate on endmotd")
+        chk('pPlayer->pev->iuser1 = OBS_NONE;' in rules_file,
+            f"{mode} game rules must clear stale observer mode before the post-MOTD spawn")
     chk('if (char_count == 0)' in multiplay and 'WRITE_STRING("")' in multiplay,
         "multiplay rules must send an empty completion MOTD when no text file exists")
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
