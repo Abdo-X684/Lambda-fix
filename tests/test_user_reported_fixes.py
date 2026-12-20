@@ -328,6 +328,8 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('if (char_count == 0)', prepare)
         self.assertIn('m_afPhysicsFlags &= ~PFLAG_OBSERVER;', prepare)
         self.assertIn('clear observer physics state after CTF character selection', prepare)
+        self.assertIn('later Spawn must work in every MP mode', prepare)
+        self.assertNotIn('m_afPhysicsFlags |= PFLAG_OBSERVER;', prepare)
         motd = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()
         keys = motd.split("void CClientMOTD::OnKeyCodeTyped", 1)[1].split(
             "void CClientMOTD::OnCommand", 1)[0]

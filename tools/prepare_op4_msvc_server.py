@@ -128,14 +128,13 @@ def prepare(out: Path) -> None:
         '\t{\n'
         '\t\t// Keep the player non-interactive until the client explicitly\n'
         '\t\t// accepts the MOTD and sends endmotd.\n'
+        '\t\t// Hold the entity out of live play without changing the player\'s\n'
+        '\t\t// observer/spectator state; a later Spawn must work in every MP mode.\n'
         '\t\tpev->effects |= EF_NODRAW;\n'
-        '\t\tpev->iuser1 = OBS_ROAMING;\n'
         '\t\tpev->solid = SOLID_NOT;\n'
         '\t\tpev->movetype = MOVETYPE_NOCLIP;\n'
         '\t\tpev->takedamage = DAMAGE_NO;\n'
         '\t\tm_iHideHUD = HIDEHUD_WEAPONS | HIDEHUD_HEALTH;\n'
-        '\t\tm_afPhysicsFlags |= PFLAG_OBSERVER;\n'
-        '\t\tpev->flags |= FL_SPECTATOR;\n'
         '\t\treturn;\n'
         '\t}\n\n'
         '\tg_pGameRules->PlayerSpawn(this);\n',
@@ -377,6 +376,15 @@ def verify(tree: Path) -> list[str]:
     chk('if (m_bAwaitingWelcomeAck)' in player
         and 'accepts the MOTD and sends endmotd' in player,
         "player.cpp must hold multiplayer players out of live play until MOTD acceptance")
+    gate_start = player.find('if (m_bAwaitingWelcomeAck)')
+    gate_end = player.find('g_pGameRules->PlayerSpawn(this);', gate_start)
+    welcome_gate = player[gate_start:gate_end] if gate_start >= 0 and gate_end > gate_start else ""
+    chk(bool(welcome_gate) and 'EF_NODRAW' in welcome_gate
+        and 'SOLID_NOT' in welcome_gate and 'DAMAGE_NO' in welcome_gate
+        and 'PFLAG_OBSERVER' not in welcome_gate
+        and 'FL_SPECTATOR' not in welcome_gate
+        and 'OBS_ROAMING' not in welcome_gate,
+        "welcome gate must hide/non-solid the player without leaving multiplayer respawn in observer mode")
     chk('m_afPhysicsFlags &= ~PFLAG_OBSERVER;' in player
         and 'm_afPhysicsFlags &= PFLAG_OBSERVER;' not in player,
         "player.cpp must clear, not retain, the observer physics flag after character selection")
