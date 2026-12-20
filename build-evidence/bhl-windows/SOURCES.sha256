@@ -104,7 +104,7 @@ d9a46ba7401af9704066564bc51f48a566c03f972665578819caba8dfccd0ff5  bhl-op4/src/ga
 8f4c5fd0673db5a4d8ab8d72e676f04f7b774a078014e3be1532ca2743a989d2  bhl-op4/src/game/client/tri.cpp
 f34338728781d5a45291317c164de528c558f09be6a1b98ae819956d85b994b3  bhl-op4/src/game/client/vgui/avatar_image.cpp
 874ab9b0dffae39ae25438e68164b8bedef318d6a116ef4b2807a36297ecd7a4  bhl-op4/src/game/client/vgui/client_motd.cpp
-62fab0c94cfcaf512b0e625ec30c467849ba4437503274a07f68e9375b680f32  bhl-op4/src/game/client/vgui/client_viewport.cpp
+cbf9353c67e5d63b9fdfd29e8fbedf070ee0ef59454390609612e559ad7ba56e  bhl-op4/src/game/client/vgui/client_viewport.cpp
 ddffd05373ee3c88781ea2f67714d7ba1f056f4ed21279d7ac6beb7faf20dcfa  bhl-op4/src/game/client/vgui/command_menu.cpp
 d19beb7a8c95f97512c31d5449c9488a69553cb15457f8968a1a5ebbe06b6ef0  bhl-op4/src/game/client/vgui/crosshair_image.cpp
 46304de3cbbe44895e42f9e62c6f263a4562f14de031b0f5858038b60eb0bde6  bhl-op4/src/game/client/vgui/hud_ammo.cpp
@@ -283,7 +283,7 @@ ec16b4c5ee21cd7d83bd463382388dfd52319f9f9aa440df6a15783eb4df8db1  bhl-op4/src/ga
 dc43f2d2977284d18139c1313d086899dd0fc9910111e6bfaea938482a28230f  bhl-op4/src/game/server/op4/dlls/zombie_barney.cpp
 9d375af83da78313f900c6049f3335768c95d24cd7387dfc75e8d719135fb43e  bhl-op4/src/game/server/op4/dlls/zombie_soldier.cpp
 6613b7ad014f5337ad4a152fb2ad12e7ef85d8b062597405e8e6eb1c1ab24d1e  bhl-op4/src/game/server/op4/op4_compat.cpp
-e09b8f15edebfe4d20305e87c1082d3ebe93ff008c6b831e71b389a67ef8b4ac  bhl-op4/src/game/server/op4/op4_ctf_player.cpp
+b72f5348fc6e906da24b204e02f19e3c11387f6fa8f6d085a0707a66205c7b0a  bhl-op4/src/game/server/op4/op4_ctf_player.cpp
 b6f71b15dabe51a97df61c1edc4310bc829af982f6ea54fdf36090ff5ee7b0e6  bhl-op4/src/game/server/op4/op4_link_fixups.cpp
 c565b06857cdd607a82fdc0a17e08a73f0748b2ee8668a727347ca89b2872d59  bhl-op4/src/game/server/osprey.cpp
 1d0921e0beb85c76749b619f560a3cfeecbb5711b51e3b132a328f7ce48bb28e  bhl-op4/src/game/server/path.cpp

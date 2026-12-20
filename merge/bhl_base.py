@@ -1933,6 +1933,13 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rule = {"rule": "op4-ctf-character-menu", "description": description}
             if rule not in rules:
                 rules.append(rule)
+            if rel == "src/game/client/vgui/client_viewport.cpp":
+                open_rule = {
+                    "rule": "ctf-set-menu-team-authoritatively-opens-class-menu",
+                    "description": "Open the class panel from OP4's reliable SetMenuTeam transition even if the separate VGUIMenu packet is delayed.",
+                }
+                if open_rule not in rules:
+                    rules.append(open_rule)
         if rel == "src/game/client/gameui/gameui_viewport.cpp":
             description = "Parent the shared color picker to the full-screen GameUI viewport so its screen-centered popup is not clipped by the options dialog."
             rec["edited_after_import"] = description

@@ -528,11 +528,17 @@ void CClientViewport::MsgFunc_SetMenuTeam(const char *pszName, int iSize, void *
 	BEGIN_READ(pbuf, iSize);
 	m_iMenuTeam = READ_BYTE();
 
-	// SetMenuTeam is sent immediately before VGUIMenu(MENU_CLASS) by OP4 CTF.
-	// Treat it as a reliable fallback in case the generic menu message is lost
-	// during client HUD startup; ShowVGUIMenu still applies demo/intermission guards.
-	if (m_iMenuTeam >= 1 && m_iMenuTeam <= 2 && m_pClassMenu && !m_pClassMenu->IsVisible())
-		ShowVGUIMenu(MENU_CLASS);
+	// OP4 sends this reliable message only when the server advances from team
+	// selection to class selection. Open the class panel from this authoritative
+	// transition instead of depending on a second VGUIMenu packet arriving later.
+	if (m_iMenuTeam >= 1 && m_iMenuTeam <= 2 && m_pClassMenu)
+	{
+		if (m_pMOTD && m_pMOTD->IsVisible())
+			m_pMOTD->ShowPanel(false);
+		if (m_pTeamMenu && m_pTeamMenu->IsVisible())
+			m_pTeamMenu->ShowPanel(false);
+		m_pClassMenu->Activate(m_iMenuTeam);
+	}
 }
 
 void CClientViewport::MsgFunc_TeamNames(const char *pszName, int iSize, void *pbuf)

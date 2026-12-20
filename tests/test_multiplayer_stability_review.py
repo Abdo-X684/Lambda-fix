@@ -83,8 +83,27 @@ class MultiplayerStabilityReviewTests(unittest.TestCase):
         self.assertIn("pPlayer->m_iTeamNum == CTFTeam::None", spawn)
         char_input = team_server.split("bool CBasePlayer::Menu_Char_Input(", 1)[1]
         for state in ("pev->effects &= ~EF_NODRAW", "pev->flags &= ~FL_SPECTATOR",
+                      "m_afPhysicsFlags &= ~PFLAG_OBSERVER;",
                       "pev->solid = SOLID_SLIDEBOX", "pev->movetype = MOVETYPE_WALK"):
             self.assertIn(state, char_input)
+        self.assertNotIn("m_afPhysicsFlags &= PFLAG_OBSERVER;", char_input)
+        fixups = (ROOT / "merge/op4_fixups.py").read_text()
+        generated_char_input = fixups.split("bool CBasePlayer::Menu_Char_Input", 1)[1]
+        self.assertIn("m_afPhysicsFlags &= ~PFLAG_OBSERVER;", generated_char_input)
+        self.assertNotIn("m_afPhysicsFlags &= PFLAG_OBSERVER;", generated_char_input)
+
+    def test_ctf_set_menu_team_forces_class_panel_to_open(self):
+        for path in (
+            ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp",
+            ROOT / "merge/overrides/advanced-options/src/game/client/vgui/client_viewport.cpp",
+        ):
+            source = path.read_text()
+            handler = source.split("void CClientViewport::MsgFunc_SetMenuTeam", 1)[1].split(
+                "void CClientViewport::MsgFunc_TeamNames", 1)[0]
+            self.assertIn("m_pMOTD->ShowPanel(false)", handler)
+            self.assertIn("m_pTeamMenu->ShowPanel(false)", handler)
+            self.assertIn("m_pClassMenu->Activate(m_iMenuTeam)", handler)
+            self.assertNotIn("ShowVGUIMenu(MENU_CLASS)", handler)
 
     def test_server_recovery_guards_are_present(self):
         source = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()

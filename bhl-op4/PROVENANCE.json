@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "0831a891bf57d5c68405be83931c62d3fcf41f2e9d06417dd12ba886419d5e2a",
+    "tree_sha256": "32f749097aa9c8b9fb13f943b810772d0d879e6f662306dfd2499c93712c59b3",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 613
   },
@@ -3741,9 +3741,13 @@
         {
           "description": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
           "rule": "op4-ctf-character-menu"
+        },
+        {
+          "description": "Open the class panel from OP4's reliable SetMenuTeam transition even if the separate VGUIMenu packet is delayed.",
+          "rule": "ctf-set-menu-team-authoritatively-opens-class-menu"
         }
       ],
-      "sha256": "e135951d6d15fbc3e7aafb591b7c91b869e12d4a0c34167fb4549a29855ef4d8"
+      "sha256": "cbf9353c67e5d63b9fdfd29e8fbedf070ee0ef59454390609612e559ad7ba56e"
     },
     "src/game/client/vgui/client_viewport.h": {
       "action": "verbatim+edit",
@@ -7946,7 +7950,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "df61f4c3bc9c3320f43f47ff5d1f0d0c200b42c8b54ce01cf22cbe900592b77d"
+      "sha256": "b72f5348fc6e906da24b204e02f19e3c11387f6fa8f6d085a0707a66205c7b0a"
     },
     "src/game/server/op4/op4_entity_enumerator.h": {
       "action": "compat-glue",

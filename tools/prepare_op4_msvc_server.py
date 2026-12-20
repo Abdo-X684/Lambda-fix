@@ -140,6 +140,13 @@ def prepare(out: Path) -> None:
         '\t}\n\n'
         '\tg_pGameRules->PlayerSpawn(this);\n',
         "dlls/player.cpp wait for welcome acknowledgement")
+    text = replace_exact(
+        text,
+        '\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
+        '\tm_afPhysicsFlags &= PFLAG_OBSERVER;\n',
+        '\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
+        '\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
+        "dlls/player.cpp clear observer physics state after CTF character selection")
     player.write_text(text, encoding="utf-8")
 
     multiplay = out / "dlls/multiplay_gamerules.cpp"
@@ -370,6 +377,9 @@ def verify(tree: Path) -> list[str]:
     chk('if (m_bAwaitingWelcomeAck)' in player
         and 'accepts the MOTD and sends endmotd' in player,
         "player.cpp must hold multiplayer players out of live play until MOTD acceptance")
+    chk('m_afPhysicsFlags &= ~PFLAG_OBSERVER;' in player
+        and 'm_afPhysicsFlags &= PFLAG_OBSERVER;' not in player,
+        "player.cpp must clear, not retain, the observer physics flag after character selection")
     player_header = (tree / "dlls/player.h").read_text(encoding="utf-8")
     chk('m_bAwaitingWelcomeAck = false' in player_header,
         "player.h missing the multiplayer welcome acknowledgement state")

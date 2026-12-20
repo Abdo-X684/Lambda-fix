@@ -93,7 +93,7 @@
         "op4-compat-late-include"
       ],
       "path": "src/game/server/op4/op4_ctf_player.cpp",
-      "sha256": "df61f4c3bc9c3320f43f47ff5d1f0d0c200b42c8b54ce01cf22cbe900592b77d",
+      "sha256": "b72f5348fc6e906da24b204e02f19e3c11387f6fa8f6d085a0707a66205c7b0a",
       "upstream_commit": null,
       "upstream_path": null
     },

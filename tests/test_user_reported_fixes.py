@@ -326,6 +326,8 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertNotIn('return TRUE;', prepare)
         self.assertIn('ctfplay_gamerules.cpp MOTD acknowledgement', prepare)
         self.assertIn('if (char_count == 0)', prepare)
+        self.assertIn('m_afPhysicsFlags &= ~PFLAG_OBSERVER;', prepare)
+        self.assertIn('clear observer physics state after CTF character selection', prepare)
         motd = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()
         keys = motd.split("void CClientMOTD::OnKeyCodeTyped", 1)[1].split(
             "void CClientMOTD::OnCommand", 1)[0]
@@ -479,6 +481,10 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('"BHL_CTF_ClassTitle_SquadLeader"', menu)
         viewport = (ROOT / "bhl-op4/src/game/client/vgui/client_viewport.cpp").read_text()
         self.assertIn('m_pClassMenu->Activate(m_iMenuTeam)', viewport)
+        set_team = viewport.split("void CClientViewport::MsgFunc_SetMenuTeam", 1)[1].split(
+            "void CClientViewport::MsgFunc_TeamNames", 1)[0]
+        self.assertIn("m_pMOTD->ShowPanel(false)", set_team)
+        self.assertIn("m_pTeamMenu->ShowPanel(false)", set_team)
         self.assertIn('MsgFunc_SetMenuTeam>("SetMenuTeam")', (ROOT / "bhl-op4/src/game/client/hud.cpp").read_text())
         server = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
         class_menu = server.split("else if (m_iCurrentMenu == MENU_CLASS)", 1)[1].split("void CBasePlayer::ResetMenu", 1)[0]

@@ -281,7 +281,7 @@ bool CBasePlayer::Menu_Char_Input(int inp)
 		pev->flags |= FL_CLIENT;
 		pev->takedamage = DAMAGE_YES;
 		m_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);
-		m_afPhysicsFlags &= PFLAG_OBSERVER;
+		m_afPhysicsFlags &= ~PFLAG_OBSERVER;
 		pev->flags &= ~FL_SPECTATOR;
 
 		MESSAGE_BEGIN(MSG_ALL, gmsgSpectator);
