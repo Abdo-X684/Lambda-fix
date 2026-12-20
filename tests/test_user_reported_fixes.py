@@ -322,6 +322,8 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('accepts the MOTD and sends endmotd', prepare)
         self.assertIn('multiplay_gamerules.cpp MOTD acknowledgement', prepare)
         self.assertIn('coopplay_gamerules.cpp MOTD acknowledgement', prepare)
+        self.assertEqual(prepare.count('\\t\\treturn true;\\n'), 2)
+        self.assertNotIn('return TRUE;', prepare)
         self.assertIn('ctfplay_gamerules.cpp MOTD acknowledgement', prepare)
         self.assertIn('if (char_count == 0)', prepare)
         motd = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()

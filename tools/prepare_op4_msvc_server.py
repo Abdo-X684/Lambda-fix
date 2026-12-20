@@ -155,7 +155,7 @@ def prepare(out: Path) -> None:
         '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
         '\t\t\tpPlayer->Spawn();\n'
         '\t\t}\n'
-        '\t\treturn TRUE;\n'
+        '\t\treturn true;\n'
         '\t}\n\n',
         "multiplay_gamerules.cpp MOTD acknowledgement")
     text = replace_exact(
@@ -188,7 +188,7 @@ def prepare(out: Path) -> None:
         '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
         '\t\t\tpPlayer->Spawn();\n'
         '\t\t}\n'
-        '\t\treturn TRUE;\n'
+        '\t\treturn true;\n'
         '\t}\n\n',
         "coopplay_gamerules.cpp MOTD acknowledgement")
     coop.write_text(text, encoding="utf-8")
