@@ -416,7 +416,11 @@ def verify(tree: Path) -> list[str]:
         chk('"endmotd"' in rules_file and 'm_bAwaitingWelcomeAck = false' in rules_file
             and 'pPlayer->Spawn();' in rules_file,
             f"{mode} game rules must release the welcome gate on endmotd")
-        chk('pPlayer->pev->iuser1 = OBS_NONE;' in rules_file,
+        ack_start = rules_file.find('endmotd')
+        observer_clear = rules_file.find('pPlayer->pev->iuser1 = OBS_NONE;', ack_start)
+        post_ack_spawn = rules_file.find('pPlayer->Spawn();', ack_start)
+        chk(ack_start >= 0 and observer_clear > ack_start
+            and post_ack_spawn > observer_clear,
             f"{mode} game rules must clear stale observer mode before the post-MOTD spawn")
     chk('if (char_count == 0)' in multiplay and 'WRITE_STRING("")' in multiplay,
         "multiplay rules must send an empty completion MOTD when no text file exists")
