@@ -1050,6 +1050,8 @@ class UserReportedFixesTests(unittest.TestCase):
                              for dep in manifest["dependencies"]))
         self.assertIn("vcpkg-sdl2-x86", workflow)
         self.assertIn("--x-install-root=$env:RUNNER_TEMP/vcpkg-sdl2-x86", workflow)
+        self.assertIn("$_.TrimEnd()", workflow)
+        self.assertIn('build-evidence/bhl-base/mod/dlls/opfor.dll', workflow)
 
 
 if __name__ == "__main__":

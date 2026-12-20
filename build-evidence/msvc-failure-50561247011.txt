@@ -7,7 +7,7 @@
 > msvc-build.log:117:     2>D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\multiplay_gamerules.cpp(105,10): error C2065: 'TRUE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
   msvc-build.log:118:         nodes.cpp
   msvc-build.log:119:         nuclearbomb.cpp
-  msvc-build.log:207:       (ClCompile target) -> 
+  msvc-build.log:207:       (ClCompile target) ->
 > msvc-build.log:208:         D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\coopplay_gamerules.cpp(202,10): error C2065: 'TRUE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
 > msvc-build.log:209:         D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\multiplay_gamerules.cpp(105,10): error C2065: 'TRUE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
   msvc-build.log:210:
