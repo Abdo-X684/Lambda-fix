@@ -971,9 +971,9 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('strcmp(teamName, "#CTFTeam_BM")', viewport)
         self.assertIn('strcmp(teamName, "#CTFTeam_OF")', viewport)
         self.assertIn('ShowVGUIMenu(MENU_TEAM);', viewport)
-        self.assertIn('ShowVGUIMenu(MENU_CLASS);', viewport)
+        self.assertIn('m_pClassMenu->Activate(m_iMenuTeam);', viewport)
         self.assertIn('!m_pTeamMenu->IsVisible()', viewport)
-        self.assertIn('!m_pClassMenu->IsVisible()', viewport)
+        self.assertIn('if (m_iMenuTeam >= 1 && m_iMenuTeam <= 2 && m_pClassMenu)', viewport)
         overlay = (ROOT / "merge/overrides/advanced-options/src/game/client/vgui/client_viewport.cpp").read_text()
         self.assertEqual(viewport, overlay)
 
