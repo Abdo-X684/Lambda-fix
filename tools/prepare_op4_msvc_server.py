@@ -152,6 +152,11 @@ def prepare(out: Path) -> None:
     text = multiplay.read_text(encoding="utf-8")
     text = replace_exact(
         text,
+        '#include "gamerules.h"\n',
+        '#include "gamerules.h"\n#include "pm_shared.h"\n',
+        "multiplay_gamerules.cpp observer mode constants")
+    text = replace_exact(
+        text,
         'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
         'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n'
         '\tif (FStrEq(pcmd, "endmotd"))\n'
@@ -184,6 +189,11 @@ def prepare(out: Path) -> None:
 
     coop = out / "dlls/coopplay_gamerules.cpp"
     text = coop.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        '#include "gamerules.h"\n',
+        '#include "gamerules.h"\n#include "pm_shared.h"\n',
+        "coopplay_gamerules.cpp observer mode constants")
     text = replace_exact(
         text,
         'bool CHalfLifeCoopplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
@@ -413,6 +423,8 @@ def verify(tree: Path) -> list[str]:
     coop = (tree / "dlls/coopplay_gamerules.cpp").read_text(encoding="utf-8")
     ctf = (tree / "dlls/ctf/ctfplay_gamerules.cpp").read_text(encoding="utf-8")
     for rules_file, mode in ((multiplay, "multiplay"), (coop, "coop"), (ctf, "ctf")):
+        chk('#include "pm_shared.h"' in rules_file,
+            f"{mode} game rules must include observer mode constants")
         chk('"endmotd"' in rules_file and 'm_bAwaitingWelcomeAck = false' in rules_file
             and 'pPlayer->Spawn();' in rules_file,
             f"{mode} game rules must release the welcome gate on endmotd")
