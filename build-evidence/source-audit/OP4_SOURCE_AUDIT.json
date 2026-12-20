@@ -517,7 +517,7 @@
           "rule": "op4-reported-regressions"
         },
         {
-          "rule": "multiplayer-pause-disabled-singleplayer-only"
+          "rule": "multiplayer-pause-disabled-for-hosted-multiplayer"
         },
         {
           "rule": "op4-audit-findings"
@@ -526,7 +526,7 @@
       "origin": "bugfixhl",
       "patch_rules": [],
       "path": "src/game/server/gamerules.cpp",
-      "sha256": "488ffe05db4b7f442c87f9ddee9590c5d5532abe009243158d12abe75f02b263",
+      "sha256": "5c385f8aba19ad0ff4cfdc4066e448de95bf15bd1680848f7db25c320c36ac39",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -611,6 +611,16 @@
         },
         {
           "rule": "op4-rope-restore-guard"
+        },
+        {
+          "rule": "multiplayer-welcome-cam-before-ruleset-spawn"
+        },
+        {
+          "rule": "welcome-cam-dismisses-on-any-button"
+        },
+        {
+          "description": "Avoid dereferencing a missing rules object during player initialization.",
+          "rule": "player-spawn-requires-installed-rules"
         }
       ],
       "origin": "bugfixhl",
@@ -618,7 +628,7 @@
         "op4-ctf-player-spawn-team-selection"
       ],
       "path": "src/game/server/player.cpp",
-      "sha256": "5803e5fe4aa32ccbee5c9b7d29e4a23f8aaaf891496182bd9648ab190539255c",
+      "sha256": "c9c784f8d14d07471b749f8a4178f64f597a96baef7111ff2a094d864f10b06d",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },
@@ -687,6 +697,18 @@
         },
         {
           "rule": "op4-monster-map-options"
+        },
+        {
+          "description": "Rebind CWorld::World to the active worldspawn each time a map starts.",
+          "rule": "world-singleton-rebound-on-spawn"
+        },
+        {
+          "description": "Stop world precaching immediately if game-rule construction fails.",
+          "rule": "world-rules-install-failure-guard"
+        },
+        {
+          "description": "Check the sound entity before invoking Spawn and stop initialization on failure.",
+          "rule": "world-sound-entity-checked-before-spawn"
         }
       ],
       "origin": "bugfixhl",
@@ -694,7 +716,7 @@
         "world-build-version-banner"
       ],
       "path": "src/game/server/world.cpp",
-      "sha256": "a7f9e0bcba92e9b48859b93685cd2c5290810c88ef4dcb18c5757b4b014fa8c1",
+      "sha256": "98f72fe7caa16a8eeb4c6cf47f65af4179063a7c1147c841cb2b51a235457967",
       "upstream_commit": "4d32095e3c33",
       "upstream_path": null
     },

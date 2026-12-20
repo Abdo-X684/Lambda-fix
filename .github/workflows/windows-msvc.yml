@@ -124,7 +124,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: build-msvc
-          key: msvc-win32-release-${{ hashFiles('.github/workflows/windows-msvc.yml', 'bhl-op4/CMakeLists.txt', 'bhl-op4/vcpkg.json', 'bhl-op4/src/**/*.cpp', 'bhl-op4/src/**/*.h') }}
+          key: msvc-win32-release-${{ hashFiles('bhl-op4/CMakeLists.txt', 'bhl-op4/vcpkg.json', 'bhl-op4/src/**/*.cpp', 'bhl-op4/src/**/*.h') }}
           restore-keys: |
             msvc-win32-release-
 
@@ -150,7 +150,8 @@ jobs:
       - name: Build the full Opposing Force opfor.dll with MSVC
         shell: pwsh
         run: |
-          msbuild build/op4-msvc/projects/vs2019/projects.sln /t:hldll /p:Configuration=Release /p:Platform=Win32 /m /nologo
+          msbuild build/op4-msvc/projects/vs2019/projects.sln /t:hldll /p:Configuration=Release /p:Platform=Win32 /m /nologo /fl "/flp:logfile=msvc-build.log;verbosity=normal"
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           $dll = Get-ChildItem -Path build/op4-msvc/projects/vs2019 -Recurse -Filter opfor.dll | Select-Object -First 1
           if (-not $dll) { throw "opfor.dll was not produced from the full OP4 SDK" }
           New-Item -ItemType Directory -Force -Path build-msvc/full-op4-server | Out-Null
