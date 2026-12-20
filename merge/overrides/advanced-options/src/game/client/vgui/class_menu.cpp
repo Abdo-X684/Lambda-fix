@@ -290,23 +290,23 @@ void CClassMenu::ApplySchemeSettings(vgui2::IScheme *scheme)
 	if (!scheme)
 		return;
 
-	const vgui2::HFont titleFont = scheme->GetFont("CTFMenuTitle");
-	const vgui2::HFont buttonFont = scheme->GetFont("CTFMenuButton");
-	const vgui2::HFont detailFont = scheme->GetFont("CTFMenuDetail");
-	const vgui2::HFont briefingFont = scheme->GetFont("CTFMenuBriefing");
+	// Use the guaranteed base scheme font rather than optional themed aliases.
+	// The old OP4 aliases can fail to resolve on some installed font sets; VGUI
+	// then keeps an invalid HFont and silently paints every label as blank.
+	const vgui2::HFont readableFont = scheme->GetFont("Default");
 	if (m_pTitleLabel)
-		m_pTitleLabel->SetFont(titleFont);
-	if (m_pCharacterButtons[0])
+		m_pTitleLabel->SetFont(readableFont);
+	for (int i = 0; i < CharacterCount; ++i)
 	{
-		for (int i = 0; i < CharacterCount; ++i)
-			m_pCharacterButtons[i]->SetFont(buttonFont);
+		if (m_pCharacterButtons[i])
+			m_pCharacterButtons[i]->SetFont(readableFont);
 	}
 	if (m_pCancelButton)
-		m_pCancelButton->SetFont(buttonFont);
+		m_pCancelButton->SetFont(readableFont);
 	if (m_pCharacterTitle)
-		m_pCharacterTitle->SetFont(detailFont);
+		m_pCharacterTitle->SetFont(readableFont);
 	if (m_pDescription)
-		m_pDescription->SetFont(briefingFont);
+		m_pDescription->SetFont(readableFont);
 }
 
 CClassMenu::~CClassMenu()
@@ -397,25 +397,44 @@ void CClassMenu::LoadCharacterDetails(int character)
 	int imageTall = 0;
 	if (ScreenWidth >= 640)
 	{
-		char imagePath[256];
-		V_snprintf(imagePath, sizeof(imagePath), "gfx/vgui/640_%s.tga",
+		char imagePath[3][256];
+		V_snprintf(imagePath[0], sizeof(imagePath[0]), "gfx/vgui/640_%s.tga",
 		           CHARACTER_ASSETS[teamIndex][character]);
-		if (ReadTgaDimensions(imagePath, imageWide, imageTall))
+		V_snprintf(imagePath[1], sizeof(imagePath[1]), "gearbox/gfx/vgui/640_%s.tga",
+		           CHARACTER_ASSETS[teamIndex][character]);
+		V_snprintf(imagePath[2], sizeof(imagePath[2]), "gearbox_addon/gfx/vgui/640_%s.tga",
+		           CHARACTER_ASSETS[teamIndex][character]);
+		bool loadedImage = false;
+		for (const char *candidate : imagePath)
 		{
-			m_pPreviewImage = new CTGAImage(imagePath);
+			if (ReadTgaDimensions(candidate, imageWide, imageTall))
+			{
+				m_pPreviewImage = new CTGAImage(candidate);
+				loadedImage = true;
+				break;
+			}
 		}
-		else
-		{
-			Warning("OP4 CTF class artwork is missing or invalid in mounted game search paths: %s\n", imagePath);
-		}
+		if (!loadedImage)
+			Warning("OP4 CTF class artwork is missing or invalid in mounted game search paths for %s\n",
+			        CHARACTER_ASSETS[teamIndex][character]);
 	}
 	static_cast<CPortraitPanel *>(m_pPreviewImagePanel)->SetPortrait(m_pPreviewImage, imageWide, imageTall);
 
-	char descriptionPath[256];
-	V_snprintf(descriptionPath, sizeof(descriptionPath), "classes/short_%s.txt",
+	char descriptionPath[3][256];
+	V_snprintf(descriptionPath[0], sizeof(descriptionPath[0]), "classes/short_%s.txt",
 	           CHARACTER_ASSETS[teamIndex][character]);
-	char *description = reinterpret_cast<char *>(gEngfuncs.COM_LoadFile(descriptionPath, 5, nullptr));
-	const wchar_t *fallback = character == 6 ? RANDOM_CHARACTER_DESCRIPTION : L"Class Description not available.";
+	V_snprintf(descriptionPath[1], sizeof(descriptionPath[1]), "gearbox/classes/short_%s.txt",
+	           CHARACTER_ASSETS[teamIndex][character]);
+	V_snprintf(descriptionPath[2], sizeof(descriptionPath[2]), "gearbox_addon/classes/short_%s.txt",
+	           CHARACTER_ASSETS[teamIndex][character]);
+	char *description = nullptr;
+	for (const char *candidate : descriptionPath)
+	{
+		description = reinterpret_cast<char *>(gEngfuncs.COM_LoadFile(candidate, 5, nullptr));
+		if (description)
+			break;
+	}
+	const wchar_t *fallback = character == 6 ? RANDOM_CHARACTER_DESCRIPTION : L"Select a character to view its description.";
 	wchar_t wideDescription[4096];
 	if (description && g_pVGuiLocalize)
 		g_pVGuiLocalize->ConvertANSIToUnicode(description, wideDescription, sizeof(wideDescription));

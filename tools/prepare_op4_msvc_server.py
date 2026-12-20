@@ -55,8 +55,12 @@ def prepare(out: Path) -> None:
         '\t{\n'
         '\t\tALERT(at_error, "Could not install game rules; aborting world precache\\n");\n'
         '\t\treturn;\n'
-        '\t}\n',
-        "dlls/world.cpp game-rules startup guard")
+        '\t}\n'
+        '\t// The shipped OP4 DLL is built from this upstream tree, not the BHL\n'
+        '\t// world.cpp. Apply multiplayer pause policy before the first frame.\n'
+        '\tconst bool isMultiplayerServer = g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1;\n'
+        '\tCVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);\n',
+        "dlls/world.cpp game-rules startup guard and pause policy")
     text = replace_exact(
         text,
         '\tPrecache();\n\tCItemCTF::m_pLastSpawn = nullptr;\n\n'
@@ -87,6 +91,19 @@ def prepare(out: Path) -> None:
         "dlls/world.cpp sound-entity guard")
     world.write_text(text, encoding="utf-8")
 
+    # Keep the OP4 server DLL's pause policy consistent with the BHL server:
+    # GoldSrc does not automatically distinguish a listen-server multiplayer
+    # game from a pausable single-player session.
+    player_header = out / "dlls/player.h"
+    header_text = player_header.read_text(encoding="utf-8")
+    header_text = replace_exact(
+        header_text,
+        '\tint m_iCurrentMenu;\n',
+        '\tint m_iCurrentMenu;\n'
+        '\tbool m_bAwaitingWelcomeAck = false; // Hold new MP players until MOTD acceptance.\n',
+        "dlls/player.h welcome acknowledgement state")
+    player_header.write_text(header_text, encoding="utf-8")
+
     player = out / "dlls/player.cpp"
     text = player.read_text(encoding="utf-8")
     text = replace_exact(
@@ -103,7 +120,96 @@ def prepare(out: Path) -> None:
         '\t}\n\n'
         '\tm_flStartCharge = gpGlobals->time;',
         "dlls/player.cpp game-rules spawn guard")
+    text = replace_exact(
+        text,
+        '\tm_flNextChatTime = gpGlobals->time;\n\n\tg_pGameRules->PlayerSpawn(this);\n',
+        '\tm_flNextChatTime = gpGlobals->time;\n\n'
+        '\tif (m_bAwaitingWelcomeAck)\n'
+        '\t{\n'
+        '\t\t// Keep the player non-interactive until the client explicitly\n'
+        '\t\t// accepts the MOTD and sends endmotd.\n'
+        '\t\tpev->effects |= EF_NODRAW;\n'
+        '\t\tpev->iuser1 = OBS_ROAMING;\n'
+        '\t\tpev->solid = SOLID_NOT;\n'
+        '\t\tpev->movetype = MOVETYPE_NOCLIP;\n'
+        '\t\tpev->takedamage = DAMAGE_NO;\n'
+        '\t\tm_iHideHUD = HIDEHUD_WEAPONS | HIDEHUD_HEALTH;\n'
+        '\t\tm_afPhysicsFlags |= PFLAG_OBSERVER;\n'
+        '\t\tpev->flags |= FL_SPECTATOR;\n'
+        '\t\treturn;\n'
+        '\t}\n\n'
+        '\tg_pGameRules->PlayerSpawn(this);\n',
+        "dlls/player.cpp wait for welcome acknowledgement")
     player.write_text(text, encoding="utf-8")
+
+    multiplay = out / "dlls/multiplay_gamerules.cpp"
+    text = multiplay.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
+        'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n'
+        '\tif (FStrEq(pcmd, "endmotd"))\n'
+        '\t{\n'
+        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
+        '\t\t{\n'
+        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->Spawn();\n'
+        '\t\t}\n'
+        '\t\treturn TRUE;\n'
+        '\t}\n\n',
+        "multiplay_gamerules.cpp MOTD acknowledgement")
+    text = replace_exact(
+        text,
+        '\t}\n\n\tFREE_FILE(aFileList);\n}',
+        '\t}\n\n'
+        '\t// A missing or empty MOTD still needs a final acknowledgement packet;\n'
+        '\t// otherwise players gated in the lobby can never spawn.\n'
+        '\tif (char_count == 0)\n'
+        '\t{\n'
+        '\t\tMESSAGE_BEGIN(MSG_ONE, gmsgMOTD, NULL, client);\n'
+        '\t\tWRITE_BYTE(1);\n'
+        '\t\tWRITE_STRING("");\n'
+        '\t\tMESSAGE_END();\n'
+        '\t}\n\n'
+        '\tFREE_FILE(aFileList);\n}',
+        "multiplay_gamerules.cpp empty MOTD completion")
+    multiplay.write_text(text, encoding="utf-8")
+
+    coop = out / "dlls/coopplay_gamerules.cpp"
+    text = coop.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        'bool CHalfLifeCoopplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
+        'bool CHalfLifeCoopplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n'
+        '\tif (FStrEq(pcmd, "endmotd"))\n'
+        '\t{\n'
+        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
+        '\t\t{\n'
+        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->Spawn();\n'
+        '\t\t}\n'
+        '\t\treturn TRUE;\n'
+        '\t}\n\n',
+        "coopplay_gamerules.cpp MOTD acknowledgement")
+    coop.write_text(text, encoding="utf-8")
+
+    ctf = out / "dlls/ctf/ctfplay_gamerules.cpp"
+    text = ctf.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        '\telse if (0 == strcmp("endmotd", pcmd))\n'
+        '\t{\n'
+        '\t\tpPlayer->m_iCurrentMenu = MENU_TEAM;\n',
+        '\telse if (0 == strcmp("endmotd", pcmd))\n'
+        '\t{\n'
+        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
+        '\t\t{\n'
+        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
+        '\t\t\tpPlayer->Spawn();\n'
+        '\t\t}\n'
+        '\t\tpPlayer->m_iCurrentMenu = MENU_TEAM;\n',
+        "ctfplay_gamerules.cpp MOTD acknowledgement")
+    ctf.write_text(text, encoding="utf-8")
 
     # BHL server systems + speedrun core.
     for name in ("bhl_server.cpp", "bhl_server.h", "bhl_systems.h",
@@ -133,6 +239,8 @@ def prepare(out: Path) -> None:
     text = replace_exact(
         text,
         "\tpPlayer->Spawn();\n\n\t// Reset interpolation during first frame",
+        "\tpPlayer->m_bAwaitingWelcomeAck = g_pGameRules && g_pGameRules->IsMultiplayer() && "
+        "(pev->flags & (FL_FAKECLIENT | FL_PROXY)) == 0;\n"
         "\tpPlayer->Spawn();\n\tSR_Server_OnClientPutInServer(pEntity);\n\n"
         "\t// Reset interpolation during first frame",
         "dlls/client.cpp player hook")
@@ -242,6 +350,9 @@ def verify(tree: Path) -> list[str]:
     chk('Could not install game rules; aborting world precache' in world
         and 'if (!g_pGameRules)' in world,
         "world.cpp must stop safely if InstallGameRules fails")
+    chk('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);' in world
+        and 'gpGlobals->maxClients > 1' in world,
+        "world.cpp must disable Escape pause on multiplayer servers before the first frame")
     chk('World spawn aborted: game rules are unavailable' in world,
         "world.cpp must not dereference missing rules after Precache")
     chk(world.find('if (!pSoundEnt)') < world.find('pSoundEnt->Spawn();'),
@@ -256,6 +367,12 @@ def verify(tree: Path) -> list[str]:
         "player.cpp must guard game rules before the player spawn path")
     chk('Player spawn skipped: game rules are unavailable' in player,
         "player.cpp missing game-rules startup diagnostic")
+    chk('if (m_bAwaitingWelcomeAck)' in player
+        and 'accepts the MOTD and sends endmotd' in player,
+        "player.cpp must hold multiplayer players out of live play until MOTD acceptance")
+    player_header = (tree / "dlls/player.h").read_text(encoding="utf-8")
+    chk('m_bAwaitingWelcomeAck = false' in player_header,
+        "player.h missing the multiplayer welcome acknowledgement state")
     client = (tree / "dlls/client.cpp").read_text(encoding="utf-8")
     activate_start = client.find("void ServerActivate(")
     activate_end = client.find("void PlayerPreThink(", activate_start)
@@ -268,8 +385,18 @@ def verify(tree: Path) -> list[str]:
     client_put_start = client.find("void ClientPutInServer(")
     client_put_end = client.find('#include "voice_gamemgr.h"', client_put_start)
     client_put = client[client_put_start:client_put_end] if client_put_start >= 0 and client_put_end > client_put_start else ""
-    chk(client_put.find("pPlayer->Spawn();") < client_put.find("SR_Server_OnClientPutInServer(pEntity);"),
-        "client hook must run only after the player entity has spawned")
+    chk(client_put.find("m_bAwaitingWelcomeAck = g_pGameRules") < client_put.find("pPlayer->Spawn();")
+        < client_put.find("SR_Server_OnClientPutInServer(pEntity);"),
+        "client must set the welcome gate before the first player spawn")
+    multiplay = (tree / "dlls/multiplay_gamerules.cpp").read_text(encoding="utf-8")
+    coop = (tree / "dlls/coopplay_gamerules.cpp").read_text(encoding="utf-8")
+    ctf = (tree / "dlls/ctf/ctfplay_gamerules.cpp").read_text(encoding="utf-8")
+    for rules_file, mode in ((multiplay, "multiplay"), (coop, "coop"), (ctf, "ctf")):
+        chk('"endmotd"' in rules_file and 'm_bAwaitingWelcomeAck = false' in rules_file
+            and 'pPlayer->Spawn();' in rules_file,
+            f"{mode} game rules must release the welcome gate on endmotd")
+    chk('if (char_count == 0)' in multiplay and 'WRITE_STRING("")' in multiplay,
+        "multiplay rules must send an empty completion MOTD when no text file exists")
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")

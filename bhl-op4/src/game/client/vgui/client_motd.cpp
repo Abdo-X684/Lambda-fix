@@ -83,6 +83,11 @@ void CClientMOTD::OnKeyCodeTyped(vgui2::KeyCode key)
 	{
 		OnCommand("okay");
 	}
+	else if (key == KEY_ESCAPE)
+	{
+		// Do not dismiss the welcome panel without acknowledging it to the server.
+		return;
+	}
 	else
 	{
 		if (m_iScoreBoardKey != KEY_NONE && m_iScoreBoardKey == key)

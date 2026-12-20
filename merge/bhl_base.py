@@ -2849,6 +2849,7 @@ def _build_into(out: Path) -> dict:
         rec["action"] = "bhl+op4-merge"
 
     apply_op4_native_weapon_behavior(out, prov)
+    apply_ctf_team_autoassign_command(out, prov)
     apply_ctf_motd_acknowledgement(out, prov)
     apply_ctf_single_flag_guard(out, prov)
     apply_ctf_hud_state_reset(out, prov)
@@ -4362,6 +4363,28 @@ def apply_ctf_team_spawn_selection(tree: Path, provenance: dict) -> None:
     rec["action"] = "bhl+op4-merge"
 
 
+def apply_ctf_team_autoassign_command(tree: Path, provenance: dict) -> None:
+    """Use OP4 CTF's team-menu slot 3 for Auto Assign (not the TFC slot 5)."""
+    rel = "src/game/client/vgui/team_menu.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    old = '\t\tgEngfuncs.pfnServerCmd("jointeam 5");'
+    new = (
+        '\t\t// OP4 Updated CTF handles Auto Assign through menu slot 3; slot 5 is\n'
+        '\t\t// a separate TFC viewport command and is ignored by CTF.\n'
+        '\t\tgEngfuncs.pfnServerCmd("jointeam 3");')
+    if new not in text:
+        if text.count(old) != 1:
+            raise RuntimeError("CTF Auto Assign command anchor drift")
+        text = text.replace(old, new, 1)
+        path.write_text(text, errors="surrogateescape")
+    rec = provenance[rel]
+    rec["sha256"] = sha256(path)
+    rec.setdefault("merge_rules", []).append(
+        {"rule": "op4-ctf-autoassign-uses-team-slot-three"})
+    rec["action"] = "bhl+op4-merge"
+
+
 def apply_ctf_motd_acknowledgement(tree: Path, provenance: dict) -> None:
     """Let the CTF server advance to team selection after MOTD is accepted."""
     rel = "src/game/client/vgui/client_motd.cpp"
@@ -4389,6 +4412,28 @@ def apply_ctf_motd_acknowledgement(tree: Path, provenance: dict) -> None:
         if text.count(old) != 1:
             raise RuntimeError("CTF MOTD acknowledgement command anchor drift")
         text = text.replace(old, new, 1)
+
+    escape_old = (
+        '\tif (key == KEY_PAD_ENTER || key == KEY_ENTER || key == KEY_SPACE)\n'
+        '\t{\n'
+        '\t\tOnCommand("okay");\n'
+        '\t}\n'
+        '\telse\n')
+    escape_new = (
+        '\tif (key == KEY_PAD_ENTER || key == KEY_ENTER || key == KEY_SPACE)\n'
+        '\t{\n'
+        '\t\tOnCommand("okay");\n'
+        '\t}\n'
+        '\telse if (key == KEY_ESCAPE)\n'
+        '\t{\n'
+        '\t\t// Do not dismiss the welcome panel without acknowledging it to the server.\n'
+        '\t\treturn;\n'
+        '\t}\n'
+        '\telse\n')
+    if escape_new not in text:
+        if text.count(escape_old) != 1:
+            raise RuntimeError("CTF MOTD Escape guard anchor drift")
+        text = text.replace(escape_old, escape_new, 1)
 
     if text != path.read_text(errors="surrogateescape"):
         path.write_text(text, errors="surrogateescape")

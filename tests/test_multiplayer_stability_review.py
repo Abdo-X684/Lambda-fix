@@ -67,7 +67,7 @@ class MultiplayerStabilityReviewTests(unittest.TestCase):
         team_ui = (ROOT / "bhl-op4/src/game/client/vgui/team_menu.cpp").read_text()
         team_server = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
         player = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
-        self.assertIn('pfnServerCmd("jointeam 5")', team_ui)
+        self.assertIn('pfnServerCmd("jointeam 3")', team_ui)
         team_input = team_server.split("bool CBasePlayer::Menu_Team_Input(", 1)[1].split(
             "bool CBasePlayer::Menu_Char_Input(", 1)[0]
         self.assertIn("inp == 3 || inp == 5", team_input)

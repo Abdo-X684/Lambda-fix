@@ -43,7 +43,9 @@ void CTeamMenu::OnCommand(const char *pCommand)
 {
 	if (!V_stricmp(pCommand, "AutoAssign"))
 	{
-		gEngfuncs.pfnServerCmd("jointeam 5");
+		// OP4 Updated CTF handles Auto Assign through menu slot 3; slot 5 is
+		// a separate TFC viewport command and is ignored by CTF.
+		gEngfuncs.pfnServerCmd("jointeam 3");
 		ShowPanel(false);
 	}
 	else if (!V_stricmp(pCommand, "Spectate"))

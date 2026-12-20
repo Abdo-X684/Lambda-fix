@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "88ccd0b7f3e8a59a58aae41c39b438020c75bf2e0858e74c66dcb032e36acb77",
+    "tree_sha256": "0831a891bf57d5c68405be83931c62d3fcf41f2e9d06417dd12ba886419d5e2a",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 613
   },
@@ -3694,7 +3694,7 @@
           "rule": "op4-ctf-class-menu-visual-restoration"
         }
       ],
-      "sha256": "f95537f6eed7955d76fd71e642ef9690931f22aa4b42d7be1dd2648dea9d11a8"
+      "sha256": "c1ba7b8abaef48c09cb36034d52f03a61d645a256c7789d8e44d6809133a8e52"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
@@ -3718,7 +3718,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f172c19e274a094157caea0c03710d1c6c331d94fef62f38e21ce762bbaafa87"
+      "sha256": "8acc9e9bdf0c9344603528cf00b4f9480386b259cd802de1e65eb84afcee36d7"
     },
     "src/game/client/vgui/client_motd.h": {
       "action": "verbatim",
@@ -3865,6 +3865,9 @@
       "edited_after_import": "Promote the multiplayer team menu above the HUD and enable its keyboard and mouse input only while open.",
       "merge_rules": [
         {
+          "rule": "op4-ctf-autoassign-uses-team-slot-three"
+        },
+        {
           "rule": "team-menu-map-briefing-path-bounds"
         },
         {
@@ -3878,7 +3881,7 @@
           "rule": "team-menu-popup-input"
         }
       ],
-      "sha256": "a0715fb8c2ff3503c9669dc6514dde72d20a1af8f2ecfca7133521d6139d94c6"
+      "sha256": "ab9b89f8f89d6ae3933daead4a584d17b8639d2c221c871115f6453cea9701f4"
     },
     "src/game/client/vgui/team_menu.h": {
       "action": "verbatim",

@@ -314,6 +314,22 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("CGameRules::Think();", coop_think)
         self.assertIn("op4-multiplayer-pause-policy-in-derived-rules", generator)
 
+    def test_full_op4_windows_server_enforces_pause_and_motd_gates(self):
+        prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
+        self.assertIn('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);', prepare)
+        self.assertIn('gpGlobals->maxClients > 1', prepare)
+        self.assertIn('m_bAwaitingWelcomeAck = g_pGameRules && g_pGameRules->IsMultiplayer()', prepare)
+        self.assertIn('accepts the MOTD and sends endmotd', prepare)
+        self.assertIn('multiplay_gamerules.cpp MOTD acknowledgement', prepare)
+        self.assertIn('coopplay_gamerules.cpp MOTD acknowledgement', prepare)
+        self.assertIn('ctfplay_gamerules.cpp MOTD acknowledgement', prepare)
+        self.assertIn('if (char_count == 0)', prepare)
+        motd = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()
+        keys = motd.split("void CClientMOTD::OnKeyCodeTyped", 1)[1].split(
+            "void CClientMOTD::OnCommand", 1)[0]
+        self.assertIn("key == KEY_ESCAPE", keys)
+        self.assertIn("return;", keys.split("key == KEY_ESCAPE", 1)[1].split("else", 1)[0])
+
     def test_multiplayer_welcome_camera_precedes_spawn_and_dismisses_on_any_button(self):
         player = (ROOT / "bhl-op4/src/game/server/player.cpp").read_text()
         spawn = player.split("void CBasePlayer::Spawn(void)", 1)[1].split(
@@ -431,16 +447,19 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("apply_ctf_motd_acknowledgement(out, prov)", generator)
         self.assertIn("op4-ctf-motd-acknowledgement", generator)
 
-    def test_ctf_team_menu_auto_assign_uses_jointeam_five(self):
-        source = (ROOT / "bhl-op4/src/game/server/op4/op4_ctf_player.cpp").read_text()
-        self.assertIn("else if (inp == 3 || inp == 5)", source)
-        team_input = source.split("bool CBasePlayer::Menu_Team_Input", 1)[1].split(
+    def test_ctf_team_menu_auto_assign_uses_op4_slot_three(self):
+        menu = (ROOT / "bhl-op4/src/game/client/vgui/team_menu.cpp").read_text()
+        auto_assign = menu.split('if (!V_stricmp(pCommand, "AutoAssign"))', 1)[1].split(
+            'else if (!V_stricmp(pCommand, "Spectate"))', 1)[0]
+        self.assertIn('gEngfuncs.pfnServerCmd("jointeam 3")', auto_assign)
+        self.assertNotIn('jointeam 5', auto_assign)
+        upstream = (ROOT / ".cache/upstreams/op4/dlls/player.cpp").read_text()
+        team_input = upstream.split("bool CBasePlayer::Menu_Team_Input", 1)[1].split(
             "bool CBasePlayer::Menu_Char_Input", 1)[0]
-        self.assertNotIn("Menu_Char_Input(7);", team_input)
-        self.assertIn("ResetMenu();", team_input)
-        generator = (ROOT / "merge/op4_fixups.py").read_text()
-        self.assertIn("inp == 3 || inp == 5", generator)
-        self.assertNotIn("classic class-selection menu is not implemented", generator)
+        self.assertIn("else if (inp == 3)", team_input)
+        generated = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("op4-ctf-autoassign-uses-team-slot-three", generated)
+        self.assertNotIn("classic class-selection menu is not implemented", generated)
 
     def test_ctf_class_selection_uses_op4_character_lists_and_selectchar(self):
         menu = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp").read_text()
@@ -492,18 +511,21 @@ class UserReportedFixesTests(unittest.TestCase):
         for name in stock_names:
             self.assertIn(f'"{name}"', menu)
         self.assertIn('"gfx/vgui/640_%s.tga"', menu)
+        self.assertIn('"gearbox/gfx/vgui/640_%s.tga"', menu)
+        self.assertIn('"gearbox_addon/gfx/vgui/640_%s.tga"', menu)
         self.assertIn("if (ScreenWidth >= 640)", menu)
         self.assertIn("LoadCharacterDetails(character);", menu)
-        self.assertIn("ReadTgaDimensions(imagePath, imageWide, imageTall)", menu)
-        self.assertIn("new CTGAImage(imagePath)", menu)
+        self.assertIn("ReadTgaDimensions(candidate, imageWide, imageTall)", menu)
+        self.assertIn("new CTGAImage(candidate)", menu)
         self.assertIn("SetPortrait(m_pPreviewImage, imageWide, imageTall)", menu)
         self.assertIn('"classes/short_%s.txt"', menu)
         self.assertIn("void OnCursorEntered() override", menu)
         self.assertIn("m_pOwner->PreviewCharacter(m_iCharacter)", menu)
         self.assertIn("class CClassMenuCancelButton", menu)
         self.assertIn("m_pOwner->Repaint();", menu)
-        self.assertIn('GetFont("CTFMenuTitle")', menu)
-        self.assertIn('GetFont("CTFMenuBriefing")', menu)
+        self.assertIn('GetFont("Default")', menu)
+        self.assertIn("Select a character to view its description.", menu)
+        self.assertIn("Hemi Head", (ROOT / "bhl-op4/gamedir/ui/resource/ClientScheme.res").read_text())
         scheme = (ROOT / "bhl-op4/gamedir/ui/resource/ClientScheme.res").read_text()
         self.assertIn('"CTFMenuTitle"', scheme)
         self.assertIn('"name" "Hemi Head 426"', scheme)
@@ -902,8 +924,10 @@ class UserReportedFixesTests(unittest.TestCase):
         for name in portraits:
             self.assertIn(f'"{name}"', menu)
         self.assertIn('"gfx/vgui/640_%s.tga"', menu)
+        self.assertIn('"gearbox/gfx/vgui/640_%s.tga"', menu)
         self.assertIn("if (ScreenWidth >= 640)", menu)
-        self.assertIn("new CTGAImage(imagePath)", menu)
+        self.assertIn("for (const char *candidate : imagePath)", menu)
+        self.assertIn("new CTGAImage(candidate)", menu)
         self.assertIn("SetPortrait(m_pPreviewImage, imageWide, imageTall)", menu)
         self.assertIn("class CPortraitPanel : public vgui2::Panel", menu)
         self.assertIn("m_pImage->Paint();", menu)
