@@ -1,0 +1,16 @@
+
+  msvc-build.log:48:         crossbow.cpp
+> msvc-build.log:49:     2>D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\coopplay_gamerules.cpp(200,27): error C2065: 'OBS_NONE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
+  msvc-build.log:50:         crowbar.cpp
+  msvc-build.log:51:         CHUDIconTrigger.cpp
+  msvc-build.log:116:         nihilanth.cpp
+> msvc-build.log:117:     2>D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\multiplay_gamerules.cpp(103,27): error C2065: 'OBS_NONE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
+  msvc-build.log:118:         nodes.cpp
+  msvc-build.log:119:         nuclearbomb.cpp
+  msvc-build.log:207:       (ClCompile target) ->
+> msvc-build.log:208:         D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\coopplay_gamerules.cpp(200,27): error C2065: 'OBS_NONE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
+> msvc-build.log:209:         D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\dlls\multiplay_gamerules.cpp(103,27): error C2065: 'OBS_NONE': undeclared identifier [D:\a\Lambda-fix\Lambda-fix\build\op4-msvc\projects\vs2019\hldll.vcxproj]
+  msvc-build.log:210:
+  msvc-build.log:211:    1 Warning(s)
+
+
