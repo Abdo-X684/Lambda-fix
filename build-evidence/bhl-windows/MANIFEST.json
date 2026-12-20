@@ -3,21 +3,29 @@
   "compile_units": 462,
   "libraries": {
     "client.dll": {
-      "bytes": 2532864,
+      "bytes": 2573824,
       "is_windows_dll": true,
       "path": "build-evidence/bhl-windows/client.dll",
       "pe32_i386": true,
-      "sha256": "a19f5644039a5ee08a41f4f4fe0e41bcfa609697764c395d49dc7a0504b3b331"
+      "sha256": "29e381435e782be9c5d90377af6447a841b8125f63a42679c3c1c537671be6ba"
     },
     "hl.dll": {
-      "bytes": 1716736,
+      "bytes": 1717248,
       "is_windows_dll": true,
       "path": "build-evidence/bhl-windows/hl.dll",
       "pe32_i386": true,
-      "sha256": "bebc28e68775e678cb01278b92931b01e4834780f9e600fbf17dc752f1adf808"
+      "sha256": "35a0336ed3c08874105849ee179459db01d0874b7aebdb09c473084cbb319d85"
+    },
+    "opfor.dll": {
+      "bytes": 1862144,
+      "is_windows_dll": true,
+      "path": "build-evidence/bhl-windows/opfor.dll",
+      "pe32_i386": true,
+      "sha256": "7e70332375b01988ce307c9b506c2fe104a05d6ccb7d346ce5bf2502dd4c73c5",
+      "source": "pinned halflife-op4-updated SDK with Lambda-fix integration"
     }
   },
-  "note": "Built from the BHL-based bhl-op4 tree with Visual Studio 2022 MSVC / Win32 and the static MSVC runtime. The target-only /Zc:threadSafeInit- rule removes pre-DllMain TLS callbacks; no post-hoc binary zeroing is needed. The BHL client reads OP4's 64-bit Weapons user message and transfers 64 weapon prediction slots. All ten OP4 weapons remain wired for client prediction. NOT tested in-game here.",
+  "note": "The client.dll and hl.dll are built from the BHL-based bhl-op4 tree with Visual Studio 2022 MSVC / Win32; opfor.dll is built separately from the pinned full OP4 SDK with Lambda-fix server integration. The target-only /Zc:threadSafeInit- rule removes pre-DllMain TLS callbacks; no post-hoc binary zeroing is needed. The BHL client reads OP4's 64-bit Weapons user message and transfers 64 weapon prediction slots. All ten OP4 weapons remain wired for client prediction. NOT tested in-game here.",
   "source_lists": {
     "client": 152,
     "server": 179
@@ -27,5 +35,5 @@
   "toolchain": "MSVC 19.44 / Visual Studio 2022 / CMake 3.30.9 / vcpkg x86-windows-static",
   "tree": "bhl-op4 (same generated tree as the Linux build)",
   "weapon_prediction": "all ten OP4 weapons retained",
-  "workflow_run": "50265679364"
+  "workflow_run": "50561863385"
 }
