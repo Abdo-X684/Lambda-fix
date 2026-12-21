@@ -20,6 +20,8 @@
 
 - [مراجعة التكامل وخطة قبول النسخة الحالية](INTEGRATION_VALIDATION_AR.md)
 
+- [مراجعة النظافة قبل جعل المستودع عامًا](PUBLIC_RELEASE_READINESS_AR.md)
+
 - [إزالة Multiplayer من نافذة Settings العادية](GOLDSRC_ENGINE_SETTINGS_TAB.md)
 ## معاينة واجهة About
 

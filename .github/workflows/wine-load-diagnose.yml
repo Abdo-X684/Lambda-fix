@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: arena/4b36a45d-lambda-fix
+          ref: ${{ github.ref }}
           persist-credentials: true
 
       - name: Install 32-bit Wine and a MinGW compiler
@@ -104,5 +104,5 @@ jobs:
           git config user.email "arena-bot@users.noreply.github.com"
           git add build-evidence/bhl-windows/WINE_LOAD_REPORT.txt
           git commit -m "Add Wine load diagnostic for MSVC-ABI build" || echo "no changes"
-          git pull --rebase origin arena/4b36a45d-lambda-fix
-          git push origin HEAD:arena/4b36a45d-lambda-fix
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

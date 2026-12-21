@@ -16,7 +16,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: arena/4b36a45d-lambda-fix
+          ref: ${{ github.ref }}
           persist-credentials: true
 
       - uses: actions/setup-python@v5
@@ -65,7 +65,7 @@ jobs:
       - name: Publish minimal opfor.dll to the working branch
         shell: pwsh
         run: |
-          $branch = 'arena/4b36a45d-lambda-fix'
+          $branch = $env:GITHUB_REF_NAME
           git config user.name "arena-bot"
           git config user.email "arena-bot@users.noreply.github.com"
           git add -f build-evidence/op4-minimal-windows

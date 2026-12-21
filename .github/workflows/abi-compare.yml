@@ -12,7 +12,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: arena/4b36a45d-lambda-fix
+          ref: ${{ github.ref }}
           persist-credentials: true
 
       - name: Download original BugfixedHL 1.13.2 Windows client
@@ -82,5 +82,5 @@ jobs:
           git add build-evidence/bhl-windows/UPSTREAM_ABI_COMPARE.txt
           git add -f build-evidence/bhl-windows/UPSTREAM_client.dll
           git commit -m "Add upstream client DLL for MSVC-ABI build comparison" || echo "no changes"
-          git pull --rebase origin arena/4b36a45d-lambda-fix
-          git push origin HEAD:arena/4b36a45d-lambda-fix
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"

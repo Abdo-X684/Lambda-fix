@@ -1,17 +1,7 @@
-# Downloads — choose one platform
+# Downloads
 
-Separate release-candidate archives are provided for each platform. Download only the ZIP for your operating system.
+Download current Windows and Linux builds from the [latest GitHub release](https://github.com/Abdo-X684/Lambda-fix/releases/latest). Select the asset for your operating system and verify its SHA-256 against the checksum provided with the release.
 
-## Windows (32-bit / Win32)
+The old `v0.1.8-beta-rc1` and `v0.1.9-beta-rc*` archives were development snapshots. They are not current downloads and may contain outdated components. Do not use the historical archives under `downloads/` for a fresh installation.
 
-- [Download Windows ZIP](https://github.com/Abdo-X684/Lambda-fix/raw/refs/heads/arena/4b36a45d-lambda-fix/downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip)
-- [Windows SHA-256](https://github.com/Abdo-X684/Lambda-fix/raw/refs/heads/arena/4b36a45d-lambda-fix/downloads/v0.1.8-beta-rc1/lambda-fix-windows-0.1.8-beta-rc1.zip.sha256)
-- Extract the ZIP contents into the Half-Life folder. The in-game mod directory is `gearbox_addon/`; the original Opposing Force `gearbox/` is used as its fallback. Documentation and licenses are under `docs/`; the optional music helper is under `tools/`.
-
-## Linux (32-bit i386)
-
-- [Download Linux ZIP](https://github.com/Abdo-X684/Lambda-fix/raw/refs/heads/arena/4b36a45d-lambda-fix/downloads/v0.1.8-beta-rc1/lambda-fix-linux-0.1.8-beta-rc1.zip)
-- [Linux SHA-256](https://github.com/Abdo-X684/Lambda-fix/raw/refs/heads/arena/4b36a45d-lambda-fix/downloads/v0.1.8-beta-rc1/lambda-fix-linux-0.1.8-beta-rc1.zip.sha256)
-- Extract the ZIP contents into the Half-Life folder. The in-game mod directory is `gearbox_addon/`; the original Opposing Force `gearbox/` is used as its fallback. Documentation and licenses are under `docs/`.
-
-Both archives are release candidates and have **not** been launched in GoldSrc/Opposing Force. Each excludes commercial game assets and unconfirmed CTF sprites.
+Both current platform packages are release candidates until their runtime status is explicitly recorded. They do not include retail maps, models, sounds, or other game assets; use a legitimate Half-Life/Opposing Force installation. See [LICENSES.md](LICENSES.md) before redistributing any source or build.

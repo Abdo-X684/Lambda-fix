@@ -1050,6 +1050,22 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("$branch = $env:GITHUB_REF_NAME", workflow)
         self.assertNotIn("arena/4b36a45d-lambda-fix", workflow)
 
+    def test_publication_workflows_do_not_pin_the_retired_branch(self):
+        workflow_paths = (
+            ".github/workflows/abi-compare.yml",
+            ".github/workflows/release-msvc.yml",
+            ".github/workflows/release.yml",
+            ".github/workflows/windows-op4-bhl-client.yml",
+            ".github/workflows/windows-op4-minimal-server.yml",
+            ".github/workflows/wine-dummy-load.yml",
+            ".github/workflows/wine-load-diagnose.yml",
+        )
+        for relative_path in workflow_paths:
+            with self.subTest(workflow=relative_path):
+                workflow = (ROOT / relative_path).read_text()
+                self.assertNotIn("arena/4b36a45d-lambda-fix", workflow)
+                self.assertIn("ref: ${{ github.ref }}", workflow)
+
     def test_windows_msvc_workflow_restores_an_incremental_build_cache(self):
         workflow = (ROOT / ".github/workflows/windows-msvc.yml").read_text()
         self.assertIn("actions/cache@v4", workflow)
