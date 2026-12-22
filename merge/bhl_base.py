@@ -2855,7 +2855,6 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-weapon-prediction-state"})
         rec["action"] = "bhl+op4-merge"
 
-    apply_op4_native_weapon_behavior(out, prov)
     apply_ctf_team_autoassign_command(out, prov)
     apply_ctf_motd_acknowledgement(out, prov)
     apply_ctf_single_flag_guard(out, prov)
@@ -3720,42 +3719,98 @@ def apply_startup_ctf_crash_safety(tree: Path, provenance: dict) -> None:
 
 
 def apply_multiplayer_pause_policy(tree: Path, provenance: dict) -> None:
-    """Reapply shared multiplayer pause policy from custom game-rule Thinks."""
-    edits = {
-        "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp": (
-            "void CHalfLifeCTFplay::Think()\n{\n",
-            "void CHalfLifeCTFplay::Think()\n{\n"
-            "\t// Keep shared multiplayer rules (including pausable=0) active on CTF maps.\n"
-            "\tCGameRules::Think();\n\n",
-        ),
-        "src/game/server/op4/dlls/coopplay_gamerules.cpp": (
-            "void CHalfLifeCoopplay::Think()\n{\n"
-            "\tif (g_fGameOver)\n"
-            "\t\tCHalfLifeMultiplay::Think();\n",
-            "void CHalfLifeCoopplay::Think()\n{\n"
-            "\tif (g_fGameOver)\n"
-            "\t\tCHalfLifeMultiplay::Think();\n"
-            "\telse\n"
-            "\t\tCGameRules::Think();\n",
-        ),
-    }
-    for rel, (old, new) in edits.items():
+    """Centralize pause classification and enforce it at startup and per frame."""
+    def replace_once(rel: str, old: str, new: str, rule: str) -> None:
         path = tree / rel
+        if not path.is_file():
+            # Small unit-test trees exercise only the OP4 override patch below.
+            return
         text = path.read_text(errors="surrogateescape")
         if new not in text:
             if text.count(old) != 1:
-                raise RuntimeError(f"multiplayer pause policy anchor drift in {rel}")
+                raise RuntimeError(f"pause policy anchor drift in {rel}: {rule}")
             path.write_text(text.replace(old, new, 1), errors="surrogateescape")
         rec = provenance[rel]
         rec["sha256"] = sha256(path)
-        rec["action"] = "op4+compat-patch"
-        description = "Call CGameRules::Think on every CTF/co-op tick so multiplayer pausing stays disabled even when the derived rules have custom Think logic."
-        rec["edited_after_import"] = description
-        rules = rec.setdefault("merge_rules", [])
-        rule = {"rule": "op4-multiplayer-pause-policy-in-derived-rules", "description": description}
-        if rule not in rules:
-            rules.append(rule)
+        entry = {"rule": rule}
+        if entry not in rec.setdefault("merge_rules", []):
+            rec["merge_rules"].append(entry)
+        if rec.get("origin") == "op4":
+            rec["action"] = "op4+compat-patch"
+            rec["edited_after_import"] = (
+                "Call the shared CGameRules Think path so centralized pause policy "
+                "runs in the custom CTF/co-op rules.")
+        else:
+            rec["action"] = "bhl+op4-merge"
 
+    # Keep these helpers non-virtual and stateless so the rules ABI/layout stays
+    # unchanged. IsMultiplayer() already classifies SP, DM, teamplay, coop, and CTF.
+    header_rel = "src/game/server/gamerules.h"
+    replace_once(
+        header_rel,
+        "\tvirtual void Think(void); // GR_Think - runs every server frame, should handle any timer tasks, periodic events, etc.\n",
+        "\tvirtual void Think(void); // GR_Think - runs every server frame, should handle any timer tasks, periodic events, etc.\n"
+        "\t// Non-virtual pause-policy helpers: do not change the game-rules vtable or object layout.\n"
+        "\tbool ShouldAllowPause(void);\n"
+        "\tvoid EnforcePausePolicy(void);\n",
+        "pause-policy-nonvirtual-gamerules-helpers")
+
+    rules_rel = "src/game/server/gamerules.cpp"
+    replace_once(
+        rules_rel,
+        "void CGameRules::Think(void)\n{\n",
+        "bool CGameRules::ShouldAllowPause(void)\n{\n"
+        "\t// Game-rules mode is authoritative: MP remains non-pausable with one slot,\n"
+        "\t// while SP stays pausable even if its server was configured with extra slots.\n"
+        "\treturn !IsMultiplayer();\n"
+        "}\n\n"
+        "void CGameRules::EnforcePausePolicy(void)\n{\n"
+        "\tconst float shouldBePausable = ShouldAllowPause() ? 1.0f : 0.0f;\n"
+        "\tconst cvar_t *pausable = CVAR_GET_POINTER(\"pausable\");\n"
+        "\tif (!pausable || pausable->value != shouldBePausable)\n"
+        "\t{\n"
+        "\t\tCVAR_SET_FLOAT(\"pausable\", shouldBePausable);\n"
+        "\t}\n"
+        "}\n\n"
+        "void CGameRules::Think(void)\n{\n"
+        "\tEnforcePausePolicy();\n\n",
+        "pause-policy-classification-and-per-frame-enforcement")
+
+    # Apply as soon as the selected rules exist, before the first normal Think.
+    world_rel = "src/game/server/world.cpp"
+    replace_once(
+        world_rel,
+        "\tg_pGameRules = InstallGameRules(this);\n",
+        "\tg_pGameRules = InstallGameRules(this);\n"
+        "\t// Establish pause policy before clients can issue Escape/pause on a new map.\n"
+        "\tif (g_pGameRules)\n"
+        "\t{\n"
+        "\t\tg_pGameRules->EnforcePausePolicy();\n"
+        "\t}\n",
+        "pause-policy-enforced-before-first-think")
+
+    # OP4 overrides Think for CTF/co-op. Preserve the shared Think path so the
+    # central policy runs in every mode; co-op's game-over branch already
+    # delegates through CHalfLifeMultiplay::Think.
+    rel = "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp"
+    replace_once(
+        rel,
+        "void CHalfLifeCTFplay::Think()\n{\n",
+        "void CHalfLifeCTFplay::Think()\n{\n"
+        "\tCGameRules::Think();\n\n",
+        "op4-multiplayer-pause-policy-in-derived-rules")
+    rel = "src/game/server/op4/dlls/coopplay_gamerules.cpp"
+    replace_once(
+        rel,
+        "void CHalfLifeCoopplay::Think()\n{\n"
+        "\tif (g_fGameOver)\n"
+        "\t\tCHalfLifeMultiplay::Think();\n",
+        "void CHalfLifeCoopplay::Think()\n{\n"
+        "\tif (g_fGameOver)\n"
+        "\t\tCHalfLifeMultiplay::Think();\n"
+        "\telse\n"
+        "\t\tCGameRules::Think();\n",
+        "op4-multiplayer-pause-policy-in-derived-rules")
 
 
 def apply_welcome_cam_before_gameplay(tree: Path, provenance: dict) -> None:
@@ -4214,85 +4269,6 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
     )
     edit(ui, frame, frame_reset, "hl-reset-local-mode-after-disconnect")
 
-
-def apply_op4_native_weapon_behavior(tree: Path, provenance: dict) -> None:
-    """Preserve OP4 weapon behavior while fixing reported timing edge cases."""
-    def replace_once(rel: str, old: str, new: str, rule: str) -> None:
-        path = tree / rel
-        text = path.read_text(errors="surrogateescape")
-        if new not in text:
-            if text.count(old) != 1:
-                raise RuntimeError(f"weapon behavior rule {rule}: anchor drift in {rel}")
-            path.write_text(text.replace(old, new, 1), errors="surrogateescape")
-        rec = provenance[rel]
-        rec["sha256"] = sha256(path)
-        entry = {"rule": rule}
-        if entry not in rec.setdefault("merge_rules", []):
-            rec["merge_rules"].append(entry)
-        rec["action"] = "bhl+op4-merge"
-
-    # Pipewrench attack methods and event playback stay byte-for-byte aligned
-    # with pinned OP4 Updated; only the BHL API compatibility signatures differ.
-
-    # Escape pause is controlled by the server-side `pausable` cvar. Some
-    # hosts use more than one client slot without deathmatch rules, so identify
-    # multiplayer hosting by either the ruleset or the server slot count.
-    # Single-player with one client slot remains pausable.
-    rules_rel = "src/game/server/gamerules.cpp"
-    rules_path = tree / rules_rel
-    rules = rules_path.read_text(errors="surrogateescape")
-    rules_anchor = (
-        "void CGameRules::Think(void)\n{\n"
-        "\tPM_SetBHopCapEnabled(!bunnyhop.value);\n"
-    )
-    rules_pause_guard = (
-        "void CGameRules::Think(void)\n{\n"
-        "\tconst bool isMultiplayerServer = IsMultiplayer() || gpGlobals->maxClients > 1;\n"
-        "\tconst float shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f;\n"
-        "\tif (CVAR_GET_FLOAT(\"pausable\") != shouldBePausable)\n"
-        "\t{\n"
-        "\t\tCVAR_SET_FLOAT(\"pausable\", shouldBePausable);\n"
-        "\t}\n\n"
-        "\tPM_SetBHopCapEnabled(!bunnyhop.value);\n"
-    )
-    if rules_pause_guard not in rules:
-        if rules.count(rules_anchor) != 1:
-            raise RuntimeError("multiplayer pause cvar anchor drift")
-        rules_path.write_text(rules.replace(rules_anchor, rules_pause_guard, 1),
-                              errors="surrogateescape")
-        rec = provenance[rules_rel]
-        rec["sha256"] = sha256(rules_path)
-        rec.setdefault("merge_rules", []).append(
-            {"rule": "multiplayer-pause-disabled-for-hosted-multiplayer"})
-        rec["action"] = "bhl+op4-merge"
-
-    # Think keeps map scripts from re-enabling pause; set the initial state as
-    # soon as the selected rules are constructed to close the map-load window.
-    world_rel = "src/game/server/world.cpp"
-    world_path = tree / world_rel
-    world = world_path.read_text(errors="surrogateescape")
-    world_anchor = "\tg_pGameRules = InstallGameRules(this);\n"
-    world_guard = (
-        world_anchor
-        + "\t// Establish pause policy before clients can issue Escape/pause on a new map.\n"
-        + "\tif (g_pGameRules)\n"
-        + "\t{\n"
-        + "\t\tconst bool isMultiplayerServer = g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1;\n"
-        + "\t\tCVAR_SET_FLOAT(\"pausable\", isMultiplayerServer ? 0.0f : 1.0f);\n"
-        + "\t}\n"
-    )
-    if world_guard not in world:
-        if world.count(world_anchor) != 1:
-            raise RuntimeError("multiplayer pause bootstrap anchor drift")
-        world_path.write_text(world.replace(world_anchor, world_guard, 1),
-                              errors="surrogateescape")
-    world_rec = provenance[world_rel]
-    world_rec["sha256"] = sha256(world_path)
-    world_rec.setdefault("merge_rules", [])
-    world_rule = {"rule": "multiplayer-pause-disabled-before-first-think"}
-    if world_rule not in world_rec["merge_rules"]:
-        world_rec["merge_rules"].append(world_rule)
-    world_rec["action"] = "bhl+op4-merge"
 
 def apply_ctf_team_spawn_selection(tree: Path, provenance: dict) -> None:
     """Select a randomized safe CTF spawn, including a lobby fallback."""

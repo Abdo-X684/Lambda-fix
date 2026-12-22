@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "32f749097aa9c8b9fb13f943b810772d0d879e6f662306dfd2499c93712c59b3",
+    "tree_sha256": "9a3ff63bcf5c9f863e4a0a3dccdacbd858bb9c3095f3b1516aaeea0cd50208c1",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 613
   },
@@ -4422,14 +4422,14 @@
           "rule": "op4-reported-regressions"
         },
         {
-          "rule": "multiplayer-pause-disabled-for-hosted-multiplayer"
+          "rule": "op4-audit-findings"
         },
         {
-          "rule": "op4-audit-findings"
+          "rule": "pause-policy-classification-and-per-frame-enforcement"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "5c385f8aba19ad0ff4cfdc4066e448de95bf15bd1680848f7db25c320c36ac39"
+      "sha256": "ff22da08ec1b77e26198be730b8c058b1560e0779799d4de2294de7ed7e66464"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -4442,10 +4442,13 @@
         "op4-install-gamerules-world-parameter",
         {
           "rule": "op4-game-description"
+        },
+        {
+          "rule": "pause-policy-nonvirtual-gamerules-helpers"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "7b54897346fa23028b0e774aa9ddcca6beed839adeb925b28b7e281b9701ffcb"
+      "sha256": "f1f59283e95a5abfe557064a23504be95918b53e87f93f16a3425cf8ff7b619c"
     },
     "src/game/server/gargantua.cpp": {
       "action": "verbatim",
@@ -5176,13 +5179,12 @@
     "src/game/server/op4/dlls/coopplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "edited_after_import": "Call CGameRules::Think on every CTF/co-op tick so multiplayer pausing stays disabled even when the derived rules have custom Think logic.",
+      "edited_after_import": "Call the shared CGameRules Think path so centralized pause policy runs in the custom CTF/co-op rules.",
       "merge_rules": [
         {
           "rule": "op4-scoreinfo-size"
         },
         {
-          "description": "Call CGameRules::Think on every CTF/co-op tick so multiplayer pausing stays disabled even when the derived rules have custom Think logic.",
           "rule": "op4-multiplayer-pause-policy-in-derived-rules"
         }
       ],
@@ -5754,7 +5756,7 @@
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "edited_after_import": "Call CGameRules::Think on every CTF/co-op tick so multiplayer pausing stays disabled even when the derived rules have custom Think logic.",
+      "edited_after_import": "Call the shared CGameRules Think path so centralized pause policy runs in the custom CTF/co-op rules.",
       "merge_rules": [
         {
           "rule": "op4-ctf-health-armor-charge"
@@ -5778,7 +5780,6 @@
           "rule": "ctf-init-hud-unassigned-player-menu-fallback"
         },
         {
-          "description": "Call CGameRules::Think on every CTF/co-op tick so multiplayer pausing stays disabled even when the derived rules have custom Think logic.",
           "rule": "op4-multiplayer-pause-policy-in-derived-rules"
         }
       ],
@@ -5817,7 +5818,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "83f7ed1458cc9914801b5169285a313f6b6f4823433cc49b57e0c60a91956a50",
+      "sha256": "3176156b6db2759db4d4e90070b9c89949ac897cc7e4c989b352605767ca13e3",
       "upstream_path": "dlls/ctf/ctfplay_gamerules.cpp"
     },
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.h": {
@@ -8615,10 +8616,10 @@
           "rule": "op4-sniper-shock"
         },
         {
-          "rule": "multiplayer-pause-disabled-before-first-think"
+          "rule": "op4-monster-map-options"
         },
         {
-          "rule": "op4-monster-map-options"
+          "rule": "pause-policy-enforced-before-first-think"
         },
         {
           "description": "Rebind CWorld::World to the active worldspawn each time a map starts.",
@@ -8640,7 +8641,7 @@
           "rule": "world-build-version-banner"
         }
       ],
-      "sha256": "98f72fe7caa16a8eeb4c6cf47f65af4179063a7c1147c841cb2b51a235457967"
+      "sha256": "f98527215429227a63b2169c92c42e9569847c672c4696e905abc2cd1b13db09"
     },
     "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
       "action": "verbatim",

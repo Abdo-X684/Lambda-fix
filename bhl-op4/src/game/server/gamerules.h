@@ -76,6 +76,9 @@ class CGameRules
 public:
 	virtual void RefreshSkillData(void); // fill skill data struct with proper values
 	virtual void Think(void); // GR_Think - runs every server frame, should handle any timer tasks, periodic events, etc.
+	// Non-virtual pause-policy helpers: do not change the game-rules vtable or object layout.
+	bool ShouldAllowPause(void);
+	void EnforcePausePolicy(void);
 	virtual BOOL IsAllowedToSpawn(CBaseEntity *pEntity) = 0; // Can this item spawn (eg monsters don't spawn in deathmatch).
 
 	virtual BOOL FAllowFlashlight(void) = 0; // Are players allowed to switch on their flashlight?

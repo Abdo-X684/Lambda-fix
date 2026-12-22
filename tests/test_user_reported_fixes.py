@@ -283,13 +283,23 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertNotIn("op4-shock-rifle-event-animation-sync", generator)
 
     def test_escape_pause_is_disabled_in_multiplayer_but_kept_in_singleplayer(self):
+        header = (ROOT / "bhl-op4/src/game/server/gamerules.h").read_text()
+        self.assertIn("bool ShouldAllowPause(void);", header)
+        self.assertIn("void EnforcePausePolicy(void);", header)
+        self.assertNotIn("virtual bool ShouldAllowPause", header)
+        self.assertNotIn("virtual void EnforcePausePolicy", header)
+
         source = (ROOT / "bhl-op4/src/game/server/gamerules.cpp").read_text()
+        policy = source.split("bool CGameRules::ShouldAllowPause(void)", 1)[1].split(
+            "void CGameRules::Think(void)", 1)[0]
+        self.assertIn("return !IsMultiplayer();", policy)
+        self.assertIn('CVAR_GET_POINTER("pausable")', policy)
+        self.assertIn('CVAR_SET_FLOAT("pausable", shouldBePausable);', policy)
         think = source.split("void CGameRules::Think(void)", 1)[1].split(
             "BOOL CGameRules::CanHaveAmmo", 1)[0]
-        self.assertIn("IsMultiplayer() || gpGlobals->maxClients > 1", think)
-        self.assertIn("shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f", think)
-        self.assertIn('CVAR_GET_FLOAT("pausable")', think)
-        self.assertIn('CVAR_SET_FLOAT("pausable", shouldBePausable);', think)
+        self.assertIn("EnforcePausePolicy();", think)
+        self.assertNotIn("maxClients", policy + think)
+
         multiplayer = (ROOT / "bhl-op4/src/game/server/multiplay_gamerules.cpp").read_text()
         multiplayer_think = multiplayer.split("void CHalfLifeMultiplay ::Think(void)", 1)[1].split(
             "void CHalfLifeMultiplay ::RefreshSkillData", 1)[0]
@@ -297,12 +307,15 @@ class UserReportedFixesTests(unittest.TestCase):
         world = (ROOT / "bhl-op4/src/game/server/world.cpp").read_text()
         install = world.split("g_pGameRules = InstallGameRules(this);", 1)[1].split(
             "//!!!UNDONE", 1)[0]
-        self.assertIn("g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1", install)
-        self.assertIn('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);', install)
+        self.assertIn("g_pGameRules->EnforcePausePolicy();", install)
+        self.assertNotIn("maxClients", install)
+
         generator = (ROOT / "merge/bhl_base.py").read_text()
-        self.assertIn("multiplayer-pause-disabled-for-hosted-multiplayer", generator)
-        self.assertGreaterEqual(generator.count("gpGlobals->maxClients > 1"), 2)
-        self.assertIn("multiplayer-pause-disabled-before-first-think", generator)
+        self.assertIn("pause-policy-nonvirtual-gamerules-helpers", generator)
+        self.assertIn("return !IsMultiplayer();", generator)
+        self.assertIn("CVAR_GET_POINTER", generator)
+        self.assertIn("pausable", generator)
+        self.assertIn("pause-policy-enforced-before-first-think", generator)
         ctf = (ROOT / "bhl-op4/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
         ctf_think = ctf.split("void CHalfLifeCTFplay::Think()", 1)[1].split(
             "BOOL CHalfLifeCTFplay::ClientConnected", 1)[0]
@@ -312,12 +325,17 @@ class UserReportedFixesTests(unittest.TestCase):
             "int CHalfLifeCoopplay::WeaponShouldRespawn", 1)[0]
         self.assertIn("else", coop_think)
         self.assertIn("CGameRules::Think();", coop_think)
-        self.assertIn("op4-multiplayer-pause-policy-in-derived-rules", generator)
 
     def test_full_op4_windows_server_enforces_pause_and_motd_gates(self):
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
-        self.assertIn('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);', prepare)
-        self.assertIn('gpGlobals->maxClients > 1', prepare)
+        self.assertIn("ShouldAllowPause();", prepare)
+        self.assertIn("EnforcePausePolicy();", prepare)
+        self.assertIn('return !IsMultiplayer();', prepare)
+        self.assertIn('CVAR_GET_POINTER(\"pausable\")', prepare)
+        self.assertNotIn('gpGlobals->maxClients > 1', prepare)
+        for mode in ("CHalfLifeRules", "CHalfLifeMultiplay", "CHalfLifeTeamplay",
+                     "CHalfLifeCoopplay", "CHalfLifeCTFplay"):
+            self.assertIn(f"void {mode}::Think()", prepare)
         self.assertIn('m_bAwaitingWelcomeAck = g_pGameRules && g_pGameRules->IsMultiplayer()', prepare)
         self.assertIn('accepts the MOTD and sends endmotd', prepare)
         self.assertIn('multiplay_gamerules.cpp MOTD acknowledgement', prepare)

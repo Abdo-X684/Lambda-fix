@@ -57,9 +57,8 @@ def prepare(out: Path) -> None:
         '\t\treturn;\n'
         '\t}\n'
         '\t// The shipped OP4 DLL is built from this upstream tree, not the BHL\n'
-        '\t// world.cpp. Apply multiplayer pause policy before the first frame.\n'
-        '\tconst bool isMultiplayerServer = g_pGameRules->IsMultiplayer() || gpGlobals->maxClients > 1;\n'
-        '\tCVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);\n',
+        '\t// world.cpp. Apply the shared rules-based pause policy before the first frame.\n'
+        '\tg_pGameRules->EnforcePausePolicy();\n',
         "dlls/world.cpp game-rules startup guard and pause policy")
     text = replace_exact(
         text,
@@ -90,6 +89,59 @@ def prepare(out: Path) -> None:
         '\tpSoundEnt->Spawn();\n',
         "dlls/world.cpp sound-entity guard")
     world.write_text(text, encoding="utf-8")
+
+    # Share pause classification/enforcement across the actual OP4 server rules.
+    # These helpers are deliberately non-virtual and add no instance state.
+    rules_header = out / "dlls/gamerules.h"
+    header_text = rules_header.read_text(encoding="utf-8")
+    header_text, count = re.subn(
+        r"(^\s*virtual void Think\(\) = 0;[^\n]*\n)",
+        r"\1\tbool ShouldAllowPause();\n\tvoid EnforcePausePolicy();\n",
+        header_text,
+        count=1,
+        flags=re.MULTILINE)
+    if count != 1:
+        raise SystemExit("gamerules.h: expected one CGameRules::Think declaration")
+    rules_header.write_text(header_text, encoding="utf-8")
+
+    gamerules = out / "dlls/gamerules.cpp"
+    rules_text = gamerules.read_text(encoding="utf-8")
+    install_anchor = "CGameRules* InstallGameRules(CBaseEntity* pWorld)\n{"
+    helpers = (
+        "bool CGameRules::ShouldAllowPause()\n{\n"
+        "\treturn !IsMultiplayer();\n"
+        "}\n\n"
+        "void CGameRules::EnforcePausePolicy()\n{\n"
+        "\tconst float shouldBePausable = ShouldAllowPause() ? 1.0f : 0.0f;\n"
+        "\tconst cvar_t* pausable = CVAR_GET_POINTER(\"pausable\");\n"
+        "\tif (!pausable || pausable->value != shouldBePausable)\n"
+        "\t{\n"
+        "\t\tCVAR_SET_FLOAT(\"pausable\", shouldBePausable);\n"
+        "\t}\n"
+        "}\n\n")
+    rules_text = replace_exact(
+        rules_text,
+        install_anchor,
+        helpers + install_anchor,
+        "gamerules.cpp shared pause-policy helpers")
+    gamerules.write_text(rules_text, encoding="utf-8")
+
+    # The upstream rules classes each implement Think independently (some do
+    # not call their base Think), so enforce once at entry in every mode.
+    for rel, signature in (
+        ("dlls/singleplay_gamerules.cpp", "void CHalfLifeRules::Think()"),
+        ("dlls/multiplay_gamerules.cpp", "void CHalfLifeMultiplay::Think()"),
+        ("dlls/teamplay_gamerules.cpp", "void CHalfLifeTeamplay::Think()"),
+        ("dlls/coopplay_gamerules.cpp", "void CHalfLifeCoopplay::Think()"),
+        ("dlls/ctf/ctfplay_gamerules.cpp", "void CHalfLifeCTFplay::Think()"),
+    ):
+        source = out / rel
+        source_text = source.read_text(encoding="utf-8")
+        pattern = rf"({re.escape(signature)}\s*\{{\s*\n)"
+        source_text, count = re.subn(pattern, r"\1\tEnforcePausePolicy();\n", source_text, count=1)
+        if count != 1:
+            raise SystemExit(f"{rel}: could not patch {signature}")
+        source.write_text(source_text, encoding="utf-8")
 
     # Keep the OP4 server DLL's pause policy consistent with the BHL server:
     # GoldSrc does not automatically distinguish a listen-server multiplayer
@@ -369,9 +421,34 @@ def verify(tree: Path) -> list[str]:
     chk('Could not install game rules; aborting world precache' in world
         and 'if (!g_pGameRules)' in world,
         "world.cpp must stop safely if InstallGameRules fails")
-    chk('CVAR_SET_FLOAT("pausable", isMultiplayerServer ? 0.0f : 1.0f);' in world
-        and 'gpGlobals->maxClients > 1' in world,
-        "world.cpp must disable Escape pause on multiplayer servers before the first frame")
+    chk('g_pGameRules->EnforcePausePolicy();' in world
+        and 'isMultiplayerServer' not in world,
+        "world.cpp must apply centralized rules-based pause policy before the first frame")
+    rules_header = (tree / "dlls/gamerules.h").read_text(encoding="utf-8")
+    rules_impl = (tree / "dlls/gamerules.cpp").read_text(encoding="utf-8")
+    chk('bool ShouldAllowPause();' in rules_header
+        and 'void EnforcePausePolicy();' in rules_header
+        and 'virtual bool ShouldAllowPause' not in rules_header
+        and 'virtual void EnforcePausePolicy' not in rules_header,
+        "gamerules.h must expose pause helpers without adding virtual methods")
+    chk('return !IsMultiplayer();' in rules_impl
+        and 'CVAR_GET_POINTER("pausable")' in rules_impl
+        and 'CVAR_SET_FLOAT("pausable", shouldBePausable);' in rules_impl,
+        "gamerules.cpp must classify pause from game rules and use the cvar API")
+    for rel, signature in (
+        ("singleplay_gamerules.cpp", "void CHalfLifeRules::Think()"),
+        ("multiplay_gamerules.cpp", "void CHalfLifeMultiplay::Think()"),
+        ("teamplay_gamerules.cpp", "void CHalfLifeTeamplay::Think()"),
+        ("coopplay_gamerules.cpp", "void CHalfLifeCoopplay::Think()"),
+        ("ctf/ctfplay_gamerules.cpp", "void CHalfLifeCTFplay::Think()"),
+    ):
+        rules_source = (tree / "dlls" / rel).read_text(encoding="utf-8")
+        think_start = rules_source.find(signature)
+        enforce_at = rules_source.find("EnforcePausePolicy();", think_start)
+        next_function = rules_source.find("\n}", think_start)
+        chk(think_start >= 0 and enforce_at > think_start
+            and next_function > enforce_at,
+            f"{rel} must enforce pause policy in its own Think path")
     chk('World spawn aborted: game rules are unavailable' in world,
         "world.cpp must not dereference missing rules after Precache")
     chk(world.find('if (!pSoundEnt)') < world.find('pSoundEnt->Spawn();'),

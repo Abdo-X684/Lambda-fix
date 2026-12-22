@@ -38,14 +38,26 @@ ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - 
 
 //=========================================================
 //=========================================================
-void CGameRules::Think(void)
+bool CGameRules::ShouldAllowPause(void)
 {
-	const bool isMultiplayerServer = IsMultiplayer() || gpGlobals->maxClients > 1;
-	const float shouldBePausable = isMultiplayerServer ? 0.0f : 1.0f;
-	if (CVAR_GET_FLOAT("pausable") != shouldBePausable)
+	// Game-rules mode is authoritative: MP remains non-pausable with one slot,
+	// while SP stays pausable even if its server was configured with extra slots.
+	return !IsMultiplayer();
+}
+
+void CGameRules::EnforcePausePolicy(void)
+{
+	const float shouldBePausable = ShouldAllowPause() ? 1.0f : 0.0f;
+	const cvar_t *pausable = CVAR_GET_POINTER("pausable");
+	if (!pausable || pausable->value != shouldBePausable)
 	{
 		CVAR_SET_FLOAT("pausable", shouldBePausable);
 	}
+}
+
+void CGameRules::Think(void)
+{
+	EnforcePausePolicy();
 
 	PM_SetBHopCapEnabled(!bunnyhop.value);
 	PM_SetDucktapCapEnabled(!ducktap.value);

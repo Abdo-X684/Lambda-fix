@@ -481,7 +481,6 @@ CHalfLifeCTFplay::CHalfLifeCTFplay()
 
 void CHalfLifeCTFplay::Think()
 {
-	// Keep shared multiplayer rules (including pausable=0) active on CTF maps.
 	CGameRules::Think();
 
 	if (m_iStatsPhase != StatsPhase::Nothing && gpGlobals->time >= m_flNextStatsSend)
