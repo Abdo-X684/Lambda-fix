@@ -46,20 +46,31 @@ jobs:
           python -m pip install --quiet pefile
           python tools/check_msvc_pe.py build-evidence/op4-bhl-windows/client.dll
 
-      - name: Upload client.dll
+      - name: Assemble and verify the custom client/server ZIP
+        shell: pwsh
+        run: |
+          python tools/package_op4_custom_client_server.py `
+            --run-id "$env:GITHUB_RUN_ID" `
+            --source-commit "$env:GITHUB_SHA"
+
+      - name: Upload client DLL and refreshed package
         uses: actions/upload-artifact@v4
         with:
-          name: op4-bhl-client-dll
-          path: build-evidence/op4-bhl-windows/
+          name: op4-bhl-client-and-package
+          path: |
+            build-evidence/op4-bhl-windows/
+            build-evidence/bhl-windows-mod/lambda-fix-op4-custom-client-server.zip
+            build-evidence/bhl-windows-mod/lambda-fix-op4-custom-client-server.zip.sha256
           if-no-files-found: error
 
-      - name: Publish client.dll to the working branch
+      - name: Publish client.dll and package to the working branch
         shell: pwsh
         run: |
           $branch = $env:GITHUB_REF_NAME
           git config user.name "arena-bot"
           git config user.email "arena-bot@users.noreply.github.com"
           git add -f build-evidence/op4-bhl-windows/client.dll build-evidence/op4-bhl-windows/OP4_BHL_PROVENANCE.json
+          git add -f build-evidence/bhl-windows-mod/lambda-fix-op4-custom-client-server.zip build-evidence/bhl-windows-mod/lambda-fix-op4-custom-client-server.zip.sha256
           if (git diff --cached --quiet) {
             Write-Host "No client.dll changes to publish"
           } else {
