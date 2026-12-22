@@ -57,6 +57,11 @@
       "kind": "feature-edit"
     },
     {
+      "file": "game_shared/filesystem_utils.cpp",
+      "rule": "allow-gearbox-and-exact-directory-match",
+      "kind": "feature-edit"
+    },
+    {
       "file": "projects/vs2019/hl_cdll.vcxproj",
       "rule": "vs-toolset-v143-no-steam-copy",
       "kind": "build-fix"
@@ -85,8 +90,8 @@
     }
   ],
   "counts": {
-    "op4-verbatim": 792,
-    "op4-patched": 18,
+    "op4-verbatim": 791,
+    "op4-patched": 19,
     "bhl-copied": 16,
     "generated-or-binary": 7
   },
@@ -2823,8 +2828,8 @@
     },
     {
       "path": "game_shared/filesystem_utils.cpp",
-      "origin": "op4-verbatim",
-      "sha256": "d00e898b5e5b9a4eadb46e5f9af36e4b778f7a5f6b135d8fec832232c7e1f6db"
+      "origin": "op4-patched",
+      "sha256": "84d848590cbe0a0125307158f9bbed0c7bdc3889581504161ac0da80781e019d"
     },
     {
       "path": "game_shared/filesystem_utils.h",
