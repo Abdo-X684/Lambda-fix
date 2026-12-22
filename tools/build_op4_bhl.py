@@ -264,6 +264,37 @@ def replace_once(text: str, where: str, anchor: str, snippet: str, label: str) -
     raise BuildError(f"{label}: unknown placement {where}")
 
 
+def patch_game_directory_identity(tree: Path, log: list[dict]) -> None:
+    """Allow the supported retail Opposing Force game dir in client.dll.
+
+    The addon is loaded over ``gearbox``. OP4's original prefix check rejects
+    both ``gearbox`` and the related ``gearbox_addon`` directory, which makes
+    the client display a fatal error before the mod starts.
+    """
+    path = tree / "game_shared/filesystem_utils.cpp"
+    text = path.read_text(encoding="utf-8")
+    anchor = '\tconst std::string& modDirectoryName = FileSystem_GetModDirectoryName();\n'
+    replacement = anchor + (
+        '\t// Opposing Force is the supported Valve game directory for this DLL.\n'
+        '\t// The addon folder is also valid; do not reject it by prefix.\n'
+        '\tif (modDirectoryName.length() == strlen("gearbox") && '\
+        'strnicmp(modDirectoryName.c_str(), "gearbox", strlen("gearbox")) == 0)\n'
+        '\t\treturn false;\n'
+    )
+    if text.count(anchor) != 1:
+        raise BuildError("filesystem_utils.cpp: expected one game directory check anchor")
+    text = text.replace(anchor, replacement, 1)
+    old = 'if (strnicmp(modDirectoryName.c_str(), prefix, strlen(prefix)) == 0)'
+    new = ('if (modDirectoryName.length() == strlen(prefix) && '
+           'strnicmp(modDirectoryName.c_str(), prefix, strlen(prefix)) == 0)')
+    if text.count(old) != 1:
+        raise BuildError("filesystem_utils.cpp: expected one Valve-directory prefix check")
+    text = text.replace(old, new, 1)
+    path.write_text(text, encoding="utf-8")
+    log.append({"file": "game_shared/filesystem_utils.cpp",
+                "rule": "allow-gearbox-and-exact-directory-match", "kind": "feature-edit"})
+
+
 def apply_features(tree: Path, log: list[dict]) -> None:
     for rel, rule, where, anchor, snippet in FEATURE_EDITS:
         path = tree / rel
@@ -315,8 +346,9 @@ def build_tree(out: Path) -> dict:
     log.append({"file": "(merge.bhl)", "rule": "bhl-systems", "kind": "bhl-merge",
                 "copied": bhl_report["copied_files"],
                 "injections": bhl_report["injections_added"]})
-    # 2. Autojump/ducktap + accessors.
+    # 2. Autojump/ducktap + accessors and supported-game identity.
     apply_features(out, log)
+    patch_game_directory_identity(out, log)
     # 3. VS project fixes.
     patch_vs_projects(out, log)
     # 4. Binary deps for MSVC linking.
@@ -359,6 +391,10 @@ def build_tree(out: Path) -> dict:
 
 def verify(tree: Path) -> list[str]:
     errs: list[str] = []
+    game_dirs = (tree / "game_shared/filesystem_utils.cpp").read_text(encoding="utf-8")
+    if ('modDirectoryName.length() == strlen("gearbox")' not in game_dirs or
+            'modDirectoryName.length() == strlen(prefix)' not in game_dirs):
+        errs.append("filesystem_utils.cpp does not allow gearbox with exact Valve-dir matching")
     for rel in ("cl_dll/bhl_compat.cpp", "cl_dll/speedometer.cpp", "dlls/bhl_server.cpp"):
         if not (tree / rel).is_file():
             errs.append(f"missing {rel}")
