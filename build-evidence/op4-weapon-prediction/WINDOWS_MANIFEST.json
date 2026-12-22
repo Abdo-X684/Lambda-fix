@@ -1,21 +1,21 @@
 {
   "architecture": "PE32 i386 MSVC",
-  "build_run": "50561863385",
+  "build_run": "51010025334",
   "client": {
     "bytes": 2573824,
-    "sha256": "29e381435e782be9c5d90377af6447a841b8125f63a42679c3c1c537671be6ba"
+    "sha256": "2cd6165fb4b604bfb83cd1e35b8ac3f21dde7ae27648654975969a85bd493fcd"
   },
   "note": "The addon server is the full OP4 server DLL; hl.dll is retained as separate BHL build evidence. Build/PE checks are not an in-game test.",
   "opfor_server": {
     "bytes": 1862144,
     "package_destination": "gearbox_addon/dlls/opfor.dll",
-    "sha256": "7e70332375b01988ce307c9b506c2fe104a05d6ccb7d346ce5bf2502dd4c73c5",
+    "sha256": "27cd84b9cd349e18e3f07b1cdd3cb3e2900ef0fa4bd681f27c857bf9117b6e5f",
     "source": "pinned halflife-op4-updated SDK with Lambda-fix integration"
   },
   "runtime_tested": false,
   "server": {
     "bytes": 1717248,
-    "sha256": "35a0336ed3c08874105849ee179459db01d0874b7aebdb09c473084cbb319d85"
+    "sha256": "bbb2dd665a419397b35f4982e3e13b289be4a4ae08449285fbced5d8874601c8"
   },
-  "source_commit": "082971077a940f5f6460054ab1d80e945fa3d5a4"
+  "source_commit": "adddb649d2b93a73205d1ad572eee9302d1b88f6"
 }
