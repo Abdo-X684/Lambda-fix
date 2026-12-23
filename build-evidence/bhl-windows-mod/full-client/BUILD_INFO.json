@@ -1,0 +1,14 @@
+{
+  "artifact": "standalone-client-only",
+  "client": {
+    "path": "client.dll",
+    "architecture": "Win32 PE32/i386 MSVC",
+    "bytes": 2573824,
+    "sha256": "ffba00d4bb40f7762a0d1a8ca3ae67494753275555ae6b22c7aae9111deec556",
+    "source_commit": "3473107189a11c743952dbd8c22b5903600d2314",
+    "workflow_run": "51301852160",
+    "workflow_url": "https://github.com/Abdo-X684/Lambda-fix/actions/runs/51301852160"
+  },
+  "server_included": false,
+  "runtime_tested": false
+}
