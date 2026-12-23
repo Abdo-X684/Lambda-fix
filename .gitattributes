@@ -1,2 +1,2 @@
 # Unified patch files intentionally contain diff-prefix whitespace (space before tabs).
-merge/patches/*.patch whitespace=-blank-at-eol,-space-before-tab
+merge/patches/*.patch whitespace=-blank-at-eol,-blank-at-eof,-space-before-tab

@@ -41,5 +41,3 @@ diff --git a/src/game/server/triggers.cpp b/src/game/server/triggers.cpp
 +		pPlayer->EnableControl(m_bUnFrozen);
 +	}
  }
- 
- 
