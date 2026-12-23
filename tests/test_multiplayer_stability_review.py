@@ -120,6 +120,7 @@ class MultiplayerStabilityReviewTests(unittest.TestCase):
         self.assertNotIn("pfnPEntityOfEntIndex(1)", source)
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn('"op4-talkmonster-multiplayer-target"', generator)
+        self.assertIn('"op4-talkmonster-switch-scope"', generator)
 
     def test_op4_ally_talk_monsters_use_safe_multiplayer_targets(self):
         source = (ROOT / "bhl-op4/src/game/server/op4/dlls/COFAllyMonster.cpp").read_text()

@@ -3095,9 +3095,45 @@ def _build_into(out: Path) -> dict:
     result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("failed applying multiplayer talkmonster target patch: " + result.stderr.strip())
+    # Scope the stare/look task's local target across adjacent switch labels;
+    # C++ forbids jumping to later case labels over an initialized variable.
+    talk_path = out / "src/game/server/talkmonster.cpp"
+    talk_text = talk_path.read_text(errors="surrogateescape")
+    scope_old = (
+        "\tcase TASK_TLK_CLIENT_STARE:\n"
+        "\tcase TASK_TLK_LOOK_AT_CLIENT:\n\n"
+        "\t\t// track the nearest active client for a while.\n"
+    )
+    scope_new = (
+        "\tcase TASK_TLK_CLIENT_STARE:\n"
+        "\tcase TASK_TLK_LOOK_AT_CLIENT:\n"
+        "\t{\n"
+        "\t\t// track the nearest active client for a while.\n"
+    )
+    close_old = (
+        "\t\tif (gpGlobals->time > m_flWaitFinished)\n"
+        "\t\t{\n"
+        "\t\t\tTaskComplete();\n"
+        "\t\t}\n"
+        "\t\tbreak;\n\n\tcase TASK_FACE_PLAYER:"
+    )
+    close_new = close_old.replace("\t\tbreak;\n", "\t\tbreak;\n\t}\n", 1)
+    if scope_new not in talk_text:
+        if talk_text.count(scope_old) != 1:
+            raise SystemExit("failed scoping talk-monster gaze task: opening anchor drift")
+        talk_text = talk_text.replace(scope_old, scope_new, 1)
+    if close_new not in talk_text:
+        if talk_text.count(close_old) != 1:
+            raise SystemExit("failed scoping talk-monster gaze task: closing anchor drift")
+        talk_text = talk_text.replace(close_old, close_new, 1)
+    talk_path.write_text(talk_text, errors="surrogateescape")
+
     talk_rec = prov["src/game/server/talkmonster.cpp"]
-    talk_rec["sha256"] = sha256(out / "src/game/server/talkmonster.cpp")
-    talk_rec.setdefault("merge_rules", []).append({"rule": "op4-talkmonster-multiplayer-target"})
+    talk_rec["sha256"] = sha256(talk_path)
+    for rule in ("op4-talkmonster-multiplayer-target", "op4-talkmonster-switch-scope"):
+        entry = {"rule": rule}
+        if entry not in talk_rec.setdefault("merge_rules", []):
+            talk_rec["merge_rules"].append(entry)
     talk_rec["action"] = "bhl+op4-merge"
 
     # Apply the same safe co-op gaze targeting to OP4's allied talk-monster
