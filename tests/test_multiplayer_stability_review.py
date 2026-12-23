@@ -114,6 +114,9 @@ class MultiplayerStabilityReviewTests(unittest.TestCase):
         self.assertIn("!player->IsAlive() || (player->pev->flags & FL_SPECTATOR)", helper)
         self.assertIn("Length2D()", helper)
         self.assertEqual(source.count("FindNearestTalkClient(pev->origin)"), 3)
+        run_task = source.split("void CTalkMonster ::RunTask(", 1)[1]
+        self.assertIn("case TASK_TLK_CLIENT_STARE:\n\tcase TASK_TLK_LOOK_AT_CLIENT:\n\t{", run_task)
+        self.assertIn("\t\tbreak;\n\t}\n\n\tcase TASK_FACE_PLAYER:", run_task)
         self.assertNotIn("pfnPEntityOfEntIndex(1)", source)
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn('"op4-talkmonster-multiplayer-target"', generator)

@@ -433,7 +433,7 @@ void CTalkMonster ::RunTask(Task_t *pTask)
 	{
 	case TASK_TLK_CLIENT_STARE:
 	case TASK_TLK_LOOK_AT_CLIENT:
-
+	{
 		// track the nearest active client for a while.
 		if (m_MonsterState != MONSTERSTATE_IDLE || IsMoving() || IsTalking())
 		{
@@ -472,6 +472,7 @@ void CTalkMonster ::RunTask(Task_t *pTask)
 			TaskComplete();
 		}
 		break;
+	}
 
 	case TASK_FACE_PLAYER:
 	{

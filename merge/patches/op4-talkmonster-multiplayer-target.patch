@@ -1,10 +1,7 @@
 diff --git a/src/game/server/talkmonster.cpp b/src/game/server/talkmonster.cpp
 --- a/src/game/server/talkmonster.cpp
 +++ b/src/game/server/talkmonster.cpp
-@@ -29,6 +29,30 @@
- //=========================================================
- float CTalkMonster::g_talkWaitTime = 0; // time delay until it's ok to speak: used so that two NPCs don't talk at once
- 
+@@ -31,0 +32,24 @@
 +// Pick the nearest connected, living player instead of assuming slot one is
 +// the only client. This also avoids aiming at a disconnected slot in co-op.
 +static CBaseEntity *FindNearestTalkClient(const Vector &origin)
@@ -29,20 +26,16 @@ diff --git a/src/game/server/talkmonster.cpp b/src/game/server/talkmonster.cpp
 +	return nearest;
 +}
 +
- // NOTE: m_voicePitch & m_szGrp should be fixed up by precache each save/restore
- 
- TYPEDESCRIPTION CTalkMonster::m_SaveData[] = {
-@@ -410,37 +434,33 @@
- 	case TASK_TLK_CLIENT_STARE:
- 	case TASK_TLK_LOOK_AT_CLIENT:
- 
+@@ -412,5 +436,3 @@
+-
 -		edict_t *pPlayer;
 -
 -		// track head to the client for a while.
 -		if (m_MonsterState == MONSTERSTATE_IDLE && !IsMoving() && !IsTalking())
++	{
 +		// track the nearest active client for a while.
 +		if (m_MonsterState != MONSTERSTATE_IDLE || IsMoving() || IsTalking())
- 		{
+@@ -418,7 +440,2 @@
 -			// Get edict for one player
 -			pPlayer = g_engfuncs.pfnPEntityOfEntIndex(1);
 -
@@ -52,69 +45,43 @@ diff --git a/src/game/server/talkmonster.cpp b/src/game/server/talkmonster.cpp
 -			}
 +			TaskFail();
 +			return;
- 		}
+@@ -426 +443,3 @@
 -		else
 +
 +		CBaseEntity *pPlayer = FindNearestTalkClient(pev->origin);
 +		if (!pPlayer)
- 		{
+@@ -428 +446,0 @@
 -			// started moving or talking
- 			TaskFail();
- 			return;
- 		}
- 
+@@ -432,0 +451,2 @@
 +		IdleHeadTurn(pPlayer->pev->origin);
 +
- 		if (pTask->iTask == TASK_TLK_CLIENT_STARE)
- 		{
- 			// fail out if the player looks away or moves away.
+@@ -436 +456 @@
 -			if ((pPlayer->v.origin - pev->origin).Length2D() > TLK_STARE_DIST)
 +			if ((pPlayer->pev->origin - pev->origin).Length2D() > TLK_STARE_DIST)
- 			{
- 				// player moved away.
- 				TaskFail();
- 			}
- 
+@@ -442,2 +462,2 @@
 -			UTIL_MakeVectors(pPlayer->v.angles);
 -			if (UTIL_DotPoints(pPlayer->v.origin, pev->origin, gpGlobals->v_forward) < m_flFieldOfView)
 +			UTIL_MakeVectors(pPlayer->pev->angles);
 +			if (UTIL_DotPoints(pPlayer->pev->origin, pev->origin, gpGlobals->v_forward) < m_flFieldOfView)
- 			{
- 				// player looked away
- 				TaskFail();
-@@ -455,14 +475,13 @@
- 
- 	case TASK_FACE_PLAYER:
- 	{
+@@ -454,0 +475 @@
++	}
+@@ -458,2 +479 @@
 -		// Get edict for one player
 -		edict_t *pPlayer = g_engfuncs.pfnPEntityOfEntIndex(1);
 +		CBaseEntity *pPlayer = FindNearestTalkClient(pev->origin);
- 
- 		if (pPlayer)
- 		{
+@@ -463 +483 @@
 -			MakeIdealYaw(pPlayer->v.origin);
 +			MakeIdealYaw(pPlayer->pev->origin);
- 			ChangeYaw(pev->yaw_speed);
+@@ -465 +485 @@
 -			IdleHeadTurn(pPlayer->v.origin);
 +			IdleHeadTurn(pPlayer->pev->origin);
- 			if (gpGlobals->time > m_flWaitFinished && FlYawDiff() < 10)
- 			{
- 				TaskComplete();
-@@ -1160,13 +1179,13 @@
- 
- 		if (!IsTalking() && HasConditions(bits_COND_SEE_CLIENT) && RANDOM_LONG(0, 6) == 0)
- 		{
+@@ -1163 +1183 @@
 -			edict_t *pPlayer = g_engfuncs.pfnPEntityOfEntIndex(1);
 +			CBaseEntity *pPlayer = FindNearestTalkClient(pev->origin);
- 
- 			if (pPlayer)
- 			{
+@@ -1167,3 +1187,3 @@
 -				// watch the client.
 -				UTIL_MakeVectors(pPlayer->v.angles);
 -				if ((pPlayer->v.origin - pev->origin).Length2D() < TLK_STARE_DIST && UTIL_DotPoints(pPlayer->v.origin, pev->origin, gpGlobals->v_forward) >= m_flFieldOfView)
 +				// watch the nearest active client.
 +				UTIL_MakeVectors(pPlayer->pev->angles);
 +				if ((pPlayer->pev->origin - pev->origin).Length2D() < TLK_STARE_DIST && UTIL_DotPoints(pPlayer->pev->origin, pev->origin, gpGlobals->v_forward) >= m_flFieldOfView)
- 				{
- 					// go into the special STARE schedule if the player is close, and looking at me too.
- 					return &slTlkIdleWatchClient[1];
