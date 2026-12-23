@@ -32,6 +32,30 @@
 //=========================================================
 float COFAllyMonster::g_talkWaitTime = 0; // time delay until it's ok to speak: used so that two NPCs don't talk at once
 
+// Match the base talk-monster multiplayer target policy: don't pin allied
+// NPC gaze to client slot one, and never target dead or spectating clients.
+static CBaseEntity *FindNearestAllyTalkClient(const Vector &origin)
+{
+	CBaseEntity *nearest = NULL;
+	float nearestDistance = 1e30f;
+
+	for (int i = 1; i <= gpGlobals->maxClients; ++i)
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex(i);
+		if (!player || !player->IsAlive() || (player->pev->flags & FL_SPECTATOR))
+			continue;
+
+		const float distance = (player->pev->origin - origin).Length2D();
+		if (distance < nearestDistance)
+		{
+			nearest = player;
+			nearestDistance = distance;
+		}
+	}
+
+	return nearest;
+}
+
 // NOTE: m_voicePitch & m_szGrp should be fixed up by precache each save/restore
 
 TYPEDESCRIPTION COFAllyMonster::m_SaveData[] =
@@ -471,12 +495,15 @@ void COFAllyMonster::RunTask(Task_t* pTask)
 			!IsTalking())
 		{
 			// Get edict for one player
-			pPlayer = UTIL_GetLocalPlayer();
+			pPlayer = FindNearestAllyTalkClient(pev->origin);
 
-			if (pPlayer)
+			if (!pPlayer)
 			{
-				IdleHeadTurn(pPlayer->pev->origin);
+				TaskFail();
+				return;
 			}
+
+			IdleHeadTurn(pPlayer->pev->origin);
 		}
 		else
 		{
@@ -511,7 +538,7 @@ void COFAllyMonster::RunTask(Task_t* pTask)
 	case TASK_FACE_PLAYER:
 	{
 		// Get edict for one player
-		CBaseEntity* pPlayer = UTIL_GetLocalPlayer();
+		CBaseEntity* pPlayer = FindNearestAllyTalkClient(pev->origin);
 
 		if (pPlayer)
 		{
@@ -1231,7 +1258,7 @@ Schedule_t* COFAllyMonster::GetScheduleOfType(int Type)
 
 		if (!IsTalking() && HasConditions(bits_COND_SEE_CLIENT) && RANDOM_LONG(0, 6) == 0)
 		{
-			CBaseEntity* pPlayer = UTIL_GetLocalPlayer();
+			CBaseEntity* pPlayer = FindNearestAllyTalkClient(pev->origin);
 
 			if (pPlayer)
 			{

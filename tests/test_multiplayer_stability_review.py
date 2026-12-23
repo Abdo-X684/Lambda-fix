@@ -105,6 +105,63 @@ class MultiplayerStabilityReviewTests(unittest.TestCase):
             self.assertIn("m_pClassMenu->Activate(m_iMenuTeam)", handler)
             self.assertNotIn("ShowVGUIMenu(MENU_CLASS)", handler)
 
+    def test_talkmonster_attention_tracks_nearest_live_client_not_slot_one(self):
+        source = (ROOT / "bhl-op4/src/game/server/talkmonster.cpp").read_text()
+        helper = source.split("static CBaseEntity *FindNearestTalkClient", 1)[1].split(
+            "TYPEDESCRIPTION CTalkMonster::m_SaveData", 1)[0]
+        self.assertIn("i <= gpGlobals->maxClients", helper)
+        self.assertIn("UTIL_PlayerByIndex(i)", helper)
+        self.assertIn("!player->IsAlive() || (player->pev->flags & FL_SPECTATOR)", helper)
+        self.assertIn("Length2D()", helper)
+        self.assertEqual(source.count("FindNearestTalkClient(pev->origin)"), 3)
+        self.assertNotIn("pfnPEntityOfEntIndex(1)", source)
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn('"op4-talkmonster-multiplayer-target"', generator)
+
+    def test_op4_ally_talk_monsters_use_safe_multiplayer_targets(self):
+        source = (ROOT / "bhl-op4/src/game/server/op4/dlls/COFAllyMonster.cpp").read_text()
+        helper = source.split("static CBaseEntity *FindNearestAllyTalkClient", 1)[1].split(
+            "TYPEDESCRIPTION COFAllyMonster::m_SaveData", 1)[0]
+        self.assertIn("i <= gpGlobals->maxClients", helper)
+        self.assertIn("UTIL_PlayerByIndex(i)", helper)
+        self.assertIn("!player->IsAlive() || (player->pev->flags & FL_SPECTATOR)", helper)
+        self.assertEqual(source.count("FindNearestAllyTalkClient(pev->origin)"), 3)
+        self.assertIn("if (!pPlayer)", source.split("void COFAllyMonster::RunTask(", 1)[1].split(
+            "void COFAllyMonster::", 1)[0])
+        generator = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn('"op4-allymonster-multiplayer-target"', generator)
+
+    def test_coop_triggers_use_activator_and_shared_player_freeze(self):
+        source = (ROOT / "bhl-op4/src/game/server/triggers.cpp").read_text()
+        changelevel = source.split("void CChangeLevel ::ChangeLevelNow(", 1)[1].split(
+            "void CChangeLevel ::TouchChangeLevel", 1)[0]
+        self.assertIn("pActivator && pActivator->IsPlayer()", changelevel)
+        self.assertIn("? pActivator", changelevel)
+        self.assertIn(": UTIL_PlayerByIndex(1)", changelevel)
+        self.assertIn("if (!pPlayer || !InTransitionVolume", changelevel)
+        freeze = source.split("void CTriggerPlayerFreeze::Use(", 1)[1].split(
+            "class CTriggerKillNoGib", 1)[0]
+        self.assertIn("for (int i = 1; i <= gpGlobals->maxClients; ++i)", freeze)
+        self.assertIn("UTIL_PlayerByIndex(i)", freeze)
+        self.assertIn("pPlayer->EnableControl(m_bUnFrozen)", freeze)
+        self.assertIn('"op4-triggers-multiplayer"', (ROOT / "merge/bhl_base.py").read_text())
+
+    def test_campaign_timer_broadcasts_and_disconnect_reset_is_last_client_only(self):
+        client = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()
+        start_frame = client.split("void StartFrame(void)", 1)[1].split(
+            "if (g_pGameRules)", 1)[0]
+        self.assertIn("RunTimer_Send(recipient)", start_frame)
+        self.assertNotIn("RunTimer_Send(runner)", start_frame)
+        self.assertIn("UTIL_PlayerByIndex(i)", start_frame)
+        disconnect = client.split("void ClientDisconnect(edict_t *pEntity)", 1)[1].split(
+            "// Checks player model", 1)[0]
+        self.assertIn("RunTimer_ResetIfLastClientLeaves(pEntity);", disconnect)
+        helper = client.split("static void RunTimer_ResetIfLastClientLeaves", 1)[1].split(
+            "extern int g_teamplay", 1)[0]
+        self.assertLess(helper.index("player->edict() != leaving"), helper.index("g_runTimerSeconds = 0.0;"))
+        self.assertIn("g_runTimerAutoStartUsed = false;", helper)
+        self.assertIn('"op4-run-timer-multiplayer-broadcast"', (ROOT / "merge/bhl_base.py").read_text())
+
     def test_server_recovery_guards_are_present(self):
         source = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()
         activate = source.split("void ServerActivate(", 1)[1].split("void PlayerPreThink(", 1)[0]

@@ -77,6 +77,22 @@ static void RunTimer_Send(CBasePlayer *player)
 	MESSAGE_END();
 }
 
+static void RunTimer_ResetIfLastClientLeaves(edict_t *leaving)
+{
+	for (int i = 1; i <= gpGlobals->maxClients; ++i)
+	{
+		CBaseEntity *player = UTIL_PlayerByIndex(i);
+		if (player && player->edict() != leaving)
+			return;
+	}
+
+	g_runTimerSeconds = 0.0;
+	g_runTimerRunning = false;
+	g_runTimerStarted = false;
+	g_runTimerAutoStartUsed = false;
+	g_runTimerLastMap[0] = 0;
+}
+
 extern int g_teamplay;
 
 void LinkUserMessages(void);
@@ -132,10 +148,7 @@ void ClientDisconnect(edict_t *pEntity)
 {
 	if (!pEntity)
 		return;
-	g_runTimerSeconds = 0.0;
-	g_runTimerRunning = false;
-	g_runTimerStarted = false;
-	g_runTimerLastMap[0] = 0;
+	RunTimer_ResetIfLastClientLeaves(pEntity);
 
 	if (g_fGameOver)
 		return;
@@ -934,11 +947,18 @@ void StartFrame(void)
 			}
 			UTIL_strncpy(g_runTimerLastMap, mapName, sizeof(g_runTimerLastMap));
 		}
-		CBasePlayer *runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(1));
-		if (runner && runner->IsConnected())
+		CBasePlayer *runner = NULL;
+		for (int i = 1; i <= gpGlobals->maxClients; ++i)
 		{
-			// Read the local player's archived choices through GoldSrc userinfo.
-			// The first enabled trigger starts an idle timer; neither resets a run.
+			runner = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
+			if (runner && runner->IsConnected())
+				break;
+			runner = NULL;
+		}
+		if (runner)
+		{
+			// Use the first connected player's archived choices for this shared
+			// campaign timer; its state is broadcast to every connected client.
 			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
 			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
 			const bool startCampaign = campaign && atoi(campaign) != 0;
@@ -952,7 +972,13 @@ void StartFrame(void)
 			}
 			if (g_runTimerRunning && gpGlobals->frametime > 0.0f)
 				g_runTimerSeconds += gpGlobals->frametime;
-			RunTimer_Send(runner);
+
+			for (int i = 1; i <= gpGlobals->maxClients; ++i)
+			{
+				CBasePlayer *recipient = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
+				if (recipient && recipient->IsConnected())
+					RunTimer_Send(recipient);
+			}
 		}
 	}
 	if (g_pGameRules)

@@ -646,13 +646,16 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('engine->pfnClientCmd("disconnect\\\\n");', engine_patch)
         client = (ROOT / "bhl-op4/src/game/server/client.cpp").read_text()
         disconnect = client.split("void ClientDisconnect(edict_t *pEntity)", 1)[1].split("// Checks player model", 1)[0]
-        for reset in ("g_runTimerSeconds = 0.0;", "g_runTimerRunning = false;", "g_runTimerStarted = false;", "g_runTimerLastMap[0] = 0;"):
-            self.assertIn(reset, disconnect)
+        self.assertIn("RunTimer_ResetIfLastClientLeaves(pEntity);", disconnect)
+        reset_helper = client.split("static void RunTimer_ResetIfLastClientLeaves", 1)[1].split("extern int g_teamplay", 1)[0]
+        self.assertLess(reset_helper.index("player->edict() != leaving"), reset_helper.index("g_runTimerSeconds = 0.0;"))
+        for reset in ("g_runTimerSeconds = 0.0;", "g_runTimerRunning = false;", "g_runTimerStarted = false;", "g_runTimerAutoStartUsed = false;", "g_runTimerLastMap[0] = 0;"):
+            self.assertIn(reset, reset_helper)
         timer = (ROOT / "bhl-op4/src/game/client/hud/timer.cpp").read_text()
         self.assertIn("const bool bDisconnected = !levelName || !levelName[0];", timer)
         self.assertIn("if (m_bWasMultiplayer && !bMultiplayer)", timer)
         self.assertIn("m_flEndTime = 0;", timer)
-        self.assertIn("op4-run-timer-clear-on-disconnect", (ROOT / "merge/bhl_base.py").read_text())
+        self.assertIn("op4-run-timer-clear-on-last-client-disconnect", (ROOT / "merge/bhl_base.py").read_text())
 
     def test_about_includes_project_version_and_plain_author_name(self):
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()

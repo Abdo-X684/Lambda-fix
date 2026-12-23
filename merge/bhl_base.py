@@ -3011,6 +3011,21 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-roomtype-freeze-save"})
         rec["action"] = "bhl+op4-merge"
 
+    # Preserve activating-client semantics for co-op changelevels and apply
+    # the trigger's shared freeze toggle to all active clients.
+    triggers_mp_patch = ROOT / "merge/patches/op4-triggers-multiplayer.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(triggers_mp_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 multiplayer trigger fixes: " + result.stderr.strip())
+    rec = prov["src/game/server/triggers.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/triggers.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-triggers-multiplayer"})
+    rec["action"] = "bhl+op4-merge"
+
     # FIELD_TIME must be backed by a float, not an integer.
     wreckage_patch = ROOT / "merge/patches/op4-wreckage-save-time.patch"
     command = ["git", "apply", "--no-index", "--recount"]
@@ -3069,6 +3084,36 @@ def _build_into(out: Path) -> dict:
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-monster-map-options"})
         rec["action"] = "bhl+op4-merge"
+
+    # Let talk-monster gaze tasks track the nearest live co-op client rather
+    # than hard-coding the first engine client slot.
+    talkmonster_mp_patch = ROOT / "merge/patches/op4-talkmonster-multiplayer-target.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(talkmonster_mp_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying multiplayer talkmonster target patch: " + result.stderr.strip())
+    talk_rec = prov["src/game/server/talkmonster.cpp"]
+    talk_rec["sha256"] = sha256(out / "src/game/server/talkmonster.cpp")
+    talk_rec.setdefault("merge_rules", []).append({"rule": "op4-talkmonster-multiplayer-target"})
+    talk_rec["action"] = "bhl+op4-merge"
+
+    # Apply the same safe co-op gaze targeting to OP4's allied talk-monster
+    # implementation, which is compiled separately from CTalkMonster.
+    ally_talk_patch = ROOT / "merge/patches/op4-allymonster-multiplayer-target.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(ally_talk_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying OP4 ally talk-monster target patch: " + result.stderr.strip())
+    ally_rec = prov["src/game/server/op4/dlls/COFAllyMonster.cpp"]
+    ally_rec["sha256"] = sha256(out / "src/game/server/op4/dlls/COFAllyMonster.cpp")
+    ally_rec.setdefault("merge_rules", []).append({"rule": "op4-allymonster-multiplayer-target"})
+    ally_rec["action"] = "bhl+op4-merge"
 
     # Restore OP4 trigger_camera view across save/load.
     view_patch = ROOT / "merge/patches/op4-camera-restore.patch"
@@ -3375,6 +3420,21 @@ def _build_into(out: Path) -> dict:
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer"})
         rec["action"] = "bhl+op4-merge"
+
+    # The shared campaign timer must keep running when any single co-op client
+    # leaves and send its state to every connected client.
+    run_timer_broadcast_patch = ROOT / "merge/patches/op4-run-timer-multiplayer-broadcast.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(run_timer_broadcast_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying multiplayer run timer broadcast: " + result.stderr.strip())
+    rec = prov["src/game/server/client.cpp"]
+    rec["sha256"] = sha256(out / "src/game/server/client.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer-broadcast"})
+    rec["action"] = "bhl+op4-merge"
 
     # Apply multiplayer disconnect cleanup only after the timer patch has
     # introduced its session-state fields and transition logic.
@@ -4111,6 +4171,25 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
             record["merge_rules"].append(entry)
 
     client = "src/game/server/client.cpp"
+    run_timer_helper = (
+        "static void RunTimer_ResetIfLastClientLeaves(edict_t *leaving)\n"
+        "{\n"
+        "\tfor (int i = 1; i <= gpGlobals->maxClients; ++i)\n"
+        "\t{\n"
+        "\t\tCBaseEntity *player = UTIL_PlayerByIndex(i);\n"
+        "\t\tif (player && player->edict() != leaving)\n"
+        "\t\t\treturn;\n"
+        "\t}\n\n"
+        "\tg_runTimerSeconds = 0.0;\n"
+        "\tg_runTimerRunning = false;\n"
+        "\tg_runTimerStarted = false;\n"
+        "\tg_runTimerAutoStartUsed = false;\n"
+        "\tg_runTimerLastMap[0] = 0;\n"
+        "}\n\n"
+        "extern int g_teamplay;\n"
+    )
+    edit(client, "extern int g_teamplay;\n", run_timer_helper,
+         "op4-run-timer-clear-on-last-client-disconnect")
     guards = (
         ("BOOL ClientConnect(edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[128])\n{\n",
          "BOOL ClientConnect(edict_t *pEntity, const char *pszName, const char *pszAddress, char szRejectReason[128])\n{\n"
@@ -4118,8 +4197,7 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
         ("void ClientDisconnect(edict_t *pEntity)\n{\n",
          "void ClientDisconnect(edict_t *pEntity)\n{\n"
          "\tif (!pEntity)\n\t\treturn;\n"
-         "\tg_runTimerSeconds = 0.0;\n\tg_runTimerRunning = false;\n"
-         "\tg_runTimerStarted = false;\n\tg_runTimerLastMap[0] = 0;\n\n", "op4-run-timer-clear-on-disconnect"),
+         "\tRunTimer_ResetIfLastClientLeaves(pEntity);\n\n", "op4-run-timer-clear-on-last-client-disconnect"),
         ("void Host_Say(edict_t *pEntity, int teamonly)\n{\n",
          "void Host_Say(edict_t *pEntity, int teamonly)\n{\n"
          "\tif (!pEntity || !pEntity->pvPrivateData)\n\t\treturn;\n\n", "host-say-private-data-guard"),

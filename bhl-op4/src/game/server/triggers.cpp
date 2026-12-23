@@ -1444,8 +1444,12 @@ void CChangeLevel ::ChangeLevelNow(CBaseEntity *pActivator)
 
 	pev->dmgtime = gpGlobals->time;
 
-	CBaseEntity *pPlayer = CBaseEntity::Instance(g_engfuncs.pfnPEntityOfEntIndex(1));
-	if (!InTransitionVolume(pPlayer, m_szLandmarkName))
+	// In co-op, use the player who activated/touched this changelevel. Falling
+	// back to client one makes another player unable to trigger the transition.
+	CBaseEntity *pPlayer = (pActivator && pActivator->IsPlayer())
+		? pActivator
+		: UTIL_PlayerByIndex(1);
+	if (!pPlayer || !InTransitionVolume(pPlayer, m_szLandmarkName))
 	{
 		ALERT(at_aiconsole, "Player isn't in the transition volume %s, aborting\n", m_szLandmarkName);
 		return;
@@ -2515,17 +2519,19 @@ void CTriggerPlayerFreeze::Spawn()
 
 void CTriggerPlayerFreeze::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
 {
+	// The trigger owns one shared freeze state, so apply every toggle to all
+	// connected, active players. The single-client helper leaves co-op peers
+	// outside slot one in the opposite state.
 	m_bUnFrozen = !m_bUnFrozen;
 
-	//TODO: not made for multiplayer
-	auto pPlayer = static_cast<CBasePlayer*>(UTIL_GetLocalPlayer());
-
-	if (!pPlayer)
+	for (int i = 1; i <= gpGlobals->maxClients; ++i)
 	{
-		return;
-	}
+		auto pPlayer = static_cast<CBasePlayer*>(UTIL_PlayerByIndex(i));
+		if (!pPlayer || !pPlayer->IsAlive() || pPlayer->IsObserver())
+			continue;
 
-	pPlayer->EnableControl(m_bUnFrozen);
+		pPlayer->EnableControl(m_bUnFrozen);
+	}
 }
 
 
