@@ -35,11 +35,29 @@ def main() -> int:
     ap.add_argument("--opfor-server", type=Path, required=True,
                     help="full Opposing Force server DLL built from the pinned OP4 SDK")
     ap.add_argument("--run", required=True)
-    ap.add_argument("--source-commit", required=True)
+    ap.add_argument("--source-commit", required=True,
+                    help="source commit for the current OP4 server build")
+    ap.add_argument("--client-run")
+    ap.add_argument("--client-source-commit")
+    ap.add_argument("--server-run")
+    ap.add_argument("--server-source-commit")
+    ap.add_argument("--opfor-run")
+    ap.add_argument("--opfor-source-commit")
     ap.add_argument("--out", type=Path, required=True)
     args = ap.parse_args()
     if not args.run.isdigit() or len(args.source_commit) != 40:
         raise SystemExit("expected numeric Actions run ID and full 40-character source SHA")
+    provenance = {
+        "client": (args.client_run or args.run,
+                   args.client_source_commit or args.source_commit),
+        "server": (args.server_run or args.run,
+                   args.server_source_commit or args.source_commit),
+        "opfor_server": (args.opfor_run or args.run,
+                          args.opfor_source_commit or args.source_commit),
+    }
+    for name, (run_id, commit) in provenance.items():
+        if not run_id.isdigit() or len(commit) != 40:
+            raise SystemExit(f"{name}: expected numeric Actions run ID and full source SHA")
     for src in (args.client, args.server, args.opfor_server):
         if not src.is_file():
             raise SystemExit(f"missing build output: {src}")
@@ -56,15 +74,28 @@ def main() -> int:
         "build_run": args.run,
         "source_commit": args.source_commit,
         "runtime_tested": False,
-        "client": {"bytes": client.stat().st_size, "sha256": sha(client)},
-        "server": {"bytes": server.stat().st_size, "sha256": sha(server)},
+        "client": {
+            "bytes": client.stat().st_size,
+            "sha256": sha(client),
+            "build_run": provenance["client"][0],
+            "source_commit": provenance["client"][1],
+        },
+        "server": {
+            "bytes": server.stat().st_size,
+            "sha256": sha(server),
+            "build_run": provenance["server"][0],
+            "source_commit": provenance["server"][1],
+        },
         "opfor_server": {
             "bytes": opfor_server.stat().st_size,
             "sha256": sha(opfor_server),
+            "build_run": provenance["opfor_server"][0],
+            "source_commit": provenance["opfor_server"][1],
             "source": "pinned halflife-op4-updated SDK with Lambda-fix integration",
             "package_destination": "gearbox_addon/dlls/opfor.dll",
+            "object_boost_integrated": True,
         },
-        "note": "The addon server is the full OP4 server DLL; hl.dll is retained as separate BHL build evidence. Build/PE checks are not an in-game test.",
+        "note": "The addon server is the full OP4 server DLL; hl.dll is retained as separate BHL build evidence. Per-DLL source commits and workflow runs are recorded separately. Build/PE checks are not an in-game test.",
     }
     (args.out / "WINDOWS_MANIFEST.json").write_text(
         json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")

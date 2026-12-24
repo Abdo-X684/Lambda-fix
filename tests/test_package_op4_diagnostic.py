@@ -47,6 +47,7 @@ class DiagnosticPackageTests(unittest.TestCase):
                 "sha256": hashlib.sha256(dlls["opfor_server"]).hexdigest(),
                 "source": "pinned halflife-op4-updated SDK with Lambda-fix integration",
                 "package_destination": "gearbox_addon/dlls/opfor.dll",
+                "object_boost_integrated": True,
             },
         }
         (evidence_dir / "WINDOWS_MANIFEST.json").write_text(

@@ -1,0 +1,138 @@
+name: Build OP4 Object Boost server and Windows package
+
+on:
+  workflow_dispatch:
+    inputs:
+      client_build_run_id:
+        description: "Successful MSVC run with the current Object Boost client.dll"
+        type: string
+        default: "51681443722"
+        required: true
+      package_version:
+        description: "Windows package SemVer"
+        type: string
+        default: "1.0.1-beta.1"
+        required: true
+
+permissions:
+  actions: read
+  contents: read
+
+jobs:
+  opfor-and-package:
+    runs-on: windows-2022
+    env:
+      VCPKG_DEFAULT_TRIPLET: x86-windows-static
+      VCPKG_DEFAULT_HOST_TRIPLET: x64-windows
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.ref }}
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Fetch pinned upstreams and verify the exact OP4 server patches
+        shell: pwsh
+        run: |
+          python -m merge.cli fetch
+          python tools/prepare_op4_msvc_server.py --check
+
+      - name: Prepare only the OP4 server source tree
+        shell: pwsh
+        run: python tools/prepare_op4_msvc_server.py --out build/op4-msvc
+
+      - uses: ilammy/msvc-dev-cmd@v1
+        with:
+          arch: x86
+
+      - name: Build only the OP4 opfor.dll target
+        shell: pwsh
+        run: |
+          msbuild build/op4-msvc/projects/vs2019/projects.sln /t:hldll /p:Configuration=Release /p:Platform=Win32 /m /nologo
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          $dll = Get-ChildItem -Path build/op4-msvc/projects/vs2019 -Recurse -Filter opfor.dll | Select-Object -First 1
+          if (-not $dll) { throw "opfor.dll was not produced" }
+          New-Item -ItemType Directory -Force -Path build-evidence/op4-object-boost-windows | Out-Null
+          Copy-Item $dll.FullName build-evidence/op4-object-boost-windows/opfor.dll -Force
+
+      - name: Validate the OP4 DLL architecture and Object Boost source integration
+        shell: pwsh
+        run: |
+          python -m pip install --quiet pefile
+          python tools/check_msvc_pe.py build-evidence/op4-object-boost-windows/opfor.dll
+          python - <<'PY'
+          from pathlib import Path
+          from tools.patch_op4_object_boost import verify_tree
+          from tools.patch_op4_pushable import verify_text
+          root = Path('build/op4-msvc')
+          errors = verify_tree(root)
+          errors += verify_text((root / 'dlls/func_break.cpp').read_text(encoding='utf-8'))
+          if errors:
+              raise SystemExit('\n'.join(errors))
+          print('OP4 server source includes per-player Object Boost, release/disable guards, and the HL25 pushable fix')
+          PY
+
+      - name: Download the already-built compatible client and BHL DLL evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: msvc-dlls
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          repository: ${{ github.repository }}
+          run-id: ${{ inputs.client_build_run_id }}
+          path: client-build-artifact
+
+      - name: Verify client build provenance and assemble the Object Boost package
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          CLIENT_BUILD_RUN_ID: ${{ inputs.client_build_run_id }}
+          PACKAGE_VERSION: ${{ inputs.package_version }}
+          CURRENT_BRANCH: ${{ github.ref_name }}
+          OPFOR_RUN_ID: ${{ github.run_id }}
+          OPFOR_SOURCE_COMMIT: ${{ github.sha }}
+        run: |
+          $client = @(Get-ChildItem -Path client-build-artifact -Recurse -File -Filter client.dll)
+          $hl = @(Get-ChildItem -Path client-build-artifact -Recurse -File -Filter hl.dll)
+          if ($client.Count -ne 1 -or $hl.Count -ne 1) {
+            throw "Expected one client.dll and one hl.dll from the selected successful client build artifact"
+          }
+          $runInfo = (gh api "repos/$env:GITHUB_REPOSITORY/actions/runs/$env:CLIENT_BUILD_RUN_ID" | ConvertFrom-Json)
+          if ($runInfo.status -ne "completed" -or $runInfo.conclusion -ne "success") {
+            throw "Selected client workflow run must have completed successfully"
+          }
+          if ($runInfo.head_branch -ne $env:CURRENT_BRANCH) {
+            throw "Selected client build belongs to $($runInfo.head_branch), not $env:CURRENT_BRANCH"
+          }
+          $clientCommit = $runInfo.head_sha
+          python tools/record_msvc_package_evidence.py `
+            --client "$($client[0].FullName)" `
+            --server "$($hl[0].FullName)" `
+            --opfor-server build-evidence/op4-object-boost-windows/opfor.dll `
+            --run $env:OPFOR_RUN_ID `
+            --source-commit $env:OPFOR_SOURCE_COMMIT `
+            --client-run $env:CLIENT_BUILD_RUN_ID `
+            --client-source-commit $clientCommit `
+            --server-run $env:CLIENT_BUILD_RUN_ID `
+            --server-source-commit $clientCommit `
+            --opfor-run $env:OPFOR_RUN_ID `
+            --opfor-source-commit $env:OPFOR_SOURCE_COMMIT `
+            --out build-evidence/op4-weapon-prediction
+          $output = "build-evidence/bhl-windows-mod/$env:PACKAGE_VERSION/lambda-fix-windows-$env:PACKAGE_VERSION.zip"
+          python tools/package_op4_current_windows.py `
+            --evidence build-evidence/op4-weapon-prediction `
+            --version $env:PACKAGE_VERSION `
+            --output $output
+
+      - name: Upload OP4 Object Boost server and package
+        uses: actions/upload-artifact@v4
+        with:
+          name: lambda-fix-windows-object-boost-${{ inputs.package_version }}
+          path: |
+            build-evidence/op4-object-boost-windows/opfor.dll
+            build-evidence/op4-weapon-prediction/WINDOWS_MANIFEST.json
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip
+            build-evidence/bhl-windows-mod/${{ inputs.package_version }}/lambda-fix-windows-${{ inputs.package_version }}.zip.sha256
+          if-no-files-found: error
+          retention-days: 30

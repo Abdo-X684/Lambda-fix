@@ -119,6 +119,10 @@ TOUCH_OLD = """	if (FClassnameIs(pOther->pev, "worldspawn"))
 TOUCH_NEW = """	if (FClassnameIs(pOther->pev, "worldspawn"))
 		return;
 
+	// Use() drives pulls; do not apply the push path to a player holding +use.
+	if (pOther->IsPlayer() && (pOther->pev->button & IN_USE))
+		return;
+
 	/* LF-PUSHABLE: touch is only a hint. PushThink() drives the box, so a
 	 * missed touch no longer means a stuck box. */
 	DriveFromToucher(pOther, true);
@@ -348,6 +352,7 @@ def verify_text(text: str) -> list[str]:
         ("SetThink(&CPushable::PushThink);", "Spawn think hook"),
         ("DriveFromToucher(pActivator, false);", "Use pull hook"),
         ("DriveFromToucher(pOther, true);", "Touch hint hook"),
+        ("pOther->IsPlayer() && (pOther->pev->button & IN_USE)", "Touch does not double-apply a pull"),
     ):
         if needle not in text:
             errors.append(f"missing {label}")

@@ -79,12 +79,21 @@ def build(evidence_dir: Path, output: Path, version: str,
         item = evidence.get(key, {})
         if sha(data) != item.get("sha256") or len(data) != item.get("bytes"):
             raise ValueError(f"{key} DLL does not match the recorded build evidence")
+    component_builds = {}
+    for key in ("client", "server", "opfor_server"):
+        item = evidence.get(key, {})
+        component_run = str(item.get("build_run", run))
+        component_commit = str(item.get("source_commit", commit))
+        if not component_run.isdigit() or not re.fullmatch(r"[0-9a-f]{40}", component_commit):
+            raise ValueError(f"{key} evidence must identify its own Actions run and source commit")
+        component_builds[key] = {"build_run": component_run, "source_commit": component_commit}
     opfor_evidence = evidence.get("opfor_server", {})
     if (opfor_evidence.get("source") !=
             "pinned halflife-op4-updated SDK with Lambda-fix integration"
             or opfor_evidence.get("package_destination") !=
-            "gearbox_addon/dlls/opfor.dll"):
-        raise ValueError("missing provenance for the full Opposing Force server DLL")
+            "gearbox_addon/dlls/opfor.dll"
+            or opfor_evidence.get("object_boost_integrated") is not True):
+        raise ValueError("OP4 server evidence does not confirm the Object Boost server patch")
     if opfor_server == bhl_server:
         raise ValueError("refusing to package the generic BHL hl.dll as opfor.dll")
 
@@ -140,6 +149,10 @@ def build(evidence_dir: Path, output: Path, version: str,
     if license_path.is_file():
         files["docs/licenses/BXT-MIT.txt"] = license_path.read_bytes()
 
+    client_build = component_builds["client"]
+    bhl_server_build = component_builds["server"]
+    opfor_build = component_builds["opfor_server"]
+
     package_role = (
         "This diagnostic package intentionally omits `gearbox_addon/dlls/opfor.dll`; "
         "GoldSrc should fall back to the installed `gearbox/dlls/opfor.dll`. It is "
@@ -154,7 +167,9 @@ def build(evidence_dir: Path, output: Path, version: str,
     )
     readme = f"""# Lambda-fix {version} — Windows beta
 
-This Windows beta was built from source commit `{commit}` by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). {package_role}
+This package was assembled by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The OP4 server `opfor.dll` was built from commit `{opfor_build['source_commit']}` in run {opfor_build['build_run']}; the client `client.dll` was built from commit `{client_build['source_commit']}` in run {client_build['build_run']}. `hl.dll` is separate BHL server build evidence (commit `{bhl_server_build['source_commit']}`, run {bhl_server_build['build_run']}). {package_role}
+
+Object Boost is enabled by default and can be toggled in Advanced Options → General. The packaged OP4 server reads that per-client preference; this build and source validation are not an in-game runtime test.
 
 The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. {install_caution}
 
@@ -191,13 +206,17 @@ This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shoc
 """
     files["docs/SOURCE_CODE.md"] = f"""# Source and build evidence
 
-- Source commit: `{commit}`
-- Windows Actions run: https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}
+- Package/server source commit: `{commit}`
+- Package/server Actions run: https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}
+- Client source commit: `{client_build['source_commit']}` (run {client_build['build_run']})
+- BHL `hl.dll` source commit: `{bhl_server_build['source_commit']}` (run {bhl_server_build['build_run']})
+- OP4 `opfor.dll` source commit: `{opfor_build['source_commit']}` (run {opfor_build['build_run']})
 - Client SHA-256: `{sha(client)}`
 - Full Opposing Force server SHA-256 (build evidence): `{sha(opfor_server)}`
+- OP4 Object Boost server integration: `true` (verified by the prepared-source check)
 - Addon server bundled: `{not omit_opfor_server}`
 
-The source and build scripts are available in the linked repository commit. No GitHub Release is created by this workflow.
+The source and build scripts are available in the linked repository commits. No GitHub Release is created by this workflow.
 """.encode()
     files["docs/RELEASE_NOTES.md"] = f"""# {version}
 
@@ -233,9 +252,15 @@ The source and build scripts are available in the linked repository commit. No G
         "shock_rifle_reported_glitch_verified_fixed": False,
         "retail_game_assets_included": False,
         "build_evidence": {
-            "client": {"bytes": len(client), "sha256": sha(client)},
-            "full_opfor_server": {"bytes": len(opfor_server), "sha256": sha(opfor_server)},
-            "bhl_hl_server_separate": {"bytes": len(bhl_server), "sha256": sha(bhl_server)},
+            "client": {"bytes": len(client), "sha256": sha(client), **client_build},
+            "full_opfor_server": {
+                "bytes": len(opfor_server), "sha256": sha(opfor_server),
+                **opfor_build, "object_boost_integrated": True,
+            },
+            "bhl_hl_server_separate": {
+                "bytes": len(bhl_server), "sha256": sha(bhl_server),
+                **bhl_server_build,
+            },
         },
         "files": {name: {"bytes": len(data), "sha256": sha(data)}
                   for name, data in sorted(files.items())},

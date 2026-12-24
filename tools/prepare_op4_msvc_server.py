@@ -376,6 +376,10 @@ def prepare(out: Path) -> None:
             raise SystemExit("func_break.cpp pushable patch: " + "; ".join(fb_errors))
         func_break.write_text(fb_text, encoding="utf-8")
 
+    # Install Object Boost in the actual OP4 server tree that emits opfor.dll.
+    from patch_op4_object_boost import patch_tree as patch_object_boost_tree
+    patch_object_boost_tree(out)
+
     project = out / "projects/vs2019/hldll.vcxproj"
     text = project.read_text(encoding="utf-8")
     if text.count("<PlatformToolset>v142</PlatformToolset>") != 2:
@@ -568,6 +572,9 @@ def verify(tree: Path) -> list[str]:
     from patch_op4_pushable import verify_text as pushable_verify_text
     for err in pushable_verify_text(func_break):
         chk(False, f"func_break.cpp pushable: {err}")
+    from patch_op4_object_boost import verify_tree as object_boost_verify_tree
+    for err in object_boost_verify_tree(tree):
+        chk(False, f"Object Boost: {err}")
     project = (tree / "projects/vs2019/hldll.vcxproj").read_text(
         encoding="utf-8")
     chk("v143" in project and "v142" not in project,
