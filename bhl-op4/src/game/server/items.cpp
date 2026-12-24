@@ -208,7 +208,7 @@ class CItemSuit : public CItem
 	}
 	BOOL MyTouch(CBasePlayer *pPlayer)
 	{
-		if (pPlayer->pev->weapons & (1 << WEAPON_SUIT))
+		if (pPlayer->pev->weapons & (1u << WEAPON_SUIT))
 			return FALSE;
 
 		if (pev->spawnflags & SF_SUIT_SHORTLOGON)
@@ -216,7 +216,7 @@ class CItemSuit : public CItem
 		else
 			EMIT_SOUND_SUIT(pPlayer->edict(), "!HEV_AAx"); // long version of suit logon
 
-		pPlayer->pev->weapons |= (1 << WEAPON_SUIT);
+		pPlayer->pev->weapons |= (1u << WEAPON_SUIT);
 		return TRUE;
 	}
 };
@@ -245,7 +245,7 @@ class CItemBattery : public CItem
 			return FALSE;
 		}
 
-		if ((pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && (pPlayer->pev->weapons & (1 << WEAPON_SUIT)))
+		if ((pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && (pPlayer->pev->weapons & (1u << WEAPON_SUIT)))
 		{
 			int pct;
 			char szcharge[64];
@@ -339,7 +339,7 @@ class CItemLongJump : public CItem
 			return FALSE;
 		}
 
-		if ((pPlayer->pev->weapons & (1 << WEAPON_SUIT)))
+		if ((pPlayer->pev->weapons & (1u << WEAPON_SUIT)))
 		{
 			pPlayer->m_fLongJump = TRUE; // player now has longjump module
 

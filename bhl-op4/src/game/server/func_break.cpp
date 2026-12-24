@@ -951,11 +951,14 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 	if (playerTouch && !push && (pevToucher->button & IN_USE))
 	{
 		CBasePlayer *player = static_cast<CBasePlayer *>(pOther);
-		Vector boxVelocity(pev->velocity.x, pev->velocity.y, 0);
-		if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
-			player->m_vecPushBoost = boxVelocity;
-		player->m_bPushBoostArmed = true;
-		player->m_hPushBoostSource = this;
+		if (player->m_bObjectBoostEnabled)
+		{
+			Vector boxVelocity(pev->velocity.x, pev->velocity.y, 0);
+			if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
+				player->m_vecPushBoost = boxVelocity;
+			player->m_bPushBoostArmed = true;
+			player->m_hPushBoostSource = this;
+		}
 	}
 	if (push && length > MaxSpeed())
 	{

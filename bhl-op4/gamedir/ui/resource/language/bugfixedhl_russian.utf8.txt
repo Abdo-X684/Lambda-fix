@@ -185,6 +185,7 @@
 "BHL_AdvOptions_General_HTML2"		"Включить HTML в окне Сообщение дня"
 "BHL_AdvOptions_General_AutoJump"	"Авто-прыжок"
 "BHL_AdvOptions_General_AutoJump2"	"Прыгать автоматически, когда пробел зажат"
+"BHL_AdvOptions_General_ObjectBoost"	"Включить ускорение от объектов"
 "BHL_AdvOptions_General_LogChat"	"Хранить чат игроков"
 "BHL_AdvOptions_General_LogChat2"	"Записывать сообщения игроков в лог игры"
 "BHL_AdvOptions_General_LogOther"	"Хранить иной чат"

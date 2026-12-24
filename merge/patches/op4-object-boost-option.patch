@@ -1,0 +1,126 @@
+diff --git a/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt b/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
+index ff1f285..dee6e03 100644
+--- a/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
++++ b/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
+@@ -188,6 +188,7 @@
+ "BHL_AdvOptions_General_HTML2"		"Enable HTML in Message Of The Day dialog"
+ "BHL_AdvOptions_General_AutoJump"	"Auto-jump"
+ "BHL_AdvOptions_General_AutoJump2"	"Enable auto jumping when spacebar is held"
++"BHL_AdvOptions_General_ObjectBoost"	"Enable Object Boost"
+ "BHL_AdvOptions_General_LogChat"	"Log player chat"
+ "BHL_AdvOptions_General_LogChat2"	"Write player chat messages to the log"
+ "BHL_AdvOptions_General_LogOther"	"Log other chat"
+diff --git a/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt b/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
+index f1df88d..0d93542 100644
+--- a/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
++++ b/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
+@@ -185,6 +185,7 @@
+ "BHL_AdvOptions_General_HTML2"		"Включить HTML в окне Сообщение дня"
+ "BHL_AdvOptions_General_AutoJump"	"Авто-прыжок"
+ "BHL_AdvOptions_General_AutoJump2"	"Прыгать автоматически, когда пробел зажат"
++"BHL_AdvOptions_General_ObjectBoost"	"Включить ускорение от объектов"
+ "BHL_AdvOptions_General_LogChat"	"Хранить чат игроков"
+ "BHL_AdvOptions_General_LogChat2"	"Записывать сообщения игроков в лог игры"
+ "BHL_AdvOptions_General_LogOther"	"Хранить иной чат"
+diff --git a/gamedir/ui/resource/options/GeneralSubOptions.res b/gamedir/ui/resource/options/GeneralSubOptions.res
+index a6a2052..ecdd80f 100644
+--- a/gamedir/ui/resource/options/GeneralSubOptions.res
++++ b/gamedir/ui/resource/options/GeneralSubOptions.res
+@@ -229,6 +229,20 @@
+ 		"textAlignment" "west"
+ 		"textinsetx" "6"
+ 	}
++	"ObjectBoost"
++	{
++		"ControlName" "CCvarCheckButton"
++		"fieldName" "ObjectBoost"
++		"xpos" "34"
++		"ypos" "240"
++		"wide" "450"
++		"tall" "24"
++		"visible" "1"
++		"enabled" "1"
++		"labelText" "#BHL_AdvOptions_General_ObjectBoost"
++		"textAlignment" "west"
++		"textinsetx" "6"
++	}
+ 	"BuildModeDialog"
+ 	{
+ 		"ControlName"		"BuildModeDialog"
+diff --git a/src/game/client/client_vgui.cpp b/src/game/client/client_vgui.cpp
+index 7164616..0244fc6 100644
+--- a/src/game/client/client_vgui.cpp
++++ b/src/game/client/client_vgui.cpp
+@@ -167,6 +167,7 @@ static EnglishFallback kEnglishFallback[] = {
+ 	{"BHL_AdvOptions_General_HTML2", L"Enable HTML in Message Of The Day dialog"},
+ 	{"BHL_AdvOptions_General_AutoJump", L"Auto-jump"},
+ 	{"BHL_AdvOptions_General_AutoJump2", L"Enable auto jumping when spacebar is held"},
++	{"BHL_AdvOptions_General_ObjectBoost", L"Enable Object Boost"},
+ 	{"BHL_AdvOptions_General_LogChat", L"Log player chat"},
+ 	{"BHL_AdvOptions_General_LogChat2", L"Write player chat messages to the log"},
+ 	{"BHL_AdvOptions_General_LogOther", L"Log other chat"},
+diff --git a/src/game/client/gameui/options/options_general.cpp b/src/game/client/gameui/options/options_general.cpp
+index 1667c44..5243257 100644
+--- a/src/game/client/gameui/options/options_general.cpp
++++ b/src/game/client/gameui/options/options_general.cpp
+@@ -42,6 +42,7 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
+ 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
+ 	m_pRunStartCampaign = new CCvarCheckButton(this, "RunStartCampaign", "Start timer automatically at game start (of0a0)", "cl_run_start_campaign");
+ 	m_pRunStartOf1a1 = new CCvarCheckButton(this, "RunStartOf1a1", "Start timer automatically at of1a1", "cl_run_start_of1a1");
++	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");
+ 
+ 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
+ 
+@@ -69,6 +70,7 @@ void CGeneralSubOptions::OnResetData()
+ 	m_pNightVisionOverlay->ResetData();
+ 	m_pRunStartCampaign->ResetData();
+ 	m_pRunStartOf1a1->ResetData();
++	m_pObjectBoost->ResetData();
+ }
+ 
+ void CGeneralSubOptions::OnApplyChanges()
+@@ -81,6 +83,7 @@ void CGeneralSubOptions::OnApplyChanges()
+ 	m_pNightVisionOverlay->ApplyChanges();
+ 	m_pRunStartCampaign->ApplyChanges();
+ 	m_pRunStartOf1a1->ApplyChanges();
++	m_pObjectBoost->ApplyChanges();
+ 
+ 	for (int i = 0; i <= 2; i++)
+ 	{
+diff --git a/src/game/client/gameui/options/options_general.h b/src/game/client/gameui/options/options_general.h
+index f5df9b6..13f1d95 100644
+--- a/src/game/client/gameui/options/options_general.h
++++ b/src/game/client/gameui/options/options_general.h
+@@ -38,6 +38,7 @@ private:
+ 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
+ 	CCvarCheckButton *m_pRunStartCampaign = nullptr;
+ 	CCvarCheckButton *m_pRunStartOf1a1 = nullptr;
++	CCvarCheckButton *m_pObjectBoost = nullptr;
+ 	vgui2::Label *m_pAutoJumpLabel = nullptr;
+ 
+ 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
+diff --git a/src/game/client/hud.cpp b/src/game/client/hud.cpp
+index abab906..f445fc3 100644
+--- a/src/game/client/hud.cpp
++++ b/src/game/client/hud.cpp
+@@ -144,6 +144,8 @@ ConVar cl_viewmodel_fov("cl_viewmodel_fov", "0", FCVAR_BHL_ARCHIVE, "Sets the fi
+ ConVar showtriggers("showtriggers", "0", 0, "Shows trigger brushes");
+ ConVar cl_show_triggers("cl_show_triggers", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Show trigger and ladder brushes in single player");
+ 
++ConVar cl_object_boost("cl_object_boost", "1", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Enable object boosting with pushable objects");
++
+ ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
+ ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");
+ ConVar cl_enable_html_motd("cl_enable_html_motd", "1", FCVAR_BHL_ARCHIVE, "Enables/disables support for HTML MOTDs");
+diff --git a/src/game/client/settings_backup.cpp b/src/game/client/settings_backup.cpp
+index 0fadab2..64c53c1 100644
+--- a/src/game/client/settings_backup.cpp
++++ b/src/game/client/settings_backup.cpp
+@@ -52,6 +52,7 @@ static const char* g_szSettingsToSave[] = {
+     "cl_op4_nightvision_overlay",
+     "cl_run_start_campaign",
+     "cl_run_start_of1a1",
++    "cl_object_boost",
+ 
+     // Chat
+     "cl_chat_log",

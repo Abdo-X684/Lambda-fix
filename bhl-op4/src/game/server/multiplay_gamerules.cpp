@@ -615,7 +615,7 @@ void CHalfLifeMultiplay ::PlayerSpawn(CBasePlayer *pPlayer)
 	int aws = pPlayer->m_iAutoWepSwitch;
 	pPlayer->m_iAutoWepSwitch = 1;
 
-	pPlayer->pev->weapons |= (1 << WEAPON_SUIT);
+	pPlayer->pev->weapons |= (1u << WEAPON_SUIT);
 
 	addDefault = TRUE;
 

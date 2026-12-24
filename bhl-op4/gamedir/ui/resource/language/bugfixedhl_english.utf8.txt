@@ -188,6 +188,7 @@
 "BHL_AdvOptions_General_HTML2"		"Enable HTML in Message Of The Day dialog"
 "BHL_AdvOptions_General_AutoJump"	"Auto-jump"
 "BHL_AdvOptions_General_AutoJump2"	"Enable auto jumping when spacebar is held"
+"BHL_AdvOptions_General_ObjectBoost"	"Enable Object Boost"
 "BHL_AdvOptions_General_LogChat"	"Log player chat"
 "BHL_AdvOptions_General_LogChat2"	"Write player chat messages to the log"
 "BHL_AdvOptions_General_LogOther"	"Log other chat"

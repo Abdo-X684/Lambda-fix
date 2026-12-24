@@ -48,7 +48,7 @@ struct Globals { float time=0; } globals;
 Globals *gpGlobals=&globals;
 struct CBaseEntity { entvars_t *pev; virtual bool IsPlayer(){return false;} };
 struct Handle { CBaseEntity *ptr=nullptr; operator bool() const {return ptr != nullptr;} template<class T> T* Entity() {return static_cast<T*>(ptr);} Handle& operator=(CBaseEntity* p) {ptr=p; return *this;} };
-struct CBasePlayer : CBaseEntity { Handle m_hPushBoostSource; Vector m_vecPushBoost; int m_bPushBoostArmed=0, m_afButtonReleased=0; bool IsPlayer() override {return true;} void release(); };
+struct CBasePlayer : CBaseEntity { Handle m_hPushBoostSource; Vector m_vecPushBoost; int m_bObjectBoostEnabled=1, m_bPushBoostArmed=0, m_afButtonReleased=0; bool IsPlayer() override {return true;} void release(); };
 struct CPushable : CBaseEntity { float m_soundTime=0, maxSpeed=400; int m_lastSound=0; const char *m_soundNames[3]={}; float MaxSpeed(){return maxSpeed;} void Move(CBaseEntity*, int); };
 ''' + body + '\nvoid CBasePlayer::release() {\n' + release + r'''
 }
@@ -67,6 +67,9 @@ int main() {
  p.release(); assert(!p.m_bPushBoostArmed); playerVars.button=0; p.m_afButtonReleased=IN_USE; p.release(); assert(playerVars.velocity.x==400); // stale boost cannot launch
  boxVars.absmin=Vector(); boxVars.absmax=Vector(); playerVars.button=IN_USE;
  box.Move(&p,0); assert(p.m_bPushBoostArmed); playerVars.deadflag=1; p.m_afButtonReleased=IN_USE; playerVars.button=0; p.release(); assert(!p.m_bPushBoostArmed && playerVars.velocity.x==400);
+ playerVars.deadflag=0; playerVars.button=IN_USE; boxVars.velocity=Vector(); p.m_bObjectBoostEnabled=1; box.Move(&p,0); assert(p.m_bPushBoostArmed);
+ p.m_bObjectBoostEnabled=0; playerVars.velocity.x=17; playerVars.button=0; p.m_afButtonReleased=IN_USE; p.release(); assert(!p.m_bPushBoostArmed && playerVars.velocity.x==17);
+ playerVars.button=IN_USE; boxVars.velocity=Vector(); box.Move(&p,0); assert(!p.m_bPushBoostArmed);
 }
 '''
         with tempfile.TemporaryDirectory() as d:
@@ -83,6 +86,14 @@ int main() {
         self.assertIn('BOOL m_bPushBoostArmed;', header)  # FIELD_BOOLEAN writes an int in BHL
         self.assertIn('DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN)', player)
         self.assertIn('DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR)', player)
+        self.assertIn('DEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN)', player)
+        self.assertIn('BOOL m_bObjectBoostEnabled = TRUE;', header)
+        self.assertIn('cl_object_boost', player)
+        client = (ROOT / 'bhl-op4/src/game/client/hud.cpp').read_text()
+        general = (ROOT / 'bhl-op4/src/game/client/gameui/options/options_general.cpp').read_text()
+        self.assertIn('FCVAR_USERINFO', client[client.index('ConVar cl_object_boost'):client.index('ConVar cl_object_boost') + 250])
+        self.assertIn('m_pObjectBoost->ApplyChanges()', general)
+        self.assertIn('m_pObjectBoost->ResetData()', general)
         self.assertIn('op4-object-boost.patch', (ROOT / 'merge/bhl_base.py').read_text())
 
 if __name__ == '__main__':

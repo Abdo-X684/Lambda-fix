@@ -28,7 +28,7 @@ void CHudCrosshair::Init()
 
 void CHudCrosshair::Draw(float flTime)
 {
-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
 		return;
 
 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)

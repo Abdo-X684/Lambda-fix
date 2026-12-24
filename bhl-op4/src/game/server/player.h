@@ -118,6 +118,8 @@ public:
 	int m_afButtonPressed;
 	int m_afButtonReleased;
 
+	// Client preference synchronized through userinfo.
+	BOOL m_bObjectBoostEnabled = TRUE;
 	// Per-player pending object boost, consumed on +use release.
 	Vector m_vecPushBoost;
 	BOOL m_bPushBoostArmed;
@@ -166,8 +168,9 @@ public:
 	float m_flJumpTime = 0;
 	bool m_fPlayingAChargeSound = false;
 	bool m_fPlayingHChargeSound = false;
-	bool HasSuit() const { return (pev->weapons & (1 << WEAPON_SUIT)) != 0; }
-	void SetHasSuit(bool b) { if (b) pev->weapons |= (1 << WEAPON_SUIT); else pev->weapons &= ~(1 << WEAPON_SUIT); }
+	// Keep the upstream API name, but this bit represents OP4's PCV.
+	bool HasSuit() const { return (pev->weapons & (1u << WEAPON_SUIT)) != 0; }
+	void SetHasSuit(bool b) { if (b) pev->weapons |= (1u << WEAPON_SUIT); else pev->weapons &= ~(1u << WEAPON_SUIT); }
 	/* OP4-MERGE: CTF menu / score state (OP4 dlls/player.h) */
 	int m_iNewTeamNum = 0;
 	unsigned int m_iClientItems = 0;

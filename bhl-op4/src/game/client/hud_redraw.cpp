@@ -187,7 +187,7 @@ int CHud::Redraw(float flTime, int intermission)
 	bool showCustomHudPanels =
 	    hud_draw.GetFloat() > 0 &&
 		hud_custom.GetBool() &&
-		(m_iWeaponBits & (1 << (WEAPON_SUIT))) &&
+		(m_iWeaponBits & (1u << (WEAPON_SUIT))) &&
 		!(
 			(m_iHideHUDDisplay & (HIDEHUD_ALL | HIDEHUD_HEALTH)) ||
 			gEngfuncs.IsSpectateOnly()

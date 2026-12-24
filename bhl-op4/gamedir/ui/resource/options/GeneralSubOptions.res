@@ -229,6 +229,20 @@
 		"textAlignment" "west"
 		"textinsetx" "6"
 	}
+	"ObjectBoost"
+	{
+		"ControlName" "CCvarCheckButton"
+		"fieldName" "ObjectBoost"
+		"xpos" "34"
+		"ypos" "240"
+		"wide" "450"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "#BHL_AdvOptions_General_ObjectBoost"
+		"textAlignment" "west"
+		"textinsetx" "6"
+	}
 	"BuildModeDialog"
 	{
 		"ControlName"		"BuildModeDialog"

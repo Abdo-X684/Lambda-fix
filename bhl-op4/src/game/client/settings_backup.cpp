@@ -52,6 +52,7 @@ static const char* g_szSettingsToSave[] = {
     "cl_op4_nightvision_overlay",
     "cl_run_start_campaign",
     "cl_run_start_of1a1",
+    "cl_object_boost",
 
     // Chat
     "cl_chat_log",

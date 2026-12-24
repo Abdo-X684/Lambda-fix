@@ -101,6 +101,7 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_afButtonLast, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_afButtonPressed, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),
+	DEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN),
 	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
 	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
 	DEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),
@@ -2096,7 +2097,7 @@ void CBasePlayer::PreThink(void)
 		// The stored launch is invalid once the original object moves out of
 		// use range or is removed, including on the key-release frame.
 		CBaseEntity *object = m_hPushBoostSource ? m_hPushBoostSource.Entity<CBaseEntity>() : NULL;
-		bool inRange = object && !(object->pev->flags & FL_KILLME);
+		bool inRange = m_bObjectBoostEnabled && object && !(object->pev->flags & FL_KILLME);
 		if (inRange)
 		{
 			Vector nearest = pev->origin;
@@ -2736,7 +2737,7 @@ void CBasePlayer::CheckSuitUpdate()
 	int isearch = m_iSuitPlayNext;
 
 	// Ignore suit updates if no suit
-	if (!(pev->weapons & (1 << WEAPON_SUIT)))
+	if (!(pev->weapons & (1u << WEAPON_SUIT)))
 		return;
 
 	// if in range of radiation source, ping geiger counter
@@ -2798,7 +2799,7 @@ void CBasePlayer::SetSuitUpdate(char *name, int fgroup, int iNoRepeatTime)
 	int iempty = -1;
 
 	// Ignore suit updates if no suit
-	if (!(pev->weapons & (1 << WEAPON_SUIT)))
+	if (!(pev->weapons & (1u << WEAPON_SUIT)))
 		return;
 
 	if (g_pGameRules->IsMultiplayer())
@@ -4258,7 +4259,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 		return;
 	}
 
-	if ((pev->weapons & (1 << WEAPON_SUIT)))
+	if ((pev->weapons & (1u << WEAPON_SUIT)))
 	{
 		EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_ON, 1.0, ATTN_NORM, 0, PITCH_NORM);
 		SetBits(pev->effects, EF_BRIGHTLIGHT);
@@ -5253,6 +5254,10 @@ void CBasePlayer ::UpdateClientData(void)
 void CBasePlayer ::SetPrefsFromUserinfo(char *infobuffer)
 {
 	const char *pszKeyVal;
+
+	// Older clients that do not send the preference retain the existing behavior.
+	pszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, "cl_object_boost");
+	m_bObjectBoostEnabled = FStrEq(pszKeyVal, "") ? TRUE : atoi(pszKeyVal) != 0;
 
 	// Set autoswitch preference
 	pszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, "cl_autowepswitch");

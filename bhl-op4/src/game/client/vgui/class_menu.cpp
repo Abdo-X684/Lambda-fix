@@ -326,10 +326,24 @@ void CClassMenu::Activate(int teamNumber)
 	}
 
 	m_iTeamNumber = teamNumber;
-	int wide = 0;
-	int tall = 0;
+	// The viewport starts at a 10x10 sentinel size and expands on its first
+	// think. A join response can arrive before then; don't mistake that
+	// placeholder for the real screen or the class menu becomes effectively
+	// invisible at 10x10. Prefer the sized parent, with engine screen metrics
+	// as the startup fallback.
+	int wide = ScreenWidth;
+	int tall = ScreenHeight;
 	if (GetParent())
-		GetParent()->GetSize(wide, tall);
+	{
+		int parentWide = 0;
+		int parentTall = 0;
+		GetParent()->GetSize(parentWide, parentTall);
+		if (parentWide > 10 && parentTall > 10)
+		{
+			wide = parentWide;
+			tall = parentTall;
+		}
+	}
 	if (wide > 0 && tall > 0)
 	{
 		SetPos(0, 0);

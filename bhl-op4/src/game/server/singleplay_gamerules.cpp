@@ -201,6 +201,9 @@ float CHalfLifeRules::FlPlayerFallDamage(CBasePlayer *pPlayer)
 //=========================================================
 void CHalfLifeRules ::PlayerSpawn(CBasePlayer *pPlayer)
 {
+	// OP4's protection suit is the PCV. Grant its possession bit at spawn so
+	// single-player players start equipped without relying on a world item_suit.
+	pPlayer->SetHasSuit(true);
 }
 
 //=========================================================

@@ -3551,6 +3551,75 @@ def _build_into(out: Path) -> dict:
         if rel in prov and prov[rel].get("origin") == "bugfixhl":
             prov[rel]["action"] = "verbatim+edit"
 
+    # Reproducible General-page toggle for server-authoritative Object Boost.
+    option_patch = ROOT / "merge/patches/op4-object-boost-option.patch"
+    command = ["git", "apply", "--no-index", "--recount"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(option_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying Object Boost option patch: " + result.stderr.strip())
+    for rel in ("gamedir/ui/resource/language/bugfixedhl_english.utf8.txt",
+                "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt",
+                "gamedir/ui/resource/options/GeneralSubOptions.res",
+                "src/game/client/gameui/options/options_general.cpp",
+                "src/game/client/gameui/options/options_general.h",
+                "src/game/client/client_vgui.cpp", "src/game/client/hud.cpp",
+                "src/game/client/settings_backup.cpp"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "op4-object-boost-option-ui"})
+        rec["action"] = "bhl+op4-merge"
+
+    def object_boost_edit(rel: str, edits: tuple[tuple[str, str], ...]) -> None:
+        path = out / rel
+        text = path.read_text(errors="surrogateescape")
+        for old, new in edits:
+            if text.count(old) != 1:
+                raise SystemExit(f"Object Boost preference source drift: {rel}")
+            text = text.replace(old, new, 1)
+        path.write_text(text, errors="surrogateescape")
+        rec = prov[rel]
+        rec["sha256"] = sha256(path)
+        entry = {"rule": "op4-object-boost-option-server"}
+        if entry not in rec.setdefault("merge_rules", []):
+            rec["merge_rules"].append(entry)
+        rec["action"] = "bhl+op4-merge"
+
+    object_boost_edit("src/game/server/player.h", (
+        ("\t// Per-player pending object boost, consumed on +use release.\n",
+         "\t// Client preference synchronized through userinfo.\n"
+         "\tBOOL m_bObjectBoostEnabled = TRUE;\n"
+         "\t// Per-player pending object boost, consumed on +use release.\n"),))
+    object_boost_edit("src/game/server/player.cpp", (
+        ("\tDEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),\n"
+         "\tDEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),\n",
+         "\tDEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),\n"
+         "\tDEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN),\n"
+         "\tDEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),\n"),
+        ("\tconst char *pszKeyVal;\n\n\t// Set autoswitch preference\n",
+         "\tconst char *pszKeyVal;\n\n"
+         "\t// Clients predating this preference retain the existing behavior.\n"
+         "\tpszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_object_boost\");\n"
+         "\tm_bObjectBoostEnabled = FStrEq(pszKeyVal, \"\") ? TRUE : atoi(pszKeyVal) != 0;\n\n"
+         "\t// Set autoswitch preference\n"),
+        ("\tbool inRange = object && !(object->pev->flags & FL_KILLME);",
+         "\tbool inRange = m_bObjectBoostEnabled && object && !(object->pev->flags & FL_KILLME);")))
+    object_boost_edit("src/game/server/func_break.cpp", (
+        ("\t\tVector boxVelocity(pev->velocity.x, pev->velocity.y, 0);\n"
+         "\t\tif (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())\n"
+         "\t\t\tplayer->m_vecPushBoost = boxVelocity;\n"
+         "\t\tplayer->m_bPushBoostArmed = true;\n"
+         "\t\tplayer->m_hPushBoostSource = this;",
+         "\t\tif (player->m_bObjectBoostEnabled)\n\t\t{\n"
+         "\t\t\tVector boxVelocity(pev->velocity.x, pev->velocity.y, 0);\n"
+         "\t\t\tif (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())\n"
+         "\t\t\t\tplayer->m_vecPushBoost = boxVelocity;\n"
+         "\t\t\tplayer->m_bPushBoostArmed = true;\n"
+         "\t\t\tplayer->m_hPushBoostSource = this;\n\t\t}")))
+
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(
         "\n".join(f"{r}  {v['sha256']}" for r, v in sorted(bhl_files.items())).encode()

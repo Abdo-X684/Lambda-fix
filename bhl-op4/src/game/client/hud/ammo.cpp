@@ -412,10 +412,10 @@ void WeaponsResource::SelectSlot(int iSlot, int fAdvance, int iDirection)
 	if (gHUD.m_fPlayerDead || gHUD.m_iHideHUDDisplay & (HIDEHUD_WEAPONS | HIDEHUD_ALL))
 		return;
 
-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
 		return;
 
-	if (!(gHUD.m_iWeaponBits & ~(1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & ~(1u << (WEAPON_SUIT))))
 		return;
 
 	WEAPON *p = NULL;
@@ -859,7 +859,7 @@ void CHudAmmo::Draw(float flTime)
 	float a;
 	int AmmoWidth;
 
-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
 	{
 		if (g_pViewport) {
 			g_pViewport->GetAmmoPanel()->ShowPanel(false);

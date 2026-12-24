@@ -100,7 +100,7 @@ void CHudFlashlight::Draw(float flTime)
 	float a;
 	wrect_t rc;
 
-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
 		return;
 
 	if (m_fOn)

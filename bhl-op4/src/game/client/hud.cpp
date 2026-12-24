@@ -144,6 +144,8 @@ ConVar cl_viewmodel_fov("cl_viewmodel_fov", "0", FCVAR_BHL_ARCHIVE, "Sets the fi
 ConVar showtriggers("showtriggers", "0", 0, "Shows trigger brushes");
 ConVar cl_show_triggers("cl_show_triggers", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Show trigger and ladder brushes in single player");
 
+ConVar cl_object_boost("cl_object_boost", "1", FCVAR_ARCHIVE | FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Enable object boosting with pushable objects");
+
 ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
 ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");
 ConVar cl_enable_html_motd("cl_enable_html_motd", "1", FCVAR_BHL_ARCHIVE, "Enables/disables support for HTML MOTDs");

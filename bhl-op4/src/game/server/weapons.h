@@ -85,9 +85,9 @@ public:
 #define WEAPON_SATCHEL     14
 #define WEAPON_SNARK       15
 
-#define WEAPON_ALLWEAPONS (~(1 << WEAPON_SUIT))
+#define WEAPON_ALLWEAPONS (~(1u << WEAPON_SUIT))
 
-#define WEAPON_SUIT 31 // ?????
+#define WEAPON_SUIT 31 // OP4 PCV possession bit (the upstream API calls it a suit).
 
 #define MAX_WEAPONS 64 // OP4-MERGE
 

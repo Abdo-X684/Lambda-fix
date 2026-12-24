@@ -85,7 +85,7 @@ void CHudBattery::Draw(float flTime)
 	rc = m_rc2;
 	rc.top += m_iHeight * ((float)(100 - (min(100, m_iBat))) * 0.01f); // battery can go from 0 to 100 so * 0.01 goes from 0 to 1
 
-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
 		return;
 
 	if (!hud_dim.GetBool())
