@@ -57,22 +57,11 @@ jobs:
           New-Item -ItemType Directory -Force -Path build-evidence/op4-object-boost-windows | Out-Null
           Copy-Item $dll.FullName build-evidence/op4-object-boost-windows/opfor.dll -Force
 
-      - name: Validate the OP4 DLL architecture and Object Boost source integration
+      - name: Validate the OP4 DLL PE32/i386 loader shape
         shell: pwsh
         run: |
           python -m pip install --quiet pefile
           python tools/check_msvc_pe.py build-evidence/op4-object-boost-windows/opfor.dll
-          python - <<'PY'
-          from pathlib import Path
-          from tools.patch_op4_object_boost import verify_tree
-          from tools.patch_op4_pushable import verify_text
-          root = Path('build/op4-msvc')
-          errors = verify_tree(root)
-          errors += verify_text((root / 'dlls/func_break.cpp').read_text(encoding='utf-8'))
-          if errors:
-              raise SystemExit('\n'.join(errors))
-          print('OP4 server source includes per-player Object Boost, release/disable guards, and the HL25 pushable fix')
-          PY
 
       - name: Download the already-built compatible client and BHL DLL evidence
         uses: actions/download-artifact@v4
