@@ -74,5 +74,45 @@ class Op4CharacterMenuAndPcvTests(unittest.TestCase):
             self.assertNotRegex(source, r"1\s*<<\s*\(?WEAPON_SUIT")
 
 
+    def test_character_selection_uses_pending_or_authoritative_current_team(self):
+        server = (ROOT / "server/op4/op4_ctf_player.cpp").read_text()
+        body = server.split("bool CBasePlayer::Menu_Char_Input(int inp)", 1)[1].split(
+            "\n}\n", 1)[0]
+        self.assertIn("pendingTeam", body)
+        self.assertIn("currentTeam", body)
+        self.assertIn("selectedTeam", body)
+        self.assertIn("pendingTeam <= static_cast<int>(CTFTeam::OpposingForce)", body)
+        self.assertIn("selectedTeam - 1", body)
+        self.assertNotIn("if (m_iNewTeamNum == CTFTeam::None)", body)
+
+    def test_character_selection_recovers_observer_and_forces_hud_refresh(self):
+        server = (ROOT / "server/op4/op4_ctf_player.cpp").read_text()
+        body = server.split("bool CBasePlayer::Menu_Char_Input(int inp)", 1)[1].split(
+            "\n}\n", 1)[0]
+        for fragment in (
+            "pev->iuser1",
+            "m_afPhysicsFlags & PFLAG_OBSERVER",
+            "pev->flags & FL_SPECTATOR",
+            "m_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS)",
+            "m_afPhysicsFlags &= ~PFLAG_OBSERVER",
+            "pev->flags &= ~FL_SPECTATOR",
+            "ForceClientDllUpdate();",
+        ):
+            self.assertIn(fragment, body)
+        self.assertIn("const bool wasSpectating", body)
+
+    def test_class_menu_does_not_gate_opening_on_stale_local_team(self):
+        menu = (ROOT / "client/vgui/class_menu.cpp").read_text()
+        activate = menu.split("void CClassMenu::Activate(int teamNumber)", 1)[1].split(
+            "bool CClassMenu::SlotInput", 1)[0]
+        select = menu.split("void CClassMenu::SelectCharacter(int character)", 1)[1].split(
+            "const char *CClassMenu::GetName", 1)[0]
+        self.assertIn("hasAuthoritativeTeam", activate)
+        self.assertNotIn('pfnServerCmd("cancelmenu")', activate)
+        self.assertIn("ShowPanel(true);", activate)
+        self.assertIn("if (character < 1 || character > CharacterCount)", select)
+        self.assertNotIn("m_iTeamNumber < 1", select)
+
+
 if __name__ == "__main__":
     unittest.main()
