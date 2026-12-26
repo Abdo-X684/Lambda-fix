@@ -318,14 +318,33 @@ CClassMenu::~CClassMenu()
 
 void CClassMenu::Activate(int teamNumber)
 {
-	if (teamNumber < 1 || teamNumber > 2)
+	// VGUIMenu can arrive before SetMenuTeam during HUD startup. Do not reject
+	// the panel because the local team cache is still unset; the reliable
+	// SetMenuTeam message will refresh the team-specific labels when it arrives.
+	const bool hasAuthoritativeTeam = teamNumber >= 1 && teamNumber <= 2;
+	m_iTeamNumber = hasAuthoritativeTeam ? teamNumber : 0;
+
+	if (hasAuthoritativeTeam)
 	{
-		gEngfuncs.pfnServerCmd("cancelmenu");
-		ShowPanel(false);
-		return;
+		UpdateCharacterLabels();
+		PreviewCharacter(0);
+	}
+	else
+	{
+		// Never display labels or artwork left over from a previous team.
+		m_iPreviewCharacter = 0;
+		for (int i = 0; i < CharacterCount; ++i)
+		{
+			m_pCharacterButtons[i]->SetText(L"");
+			m_pCharacterButtons[i]->SetArmed(false);
+		}
+		m_pCharacterTitle->SetText(L"");
+		delete m_pPreviewImage;
+		m_pPreviewImage = nullptr;
+		if (m_pPreviewImagePanel)
+			static_cast<CPortraitPanel *>(m_pPreviewImagePanel)->SetPortrait(nullptr, 0, 0);
 	}
 
-	m_iTeamNumber = teamNumber;
 	// The viewport starts at a 10x10 sentinel size and expands on its first
 	// think. A join response can arrive before then; don't mistake that
 	// placeholder for the real screen or the class menu becomes effectively
@@ -350,8 +369,6 @@ void CClassMenu::Activate(int teamNumber)
 		SetSize(wide, tall);
 	}
 
-	UpdateCharacterLabels();
-	PreviewCharacter(0);
 	InvalidateLayout(true, true);
 	ShowPanel(true);
 }
@@ -586,7 +603,9 @@ void CClassMenu::OnKeyCodeTyped(vgui2::KeyCode code)
 
 void CClassMenu::SelectCharacter(int character)
 {
-	if (character < 1 || character > CharacterCount || m_iTeamNumber < 1 || m_iTeamNumber > 2)
+	// The server resolves the pending/current team. The local team cache may
+	// still be unset if MENU_CLASS beat SetMenuTeam during startup.
+	if (character < 1 || character > CharacterCount)
 		return;
 
 	char command[32];
