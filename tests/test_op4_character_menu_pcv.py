@@ -75,12 +75,12 @@ class Op4CharacterMenuAndPcvTests(unittest.TestCase):
             if not path.is_file() or "reference" in path.parts:
                 continue
             source = path.read_text(errors="ignore")
-            self.assertNotRegex(source, r"1\\s*<<\\s*\\(?WEAPON_SUIT")
+            self.assertNotRegex(source, r"1\s*<<\s*\(?WEAPON_SUIT")
         for path in (ROOT / "client").rglob("*"):
             if not path.is_file():
                 continue
             source = path.read_text(errors="ignore")
-            self.assertNotRegex(source, r"1\\s*<<\\s*\\(?WEAPON_SUIT")
+            self.assertNotRegex(source, r"1\s*<<\s*\(?WEAPON_SUIT")
 
 
     def test_character_selection_uses_pending_or_authoritative_current_team(self):
