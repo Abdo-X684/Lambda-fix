@@ -5061,20 +5061,20 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
     # The BHL source tree predates this unsigned PCV bit-31 fix. Keep the
     # client HUD and health-station checks safe for bit 31 on every rebuild.
     edit("src/game/client/hud/battery.cpp",
-         "\\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
-         "\\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
+         "\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
+         "\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
          "op4-pcv-client-battery-unsigned-bit-31")
     edit("src/game/client/hud/crosshair.cpp",
-         "\\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
-         "\\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
+         "\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
+         "\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
          "op4-pcv-client-crosshair-unsigned-bit-31")
     edit("src/game/server/h_battery.cpp",
-         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
-         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
+         "\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
+         "\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
          "op4-pcv-suitcharger-unsigned-bit-31")
     edit("src/game/server/healthkit.cpp",
-         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
-         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
+         "\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
+         "\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
          "op4-pcv-healthcharger-unsigned-bit-31")
 
 
