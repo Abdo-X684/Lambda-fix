@@ -4934,7 +4934,20 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
         path.write_text(text.replace(old, new, count), errors="surrogateescape")
         rec = provenance[rel]
         rec["sha256"] = sha256(path)
-        if rec.get("origin") == "bugfixhl" and rec.get("action") != "verbatim+edit":
+        pcv_shift_files = {
+            "src/game/client/hud/battery.cpp",
+            "src/game/client/hud/crosshair.cpp",
+            "src/game/server/h_battery.cpp",
+            "src/game/server/healthkit.cpp",
+        }
+        if rel in pcv_shift_files:
+            rec["action"] = "verbatim+edit"
+            rec["edited_after_import"] = "Use unsigned 1u shifts for the OP4 PCV/suit bit at index 31 to avoid signed-shift undefined behavior."
+            rule = {"rule": "op4-pcv-unsigned-weapon-bit-31"}
+            patch_rules = rec.setdefault("patch_rules", [])
+            if rule not in patch_rules:
+                patch_rules.append(rule)
+        elif rec.get("origin") == "bugfixhl" and rec.get("action") != "verbatim+edit":
             rec["action"] = "bhl+op4-merge"
         if rel.endswith("/items.cpp"):
             rec["edited_after_import"] = "Use the authoritative OP4 64-bit PCV/weapon mask for suit pickup, battery and long-jump checks."
@@ -5045,6 +5058,25 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
          "\tpPlayer->pev->weapons |= (1u << WEAPON_SUIT);",
          "\tpPlayer->SetHasSuit(true);",
          "op4-multiplayer-spawn-set-64bit-pcv")
+    # The BHL source tree predates this unsigned PCV bit-31 fix. Keep the
+    # client HUD and health-station checks safe for bit 31 on every rebuild.
+    edit("src/game/client/hud/battery.cpp",
+         "\\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
+         "\\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
+         "op4-pcv-client-battery-unsigned-bit-31")
+    edit("src/game/client/hud/crosshair.cpp",
+         "\\tif (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))",
+         "\\tif (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))",
+         "op4-pcv-client-crosshair-unsigned-bit-31")
+    edit("src/game/server/h_battery.cpp",
+         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
+         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
+         "op4-pcv-suitcharger-unsigned-bit-31")
+    edit("src/game/server/healthkit.cpp",
+         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))",
+         "\\tif ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))",
+         "op4-pcv-healthcharger-unsigned-bit-31")
+
 
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
