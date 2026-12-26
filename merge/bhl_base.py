@@ -1953,6 +1953,12 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rule = {"rule": "op4-ctf-class-menu-visual-restoration", "description": description}
             if rule not in rules:
                 rules.append(rule)
+            cache_rule = {
+                "rule": "op4-ctf-class-menu-independent-of-local-team-cache",
+                "description": "Open the class panel before the local team cache arrives; refresh team-specific details when the server's SetMenuTeam message arrives.",
+            }
+            if cache_rule not in rules:
+                rules.append(cache_rule)
         if rel == "src/game/client/gameui/options/colorpicker/sel_circle_panel.cpp":
             description = "Draw the color selector marker procedurally so it does not depend on missing optional circle textures."
             rec["edited_after_import"] = description
@@ -2665,6 +2671,32 @@ def _build_into(out: Path) -> dict:
             rec["action"] = "op4+compat-patch"
             rec["patch_rules"] = applied
             rec["sha256"] = sha256(p)
+
+    # Record the server-authoritative CTF character-selection recovery that is
+    # embedded in the generated OP4 player glue. Fail generation if the
+    # recovery path is accidentally removed from its source of truth.
+    ctf_player_rel = "src/game/server/op4/op4_ctf_player.cpp"
+    ctf_player_path = out / ctf_player_rel
+    ctf_player_text = ctf_player_path.read_text(errors="surrogateescape")
+    for required in (
+        "pendingTeam", "currentTeam", "selectedTeam",
+        "m_afPhysicsFlags & PFLAG_OBSERVER",
+        "pev->flags & FL_SPECTATOR",
+        "m_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS)",
+        "ForceClientDllUpdate();",
+    ):
+        if required not in ctf_player_text:
+            raise RuntimeError("CTF character-selection recovery missing: " + required)
+    ctf_record = prov[ctf_player_rel]
+    ctf_record["sha256"] = sha256(ctf_player_path)
+    ctf_record["edited_after_import"] = (
+        "Resolve character selection from the pending or authoritative current team, "
+        "restore observer state, and force HUD state resynchronization.")
+    ctf_rules = ctf_record.setdefault("patch_rules", [])
+    ctf_rule = {"rule": "op4-ctf-character-team-fallback-hud-recovery", "count": 1}
+    if not any(isinstance(rule, dict) and rule.get("rule") == ctf_rule["rule"]
+               for rule in ctf_rules):
+        ctf_rules.append(ctf_rule)
 
     apply_cmake(out, prov)
 
