@@ -2734,10 +2734,16 @@
       "sha256": "1fa9a46092e1e7411b798c6d44892f5f5deba14bac8ce5460ce1aad93f139f4c"
     },
     "src/game/client/hud/battery.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "9eef38ed29605e948864604ebf28635d8c38f59e183cbd1455da79172c7dad6a"
+      "sha256": "9eef38ed29605e948864604ebf28635d8c38f59e183cbd1455da79172c7dad6a",
+      "edited_after_import": "Use unsigned 1u shifts for the OP4 PCV/suit bit at index 31 to avoid signed-shift undefined behavior.",
+      "patch_rules": [
+        {
+          "rule": "op4-pcv-unsigned-weapon-bit-31"
+        }
+      ]
     },
     "src/game/client/hud/battery.h": {
       "action": "verbatim",
@@ -2758,10 +2764,16 @@
       "sha256": "eeedcc4ff0f42413b54d0395eda8c7913f6e8bd60d65c4d3d6d6265bbac45fe5"
     },
     "src/game/client/hud/crosshair.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "a2ea092af888654af54da15bf33aafb6ac40affc609cd2920d58e2cfffebb71a"
+      "sha256": "a2ea092af888654af54da15bf33aafb6ac40affc609cd2920d58e2cfffebb71a",
+      "edited_after_import": "Use unsigned 1u shifts for the OP4 PCV/suit bit at index 31 to avoid signed-shift undefined behavior.",
+      "patch_rules": [
+        {
+          "rule": "op4-pcv-unsigned-weapon-bit-31"
+        }
+      ]
     },
     "src/game/client/hud/crosshair.h": {
       "action": "verbatim",
@@ -4542,10 +4554,16 @@
       "sha256": "e9ff01c10bb019f40ba1ba50c5adc61074456e539c51f81dd7b78d8427786537"
     },
     "src/game/server/h_battery.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "1ca25cbaba1afc8d84655d292b48d3175a3c5e31991255f76e2eb431e2ba4507"
+      "sha256": "1ca25cbaba1afc8d84655d292b48d3175a3c5e31991255f76e2eb431e2ba4507",
+      "edited_after_import": "Use unsigned 1u shifts for the OP4 PCV/suit bit at index 31 to avoid signed-shift undefined behavior.",
+      "patch_rules": [
+        {
+          "rule": "op4-pcv-unsigned-weapon-bit-31"
+        }
+      ]
     },
     "src/game/server/h_cine.cpp": {
       "action": "verbatim",
@@ -4589,10 +4607,16 @@
       "sha256": "2317f664cbf5fe12daf25426d34e70bd88e908eae407210493e52fed974a622f"
     },
     "src/game/server/healthkit.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
-      "sha256": "822125d54915c911eae976f14600a2e03fbf375fd49bb6ae8feb1b5d6d933e99"
+      "sha256": "822125d54915c911eae976f14600a2e03fbf375fd49bb6ae8feb1b5d6d933e99",
+      "edited_after_import": "Use unsigned 1u shifts for the OP4 PCV/suit bit at index 31 to avoid signed-shift undefined behavior.",
+      "patch_rules": [
+        {
+          "rule": "op4-pcv-unsigned-weapon-bit-31"
+        }
+      ]
     },
     "src/game/server/hgrunt.cpp": {
       "action": "verbatim",
