@@ -243,7 +243,17 @@ bool CBasePlayer::Menu_Team_Input(int inp)
 /* ===== dlls/player.cpp:5418-5476 (verbatim) ============================= */
 bool CBasePlayer::Menu_Char_Input(int inp)
 {
-	if (m_iNewTeamNum == CTFTeam::None)
+	// The pending team can be cleared by intervening menu/state transitions.
+	// The server's current team remains authoritative when that happens.
+	const int pendingTeam = static_cast<int>(m_iNewTeamNum);
+	const int currentTeam = static_cast<int>(m_iTeamNum);
+	const int selectedTeam = pendingTeam >= static_cast<int>(CTFTeam::BlackMesa) &&
+	                         pendingTeam <= static_cast<int>(CTFTeam::OpposingForce)
+	                             ? pendingTeam
+	                             : currentTeam;
+
+	if (selectedTeam < static_cast<int>(CTFTeam::BlackMesa) ||
+	    selectedTeam > static_cast<int>(CTFTeam::OpposingForce))
 	{
 		ClientPrint(pev, HUD_PRINTCONSOLE, "Can't change character; not in a team.\n");
 		return false;
@@ -253,7 +263,7 @@ bool CBasePlayer::Menu_Char_Input(int inp)
 
 	if (inp == 7)
 	{
-		pszCharacterType = g_pGameRules->GetCharacterType(static_cast<int>(m_iNewTeamNum) - 1, RANDOM_LONG(0, 5));
+		pszCharacterType = g_pGameRules->GetCharacterType(selectedTeam - 1, RANDOM_LONG(0, 5));
 	}
 	else
 	{
@@ -262,25 +272,30 @@ bool CBasePlayer::Menu_Char_Input(int inp)
 		if (characterIndex < 0 || characterIndex > 5)
 			return false;
 
-		pszCharacterType = g_pGameRules->GetCharacterType(static_cast<int>(m_iNewTeamNum) - 1, characterIndex);
+		pszCharacterType = g_pGameRules->GetCharacterType(selectedTeam - 1, characterIndex);
 	}
 
-	//Kill and gib the player if they're changing teams
-	const auto killAndGib = OBS_NONE == pev->iuser1 && m_iTeamNum != m_iNewTeamNum;
+	// Capture the complete observer state before ChangePlayerTeam mutates flags.
+	const bool wasSpectating = OBS_NONE != pev->iuser1 ||
+	                           (m_afPhysicsFlags & PFLAG_OBSERVER) != 0 ||
+	                           (pev->flags & FL_SPECTATOR) != 0;
+	const auto killAndGib = !wasSpectating && currentTeam != selectedTeam;
 
 	g_pGameRules->ChangePlayerTeam(this, pszCharacterType, killAndGib, killAndGib);
 
 	ResetMenu();
-
 	pev->impulse = 0;
 
-	if (OBS_NONE != pev->iuser1)
+	// Character selection always returns the normal HUD, including when the
+	// player was already assigned and only the pending-team field was stale.
+	m_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);
+
+	if (wasSpectating)
 	{
 		pev->effects &= ~EF_NODRAW;
 		pev->flags &= FL_FAKECLIENT;
 		pev->flags |= FL_CLIENT;
 		pev->takedamage = DAMAGE_YES;
-		m_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);
 		m_afPhysicsFlags &= ~PFLAG_OBSERVER;
 		pev->flags &= ~FL_SPECTATOR;
 
@@ -289,8 +304,8 @@ bool CBasePlayer::Menu_Char_Input(int inp)
 		WRITE_BYTE(0);
 		MESSAGE_END();
 
-		pev->iuser1 = 0;
-		pev->deadflag = 0;
+		pev->iuser1 = OBS_NONE;
+		pev->deadflag = DEAD_NO;
 		pev->solid = SOLID_SLIDEBOX;
 		pev->movetype = MOVETYPE_WALK;
 
@@ -298,5 +313,8 @@ bool CBasePlayer::Menu_Char_Input(int inp)
 		g_pGameRules->PlayerSpawn(this);
 	}
 
+	// Force HideWeapon/Health/ResetHUD and the rest of the client state to be
+	// resent instead of trusting the old client-side HUD cache.
+	ForceClientDllUpdate();
 	return true;
 }
