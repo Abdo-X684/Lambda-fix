@@ -114,5 +114,17 @@ class Op4CharacterMenuAndPcvTests(unittest.TestCase):
         self.assertNotIn("m_iTeamNumber < 1", select)
 
 
+    def test_character_menu_fixes_are_kept_by_the_tree_generator(self):
+        fixups = (ROOT.parents[2] / "merge/op4_fixups.py").read_text()
+        override = (ROOT.parents[2] / "merge/overrides/advanced-options/src/game/client/vgui/class_menu.cpp").read_text()
+        generator = (ROOT.parents[2] / "merge/bhl_base.py").read_text()
+        self.assertIn("const int selectedTeam", fixups)
+        self.assertIn("ForceClientDllUpdate();", fixups)
+        self.assertIn("hasAuthoritativeTeam", override)
+        self.assertIn("parentWide > 10 && parentTall > 10", override)
+        self.assertIn("op4-ctf-character-team-fallback-hud-recovery", generator)
+        self.assertIn("op4-ctf-class-menu-independent-of-local-team-cache", generator)
+
+
 if __name__ == "__main__":
     unittest.main()
