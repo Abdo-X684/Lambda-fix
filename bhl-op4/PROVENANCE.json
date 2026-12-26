@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 81,
+    "merged_files": 86,
     "repo": "tmp64/BugfixedHL-Rebased",
     "tree_sha256": "69fca44e2aa1f3613457a6be6a53c789da158c283f854af3a9392f4ac3c63a08",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 613
+    "verbatim_files": 608
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
