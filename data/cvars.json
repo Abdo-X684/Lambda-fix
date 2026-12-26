@@ -95,7 +95,7 @@
     },
     {
       "name": "hud_speedometer",
-      "value": "0",
+      "value": "1",
       "origin": "bugfixhl",
       "category": "bhl",
       "desc": "BHL speedometer HUD (BugfixedHL system merged into OP4)."
