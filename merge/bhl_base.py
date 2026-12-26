@@ -4951,7 +4951,7 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
          "op4-player-save-weapon-mask")
     edit("src/game/server/player.cpp",
          "\tif (status)\n\t\tm_bResetViewEntity = true;\n\n\tm_bConnected = TRUE;",
-         "\tif (status)\n\t{\n\t\tm_bResetViewEntity = true;\n\t\tSyncWeaponBits();\n\t}\n\n\tm_bConnected = TRUE;",
+         "\tif (status)\n\t{\n\t\tm_bResetViewEntity = true;\n\t\tSyncWeaponBits();\n\t\tm_ClientWeaponBits = ~m_WeaponBits;\n\t}\n\n\tm_bConnected = TRUE;",
          "op4-player-restore-weapon-mask")
     edit("src/game/server/player.cpp",
          "\tm_afPhysicsFlags = 0;\n\tm_fLongJump = FALSE; // no longjump module.",
