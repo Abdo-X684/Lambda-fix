@@ -3556,6 +3556,21 @@ def _build_into(out: Path) -> dict:
         if rule not in rules:
             rules.append(rule)
 
+    # Record the cross-file OP4 weapon/PCV repair only after all source patches
+    # have run, keeping merge-rule ordering deterministic in PROVENANCE.json.
+    for rel in (
+        "src/game/server/player.h",
+        "src/game/server/player.cpp",
+        "src/game/server/weapons.cpp",
+        "src/game/server/items.cpp",
+        "src/game/server/multiplay_gamerules.cpp",
+    ):
+        rec = prov[rel]
+        entry = {"rule": "op4-player-weapon-mask-64bit-sync"}
+        rules = rec.setdefault("merge_rules", [])
+        if entry not in rules:
+            rules.append(entry)
+
     # --- PROVENANCE --------------------------------------------------------
     cmake_sources = prov.pop("_cmake", {})
     # Use the exact lists written into CMake (they include the client-only
@@ -5031,20 +5046,6 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
          "\tpPlayer->SetHasSuit(true);",
          "op4-multiplayer-spawn-set-64bit-pcv")
 
-    # Keep the checked-in provenance record deterministic: one aggregate rule
-    # names the complete cross-file repair, while SHA-256 tracks each result.
-    for rel in (
-        "src/game/server/player.h",
-        "src/game/server/player.cpp",
-        "src/game/server/weapons.cpp",
-        "src/game/server/items.cpp",
-        "src/game/server/multiplay_gamerules.cpp",
-    ):
-        rec = provenance[rel]
-        entry = {"rule": "op4-player-weapon-mask-64bit-sync"}
-        rules = rec.setdefault("merge_rules", [])
-        if entry not in rules:
-            rules.append(entry)
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.
