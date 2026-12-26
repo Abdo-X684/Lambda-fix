@@ -25,6 +25,8 @@
 
 #include "cbase.h"
 #include "player.h"
+
+extern int gmsgWeapons;
 #include "trains.h"
 #include "nodes.h"
 #include "weapons.h"
@@ -133,6 +135,7 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_ARRAY(CBasePlayer, m_rgpPlayerItems, FIELD_CLASSPTR, MAX_ITEM_TYPES),
 	DEFINE_FIELD(CBasePlayer, m_pActiveItem, FIELD_CLASSPTR),
 	DEFINE_FIELD(CBasePlayer, m_pLastItem, FIELD_CLASSPTR),
+	DEFINE_FIELD(CBasePlayer, m_WeaponBits, FIELD_INT64),
 
 	DEFINE_ARRAY(CBasePlayer, m_rgAmmo, FIELD_INTEGER, MAX_AMMO_SLOTS),
 	DEFINE_FIELD(CBasePlayer, m_idrowndmg, FIELD_INTEGER),
@@ -975,10 +978,11 @@ void CBasePlayer::RemoveAllItems(BOOL removeSuit)
 	pev->viewmodel = 0;
 	pev->weaponmodel = 0;
 
-	if (removeSuit)
-		pev->weapons = 0;
+	m_WeaponBits = 0ULL;
+	if (!removeSuit)
+		SetWeaponBit(WEAPON_SUIT);
 	else
-		pev->weapons &= ~WEAPON_ALLWEAPONS;
+		SyncWeaponBits();
 
 	for (i = 0; i < MAX_AMMO_SLOTS; i++)
 		m_rgAmmo[i] = 0;
@@ -2737,7 +2741,7 @@ void CBasePlayer::CheckSuitUpdate()
 	int isearch = m_iSuitPlayNext;
 
 	// Ignore suit updates if no suit
-	if (!(pev->weapons & (1u << WEAPON_SUIT)))
+	if (!HasSuit())
 		return;
 
 	// if in range of radiation source, ping geiger counter
@@ -2799,7 +2803,7 @@ void CBasePlayer::SetSuitUpdate(char *name, int fgroup, int iNoRepeatTime)
 	int iempty = -1;
 
 	// Ignore suit updates if no suit
-	if (!(pev->weapons & (1u << WEAPON_SUIT)))
+	if (!HasSuit())
 		return;
 
 	if (g_pGameRules->IsMultiplayer())
@@ -3706,6 +3710,9 @@ void CBasePlayer::Spawn(void)
 	m_bitsHUDDamage = -1;
 	m_bitsDamageType = 0;
 	m_afPhysicsFlags = 0;
+	m_WeaponBits = 0ULL;
+	SyncWeaponBits();
+	m_ClientWeaponBits = ~m_WeaponBits;
 	m_fLongJump = FALSE; // no longjump module.
 
 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "slj", "0");
@@ -3900,7 +3907,10 @@ int CBasePlayer::Restore(CRestore &restore)
 
 	int status = restore.ReadFields("PLAYER", this, m_playerSaveData, ARRAYSIZE(m_playerSaveData));
 	if (status)
+	{
 		m_bResetViewEntity = true;
+		SyncWeaponBits();
+	}
 
 	m_bConnected = TRUE;
 
@@ -4259,7 +4269,7 @@ void CBasePlayer ::FlashlightTurnOn(void)
 		return;
 	}
 
-	if ((pev->weapons & (1u << WEAPON_SUIT)))
+	if (HasSuit())
 	{
 		EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_ON, 1.0, ATTN_NORM, 0, PITCH_NORM);
 		SetBits(pev->effects, EF_BRIGHTLIGHT);
@@ -4299,6 +4309,7 @@ void CBasePlayer ::ForceClientDllUpdate(void)
 	m_iClientFOV = -1; // make sure fov reset is sent
 	m_iClientHealth = -1;
 	m_iClientBattery = -1;
+	m_ClientWeaponBits = ~m_WeaponBits; // Force the OP4 Weapons mask to be resent.
 	m_iTrain |= TRAIN_NEW; // Force new train message.
 	m_fWeapon = FALSE; // Force weapon send
 	m_fKnownItem = FALSE; // Force weaponinit messages.
@@ -4671,7 +4682,7 @@ int CBasePlayer::RemovePlayerItem(CBasePlayerItem *pItem)
 
 	if (pPrev == pItem)
 	{
-		pev->weapons &= ~(1 << pItem->m_iId); // take item off hud
+		ClearWeaponBit(pItem->m_iId); // take item off the weapon HUD
 		m_rgpPlayerItems[slotId] = pItem->m_pNext;
 		return TRUE;
 	}
@@ -4683,7 +4694,7 @@ int CBasePlayer::RemovePlayerItem(CBasePlayerItem *pItem)
 		}
 		if (pPrev)
 		{
-			pev->weapons &= ~(1 << pItem->m_iId); // take item off hud
+			ClearWeaponBit(pItem->m_iId); // take item off the weapon HUD
 			pPrev->m_pNext = pItem->m_pNext;
 			return TRUE;
 		}
@@ -4875,6 +4886,7 @@ void CBasePlayer ::UpdateClientData(void)
 {
 	if (m_fInitHUD)
 	{
+		m_ClientWeaponBits = ~m_WeaponBits;
 		m_fInitHUD = FALSE;
 		gInitHUD = FALSE;
 
@@ -5006,6 +5018,18 @@ void CBasePlayer ::UpdateClientData(void)
 		MESSAGE_END();
 
 		m_iClientBattery = iArmor;
+	}
+
+	// OP4's client receives the authoritative 64-bit mask through Weapons.
+	if (gmsgWeapons > 0 && m_WeaponBits != m_ClientWeaponBits)
+	{
+		m_ClientWeaponBits = m_WeaponBits;
+		const int lowerBits = static_cast<int>(static_cast<unsigned int>(m_WeaponBits & 0xFFFFFFFFULL));
+		const int upperBits = static_cast<int>(static_cast<unsigned int>((m_WeaponBits >> 32) & 0xFFFFFFFFULL));
+		MESSAGE_BEGIN(MSG_ONE, gmsgWeapons, nullptr, pev);
+		WRITE_LONG(lowerBits);
+		WRITE_LONG(upperBits);
+		MESSAGE_END();
 	}
 
 	if (pev->dmg_take || pev->dmg_save || m_bitsHUDDamage != m_bitsDamageType)
