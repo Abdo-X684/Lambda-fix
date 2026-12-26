@@ -4919,7 +4919,6 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
         path.write_text(text.replace(old, new, count), errors="surrogateescape")
         rec = provenance[rel]
         rec["sha256"] = sha256(path)
-        rec.setdefault("merge_rules", []).append({"rule": rule})
         if rec.get("origin") == "bugfixhl" and rec.get("action") != "verbatim+edit":
             rec["action"] = "bhl+op4-merge"
         if rel.endswith("/items.cpp"):
@@ -5031,6 +5030,21 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
          "\tpPlayer->pev->weapons |= (1u << WEAPON_SUIT);",
          "\tpPlayer->SetHasSuit(true);",
          "op4-multiplayer-spawn-set-64bit-pcv")
+
+    # Keep the checked-in provenance record deterministic: one aggregate rule
+    # names the complete cross-file repair, while SHA-256 tracks each result.
+    for rel in (
+        "src/game/server/player.h",
+        "src/game/server/player.cpp",
+        "src/game/server/weapons.cpp",
+        "src/game/server/items.cpp",
+        "src/game/server/multiplay_gamerules.cpp",
+    ):
+        rec = provenance[rel]
+        entry = {"rule": "op4-player-weapon-mask-64bit-sync"}
+        rules = rec.setdefault("merge_rules", [])
+        if entry not in rules:
+            rules.append(entry)
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.
