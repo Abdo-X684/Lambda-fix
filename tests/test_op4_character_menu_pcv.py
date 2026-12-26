@@ -44,12 +44,20 @@ class Op4CharacterMenuAndPcvTests(unittest.TestCase):
 
     def test_op4_pcv_uses_unsigned_weapon_31_bit_consistently(self):
         player_header = (ROOT / "server/player.h").read_text()
+        weapon_header = (ROOT / "server/weapons.h").read_text()
         ctf_spawn = (ROOT / "server/op4/dlls/ctf/ctfplay_gamerules.cpp").read_text()
         pickup = (ROOT / "server/op4/dlls/ctf/CItemPortableHEVCTF.cpp").read_text()
-        self.assertIn("this bit represents OP4's PCV", player_header)
-        self.assertIn("1u << WEAPON_SUIT", player_header)
+
+        # PCV is the OP4 suit bit (31), represented in the authoritative
+        # 64-bit player weapon mask. The 32-bit pev->weapons value is only
+        # a synchronized engine mirror; do not use signed 1 << 31.
+        self.assertIn("#define WEAPON_SUIT 31", weapon_header)
+        self.assertIn("unsigned long long m_WeaponBits", player_header)
+        self.assertIn("HasWeaponBit(WEAPON_SUIT)", player_header)
+        self.assertIn("SetWeaponBit(WEAPON_SUIT)", player_header)
         self.assertIn("pPlayer->SetHasSuit(true)", ctf_spawn)
         self.assertIn("pPlayer->HasSuit()", pickup)
+
         singleplayer = (ROOT / "server/singleplay_gamerules.cpp").read_text()
         self.assertIn("void CHalfLifeRules ::PlayerSpawn(CBasePlayer *pPlayer)", singleplayer)
         self.assertIn("pPlayer->SetHasSuit(true);", singleplayer)
@@ -58,20 +66,21 @@ class Op4CharacterMenuAndPcvTests(unittest.TestCase):
         items = (ROOT / "server/items.cpp").read_text()
         self.assertIn("LINK_ENTITY_TO_CLASS(item_vest, CItemSuit)", items)
         self.assertIn("LINK_ENTITY_TO_CLASS(item_suit, CItemSuit)", items)
-        self.assertIn("pPlayer->pev->weapons |= (1u << WEAPON_SUIT)", items)
+        self.assertIn("pPlayer->SetHasSuit(true);", items)
+        self.assertIn("pPlayer->HasSuit()", items)
         self.assertIn("PortableHEV = 1 << 3", (ROOT / "server/op4/dlls/ctf/CTFDefs.h").read_text())
-        self.assertNotIn("CTFItem::PortableHEV", player_header)  # PCV is the suit bit, CTF power-up is separate
+        self.assertNotIn("CTFItem::PortableHEV", player_header)
 
         for path in (ROOT / "server").rglob("*"):
             if not path.is_file() or "reference" in path.parts:
                 continue
             source = path.read_text(errors="ignore")
-            self.assertNotRegex(source, r"1\s*<<\s*\(?WEAPON_SUIT")
+            self.assertNotRegex(source, r"1\\s*<<\\s*\\(?WEAPON_SUIT")
         for path in (ROOT / "client").rglob("*"):
             if not path.is_file():
                 continue
             source = path.read_text(errors="ignore")
-            self.assertNotRegex(source, r"1\s*<<\s*\(?WEAPON_SUIT")
+            self.assertNotRegex(source, r"1\\s*<<\\s*\\(?WEAPON_SUIT")
 
 
     def test_character_selection_uses_pending_or_authoritative_current_team(self):
