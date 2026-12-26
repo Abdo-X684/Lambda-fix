@@ -3728,9 +3728,13 @@
         {
           "description": "Restore the OP4 palette and load stock gearbox CTF portraits through the mounted game search path.",
           "rule": "op4-ctf-class-menu-visual-restoration"
+        },
+        {
+          "count": 1,
+          "rule": "op4-ctf-class-menu-independent-of-local-team-cache"
         }
       ],
-      "sha256": "e3f32b0bbd372680826b8075ea794396762016c0246b3015cc66c6af9df70abd"
+      "sha256": "efc0706dd7ec8c85a7f6f76abe9a199ee69547db05d12b70df7b174415b63645"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
@@ -7988,9 +7992,13 @@
         {
           "count": 1,
           "rule": "op4-compat-late-include"
+        },
+        {
+          "count": 1,
+          "rule": "op4-ctf-character-team-fallback-hud-recovery"
         }
       ],
-      "sha256": "b72f5348fc6e906da24b204e02f19e3c11387f6fa8f6d085a0707a66205c7b0a"
+      "sha256": "9a2fb29e2b4088afdda3d42241ee8095b33ddd6bc83ad0ba9ddaa789124cc315"
     },
     "src/game/server/op4/op4_entity_enumerator.h": {
       "action": "compat-glue",
