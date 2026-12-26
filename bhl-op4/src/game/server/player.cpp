@@ -3910,6 +3910,7 @@ int CBasePlayer::Restore(CRestore &restore)
 	{
 		m_bResetViewEntity = true;
 		SyncWeaponBits();
+		m_ClientWeaponBits = ~m_WeaponBits;
 	}
 
 	m_bConnected = TRUE;
