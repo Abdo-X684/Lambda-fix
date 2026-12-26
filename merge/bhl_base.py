@@ -3507,6 +3507,7 @@ def _build_into(out: Path) -> dict:
     # Apply multiplayer disconnect cleanup only after the timer patch has
     # introduced its session-state fields and transition logic.
     apply_weapon_prediction_compat_fixes(out, prov)
+    apply_op4_weapon_bits_state(out, prov)
 
     # Wait for an authoritative multiplayer time-left value before drawing
     # the match countdown; apply exact, idempotent edits because earlier timer
@@ -4903,6 +4904,133 @@ def apply_weapon_prediction_compat_fixes(tree: Path, provenance: dict) -> None:
         "\t\t\tpCurrent->m_iSecondaryAmmoType < MAX_AMMO_SLOTS)\n"
         "\t\t\t? player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] : 0;\n",
         "op4-prediction-ammo-output-bounds")
+
+
+
+def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
+    """Keep OP4's authoritative 64-bit weapon mask and PCV state end-to-end."""
+    def edit(rel: str, old: str, new: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new in text:
+            return
+        if text.count(old) != 1:
+            raise RuntimeError(f"OP4 weapon-bit rule {rule}: anchor drift in {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": rule})
+        if rec.get("origin") == "bugfixhl" and rec.get("action") != "verbatim+edit":
+            rec["action"] = "bhl+op4-merge"
+        if rel.endswith("/items.cpp"):
+            rec["edited_after_import"] = "Use the authoritative OP4 64-bit PCV/weapon mask for suit pickup, battery and long-jump checks."
+
+    edit("src/game/server/player.h",
+         "\tunsigned long long m_WeaponBits = 0;",
+         "\tunsigned long long m_WeaponBits = 0ULL;\n"
+         "\tunsigned long long m_ClientWeaponBits = ~0ULL; // Last weapon mask sent to the client.",
+         "op4-player-weapon-mask-64bit")
+    edit("src/game/server/player.h",
+         "\tvoid ClearWeaponBit(int id) { m_WeaponBits &= ~(1ULL << id); }",
+         "\tvoid SyncWeaponBits() { pev->weapons = static_cast<int>(static_cast<unsigned int>(m_WeaponBits & 0xFFFFFFFFULL)); }\n"
+         "\tvoid SetWeaponBit(int id) { if (id >= 0 && id < 64) { m_WeaponBits |= (1ULL << id); SyncWeaponBits(); } }\n"
+         "\tvoid ClearWeaponBit(int id) { if (id >= 0 && id < 64) { m_WeaponBits &= ~(1ULL << id); SyncWeaponBits(); } }\n"
+         "\tbool HasWeaponBit(int id) const { return id >= 0 && id < 64 && (m_WeaponBits & (1ULL << id)) != 0; }",
+         "op4-player-weapon-bit-helpers")
+    edit("src/game/server/player.h",
+         "\tbool HasSuit() const { return (pev->weapons & (1u << WEAPON_SUIT)) != 0; }\n"
+         "\tvoid SetHasSuit(bool b) { if (b) pev->weapons |= (1u << WEAPON_SUIT); else pev->weapons &= ~(1u << WEAPON_SUIT); }",
+         "\tbool HasSuit() const { return HasWeaponBit(WEAPON_SUIT); }\n"
+         "\tvoid SetHasSuit(bool b) { if (b) SetWeaponBit(WEAPON_SUIT); else ClearWeaponBit(WEAPON_SUIT); }",
+         "op4-player-pcv-through-64bit-mask")
+
+    edit("src/game/server/player.cpp",
+         "\tDEFINE_FIELD(CBasePlayer, m_pLastItem, FIELD_CLASSPTR),",
+         "\tDEFINE_FIELD(CBasePlayer, m_pLastItem, FIELD_CLASSPTR),\n"
+         "\tDEFINE_FIELD(CBasePlayer, m_WeaponBits, FIELD_INT64),",
+         "op4-player-save-weapon-mask")
+    edit("src/game/server/player.cpp",
+         "\tif (status)\n\t\tm_bResetViewEntity = true;\n\n\tm_bConnected = TRUE;",
+         "\tif (status)\n\t{\n\t\tm_bResetViewEntity = true;\n\t\tSyncWeaponBits();\n\t}\n\n\tm_bConnected = TRUE;",
+         "op4-player-restore-weapon-mask")
+    edit("src/game/server/player.cpp",
+         "\tm_afPhysicsFlags = 0;\n\tm_fLongJump = FALSE; // no longjump module.",
+         "\tm_afPhysicsFlags = 0;\n\tm_WeaponBits = 0ULL;\n\tSyncWeaponBits();\n"
+         "\tm_ClientWeaponBits = ~m_WeaponBits;\n"
+         "\tm_fLongJump = FALSE; // no longjump module.",
+         "op4-player-spawn-weapon-mask-reset")
+    edit("src/game/server/player.cpp",
+         "\tif (removeSuit)\n\t\tpev->weapons = 0;\n\telse\n\t\tpev->weapons &= ~WEAPON_ALLWEAPONS;",
+         "\tm_WeaponBits = 0ULL;\n"
+         "\tif (!removeSuit)\n\t\tSetWeaponBit(WEAPON_SUIT);\n"
+         "\telse\n\t\tSyncWeaponBits();",
+         "op4-player-remove-items-weapon-mask")
+    edit("src/game/server/player.cpp",
+         "\tpev->weapons &= ~(1 << pItem->m_iId); // take item off hud",
+         "\tClearWeaponBit(pItem->m_iId); // take item off the weapon HUD",
+         "op4-player-remove-item-weapon-mask")
+    edit("src/game/server/player.cpp",
+         '#include "player.h"\n',
+         '#include "player.h"\n\nextern int gmsgWeapons;\n',
+         "op4-player-weapons-message-declaration")
+    edit("src/game/server/player.cpp",
+         "\tif (!(pev->weapons & (1u << WEAPON_SUIT)))",
+         "\tif (!HasSuit())",
+         "op4-player-suit-update-mask")
+    edit("src/game/server/player.cpp",
+         "\tif ((pev->weapons & (1u << WEAPON_SUIT)))",
+         "\tif (HasSuit())",
+         "op4-player-flashlight-pcv-mask")
+    edit("src/game/server/player.cpp",
+         "\tm_iClientBattery = -1;\n\tm_iTrain |= TRAIN_NEW; // Force new train message.",
+         "\tm_iClientBattery = -1;\n"
+         "\tm_ClientWeaponBits = ~m_WeaponBits; // Force the OP4 Weapons mask to be resent.\n"
+         "\tm_iTrain |= TRAIN_NEW; // Force new train message.",
+         "op4-player-force-weapon-mask-resend")
+    edit("src/game/server/player.cpp",
+         "void CBasePlayer ::UpdateClientData(void)\n{\n\tif (m_fInitHUD)\n\t{",
+         "void CBasePlayer ::UpdateClientData(void)\n{\n\tif (m_fInitHUD)\n\t{\n\t\tm_ClientWeaponBits = ~m_WeaponBits;",
+         "op4-player-reset-hud-weapon-mask-resend")
+    edit("src/game/server/player.cpp",
+         "\t\tm_iClientBattery = iArmor;\n\t}\n\n\tif (pev->dmg_take || pev->dmg_save || m_bitsHUDDamage != m_bitsDamageType)",
+         "\t\tm_iClientBattery = iArmor;\n\t}\n\n"
+         "\t// OP4's client receives the authoritative 64-bit mask through Weapons.\n"
+         "\tif (gmsgWeapons > 0 && m_WeaponBits != m_ClientWeaponBits)\n"
+         "\t{\n"
+         "\t\tm_ClientWeaponBits = m_WeaponBits;\n"
+         "\t\tconst int lowerBits = static_cast<int>(static_cast<unsigned int>(m_WeaponBits & 0xFFFFFFFFULL));\n"
+         "\t\tconst int upperBits = static_cast<int>(static_cast<unsigned int>((m_WeaponBits >> 32) & 0xFFFFFFFFULL));\n"
+         "\t\tMESSAGE_BEGIN(MSG_ONE, gmsgWeapons, nullptr, pev);\n"
+         "\t\tWRITE_LONG(lowerBits);\n"
+         "\t\tWRITE_LONG(upperBits);\n"
+         "\t\tMESSAGE_END();\n"
+         "\t}\n\n"
+         "\tif (pev->dmg_take || pev->dmg_save || m_bitsHUDDamage != m_bitsDamageType)",
+         "op4-player-send-weapon-mask")
+    edit("src/game/server/weapons.cpp",
+         "\tpPlayer->pev->weapons |= (1 << m_iId);",
+         "\tpPlayer->SetWeaponBit(m_iId);",
+         "op4-weapon-add-to-64bit-player-mask")
+    edit("src/game/server/items.cpp",
+         "\t\tif (pPlayer->pev->weapons & (1u << WEAPON_SUIT))",
+         "\t\tif (pPlayer->HasSuit())",
+         "op4-item-suit-read-64bit-pcv")
+    edit("src/game/server/items.cpp",
+         "\t\tpPlayer->pev->weapons |= (1u << WEAPON_SUIT);",
+         "\t\tpPlayer->SetHasSuit(true);",
+         "op4-item-suit-set-64bit-pcv")
+    edit("src/game/server/items.cpp",
+         "(pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && (pPlayer->pev->weapons & (1u << WEAPON_SUIT))",
+         "(pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && pPlayer->HasSuit()",
+         "op4-item-battery-read-64bit-pcv")
+    edit("src/game/server/items.cpp",
+         "if ((pPlayer->pev->weapons & (1u << WEAPON_SUIT)))",
+         "if (pPlayer->HasSuit())",
+         "op4-item-longjump-read-64bit-pcv")
+    edit("src/game/server/multiplay_gamerules.cpp",
+         "\tpPlayer->pev->weapons |= (1u << WEAPON_SUIT);",
+         "\tpPlayer->SetHasSuit(true);",
+         "op4-multiplayer-spawn-set-64bit-pcv")
 
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.
