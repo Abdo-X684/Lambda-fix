@@ -4909,14 +4909,14 @@ def apply_weapon_prediction_compat_fixes(tree: Path, provenance: dict) -> None:
 
 def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
     """Keep OP4's authoritative 64-bit weapon mask and PCV state end-to-end."""
-    def edit(rel: str, old: str, new: str, rule: str) -> None:
+    def edit(rel: str, old: str, new: str, rule: str, count: int = 1) -> None:
         path = tree / rel
         text = path.read_text(errors="surrogateescape")
         if new in text:
             return
-        if text.count(old) != 1:
-            raise RuntimeError(f"OP4 weapon-bit rule {rule}: anchor drift in {rel}")
-        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        if text.count(old) != count:
+            raise RuntimeError(f"OP4 weapon-bit rule {rule}: expected {count} anchors in {rel}, found {text.count(old)}")
+        path.write_text(text.replace(old, new, count), errors="surrogateescape")
         rec = provenance[rel]
         rec["sha256"] = sha256(path)
         rec.setdefault("merge_rules", []).append({"rule": rule})
@@ -4968,7 +4968,7 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
     edit("src/game/server/player.cpp",
          "\tpev->weapons &= ~(1 << pItem->m_iId); // take item off hud",
          "\tClearWeaponBit(pItem->m_iId); // take item off the weapon HUD",
-         "op4-player-remove-item-weapon-mask")
+         "op4-player-remove-item-weapon-mask", count=2)
     edit("src/game/server/player.cpp",
          '#include "player.h"\n',
          '#include "player.h"\n\nextern int gmsgWeapons;\n',
@@ -4976,7 +4976,7 @@ def apply_op4_weapon_bits_state(tree: Path, provenance: dict) -> None:
     edit("src/game/server/player.cpp",
          "\tif (!(pev->weapons & (1u << WEAPON_SUIT)))",
          "\tif (!HasSuit())",
-         "op4-player-suit-update-mask")
+         "op4-player-suit-update-mask", count=2)
     edit("src/game/server/player.cpp",
          "\tif ((pev->weapons & (1u << WEAPON_SUIT)))",
          "\tif (HasSuit())",
