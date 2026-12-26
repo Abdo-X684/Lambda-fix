@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 86,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "69fca44e2aa1f3613457a6be6a53c789da158c283f854af3a9392f4ac3c63a08",
+    "tree_sha256": "6368a5de0288dae3b7eeef041ea30bcd4eb4512c8737231848ccbbd04165c667",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 608
   },
@@ -4650,7 +4650,7 @@
     "src/game/server/items.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Register the documented item_vest alias to CItemSuit.",
+      "edited_after_import": "Use the authoritative OP4 64-bit PCV/weapon mask for suit pickup, battery and long-jump checks.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -4658,7 +4658,12 @@
           "rule": "op4-item-vest-alias"
         }
       ],
-      "sha256": "6fb7b37939edf6b4e846c14c8aed64f808a093b465780b80a68377f6bdd574a5"
+      "sha256": "c8539754b621bb1bde06162a48a3266fb5be8cd2f21ae537ac2456e9f429d5ea",
+      "merge_rules": [
+        {
+          "rule": "op4-player-weapon-mask-64bit-sync"
+        }
+      ]
     },
     "src/game/server/items.h": {
       "action": "verbatim",
@@ -4761,10 +4766,13 @@
       "merge_rules": [
         {
           "rule": "welcome-cam-moved-to-shared-player-spawn"
+        },
+        {
+          "rule": "op4-player-weapon-mask-64bit-sync"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "da4dbba88b2f9b711603d158e607bff4354cf46df88dadd51aa2bfb8b0f27162"
+      "sha256": "2a7bc17a181f8b0076db5137f0e7761291acbddea07e4485ddf99619e8f62552"
     },
     "src/game/server/nihilanth.cpp": {
       "action": "verbatim",
@@ -8234,6 +8242,9 @@
         },
         {
           "rule": "op4-object-boost-option-server"
+        },
+        {
+          "rule": "op4-player-weapon-mask-64bit-sync"
         }
       ],
       "origin": "bugfixhl",
@@ -8243,7 +8254,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "dfed351dcf610147ef23007a28f03d99b5d1b1f4fdbccfa3d3b67d4f8cc5cf16"
+      "sha256": "58f19828ecedcb956e2f733c2a200344aad6018078502427464027ba546a04e3"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -8270,10 +8281,13 @@
         },
         {
           "rule": "op4-object-boost-option-server"
+        },
+        {
+          "rule": "op4-player-weapon-mask-64bit-sync"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "dd6156c5dcc38385b2db1991e672a9a0731db228a239729e8fb273e646ffee0f"
+      "sha256": "b1f4dbc9c1570e11bc6f5d77f3cf916ac555e2341e7ceda3b772de8a89ae565f"
     },
     "src/game/server/playermonster.cpp": {
       "action": "verbatim",
@@ -8633,10 +8647,13 @@
         "op4-wprecache-op4-weapons",
         {
           "rule": "op4-ctf-init-hornet-save"
+        },
+        {
+          "rule": "op4-player-weapon-mask-64bit-sync"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f3f01a245c695fc4631ed2ecf391746ed0ab43c2d1d9401bc5a674d965762487"
+      "sha256": "a6af3151ad08fca80ef0e5a8d1f8b2dd607885a55f4a6da1028e883ebf1bd7d9"
     },
     "src/game/server/weapons.h": {
       "action": "bhl+op4-merge",
