@@ -145,11 +145,15 @@ public:
 	int m_iTeamNum = 0;
 	int m_iCTFScore = 0;
 	EHANDLE m_pFlag;
-	unsigned long long m_WeaponBits = 0;
+	unsigned long long m_WeaponBits = 0ULL;
+	unsigned long long m_ClientWeaponBits = ~0ULL; // Last weapon mask sent to the client.
 	CRope *m_pRope = nullptr;
 	float m_flLastClimbTime = 0;
 	BOOL m_bIsClimbing = FALSE;
-	void ClearWeaponBit(int id) { m_WeaponBits &= ~(1ULL << id); }
+	void SyncWeaponBits() { pev->weapons = static_cast<int>(static_cast<unsigned int>(m_WeaponBits & 0xFFFFFFFFULL)); }
+	void SetWeaponBit(int id) { if (id >= 0 && id < 64) { m_WeaponBits |= (1ULL << id); SyncWeaponBits(); } }
+	void ClearWeaponBit(int id) { if (id >= 0 && id < 64) { m_WeaponBits &= ~(1ULL << id); SyncWeaponBits(); } }
+	bool HasWeaponBit(int id) const { return id >= 0 && id < 64 && (m_WeaponBits & (1ULL << id)) != 0; }
 	Vector GetAutoaimVectorFromPoint(const Vector &vecSrc, float flDelta);
 	bool IsOnRope() const { return (m_afPhysicsFlags & PFLAG_ONROPE) != 0; }
 	void SetOnRopeState(bool b) { if (b) m_afPhysicsFlags |= PFLAG_ONROPE; else m_afPhysicsFlags &= ~PFLAG_ONROPE; }
@@ -169,8 +173,8 @@ public:
 	bool m_fPlayingAChargeSound = false;
 	bool m_fPlayingHChargeSound = false;
 	// Keep the upstream API name, but this bit represents OP4's PCV.
-	bool HasSuit() const { return (pev->weapons & (1u << WEAPON_SUIT)) != 0; }
-	void SetHasSuit(bool b) { if (b) pev->weapons |= (1u << WEAPON_SUIT); else pev->weapons &= ~(1u << WEAPON_SUIT); }
+	bool HasSuit() const { return HasWeaponBit(WEAPON_SUIT); }
+	void SetHasSuit(bool b) { if (b) SetWeaponBit(WEAPON_SUIT); else ClearWeaponBit(WEAPON_SUIT); }
 	/* OP4-MERGE: CTF menu / score state (OP4 dlls/player.h) */
 	int m_iNewTeamNum = 0;
 	unsigned int m_iClientItems = 0;
