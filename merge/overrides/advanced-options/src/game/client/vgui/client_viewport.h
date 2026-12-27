@@ -95,6 +95,9 @@ public:
 	const char *GetServerName();
 	Color GetTeamColor(int team);
 	int GetNumberOfTeams();
+	void SetPendingTeam(int team) { m_iPendingTeam = team; }
+	int GetMenuTeam() const { return m_iMenuTeam; }
+	int GetPendingTeam() const { return m_iPendingTeam; }
 
 	/**
 	 * Returns number of players that have non-empty team name.
@@ -135,6 +138,7 @@ private:
 	CClassMenu *m_pClassMenu = nullptr;
 	CCommandMenu *m_pCommandMenu = nullptr;
 	int m_iMenuTeam = 0;
+	int m_iPendingTeam = 0;
 
 	int m_iNumberOfTeams = 0;
 	int m_iAllowSpectators = 0;
@@ -179,6 +183,7 @@ public:
 	void MsgFunc_ValClass(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_SetMenuTeam(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_TeamNames(const char *pszName, int iSize, void *pbuf);
+	void MsgFunc_TeamFull(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_Feign(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_Detpack(const char *pszName, int iSize, void *pbuf);
 	void MsgFunc_VGUIMenu(const char *pszName, int iSize, void *pbuf);

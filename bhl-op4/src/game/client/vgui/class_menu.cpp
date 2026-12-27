@@ -263,7 +263,10 @@ CClassMenu::CClassMenu()
 	SetKeyBoardInputEnabled(true);
 	SetMouseInputEnabled(true);
 
-	m_pTitleLabel = new vgui2::Label(this, "ClassMenuTitle", "#BHL_CTF_SelectCharacter");
+	const wchar_t *titleText = FindLocalized("BHL_CTF_SelectCharacter");
+	if (!titleText)
+		titleText = L"Select Your Character";
+	m_pTitleLabel = new vgui2::Label(this, "ClassMenuTitle", titleText);
 	m_pTitleLabel->SetFgColor(Op4Gold);
 	m_pTitleLabel->SetPaintBackgroundEnabled(false);
 	m_pTitleLabel->SetContentAlignment(vgui2::Label::a_northwest);
@@ -357,7 +360,8 @@ void CClassMenu::Activate(int teamNumber)
 {
 	if (teamNumber < 1 || teamNumber > 2)
 	{
-		gEngfuncs.pfnServerCmd("cancelmenu");
+		// Never cancel the selection when a stale or missing SetMenuTeam value
+		// reaches us; wait for the authoritative menu message instead.
 		ShowPanel(false);
 		return;
 	}
@@ -679,13 +683,29 @@ void CClassMenu::Reset()
 
 void CClassMenu::ShowPanel(bool state)
 {
-	SetVisible(state);
-	SetKeyBoardInputEnabled(state);
-	SetMouseInputEnabled(state);
+	if (BaseClass::IsVisible() == state)
+	{
+		SetKeyBoardInputEnabled(state);
+		SetMouseInputEnabled(state);
+		return;
+	}
+
 	if (state)
 	{
+		// MakePopup() reparents the panel and hides it by default. It must be
+		// called before SetVisible(true), otherwise the character menu becomes
+		// an invisible popup and the player stays stuck before spawning.
 		MakePopup();
+		SetKeyBoardInputEnabled(true);
+		SetMouseInputEnabled(true);
+		SetVisible(true);
 		RequestFocus();
+	}
+	else
+	{
+		SetVisible(false);
+		SetKeyBoardInputEnabled(false);
+		SetMouseInputEnabled(false);
 	}
 }
 

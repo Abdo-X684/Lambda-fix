@@ -9,6 +9,7 @@
 #include <demo_api.h>
 #include <pm_shared.h>
 #include <keydefs.h>
+#include <tier1/strtools.h>
 #include "parsemsg.h"
 #include "hud.h"
 #include "hud/text_message.h"
@@ -301,7 +302,11 @@ void CClientViewport::ShowVGUIMenu(int iMenu)
 		break;
 	case MENU_CLASS:
 		if (!m_pMOTD->IsVisible())
-			m_pClassMenu->Activate(m_iMenuTeam);
+		{
+			const int menuTeam = (m_iMenuTeam >= 1 && m_iMenuTeam <= 2) ? m_iMenuTeam : m_iPendingTeam;
+			if (menuTeam >= 1 && menuTeam <= 2)
+				m_pClassMenu->Activate(menuTeam);
+		}
 		break;
 	case MENU_MOTD:
 		HideAllVGUIMenu();
@@ -480,6 +485,9 @@ bool CClientViewport::SlotInput(int iSlot)
 	// "slot9" == 8
 	// "slot0" == 9
 
+	if (m_pTeamMenu && m_pTeamMenu->IsVisible() && m_pTeamMenu->SlotInput(iSlot + 1))
+		return true;
+
 	if (m_pClassMenu && m_pClassMenu->IsVisible() && m_pClassMenu->SlotInput(iSlot))
 		return true;
 
@@ -527,6 +535,8 @@ void CClientViewport::MsgFunc_SetMenuTeam(const char *pszName, int iSize, void *
 {
 	BEGIN_READ(pbuf, iSize);
 	m_iMenuTeam = READ_BYTE();
+	if (m_iMenuTeam >= 1 && m_iMenuTeam <= 2)
+		m_iPendingTeam = m_iMenuTeam;
 
 	// OP4 sends this reliable message only when the server advances from team
 	// selection to class selection. Open the class panel from this authoritative
@@ -564,6 +574,15 @@ void CClientViewport::MsgFunc_TeamNames(const char *pszName, int iSize, void *pb
 		CTeamInfo *ti = GetTeamInfo(teamNum);
 
 		CHudTextMessage::LocaliseTextString(teamName, ti->m_DisplayName, sizeof(ti->m_DisplayName));
+		if (ti->m_DisplayName[0] == '#')
+		{
+			// The engine only reads titles.txt for chat/centerprint strings;
+			// keep the OP4 team names readable even if titles.txt is absent.
+			if (strcmp(teamName, "#CTFTeam_BM") == 0)
+				V_strcpy_safe(ti->m_DisplayName, "Black Mesa");
+			else if (strcmp(teamName, "#CTFTeam_OF") == 0)
+				V_strcpy_safe(ti->m_DisplayName, "Opposing Force");
+		}
 
 		// Parse the model and remove any %'s
 		for (char *c = ti->m_DisplayName; *c != 0; c++)
@@ -593,6 +612,14 @@ void CClientViewport::MsgFunc_Feign(const char *pszName, int iSize, void *pbuf)
 void CClientViewport::MsgFunc_Detpack(const char *pszName, int iSize, void *pbuf)
 {
 	// TFC: Something
+}
+
+void CClientViewport::MsgFunc_TeamFull(const char *pszName, int iSize, void *pbuf)
+{
+	BEGIN_READ(pbuf, iSize);
+	const bool full = READ_BYTE() != 0;
+	if (m_pTeamMenu)
+		m_pTeamMenu->ShowTeamFull(full);
 }
 
 void CClientViewport::MsgFunc_VGUIMenu(const char *pszName, int iSize, void *pbuf)

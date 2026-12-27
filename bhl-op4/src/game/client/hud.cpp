@@ -1,9 +1,9 @@
 /***
 *
 *	Copyright (c) 1996-2002, Valve LLC. All rights reserved.
-*	
-*	This product contains software technology licensed from Id 
-*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc. 
+*
+*	This product contains software technology licensed from Id
+*	Software, Inc. ("Id Technology").  Id Technology (c) 1996 Id Software, Inc.
 *	All Rights Reserved.
 *
 *   Use, distribution, and modification of this source code and/or resulting
@@ -334,7 +334,8 @@ void CHud::Init(void)
 
 	HookViewportMessage<&CClientViewport::MsgFunc_ValClass>("ValClass");
 	HookViewportMessage<&CClientViewport::MsgFunc_SetMenuTeam>("SetMenuTeam");
-HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");
+	HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");
+	HookViewportMessage<&CClientViewport::MsgFunc_TeamFull>("TeamFull");
 	HookViewportMessage<&CClientViewport::MsgFunc_Feign>("Feign");
 	HookViewportMessage<&CClientViewport::MsgFunc_Detpack>("Detpack");
 	HookViewportMessage<&CClientViewport::MsgFunc_MOTD>("MOTD");

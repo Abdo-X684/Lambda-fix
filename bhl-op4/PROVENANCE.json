@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "02a18aa1128689c6930d8021f42281497b867efbe19249684dc9baacd2a44ad1",
+    "tree_sha256": "25e23f442090839ab65cde7770c4275d7f9f38b18e59320fd35dff1187ba4fdc",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 613
   },
@@ -845,6 +845,11 @@
       "origin": "bugfixhl",
       "sha256": "1e493db898d0baeea73498573ab327f40739d6f2fe76da4f05d016f12899120b"
     },
+    "gamedir/titles.txt": {
+      "action": "verbatim",
+      "origin": "this-repo",
+      "sha256": "04b82a398fbe8010c90225874f13fd32ac0114444c66b10cd0f834f65c7f05ec"
+    },
     "gamedir/ui/resource/Chat.res": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
@@ -961,6 +966,9 @@
       "merge_rules": [
         {
           "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
@@ -974,7 +982,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "28b7234c11fe2152cba1e217a4a2d2907cadad36a0c470124f9e6d7e1d7cb92a"
+      "sha256": "99d2889c09a69e25420d680c05009e83981cb88fee4651d842dad937b0096e18"
     },
     "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
       "action": "bhl+op4-merge",
@@ -983,6 +991,9 @@
       "merge_rules": [
         {
           "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
@@ -996,7 +1007,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "b3f6cb464eec7f36c34ce4c15f684b31eadf73d86fa44fdbaa340949b92700d5"
+      "sha256": "a1e0b2464baff9ace67ffa0987da625fd90d6aaf68c1302c111722bd59ba82fa"
     },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
@@ -2488,6 +2499,9 @@
         },
         {
           "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
@@ -2501,7 +2515,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "c649ab332f8c8a8f8dd605f9c7ff5cb8ff040feac756b43711a3389564952a9e"
+      "sha256": "9a77a040d6826676ffe8ceda2a0f67e7463772a33a322780708aefa6e263c641"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3729,6 +3743,11 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "edited_after_import": "Match the original OP4 Updated character menu layout, fonts, strings, colors, portraits and briefing rendering.",
+      "merge_rules": [
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
       "origin": "local-ui",
       "patch_rules": [
         {
@@ -3740,7 +3759,7 @@
           "rule": "op4-ctf-class-menu-visual-restoration"
         }
       ],
-      "sha256": "e8d71e84f5a4a433d24f30f8d11cbf1a617dbaa3c192f0ee85ba86555ef124c8"
+      "sha256": "6b43f117caef74e89253b584286c61c917b56e9bd2ae075e4e1e0cb755f7aea2"
     },
     "src/game/client/vgui/class_menu.h": {
       "action": "restored-advanced-options-layout",
@@ -3761,16 +3780,24 @@
       "merge_rules": [
         {
           "rule": "op4-ctf-motd-acknowledgement"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "8acc9e9bdf0c9344603528cf00b4f9480386b259cd802de1e65eb84afcee36d7"
+      "sha256": "112be257192ac01dfe1b76ce5508ab3bd6dff5425d956219c40c11ae856fde7a"
     },
     "src/game/client/vgui/client_motd.h": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "25cf8f63801820392af99614badedf8debd563600a5b992d1ad8c658c6e6f765"
+      "sha256": "097329814a639e02e3bcbc1b0894a86f39dfa971ca38609f3bef5bc07c60c4dd"
     },
     "src/game/client/vgui/client_viewport.cpp": {
       "action": "verbatim+edit",
@@ -3780,6 +3807,9 @@
         {
           "description": "Hide team/class selectors while the welcome screen is open and resume the server-driven join flow after acknowledgement.",
           "rule": "op4-welcome-before-ctf-join-menus"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
@@ -3793,12 +3823,17 @@
           "rule": "ctf-set-menu-team-authoritatively-opens-class-menu"
         }
       ],
-      "sha256": "6ad2fffc854df0203220eed17a9e3884d6d74cbe3f89d179669de0a3af178deb"
+      "sha256": "4c0e5d2e5d8995e4de934b8aad1b78d1640acde981551e49465c873f3377b087"
     },
     "src/game/client/vgui/client_viewport.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
+      "merge_rules": [
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -3806,7 +3841,7 @@
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "c3ec75f03726e64a06c6625a39c6df13978861c21fc2f58d521f8d0271c31047"
+      "sha256": "91f865bc7de0efd8f12aff62067b6527da4b2bee8d826893585f8555687c029e"
     },
     "src/game/client/vgui/command_menu.cpp": {
       "action": "verbatim",
@@ -3923,6 +3958,9 @@
         },
         {
           "rule": "ctf-team-menu-does-not-reopen-over-welcome"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
         }
       ],
       "origin": "bugfixhl",
@@ -3932,13 +3970,18 @@
           "rule": "team-menu-popup-input"
         }
       ],
-      "sha256": "ab9b89f8f89d6ae3933daead4a584d17b8639d2c221c871115f6453cea9701f4"
+      "sha256": "761c9ea5a9c7b158e6bf57bc084b3a17b5d839acbde4eca7cdf55ca8074477af"
     },
     "src/game/client/vgui/team_menu.h": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "b50588a3e69bc9e3c398b3ebe309e3bd7cde1585330f016ae8a036bf0e79672f"
+      "sha256": "ef1be72050f6856e99029d0bee79bf833b11f4e5f09530833a1c34378001813f"
     },
     "src/game/client/vgui/tga_image.cpp": {
       "action": "verbatim+edit",

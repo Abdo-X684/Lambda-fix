@@ -143,19 +143,6 @@ def prepare(out: Path) -> None:
             raise SystemExit(f"{rel}: could not patch {signature}")
         source.write_text(source_text, encoding="utf-8")
 
-    # Keep the OP4 server DLL's pause policy consistent with the BHL server:
-    # GoldSrc does not automatically distinguish a listen-server multiplayer
-    # game from a pausable single-player session.
-    player_header = out / "dlls/player.h"
-    header_text = player_header.read_text(encoding="utf-8")
-    header_text = replace_exact(
-        header_text,
-        '\tint m_iCurrentMenu;\n',
-        '\tint m_iCurrentMenu;\n'
-        '\tbool m_bAwaitingWelcomeAck = false; // Hold new MP players until MOTD acceptance.\n',
-        "dlls/player.h welcome acknowledgement state")
-    player_header.write_text(header_text, encoding="utf-8")
-
     player = out / "dlls/player.cpp"
     text = player.read_text(encoding="utf-8")
     text = replace_exact(
@@ -174,113 +161,12 @@ def prepare(out: Path) -> None:
         "dlls/player.cpp game-rules spawn guard")
     text = replace_exact(
         text,
-        '\tm_flNextChatTime = gpGlobals->time;\n\n\tg_pGameRules->PlayerSpawn(this);\n',
-        '\tm_flNextChatTime = gpGlobals->time;\n\n'
-        '\tif (m_bAwaitingWelcomeAck)\n'
-        '\t{\n'
-        '\t\t// Keep the player non-interactive until the client explicitly\n'
-        '\t\t// accepts the MOTD and sends endmotd.\n'
-        '\t\t// Hold the entity out of live play without changing the player\'s\n'
-        '\t\t// observer/spectator state; a later Spawn must work in every MP mode.\n'
-        '\t\tpev->effects |= EF_NODRAW;\n'
-        '\t\tpev->solid = SOLID_NOT;\n'
-        '\t\tpev->movetype = MOVETYPE_NOCLIP;\n'
-        '\t\tpev->takedamage = DAMAGE_NO;\n'
-        '\t\tm_iHideHUD = HIDEHUD_WEAPONS | HIDEHUD_HEALTH;\n'
-        '\t\treturn;\n'
-        '\t}\n\n'
-        '\tg_pGameRules->PlayerSpawn(this);\n',
-        "dlls/player.cpp wait for welcome acknowledgement")
-    text = replace_exact(
-        text,
         '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
         '\t\tm_afPhysicsFlags &= PFLAG_OBSERVER;\n',
         '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
         '\t\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
         "dlls/player.cpp clear observer physics state after CTF character selection")
     player.write_text(text, encoding="utf-8")
-
-    multiplay = out / "dlls/multiplay_gamerules.cpp"
-    text = multiplay.read_text(encoding="utf-8")
-    text = replace_exact(
-        text,
-        '#include "gamerules.h"\n',
-        '#include "gamerules.h"\n#include "pm_shared.h"\n',
-        "multiplay_gamerules.cpp observer mode constants")
-    text = replace_exact(
-        text,
-        'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
-        'bool CHalfLifeMultiplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n'
-        '\tif (FStrEq(pcmd, "endmotd"))\n'
-        '\t{\n'
-        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
-        '\t\t{\n'
-        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
-        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
-        '\t\t\tpPlayer->Spawn();\n'
-        '\t\t}\n'
-        '\t\treturn true;\n'
-        '\t}\n\n',
-        "multiplay_gamerules.cpp MOTD acknowledgement")
-    text = replace_exact(
-        text,
-        '\t}\n\n\tFREE_FILE(aFileList);\n}',
-        '\t}\n\n'
-        '\t// A missing or empty MOTD still needs a final acknowledgement packet;\n'
-        '\t// otherwise players gated in the lobby can never spawn.\n'
-        '\tif (char_count == 0)\n'
-        '\t{\n'
-        '\t\tMESSAGE_BEGIN(MSG_ONE, gmsgMOTD, NULL, client);\n'
-        '\t\tWRITE_BYTE(1);\n'
-        '\t\tWRITE_STRING("");\n'
-        '\t\tMESSAGE_END();\n'
-        '\t}\n\n'
-        '\tFREE_FILE(aFileList);\n}',
-        "multiplay_gamerules.cpp empty MOTD completion")
-    multiplay.write_text(text, encoding="utf-8")
-
-    coop = out / "dlls/coopplay_gamerules.cpp"
-    text = coop.read_text(encoding="utf-8")
-    text = replace_exact(
-        text,
-        '#include "gamerules.h"\n',
-        '#include "gamerules.h"\n#include "pm_shared.h"\n',
-        "coopplay_gamerules.cpp observer mode constants")
-    text = replace_exact(
-        text,
-        'bool CHalfLifeCoopplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n',
-        'bool CHalfLifeCoopplay::ClientCommand(CBasePlayer* pPlayer, const char* pcmd)\n{\n'
-        '\tif (FStrEq(pcmd, "endmotd"))\n'
-        '\t{\n'
-        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
-        '\t\t{\n'
-        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
-        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
-        '\t\t\tpPlayer->Spawn();\n'
-        '\t\t}\n'
-        '\t\treturn true;\n'
-        '\t}\n\n',
-        "coopplay_gamerules.cpp MOTD acknowledgement")
-    coop.write_text(text, encoding="utf-8")
-
-    ctf = out / "dlls/ctf/ctfplay_gamerules.cpp"
-    text = ctf.read_text(encoding="utf-8")
-    text = replace_exact(
-        text,
-        '\telse if (0 == strcmp("endmotd", pcmd))\n'
-        '\t{\n'
-        '\t\tpPlayer->m_iCurrentMenu = MENU_TEAM;\n',
-        '\telse if (0 == strcmp("endmotd", pcmd))\n'
-        '\t{\n'
-        '\t\tif (pPlayer->m_bAwaitingWelcomeAck)\n'
-        '\t\t{\n'
-        '\t\t\tpPlayer->m_bAwaitingWelcomeAck = false;\n'
-        '\t\t\tpPlayer->pev->iuser1 = OBS_NONE; // Clear stale observer mode before spawning.\n'
-        '\t\t\tpPlayer->Spawn();\n'
-        '\t\t}\n'
-        '\t\tpPlayer->m_iCurrentMenu = MENU_TEAM;\n',
-        "ctfplay_gamerules.cpp MOTD acknowledgement")
-    ctf.write_text(text, encoding="utf-8")
 
     # BHL server systems + speedrun core.
     for name in ("bhl_server.cpp", "bhl_server.h", "bhl_systems.h",
@@ -310,8 +196,6 @@ def prepare(out: Path) -> None:
     text = replace_exact(
         text,
         "\tpPlayer->Spawn();\n\n\t// Reset interpolation during first frame",
-        "\tpPlayer->m_bAwaitingWelcomeAck = g_pGameRules && g_pGameRules->IsMultiplayer() && "
-        "(pev->flags & (FL_FAKECLIENT | FL_PROXY)) == 0;\n"
         "\tpPlayer->Spawn();\n\tSR_Server_OnClientPutInServer(pEntity);\n\n"
         "\t// Reset interpolation during first frame",
         "dlls/client.cpp player hook")
@@ -362,23 +246,20 @@ def prepare(out: Path) -> None:
         "filesystem_utils.cpp allow intended Opposing Force directory")
     filesystem_utils.write_text(text, encoding="utf-8")
 
-    # LF-PUSHABLE: HL25 broke func_pushable; repair it in the tree that actually
-    # builds the shipped opfor.dll (not in bhl-op4, which the package does not use).
+    # LF-LEGACY-PUSHABLE: restore the legacy Half-Life func_pushable logic in
+    # the tree that actually builds the shipped opfor.dll. The pinned OP4
+    # Updated code uses HL25 pushable behavior, which removes Object Boost.
     sys.path.insert(0, str(ROOT / "tools"))
     from patch_op4_pushable import patch_text as pushable_patch_text
     from patch_op4_pushable import verify_text as pushable_verify_text
 
     func_break = out / "dlls/func_break.cpp"
     fb_text = func_break.read_text(encoding="utf-8")
-    if "LF-PUSHABLE" not in fb_text:
+    if "LF-LEGACY-PUSHABLE" not in fb_text:
         fb_text, fb_errors = pushable_patch_text(fb_text)
         if fb_errors:
-            raise SystemExit("func_break.cpp pushable patch: " + "; ".join(fb_errors))
+            raise SystemExit("func_break.cpp legacy pushable patch: " + "; ".join(fb_errors))
         func_break.write_text(fb_text, encoding="utf-8")
-
-    # Install Object Boost in the actual OP4 server tree that emits opfor.dll.
-    from patch_op4_object_boost import patch_tree as patch_object_boost_tree
-    patch_object_boost_tree(out)
 
     project = out / "projects/vs2019/hldll.vcxproj"
     text = project.read_text(encoding="utf-8")
@@ -453,6 +334,36 @@ def verify(tree: Path) -> list[str]:
         chk(think_start >= 0 and enforce_at > think_start
             and next_function > enforce_at,
             f"{rel} must enforce pause policy in its own Think path")
+
+    # Multiplayer rules and CTF entities come from OP4 Updated. The only
+    # difference allowed in them is the ESC pause policy line added above.
+    pause_patched = {
+        "dlls/multiplay_gamerules.cpp": "void CHalfLifeMultiplay::Think()",
+        "dlls/teamplay_gamerules.cpp": "void CHalfLifeTeamplay::Think()",
+        "dlls/coopplay_gamerules.cpp": "void CHalfLifeCoopplay::Think()",
+        "dlls/ctf/ctfplay_gamerules.cpp": "void CHalfLifeCTFplay::Think()",
+    }
+    multiplayer_files = (
+        "dlls/multiplay_gamerules.cpp",
+        "dlls/teamplay_gamerules.cpp", "dlls/teamplay_gamerules.h",
+        "dlls/coopplay_gamerules.cpp", "dlls/coopplay_gamerules.h",
+    )
+    ctf_files = sorted(p.relative_to(UPSTREAM) for p in (UPSTREAM / "dlls/ctf").glob("*"))
+    chk(bool(ctf_files), "OP4 Updated CTF source files not found")
+    for rel in list(multiplayer_files) + [p.as_posix() for p in ctf_files]:
+        upstream_bytes = (UPSTREAM / rel).read_bytes()
+        tree_bytes = (tree / rel).read_bytes()
+        if rel in pause_patched:
+            upstream_text = upstream_bytes.decode("utf-8")
+            signature = pause_patched[rel]
+            pattern = rf"({re.escape(signature)}\s*\{{\s*\n)"
+            expected, count = re.subn(
+                pattern, r"\1\tEnforcePausePolicy();\n", upstream_text, count=1)
+            chk(count == 1 and tree_bytes == expected.encode("utf-8"),
+                f"{rel} must match OP4 Updated exactly except the ESC pause policy line")
+        else:
+            chk(tree_bytes == upstream_bytes,
+                f"{rel} must match OP4 Updated exactly")
     chk('World spawn aborted: game rules are unavailable' in world,
         "world.cpp must not dereference missing rules after Precache")
     chk(world.find('if (!pSoundEnt)') < world.find('pSoundEnt->Spawn();'),
@@ -467,24 +378,14 @@ def verify(tree: Path) -> list[str]:
         "player.cpp must guard game rules before the player spawn path")
     chk('Player spawn skipped: game rules are unavailable' in player,
         "player.cpp missing game-rules startup diagnostic")
-    chk('if (m_bAwaitingWelcomeAck)' in player
-        and 'accepts the MOTD and sends endmotd' in player,
-        "player.cpp must hold multiplayer players out of live play until MOTD acceptance")
-    gate_start = player.find('if (m_bAwaitingWelcomeAck)')
-    gate_end = player.find('g_pGameRules->PlayerSpawn(this);', gate_start)
-    welcome_gate = player[gate_start:gate_end] if gate_start >= 0 and gate_end > gate_start else ""
-    chk(bool(welcome_gate) and 'EF_NODRAW' in welcome_gate
-        and 'SOLID_NOT' in welcome_gate and 'DAMAGE_NO' in welcome_gate
-        and 'PFLAG_OBSERVER' not in welcome_gate
-        and 'FL_SPECTATOR' not in welcome_gate
-        and 'OBS_ROAMING' not in welcome_gate,
-        "welcome gate must hide/non-solid the player without leaving multiplayer respawn in observer mode")
+    chk('m_bAwaitingWelcomeAck' not in player,
+        "player.cpp must not contain the custom multiplayer welcome gate")
     chk('m_afPhysicsFlags &= ~PFLAG_OBSERVER;' in player
         and 'm_afPhysicsFlags &= PFLAG_OBSERVER;' not in player,
         "player.cpp must clear, not retain, the observer physics flag after character selection")
     player_header = (tree / "dlls/player.h").read_text(encoding="utf-8")
-    chk('m_bAwaitingWelcomeAck = false' in player_header,
-        "player.h missing the multiplayer welcome acknowledgement state")
+    chk('m_bAwaitingWelcomeAck' not in player_header,
+        "player.h must not contain the custom multiplayer welcome state")
     client = (tree / "dlls/client.cpp").read_text(encoding="utf-8")
     activate_start = client.find("void ServerActivate(")
     activate_end = client.find("void PlayerPreThink(", activate_start)
@@ -497,26 +398,11 @@ def verify(tree: Path) -> list[str]:
     client_put_start = client.find("void ClientPutInServer(")
     client_put_end = client.find('#include "voice_gamemgr.h"', client_put_start)
     client_put = client[client_put_start:client_put_end] if client_put_start >= 0 and client_put_end > client_put_start else ""
-    chk(client_put.find("m_bAwaitingWelcomeAck = g_pGameRules") < client_put.find("pPlayer->Spawn();")
+    chk('m_bAwaitingWelcomeAck' not in client,
+        "client.cpp must not contain the custom multiplayer welcome gate")
+    chk(client_put.find("pPlayer->Spawn();")
         < client_put.find("SR_Server_OnClientPutInServer(pEntity);"),
-        "client must set the welcome gate before the first player spawn")
-    multiplay = (tree / "dlls/multiplay_gamerules.cpp").read_text(encoding="utf-8")
-    coop = (tree / "dlls/coopplay_gamerules.cpp").read_text(encoding="utf-8")
-    ctf = (tree / "dlls/ctf/ctfplay_gamerules.cpp").read_text(encoding="utf-8")
-    for rules_file, mode in ((multiplay, "multiplay"), (coop, "coop"), (ctf, "ctf")):
-        chk('#include "pm_shared.h"' in rules_file,
-            f"{mode} game rules must include observer mode constants")
-        chk('"endmotd"' in rules_file and 'm_bAwaitingWelcomeAck = false' in rules_file
-            and 'pPlayer->Spawn();' in rules_file,
-            f"{mode} game rules must release the welcome gate on endmotd")
-        ack_start = rules_file.find('endmotd')
-        observer_clear = rules_file.find('pPlayer->pev->iuser1 = OBS_NONE;', ack_start)
-        post_ack_spawn = rules_file.find('pPlayer->Spawn();', ack_start)
-        chk(ack_start >= 0 and observer_clear > ack_start
-            and post_ack_spawn > observer_clear,
-            f"{mode} game rules must clear stale observer mode before the post-MOTD spawn")
-    chk('if (char_count == 0)' in multiplay and 'WRITE_STRING("")' in multiplay,
-        "multiplay rules must send an empty completion MOTD when no text file exists")
+        "client must call the speedrun hook after the first player spawn")
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")
@@ -565,16 +451,18 @@ def verify(tree: Path) -> list[str]:
         and 'return false;' in filesystem_utils[gearbox_exception:prefix_loop],
         "filesystem_utils.cpp must allow gearbox as the intended Opposing Force game directory")
 
-    # LF-PUSHABLE: the shipped opfor.dll must contain the framerate-independent
-    # push/pull code, not the frametime-scaled impulse that HL25 broke.
+    # LF-LEGACY-PUSHABLE: the shipped opfor.dll must contain the legacy
+    # func_pushable/object-boost behavior, not HL25 frametime scaling or the
+    # custom Lambda-fix release-boost state machine.
     func_break = (tree / "dlls/func_break.cpp").read_text(encoding="utf-8")
     sys.path.insert(0, str(ROOT / "tools"))
     from patch_op4_pushable import verify_text as pushable_verify_text
     for err in pushable_verify_text(func_break):
-        chk(False, f"func_break.cpp pushable: {err}")
-    from patch_op4_object_boost import verify_tree as object_boost_verify_tree
-    for err in object_boost_verify_tree(tree):
-        chk(False, f"Object Boost: {err}")
+        chk(False, f"func_break.cpp legacy pushable: {err}")
+
+    player_tree = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
+    chk("m_bPushBoostArmed" not in player_tree and "m_vecPushBoost" not in player_tree,
+        "player.cpp must not contain the custom Lambda-fix Object Boost code")
     project = (tree / "projects/vs2019/hldll.vcxproj").read_text(
         encoding="utf-8")
     chk("v143" in project and "v142" not in project,

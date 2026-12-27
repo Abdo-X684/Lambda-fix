@@ -1,7 +1,7 @@
 #ifndef VGUI_CLIENT_MOTD_H
 #define VGUI_CLIENT_MOTD_H
 
-#include <vgui_controls/Frame.h>
+#include <vgui_controls/Panel.h>
 #include "IViewportPanel.h"
 #include "viewport_panel_names.h"
 
@@ -9,15 +9,17 @@ class IViewport;
 
 namespace vgui2
 {
+class Button;
 class HTML;
+class IScheme;
 class Label;
 class RichText;
 }
 
-class CClientMOTD : public vgui2::Frame, public IViewportPanel
+class CClientMOTD : public vgui2::Panel, public IViewportPanel
 {
 public:
-	DECLARE_CLASS_SIMPLE(CClientMOTD, Frame);
+	DECLARE_CLASS_SIMPLE(CClientMOTD, Panel);
 
 	static const size_t MAX_HTML_FILENAME_LENGTH = 4096;
 
@@ -30,10 +32,10 @@ public:
 	virtual bool IsURL(const char *str);
 
 	void PerformLayout() override;
+	void ApplySchemeSettings(vgui2::IScheme *scheme) override;
+	void PaintBackground() override;
 	void OnKeyCodeTyped(vgui2::KeyCode key) override;
 	void OnCommand(const char *command) override;
-
-	void Close() override;
 
 	virtual void Activate(const char *title, const char *msg);
 	virtual void ActivateHtml(const char *title, const char *msg);
@@ -70,7 +72,8 @@ private:
 private:
 	vgui2::RichText *m_pMessage = nullptr;
 	vgui2::HTML *m_pMessageHtml = nullptr;
-	vgui2::Label *m_pServerName = nullptr;
+	vgui2::Label *m_pTitleLabel = nullptr;
+	vgui2::Button *m_pOkButton = nullptr;
 	bool m_bFileWritten = false;
 	char m_szTempFileName[MAX_HTML_FILENAME_LENGTH];
 	int m_iScoreBoardKey = 0;

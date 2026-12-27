@@ -3620,6 +3620,10 @@ def _build_into(out: Path) -> dict:
          "\t\t\tplayer->m_bPushBoostArmed = true;\n"
          "\t\t\tplayer->m_hPushBoostSource = this;\n\t\t}")))
 
+    # Final OP4 CTF menu visuals: welcome screen, team menu, menu routing and
+    # OP4 titles.txt/language tokens replace every earlier edit to these files.
+    apply_op4_ctf_menu_overrides(out, prov)
+
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(
         "\n".join(f"{r}  {v['sha256']}" for r, v in sorted(bhl_files.items())).encode()
@@ -4943,6 +4947,38 @@ def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
          '\t\t// Save on the following frame so the backup reflects the committed cvars.\n'
          '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });',
          "settings-backup-save-on-apply")
+
+def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:
+    """Install the final OP4-matching VGUI2 CTF menus and titles/language tokens."""
+    src = ROOT / "merge/overrides/op4-ctf-menus"
+    files = (
+        "src/game/client/vgui/team_menu.cpp",
+        "src/game/client/vgui/team_menu.h",
+        "src/game/client/vgui/client_motd.cpp",
+        "src/game/client/vgui/client_motd.h",
+        "src/game/client/vgui/class_menu.cpp",
+        "src/game/client/vgui/client_viewport.cpp",
+        "src/game/client/vgui/client_viewport.h",
+        "src/game/client/hud.cpp",
+        "gamedir/titles.txt",
+        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt",
+        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt",
+    )
+    for rel in files:
+        data = (src / rel).read_bytes()
+        (tree / rel).parent.mkdir(parents=True, exist_ok=True)
+        (tree / rel).write_bytes(data)
+        rec = provenance.get(rel)
+        if rec is None:
+            provenance[rel] = {"origin": "this-repo", "action": "verbatim",
+                               "sha256": sha256(tree / rel)}
+        else:
+            rec["sha256"] = sha256(tree / rel)
+            rules = rec.setdefault("merge_rules", [])
+            entry = {"rule": "op4-ctf-menu-visuals"}
+            if entry not in rules:
+                rules.append(entry)
+
 
 def build(out: Path) -> dict:
     """Build into a staging directory and replace the destination on success.

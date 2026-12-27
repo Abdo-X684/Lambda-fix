@@ -326,30 +326,25 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("else", coop_think)
         self.assertIn("CGameRules::Think();", coop_think)
 
-    def test_full_op4_windows_server_enforces_pause_and_motd_gates(self):
+    def test_full_op4_windows_server_uses_unmodified_op4_multiplayer(self):
         prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
         self.assertIn("ShouldAllowPause();", prepare)
         self.assertIn("EnforcePausePolicy();", prepare)
         self.assertIn('return !IsMultiplayer();', prepare)
         self.assertIn('CVAR_GET_POINTER(\"pausable\")', prepare)
         self.assertNotIn('gpGlobals->maxClients > 1', prepare)
+        self.assertNotIn("m_bAwaitingWelcomeAck = g_pGameRules", prepare)
+        self.assertNotIn("multiplay_gamerules.cpp MOTD acknowledgement", prepare)
+        self.assertNotIn("coopplay_gamerules.cpp MOTD acknowledgement", prepare)
+        self.assertNotIn("ctfplay_gamerules.cpp MOTD acknowledgement", prepare)
+        self.assertNotIn("if (char_count == 0)", prepare)
+        self.assertIn('m_afPhysicsFlags &= ~PFLAG_OBSERVER;', prepare)
+        self.assertIn('clear observer physics state after CTF character selection', prepare)
+        self.assertIn('must match OP4 Updated exactly', prepare)
         for mode in ("CHalfLifeRules", "CHalfLifeMultiplay", "CHalfLifeTeamplay",
                      "CHalfLifeCoopplay", "CHalfLifeCTFplay"):
             self.assertIn(f"void {mode}::Think()", prepare)
-        self.assertIn('m_bAwaitingWelcomeAck = g_pGameRules && g_pGameRules->IsMultiplayer()', prepare)
-        self.assertIn('accepts the MOTD and sends endmotd', prepare)
-        self.assertIn('multiplay_gamerules.cpp MOTD acknowledgement', prepare)
-        self.assertIn('coopplay_gamerules.cpp MOTD acknowledgement', prepare)
-        self.assertEqual(prepare.count('\\t\\treturn true;\\n'), 2)
-        self.assertNotIn('return TRUE;', prepare)
-        self.assertIn('ctfplay_gamerules.cpp MOTD acknowledgement', prepare)
-        self.assertIn('if (char_count == 0)', prepare)
-        self.assertIn('m_afPhysicsFlags &= ~PFLAG_OBSERVER;', prepare)
-        self.assertIn('clear observer physics state after CTF character selection', prepare)
-        self.assertIn('later Spawn must work in every MP mode', prepare)
-        self.assertNotIn('m_afPhysicsFlags |= PFLAG_OBSERVER;', prepare)
-        self.assertNotIn('pev->iuser1 = OBS_ROAMING;', prepare)
-        self.assertGreaterEqual(prepare.count('pPlayer->pev->iuser1 = OBS_NONE;'), 3)
+        self.assertIn("except the ESC pause policy line", prepare)
         motd = (ROOT / "bhl-op4/src/game/client/vgui/client_motd.cpp").read_text()
         keys = motd.split("void CClientMOTD::OnKeyCodeTyped", 1)[1].split(
             "void CClientMOTD::OnCommand", 1)[0]
@@ -519,6 +514,28 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('"beret"', ctf_commands)
         self.assertIn('vgui/class_menu.cpp', (ROOT / "bhl-op4/src/game/client/CMakeLists.txt").read_text())
         self.assertIn('vgui/class_menu.cpp', (ROOT / "merge/overrides/advanced-options/src/game/client/CMakeLists.txt").read_text())
+
+    def test_ctf_menus_make_popup_before_show_and_class_menu_opens(self):
+        for rel in (
+            "bhl-op4/src/game/client/vgui/class_menu.cpp",
+            "bhl-op4/src/game/client/vgui/team_menu.cpp",
+            "bhl-op4/src/game/client/vgui/client_motd.cpp",
+        ):
+            source = (ROOT / rel).read_text()
+            popup = source.find("MakePopup();")
+            show = source.find("SetVisible(true);", popup)
+            self.assertNotEqual(popup, -1, rel)
+            self.assertNotEqual(show, -1, rel)
+            self.assertLess(popup, show, rel)
+        menu = (ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp").read_text()
+        show_panel = menu.split("void CClassMenu::ShowPanel(bool state)", 1)[1].split(
+            "vgui2::VPANEL CClassMenu::GetVPanel()", 1)[0]
+        self.assertIn("MakePopup();", show_panel)
+        self.assertIn("SetVisible(true);", show_panel)
+        self.assertLess(show_panel.index("MakePopup();"), show_panel.index("SetVisible(true);"))
+        self.assertIn("SetKeyBoardInputEnabled(true);", show_panel)
+        self.assertIn("SetMouseInputEnabled(true);", show_panel)
+        self.assertIn("RequestFocus();", show_panel)
 
     def test_ctf_class_menu_restores_original_colors_and_loads_portraits(self):
         menu_path = ROOT / "bhl-op4/src/game/client/vgui/class_menu.cpp"
