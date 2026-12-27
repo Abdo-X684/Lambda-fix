@@ -221,7 +221,7 @@ void CScorePanel::DeathMsg(int killer, int victim)
 	{
 		// if we were the one killed, set the scoreboard to indicate killer
 		m_flKillerHighlightStart = gHUD.m_flTime;
-		m_iKillerIndex = killer;
+		m_iKillerIndex = (killer > 0 && killer <= MAX_PLAYERS) ? killer : 0;
 	}
 }
 
@@ -240,7 +240,7 @@ void CScorePanel::ApplySchemeSettings(vgui2::IScheme *pScheme)
 
 void CScorePanel::OnThink()
 {
-	if (m_iKillerIndex != 0 && m_PlayerData[m_iKillerIndex].nItemID != -1)
+	if (m_iKillerIndex > 0 && m_iKillerIndex <= MAX_PLAYERS && m_PlayerData[m_iKillerIndex].nItemID != -1)
 	{
 		// Update bg color
 		UpdateClientInfo(m_iKillerIndex);

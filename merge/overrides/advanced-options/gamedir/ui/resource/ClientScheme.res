@@ -19,31 +19,33 @@ Scheme
 	
 	Fonts
 	{
-		// The Gearbox viewport used a chunky orange title face for its CTF menus.
-		// Hemi Head 426 is already bundled and registered by ClientSchemeBase.res.
+		// OP4's VGUI1 text scheme fonts (640, 800, 1024, 1152, 1280 and 1600).
 		"CTFMenuTitle"
 		{
-			"1" { "name" "Hemi Head 426" "tall" "20" "weight" "400" "antialias" "0" "yres" "0 599" }
-			"2" { "name" "Hemi Head 426" "tall" "26" "weight" "400" "antialias" "0" "yres" "600 1199" }
-			"3" { "name" "Hemi Head 426" "tall" "30" "weight" "400" "antialias" "0" "yres" "1200 6000" }
+			"1" { "name" "Arial" "tall" "23" "weight" "400" "antialias" "0" "yres" "0 599" }
+			"2" { "name" "Arial" "tall" "26" "weight" "400" "antialias" "0" "yres" "600 767" }
+			"3" { "name" "Arial" "tall" "34" "weight" "400" "antialias" "0" "yres" "768 1023" }
+			"4" { "name" "Arial Narrow" "tall" "36" "weight" "700" "antialias" "0" "yres" "1024 1199" }
+			"5" { "name" "Arial" "tall" "41" "weight" "400" "antialias" "0" "yres" "1200 1439" }
+			"6" { "name" "Arial" "tall" "43" "weight" "400" "antialias" "0" "yres" "1440 6000" }
 		}
 		"CTFMenuButton"
 		{
-			"1" { "name" "Hemi Head 426" "tall" "16" "weight" "400" "antialias" "0" "yres" "0 599" }
-			"2" { "name" "Hemi Head 426" "tall" "21" "weight" "400" "antialias" "0" "yres" "600 1199" }
-			"3" { "name" "Hemi Head 426" "tall" "24" "weight" "400" "antialias" "0" "yres" "1200 6000" }
-		}
-		"CTFMenuDetail"
-		{
-			"1" { "name" "Hemi Head 426" "tall" "19" "weight" "400" "antialias" "0" "yres" "0 599" }
-			"2" { "name" "Hemi Head 426" "tall" "24" "weight" "400" "antialias" "0" "yres" "600 1199" }
-			"3" { "name" "Hemi Head 426" "tall" "28" "weight" "400" "antialias" "0" "yres" "1200 6000" }
+			"1" { "name" "Arial" "tall" "16" "weight" "400" "antialias" "0" "yres" "0 599" }
+			"2" { "name" "Arial" "tall" "20" "weight" "400" "antialias" "0" "yres" "600 767" }
+			"3" { "name" "Arial" "tall" "23" "weight" "400" "antialias" "0" "yres" "768 1023" }
+			"4" { "name" "Arial" "tall" "25" "weight" "400" "antialias" "0" "yres" "1024 1199" }
+			"5" { "name" "Arial" "tall" "27" "weight" "400" "antialias" "0" "yres" "1200 1439" }
+			"6" { "name" "Arial" "tall" "27" "weight" "400" "antialias" "0" "yres" "1440 6000" }
 		}
 		"CTFMenuBriefing"
 		{
-			"1" { "name" "Hemi Head 426" "tall" "13" "weight" "400" "antialias" "0" "yres" "0 599" }
-			"2" { "name" "Hemi Head 426" "tall" "17" "weight" "400" "antialias" "0" "yres" "600 1199" }
-			"3" { "name" "Hemi Head 426" "tall" "19" "weight" "400" "antialias" "0" "yres" "1200 6000" }
+			"1" { "name" "Arial" "tall" "14" "weight" "400" "antialias" "0" "yres" "0 599" }
+			"2" { "name" "Arial" "tall" "15" "weight" "400" "antialias" "0" "yres" "600 767" }
+			"3" { "name" "Arial" "tall" "18" "weight" "400" "antialias" "0" "yres" "768 1023" }
+			"4" { "name" "Arial" "tall" "21" "weight" "400" "antialias" "0" "yres" "1024 1199" }
+			"5" { "name" "Arial" "tall" "23" "weight" "400" "antialias" "0" "yres" "1200 1439" }
+			"6" { "name" "Arial" "tall" "23" "weight" "400" "antialias" "0" "yres" "1440 6000" }
 		}
 		// Example: If uncommented, most text will have a shadow for better readability
 		// Notice: "dropshadow" is not compatible with "antialias" (engine bug)

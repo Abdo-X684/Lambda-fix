@@ -48,16 +48,19 @@ void CHudTextMessage::Init(void)
 // the new value is pushed into dst_buffer
 char *CHudTextMessage::LocaliseTextString(const char *msg, char *dst_buffer, int buffer_size)
 {
+	if (buffer_size <= 0)
+		return dst_buffer;
+
 	int size = buffer_size;
 	char *dst = dst_buffer;
-	for (char *src = (char *)msg; *src != 0 && size > 0; size--)
+	for (char *src = (char *)msg; *src != 0 && size > 1;)
 	{
 		if (*src == '#')
 		{
 			// cut msg name out of string
-			static char word_buf[255];
+			char word_buf[255];
 			char *wdst = word_buf, *word_start = src;
-			for (++src; (*src >= 'A' && *src <= 'z') || (*src >= '0' && *src <= '9'); wdst++, src++)
+			for (++src; ((*src >= 'A' && *src <= 'z') || (*src >= '0' && *src <= '9')) && wdst < word_buf + sizeof(word_buf) - 1; wdst++, src++)
 			{
 				*wdst = *src;
 			}
@@ -70,11 +73,13 @@ char *CHudTextMessage::LocaliseTextString(const char *msg, char *dst_buffer, int
 				src = word_start;
 				*dst = *src;
 				dst++, src++;
+				*dst = 0;
+				--size;
 				continue;
 			}
 
 			// copy string into message over the msg name
-			for (char *wsrc = (char *)clmsg->pMessage; *wsrc != 0; wsrc++, dst++)
+			for (char *wsrc = (char *)clmsg->pMessage; *wsrc != 0 && size > 1; wsrc++, dst++, --size)
 			{
 				*dst = *wsrc;
 			}
@@ -85,6 +90,7 @@ char *CHudTextMessage::LocaliseTextString(const char *msg, char *dst_buffer, int
 			*dst = *src;
 			dst++, src++;
 			*dst = 0;
+			--size;
 		}
 	}
 
@@ -172,7 +178,9 @@ int CHudTextMessage::MsgFunc_TextMsg(const char *pszName, int iSize, void *pbuf)
 	constexpr size_t MSG_BUF_SIZE = 128;
 
 	static char szBuf[6][MSG_BUF_SIZE];
-	char *msg_text = LookupString(READ_STRING(), &msg_dest);
+	const char *raw_msg = READ_STRING();
+	char *msg_text = LookupString(raw_msg, &msg_dest);
+	const bool localised = (msg_text != raw_msg);
 	V_strcpy_safe(szBuf[0], msg_text);
 	msg_text = szBuf[0];
 
@@ -207,24 +215,36 @@ int CHudTextMessage::MsgFunc_TextMsg(const char *pszName, int iSize, void *pbuf)
 	case HUD_PRINTCENTER:
 		if (!hud_hide_center_messages.GetBool())
 		{
-			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+			if (localised)
+				snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+			else
+				snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
 			CenterPrint(ConvertCRtoNL(psz));
 		}
 		break;
 
 	case HUD_PRINTNOTIFY:
 		psz[0] = 1; // mark this message to go into the notify buffer
-		snprintf(psz + 1, MSG_BUF_SIZE - 1, msg_text, sstr1, sstr2, sstr3, sstr4);
+		if (localised)
+			snprintf(psz + 1, MSG_BUF_SIZE - 1, msg_text, sstr1, sstr2, sstr3, sstr4);
+		else
+			snprintf(psz + 1, MSG_BUF_SIZE - 1, "%s", msg_text);
 		ConsolePrint(ConvertCRtoNL(psz));
 		break;
 
 	case HUD_PRINTTALK:
-		snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+		if (localised)
+			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+		else
+			snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
 		CHudChat::Get()->Printf("%s", ConvertCRtoNL(psz));
 		break;
 
 	case HUD_PRINTCONSOLE:
-		snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+		if (localised)
+			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
+		else
+			snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
 		ConsolePrint(ConvertCRtoNL(psz));
 		break;
 	}

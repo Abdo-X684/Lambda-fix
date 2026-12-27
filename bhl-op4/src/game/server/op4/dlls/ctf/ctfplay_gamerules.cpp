@@ -508,9 +508,8 @@ void CHalfLifeCTFplay::Think()
 				}
 			}
 
-			--m_iStatsPlayer;
-
-			//TODO: checks against an index that may not have been sent
+			// m_iStatsPlayer already points at the next unsent slot.
+			// Do not rewind it, or the last player of this batch is sent again.
 			if (gpGlobals->maxClients <= (m_iStatsPlayer + 1))
 				m_iStatsPhase = StatsPhase::OpenMenu;
 			break;

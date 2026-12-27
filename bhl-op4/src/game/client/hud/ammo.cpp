@@ -474,6 +474,9 @@ int CHudAmmo::MsgFunc_AmmoX(const char *pszName, int iSize, void *pbuf)
 	int iIndex = READ_BYTE();
 	int iCount = READ_BYTE();
 
+	if (iIndex < 0 || iIndex >= MAX_AMMO_TYPES)
+		return 1;
+
 	gWR.SetAmmo(iIndex, abs(iCount));
 
 	m_fFade = FADE_TIME;
@@ -487,6 +490,9 @@ int CHudAmmo::MsgFunc_AmmoPickup(const char *pszName, int iSize, void *pbuf)
 	int iIndex = READ_BYTE();
 	int iCount = READ_BYTE();
 
+	if (iIndex < 0 || iIndex >= MAX_AMMO_TYPES)
+		return 1;
+
 	// Add ammo to the history
 	gHR.AddToHistory(HISTSLOT_AMMO, iIndex, abs(iCount));
 
@@ -497,6 +503,9 @@ int CHudAmmo::MsgFunc_WeapPickup(const char *pszName, int iSize, void *pbuf)
 {
 	BEGIN_READ(pbuf, iSize);
 	int iIndex = READ_BYTE();
+
+	if (iIndex < 0 || iIndex >= MAX_WEAPONS)
+		return 1;
 
 	// Add the weapon to the history
 	gHR.AddToHistory(HISTSLOT_WEAP, iIndex);
@@ -556,7 +565,7 @@ int CHudAmmo::MsgFunc_CurWeapon(const char *pszName, int iSize, void *pbuf)
 	// detect if we're also on target
 	m_fOnTarget = iState > 1;
 
-	if (iId < 1)
+	if (iId < 1 || iId >= MAX_WEAPONS)
 	{
 		m_pWeapon = NULL;
 		SetCrosshair(0, nullrc, 0, 0, 0);

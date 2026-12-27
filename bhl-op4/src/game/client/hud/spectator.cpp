@@ -1742,6 +1742,9 @@ bool CHudSpectator::AddOverviewEntity(int type, struct cl_entity_s *ent, const c
 
 void CHudSpectator::DeathMessage(int victim)
 {
+	if (victim <= 0 || victim > MAX_PLAYERS)
+		return;
+
 	// find out where the victim is
 	cl_entity_t *pl = gEngfuncs.GetEntityByIndex(victim);
 

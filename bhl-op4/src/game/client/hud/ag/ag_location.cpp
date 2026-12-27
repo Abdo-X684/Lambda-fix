@@ -38,7 +38,7 @@ void AgHudLocation::Init()
 	m_iFlags = 0;
 	m_szMap[0] = '\0';
 
-	for (int i = 1; i <= MAX_PLAYERS; i++)
+	for (int i = 0; i <= MAX_PLAYERS; i++)
 		m_vPlayerLocations[i] = Vector(0, 0, 0);
 
 	HookMessage<&AgHudLocation::MsgFunc_Location>("Location");
@@ -340,6 +340,10 @@ char *AgHudLocation::FillLocation(const Vector &vPosition, char *pszSay, int psz
 
 void AgHudLocation::ParseAndEditSayString(int iPlayer, char *pszSay, int pszSaySize)
 {
+	// Invalid indices use the zeroed slot 0 so location lookups stay in bounds.
+	if (iPlayer < 1 || iPlayer > MAX_PLAYERS)
+		iPlayer = 0;
+
 	// Make backup
 	char *pszText = new char[pszSaySize];
 	char *pszSayTemp = pszText;
@@ -377,6 +381,8 @@ int AgHudLocation::MsgFunc_Location(const char *pszName, int iSize, void *pbuf)
 {
 	BEGIN_READ(pbuf, iSize);
 	int iPlayer = READ_BYTE();
+	if (iPlayer < 1 || iPlayer > MAX_PLAYERS)
+		return 1;
 	for (int i = 0; i < 3; i++)
 		m_vPlayerLocations[iPlayer][i] = READ_COORD();
 

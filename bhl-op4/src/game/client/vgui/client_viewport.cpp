@@ -725,6 +725,7 @@ void CClientViewport::MsgFunc_TeamInfo(const char *pszName, int iSize, void *pbu
 		// set the players team
 		CPlayerInfo *pi = GetPlayerInfo(cl)->Update();
 		strncpy(pi->m_ExtraInfo.teamname, READ_STRING(), MAX_TEAM_NAME);
+		pi->m_ExtraInfo.teamname[MAX_TEAM_NAME - 1] = '\0';
 		UpdateOnPlayerInfo(cl);
 	}
 }

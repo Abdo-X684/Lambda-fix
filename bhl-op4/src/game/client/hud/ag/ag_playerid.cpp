@@ -34,7 +34,7 @@ void AgHudPlayerId::Reset(void)
 
 void AgHudPlayerId::Draw(float fTime)
 {
-	if (m_iPlayer <= 0 || m_pCvarHudPlayerId->value == 0)
+	if (m_iPlayer <= 0 || m_iPlayer > MAX_PLAYERS || m_pCvarHudPlayerId->value == 0)
 		return;
 
 	if (gHUD.m_flTime > m_flTurnoff)
@@ -82,6 +82,9 @@ int AgHudPlayerId::MsgFunc_PlayerId(const char *pszName, int iSize, void *pbuf)
 	m_bTeam = READ_BYTE() == 1;
 	m_iHealth = READ_SHORT();
 	m_iArmour = READ_SHORT();
+
+	if (m_iPlayer < 1 || m_iPlayer > MAX_PLAYERS)
+		m_iPlayer = 0;
 
 	if (m_pCvarHudPlayerId->value == 0)
 		m_iFlags &= ~HUD_ACTIVE;

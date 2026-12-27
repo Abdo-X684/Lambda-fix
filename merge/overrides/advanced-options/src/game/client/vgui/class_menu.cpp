@@ -20,16 +20,23 @@ namespace
 constexpr int CharacterCount = 7;
 constexpr int ReferenceWidth = 640;
 constexpr int ReferenceHeight = 480;
+constexpr int InfoBorder = 1;
 const Color Op4Gold(255, 170, 0, 255);
 const Color Op4ButtonBorder(178, 119, 0, 255);
-const Color Op4ButtonFill(160, 104, 15, 165);
+// OP4's Primary Button Text scheme uses BgColorArmed "255 170 0 67".
+const Color Op4ButtonFill(255, 170, 0, 67);
 const Color Op4Green(0, 112, 0, 255);
 
 // OP4's sCTFClassSelection names are also the basenames of its class-art TGAs
-// and classes/short_<name>.txt briefing files.
+// and classes/short_<name>.txt briefing files. The shipped files are lowercase.
 constexpr const char *CHARACTER_ASSETS[2][CharacterCount] = {
 	{"Barney", "Cleansuit", "Gina", "Gordon", "Otis", "Scientist", "Civ_Random"},
 	{"SquadLeader", "DrillSgt", "Grunt", "Recruit", "Adrian", "Tower", "Op4_Random"},
+};
+
+constexpr const char *CHARACTER_FILE_NAMES[2][CharacterCount] = {
+	{"barney", "cleansuit", "gina", "gordon", "otis", "scientist", "civ_random"},
+	{"squadleader", "drillsgt", "grunt", "recruit", "adrian", "tower", "op4_random"},
 };
 
 constexpr const char *CHARACTER_LABELS[2][CharacterCount] = {
@@ -74,13 +81,15 @@ constexpr const char *CHARACTER_TITLES[2][CharacterCount] = {
 	},
 };
 
-constexpr const wchar_t *CHARACTER_FALLBACK_NAMES[2][CharacterCount] = {
+constexpr const wchar_t *CHARACTER_FALLBACK_LABELS[2][CharacterCount] = {
 	{L"Barney", L"Cleansuit Sci.", L"Gina", L"Dr. Freeman", L"Otis", L"Walter", L"Random"},
-	{L"Squad Leader", L"Drill Sergeant", L"Grunt", L"Recruit", L"Adrian Shephard", L"Tower", L"Random"},
+	{L"Squad Leader", L"Drill Sgt. Sharp", L"Grunt", L"Recruit", L"Cpl. Shephard", L"Pvt. Tower", L"Random"},
 };
 
-constexpr const wchar_t *RANDOM_CHARACTER_DESCRIPTION =
-	L"Randomly pick a player character model from the available choices.";
+constexpr const wchar_t *CHARACTER_FALLBACK_TITLES[2][CharacterCount] = {
+	{L"Barney", L"Cleansuit Scientist", L"Gina", L"Dr. Freeman", L"Otis", L"Walter", L"Random"},
+	{L"Squad Leader", L"Drill Sgt. Sharp", L"Grunt Soldier", L"Recruit", L"Cpl. Shephard", L"Pvt. Tower", L"Random"},
+};
 
 int ScaleX(int value, int wide)
 {
@@ -139,6 +148,12 @@ public:
 		Repaint();
 	}
 
+	void SetPortraitY(int y)
+	{
+		m_iPortraitY = y;
+		Repaint();
+	}
+
 protected:
 	void PaintBackground() override
 	{
@@ -149,15 +164,10 @@ protected:
 		if (m_iSourceWide <= 0 || m_iSourceTall <= 0)
 			return;
 
-		const float scaleX = static_cast<float>(GetWide()) / ScaleX(150, 640);
-		const float scaleY = static_cast<float>(GetTall()) / ScaleY(312, 480);
-		const int imageWide = static_cast<int>(m_iSourceWide * scaleX);
-		const int imageTall = static_cast<int>(m_iSourceTall * scaleY);
-
-		// OP4 kept portrait art at its native proportions and centered it in a
-		// 150-pixel column instead of stretching it to fill the detail window.
-		m_pImage->SetPos((GetWide() - imageWide) / 2, ScaleY(10, 480));
-		m_pImage->SetSize(imageWide, imageTall);
+		// OP4 draws the portrait at its native 128x256 size, centered in the
+		// 150-pixel column and offset by half of the class-name text height.
+		m_pImage->SetPos((GetWide() - m_iSourceWide) / 2, m_iPortraitY);
+		m_pImage->SetSize(m_iSourceWide, m_iSourceTall);
 		m_pImage->SetColor(Color(255, 255, 255, 255));
 		m_pImage->Paint();
 	}
@@ -166,6 +176,7 @@ private:
 	CTGAImage *m_pImage = nullptr;
 	int m_iSourceWide = 0;
 	int m_iSourceTall = 0;
+	int m_iPortraitY = 0;
 };
 
 class CClassMenuButton : public vgui2::Button
@@ -184,6 +195,10 @@ public:
 		SetDepressedColor(Color(255, 255, 255, 255), Color(0, 0, 0, 0));
 		SetContentAlignment(vgui2::Label::a_west);
 		SetTextInset(0, 0);
+		// Drawing is handled by CClassMenu to match OP4's CommandButton.
+		SetPaintBackgroundEnabled(false);
+		SetPaintBorderEnabled(false);
+		SetButtonBorderEnabled(false);
 	}
 
 	void OnCursorEntered() override
@@ -191,6 +206,11 @@ public:
 		BaseClass::OnCursorEntered();
 		if (m_pOwner)
 			m_pOwner->PreviewCharacter(m_iCharacter);
+	}
+
+	void OnCursorExited() override
+	{
+		// OP4 keeps the previewed character armed when the cursor leaves.
 	}
 
 private:
@@ -208,6 +228,9 @@ public:
 	    : BaseClass(parent, name, "", actionTarget, command)
 	    , m_pOwner(owner)
 	{
+		SetPaintBackgroundEnabled(false);
+		SetPaintBorderEnabled(false);
+		SetButtonBorderEnabled(false);
 	}
 
 	void OnCursorEntered() override
@@ -243,6 +266,7 @@ CClassMenu::CClassMenu()
 	m_pTitleLabel = new vgui2::Label(this, "ClassMenuTitle", "#BHL_CTF_SelectCharacter");
 	m_pTitleLabel->SetFgColor(Op4Gold);
 	m_pTitleLabel->SetPaintBackgroundEnabled(false);
+	m_pTitleLabel->SetContentAlignment(vgui2::Label::a_northwest);
 
 	for (int i = 0; i < CharacterCount; ++i)
 	{
@@ -254,24 +278,30 @@ CClassMenu::CClassMenu()
 	}
 
 	m_pCancelButton = new CClassMenuCancelButton(this, this, "CancelButton", this, "Cancel");
-	m_pCancelButton->SetText("#BHL_CTF_Cancel");
+	const wchar_t *cancelText = FindLocalized("BHL_CTF_Cancel");
+	if (!cancelText)
+		cancelText = L"Cancel";
+	wchar_t cancelLabel[64];
+	V_snwprintf(cancelLabel, 64, L"     %ls", cancelText);
+	m_pCancelButton->SetText(cancelLabel);
 	m_pCancelButton->SetDefaultColor(Op4Gold, Color(0, 0, 0, 0));
 	m_pCancelButton->SetArmedColor(Color(255, 255, 255, 255), Color(0, 0, 0, 0));
 	m_pCancelButton->SetDepressedColor(Color(255, 255, 255, 255), Color(0, 0, 0, 0));
 	m_pCancelButton->SetContentAlignment(vgui2::Label::a_west);
-	m_pCancelButton->SetTextInset(ScaleX(20, 640), 0);
+	m_pCancelButton->SetTextInset(0, 0);
 
 	m_pPreviewImagePanel = new CPortraitPanel(this, "CharacterPreviewImage");
 	m_pCharacterTitle = new vgui2::Label(this, "CharacterPreviewTitle", "");
 	m_pCharacterTitle->SetFgColor(Op4Gold);
 	m_pCharacterTitle->SetPaintBackgroundEnabled(false);
+	m_pCharacterTitle->SetContentAlignment(vgui2::Label::a_northwest);
 
 	m_pDescription = new vgui2::RichText(this, "CharacterDescription");
 	m_pDescription->SetPaintBackgroundEnabled(false);
 	m_pDescription->SetPaintBorderEnabled(false);
-	m_pDescription->SetVerticalScrollbar(false);
+	m_pDescription->SetVerticalScrollbar(true);
 	m_pDescription->SetUnusedScrollbarInvisible(true);
-	m_pDescription->SetMouseInputEnabled(false);
+	m_pDescription->SetMouseInputEnabled(true);
 	m_pDescription->SetFgColor(Op4Gold);
 
 	if (vgui2::scheme())
@@ -290,23 +320,30 @@ void CClassMenu::ApplySchemeSettings(vgui2::IScheme *scheme)
 	if (!scheme)
 		return;
 
-	// Use the guaranteed base scheme font rather than optional themed aliases.
-	// The old OP4 aliases can fail to resolve on some installed font sets; VGUI
-	// then keeps an invalid HFont and silently paints every label as blank.
-	const vgui2::HFont readableFont = scheme->GetFont("Default");
+	// Use the dedicated CTF menu fonts from ClientScheme.res, which mirror
+	// OP4's Title Font, button text and Briefing Text sizes. Fall back to the
+	// guaranteed base font if a theme removes one of them.
+	const vgui2::HFont fallbackFont = scheme->GetFont("Default");
+	auto resolveFont = [scheme, fallbackFont](const char *name) {
+		const vgui2::HFont font = scheme->GetFont(name);
+		return font ? font : fallbackFont;
+	};
+	const vgui2::HFont titleFont = resolveFont("CTFMenuTitle");
+	const vgui2::HFont buttonFont = resolveFont("CTFMenuButton");
+	const vgui2::HFont briefingFont = resolveFont("CTFMenuBriefing");
 	if (m_pTitleLabel)
-		m_pTitleLabel->SetFont(readableFont);
+		m_pTitleLabel->SetFont(titleFont);
 	for (int i = 0; i < CharacterCount; ++i)
 	{
 		if (m_pCharacterButtons[i])
-			m_pCharacterButtons[i]->SetFont(readableFont);
+			m_pCharacterButtons[i]->SetFont(buttonFont);
 	}
 	if (m_pCancelButton)
-		m_pCancelButton->SetFont(readableFont);
+		m_pCancelButton->SetFont(buttonFont);
 	if (m_pCharacterTitle)
-		m_pCharacterTitle->SetFont(readableFont);
+		m_pCharacterTitle->SetFont(titleFont);
 	if (m_pDescription)
-		m_pDescription->SetFont(readableFont);
+		m_pDescription->SetFont(briefingFont);
 }
 
 CClassMenu::~CClassMenu()
@@ -326,10 +363,24 @@ void CClassMenu::Activate(int teamNumber)
 	}
 
 	m_iTeamNumber = teamNumber;
-	int wide = 0;
-	int tall = 0;
+	// The viewport starts at a 10x10 sentinel size and expands on its first
+	// think. A join response can arrive before then; don't mistake that
+	// placeholder for the real screen or the class menu becomes effectively
+	// invisible at 10x10. Prefer the sized parent, with engine screen metrics
+	// as the startup fallback.
+	int wide = ScreenWidth;
+	int tall = ScreenHeight;
 	if (GetParent())
-		GetParent()->GetSize(wide, tall);
+	{
+		int parentWide = 0;
+		int parentTall = 0;
+		GetParent()->GetSize(parentWide, parentTall);
+		if (parentWide > 10 && parentTall > 10)
+		{
+			wide = parentWide;
+			tall = parentTall;
+		}
+	}
 	if (wide > 0 && tall > 0)
 	{
 		SetPos(0, 0);
@@ -362,7 +413,7 @@ void CClassMenu::UpdateCharacterLabels()
 	{
 		const wchar_t *name = FindLocalized(CHARACTER_LABELS[teamIndex][i]);
 		if (!name)
-			name = CHARACTER_FALLBACK_NAMES[teamIndex][i];
+			name = CHARACTER_FALLBACK_LABELS[teamIndex][i];
 
 		wchar_t label[128];
 		V_snwprintf(label, 128, L"  %d  %ls", i + 1, name);
@@ -387,7 +438,7 @@ void CClassMenu::LoadCharacterDetails(int character)
 	const int teamIndex = m_iTeamNumber - 1;
 	const wchar_t *title = FindLocalized(CHARACTER_TITLES[teamIndex][character]);
 	if (!title)
-		title = CHARACTER_FALLBACK_NAMES[teamIndex][character];
+		title = CHARACTER_FALLBACK_TITLES[teamIndex][character];
 	m_pCharacterTitle->SetText(title);
 
 	delete m_pPreviewImage;
@@ -399,11 +450,11 @@ void CClassMenu::LoadCharacterDetails(int character)
 	{
 		char imagePath[3][256];
 		V_snprintf(imagePath[0], sizeof(imagePath[0]), "gfx/vgui/640_%s.tga",
-		           CHARACTER_ASSETS[teamIndex][character]);
+		           CHARACTER_FILE_NAMES[teamIndex][character]);
 		V_snprintf(imagePath[1], sizeof(imagePath[1]), "gearbox/gfx/vgui/640_%s.tga",
-		           CHARACTER_ASSETS[teamIndex][character]);
+		           CHARACTER_FILE_NAMES[teamIndex][character]);
 		V_snprintf(imagePath[2], sizeof(imagePath[2]), "gearbox_addon/gfx/vgui/640_%s.tga",
-		           CHARACTER_ASSETS[teamIndex][character]);
+		           CHARACTER_FILE_NAMES[teamIndex][character]);
 		bool loadedImage = false;
 		for (const char *candidate : imagePath)
 		{
@@ -416,17 +467,17 @@ void CClassMenu::LoadCharacterDetails(int character)
 		}
 		if (!loadedImage)
 			Warning("OP4 CTF class artwork is missing or invalid in mounted game search paths for %s\n",
-			        CHARACTER_ASSETS[teamIndex][character]);
+			        CHARACTER_FILE_NAMES[teamIndex][character]);
 	}
 	static_cast<CPortraitPanel *>(m_pPreviewImagePanel)->SetPortrait(m_pPreviewImage, imageWide, imageTall);
 
 	char descriptionPath[3][256];
 	V_snprintf(descriptionPath[0], sizeof(descriptionPath[0]), "classes/short_%s.txt",
-	           CHARACTER_ASSETS[teamIndex][character]);
+	           CHARACTER_FILE_NAMES[teamIndex][character]);
 	V_snprintf(descriptionPath[1], sizeof(descriptionPath[1]), "gearbox/classes/short_%s.txt",
-	           CHARACTER_ASSETS[teamIndex][character]);
+	           CHARACTER_FILE_NAMES[teamIndex][character]);
 	V_snprintf(descriptionPath[2], sizeof(descriptionPath[2]), "gearbox_addon/classes/short_%s.txt",
-	           CHARACTER_ASSETS[teamIndex][character]);
+	           CHARACTER_FILE_NAMES[teamIndex][character]);
 	char *description = nullptr;
 	for (const char *candidate : descriptionPath)
 	{
@@ -434,10 +485,31 @@ void CClassMenu::LoadCharacterDetails(int character)
 		if (description)
 			break;
 	}
-	const wchar_t *fallback = character == 6 ? RANDOM_CHARACTER_DESCRIPTION : L"Select a character to view its description.";
+	const wchar_t *fallback = L"Class Description not available.";
 	wchar_t wideDescription[4096];
 	if (description && g_pVGuiLocalize)
+	{
 		g_pVGuiLocalize->ConvertANSIToUnicode(description, wideDescription, sizeof(wideDescription));
+		// OP4's briefing files use CRLF; collapse line endings so RichText does
+		// not render each line as two breaks.
+		wchar_t *read = wideDescription;
+		wchar_t *write = wideDescription;
+		while (*read)
+		{
+			if (*read == L'\r')
+			{
+				*write++ = L'\n';
+				++read;
+				if (*read == L'\n')
+					++read;
+			}
+			else
+			{
+				*write++ = *read++;
+			}
+		}
+		*write = 0;
+	}
 	else
 		V_wcsncpy(wideDescription, fallback, sizeof(wideDescription));
 	m_pDescription->SetText(wideDescription);
@@ -471,14 +543,24 @@ void CClassMenu::PerformLayout()
 	const int infoY = ScaleY(80, tall);
 	const int infoWide = ScaleX(424, wide);
 	const int infoTall = ScaleY(312, tall);
+	const int contentX = infoX + InfoBorder;
+	const int contentY = infoY + InfoBorder;
+	const int contentWide = infoWide - InfoBorder * 2;
+	const int contentTall = infoTall - InfoBorder * 2;
 	const bool showPortrait = ScreenWidth >= 640;
 	m_pPreviewImagePanel->SetVisible(showPortrait);
-	m_pPreviewImagePanel->SetBounds(infoX, infoY, ScaleX(showPortrait ? 150 : 8, wide), infoTall);
+	m_pPreviewImagePanel->SetBounds(contentX, contentY,
+	                                ScaleX(showPortrait ? 150 : 8, wide), contentTall);
 	const int textX = showPortrait ? ScaleX(150, wide) : ScaleX(8, wide);
-	m_pCharacterTitle->SetBounds(infoX + textX, infoY + ScaleY(8, tall),
-	                             infoWide - textX - ScaleX(5, wide), ScaleY(36, tall));
-	m_pDescription->SetBounds(infoX + textX, infoY + ScaleY(80, tall),
-	                          infoWide - textX - ScaleX(5, wide), infoTall - ScaleY(80, tall));
+	m_pCharacterTitle->SetBounds(contentX + textX, contentY + ScaleY(8, tall),
+	                             contentWide - textX - ScaleX(5, wide), ScaleY(36, tall));
+	m_pDescription->SetBounds(contentX + textX, contentY + ScaleY(80, tall),
+	                          contentWide - textX - ScaleX(5, wide), contentTall - ScaleY(80, tall));
+
+	int titleWide = 0;
+	int titleTall = 0;
+	m_pCharacterTitle->GetContentSize(titleWide, titleTall);
+	static_cast<CPortraitPanel *>(m_pPreviewImagePanel)->SetPortraitY(titleTall / 2);
 }
 
 void CClassMenu::PaintBackground()
@@ -491,7 +573,9 @@ void CClassMenu::PaintBackground()
 		return;
 
 	auto surface = vgui2::surface();
-	surface->DrawSetColor(Color(0, 0, 0, 100));
+	// OP4's CMenuPanel uses alpha 100 in VGUI1's inverted alpha scale,
+	// which is Color(0, 0, 0, 155) in VGUI2's normal alpha scale.
+	surface->DrawSetColor(Color(0, 0, 0, 155));
 	surface->DrawFilledRect(0, 0, wide, tall);
 
 	const int buttonX = ScaleX(40, wide);

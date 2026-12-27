@@ -113,6 +113,12 @@ int READ_LONG(void)
 
 float READ_FLOAT(void)
 {
+	if (giRead + 4 > giSize)
+	{
+		giBadRead = true;
+		return 0.0f;
+	}
+
 	union
 	{
 		byte b[4];

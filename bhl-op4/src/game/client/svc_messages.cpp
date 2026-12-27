@@ -198,11 +198,12 @@ bool CSvcMessages::SanitizeCommands(char *str)
 	char *text = str;
 	char command[MAX_CMD_LINE];
 	int i, quotes;
-	int len = strlen(str);
 
 	// Split string into commands and check them separately
 	while (text[0] != 0)
 	{
+		const int len = (int)strlen(text);
+
 		// Find \n or ; splitter
 		quotes = 0;
 		for (i = 0; i < len; i++)
@@ -214,10 +215,10 @@ bool CSvcMessages::SanitizeCommands(char *str)
 			if (text[i] == '\n')
 				break;
 		}
-		if (i >= MAX_CMD_LINE)
-			i = MAX_CMD_LINE; // game engine behaviour
-		strncpy(command, text, i);
-		command[i] = 0;
+		const bool hasSplitter = (i < len);
+		const int cmdLen = (i >= MAX_CMD_LINE) ? MAX_CMD_LINE - 1 : i; // leave room for the null terminator
+		strncpy(command, text, cmdLen);
+		command[cmdLen] = 0;
 
 		// Check command
 		bool isGood = IsCommandGood(command);
@@ -286,17 +287,26 @@ bool CSvcMessages::SanitizeCommands(char *str)
 			}
 		}
 
-		len -= i;
 		if (!isGood)
 		{
-			// Trash command, but leave the splitter
-			strncpy(text, text + i, len);
-			text[len] = 0;
-			text++;
+			// Trash the whole command, but keep the splitter.
+			if (hasSplitter)
+			{
+				const int tail = len - i;
+				memmove(text, text + i, tail);
+				text[tail] = 0;
+				text++; // skip the splitter
+			}
+			else
+			{
+				text[0] = 0;
+			}
 			changed = true;
 		}
 		else
 		{
+			if (!hasSplitter)
+				break;
 			text += i + 1;
 		}
 	}

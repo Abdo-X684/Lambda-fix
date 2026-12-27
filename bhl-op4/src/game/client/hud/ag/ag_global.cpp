@@ -143,7 +143,7 @@ int AgDrawHudString(int xpos, int ypos, int iMaxX, const char *szIt, int r, int 
 	int iSizeX = 0;
 	char *pszIt = (char *)szIt;
 	for (; *pszIt != 0 && *pszIt != '\n'; pszIt++)
-		iSizeX += gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
+		iSizeX += gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
 
 	int rx = r, gx = g, bx = b;
 
@@ -177,7 +177,7 @@ int AgDrawHudString(int xpos, int ypos, int iMaxX, const char *szIt, int r, int 
 				pszIt--;
 		}
 
-		int next = xpos + gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
+		int next = xpos + gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
 		if (next > iMaxX)
 			return xpos;
 		TextMessageDrawChar(xpos, ypos, *pszIt, rx, gx, bx);
@@ -237,7 +237,7 @@ int AgDrawHudStringCentered(int xpos, int ypos, int iMaxX, const char *szIt, int
 	int iSizeX = 0;
 	char *pszIt = (char *)szIt;
 	for (; *pszIt != 0 && *pszIt != '\n'; pszIt++)
-		iSizeX += gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
+		iSizeX += gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
 
 	// Subtract half sizex from xpos to center it.
 	xpos = xpos - iSizeX / 2;
@@ -274,7 +274,7 @@ int AgDrawHudStringCentered(int xpos, int ypos, int iMaxX, const char *szIt, int
 				pszIt--;
 		}
 
-		int next = xpos + gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
+		int next = xpos + gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
 		if (next > iMaxX)
 			return xpos;
 		TextMessageDrawChar(xpos, ypos, *pszIt, rx, gx, bx);

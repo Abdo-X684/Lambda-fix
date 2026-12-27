@@ -117,15 +117,20 @@ int OP4_MsgFunc_Weapons(const char *pszName, int iSize, void *pbuf)
     BEGIN_READ(pbuf, iSize);
     const int lowerBits = READ_LONG();
     (void)READ_LONG(); // OP4's upper 32 bits; all shipped weapon IDs are < 32.
-    gHUD.m_iWeaponBits = lowerBits;
-    g_bOP4WeaponBits = true;
+    if (READ_OK())
+    {
+        gHUD.m_iWeaponBits = lowerBits;
+        g_bOP4WeaponBits = true;
+    }
     return 1;
 }
 
 int OP4_MsgFunc_OldWeapon(const char *pszName, int iSize, void *pbuf)
 {
     BEGIN_READ(pbuf, iSize);
-    g_iOP4OldWeapons = READ_BYTE() != 0 ? 1 : 0;
+    const int oldWeapons = READ_BYTE();
+    if (READ_OK())
+        g_iOP4OldWeapons = oldWeapons != 0 ? 1 : 0;
     return 1;
 }
 
@@ -133,9 +138,15 @@ int OP4_MsgFunc_OldWeapon(const char *pszName, int iSize, void *pbuf)
 int OP4_MsgFunc_HudColor(const char *pszName, int iSize, void *pbuf)
 {
     BEGIN_READ(pbuf, iSize);
-    g_iOP4HudColor[0] = READ_BYTE();
-    g_iOP4HudColor[1] = READ_BYTE();
-    g_iOP4HudColor[2] = READ_BYTE();
+    const int r = READ_BYTE();
+    const int g = READ_BYTE();
+    const int b = READ_BYTE();
+    if (READ_OK())
+    {
+        g_iOP4HudColor[0] = r;
+        g_iOP4HudColor[1] = g;
+        g_iOP4HudColor[2] = b;
+    }
     return 1;
 }
 
