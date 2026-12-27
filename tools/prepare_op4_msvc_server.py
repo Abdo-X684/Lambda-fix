@@ -136,12 +136,15 @@ def prepare(out: Path) -> None:
         ("dlls/ctf/ctfplay_gamerules.cpp", "void CHalfLifeCTFplay::Think()"),
     ):
         source = out / rel
-        source_text = source.read_text(encoding="utf-8")
+        # Preserve the upstream file's original newlines (CRLF on Windows
+        # checkouts). Path.write_text() would rewrite every line ending and make
+        # the exact OP4 Updated comparison fail on the Windows runner only.
+        source_text = source.read_bytes().decode("utf-8")
         pattern = rf"({re.escape(signature)}\s*\{{\s*\n)"
         source_text, count = re.subn(pattern, r"\1\tEnforcePausePolicy();\n", source_text, count=1)
         if count != 1:
             raise SystemExit(f"{rel}: could not patch {signature}")
-        source.write_text(source_text, encoding="utf-8")
+        source.write_bytes(source_text.encode("utf-8"))
 
     player = out / "dlls/player.cpp"
     text = player.read_text(encoding="utf-8")
