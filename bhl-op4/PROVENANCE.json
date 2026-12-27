@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 81,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "25e23f442090839ab65cde7770c4275d7f9f38b18e59320fd35dff1187ba4fdc",
+    "tree_sha256": "6c034838d62afba6c25c7076f3fa9b6922f4f350198f42cfe10f95a7ea16cf67",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 613
   },
@@ -3970,7 +3970,7 @@
           "rule": "team-menu-popup-input"
         }
       ],
-      "sha256": "761c9ea5a9c7b158e6bf57bc084b3a17b5d839acbde4eca7cdf55ca8074477af"
+      "sha256": "59fde5a3558cf404c1818ec6b0d6b599f41a3eafa4a5ef9410c59ac8bb4d2132"
     },
     "src/game/client/vgui/team_menu.h": {
       "action": "verbatim",

@@ -346,7 +346,7 @@ void CTeamMenu::OnKeyCodeTyped(vgui2::KeyCode code)
 		SlotInput(code - vgui2::KEY_0);
 		return;
 	}
-	if (code == KEY_ESCAPE)
+	if (code == vgui2::KEY_ESCAPE)
 	{
 		if (m_pCancelButton && m_pCancelButton->IsVisible())
 		{
