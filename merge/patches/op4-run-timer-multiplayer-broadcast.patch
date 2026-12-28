@@ -9,8 +9,8 @@ diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
 +{
 +	for (int i = 1; i <= gpGlobals->maxClients; ++i)
 +	{
-+		CBaseEntity *player = UTIL_PlayerByIndex(i);
-+		if (player && player->edict() != leaving)
++		CBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
++		if (player && player->IsConnected() && player->edict() != leaving)
 +			return;
 +	}
 +
@@ -36,7 +36,7 @@ diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
  
  	if (g_fGameOver)
  		return;
-@@ -934,11 +947,18 @@
+@@ -934,12 +947,20 @@
  			}
  			UTIL_strncpy(g_runTimerLastMap, mapName, sizeof(g_runTimerLastMap));
  		}
@@ -58,7 +58,10 @@ diff --git a/src/game/server/client.cpp b/src/game/server/client.cpp
 +			// campaign timer; its state is broadcast to every connected client.
  			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
  			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
- 			const bool startCampaign = campaign && atoi(campaign) != 0;
+-			const bool startCampaign = campaign && atoi(campaign) != 0;
++			// The client cvar defaults to 1; treat a missing userinfo key as enabled.
++			const bool startCampaign = !campaign || !campaign[0] || atoi(campaign) != 0;
+ 			const char *of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
 @@ -952,7 +972,13 @@
  			}
  			if (g_runTimerRunning && gpGlobals->frametime > 0.0f)

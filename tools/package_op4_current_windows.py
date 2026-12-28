@@ -172,7 +172,7 @@ def build(evidence_dir: Path, output: Path, version: str,
 
 This package was assembled by [GitHub Actions run {run}](https://github.com/Abdo-X684/Lambda-fix/actions/runs/{run}). The OP4 server `opfor.dll` was built from commit `{opfor_build['source_commit']}` in run {opfor_build['build_run']}; the client `client.dll` was built from commit `{client_build['source_commit']}` in run {client_build['build_run']}. `hl.dll` is separate BHL server build evidence (commit `{bhl_server_build['source_commit']}`, run {bhl_server_build['build_run']}). {package_role}
 
-Object Boost uses the restored legacy Half-Life `func_pushable` behavior in the packaged OP4 server. The Advanced Options toggle does not alter the server behavior. This build and source validation are not an in-game runtime test.
+The packaged OP4 server follows the client Advanced Options 'Enable Object Boost' checkbox. Enabled uses the restored legacy Half-Life `func_pushable` and +use slowdown behavior. Disabled matches the 25th Anniversary (OP4 Updated / HL25) behavior. The server mirrors `cl_object_boost` into the player physics info string so both the server and client prediction switch together. This build and source validation are not an in-game runtime test.
 
 The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. {install_caution}
 
@@ -216,7 +216,7 @@ This beta has not been tested inside GoldSrc/Opposing Force. Pipewrench and Shoc
 - OP4 `opfor.dll` source commit: `{opfor_build['source_commit']}` (run {opfor_build['build_run']})
 - Client SHA-256: `{sha(client)}`
 - Full Opposing Force server SHA-256 (build evidence): `{sha(opfor_server)}`
-- Legacy Half-Life Object Boost restored in `opfor.dll`: `true` (verified by the prepared-source check)
+- Object Boost toggle in `opfor.dll`: enabled = legacy GoldSrc, disabled = 25th Anniversary (verified by the prepared-source check)
 - Addon server bundled: `{not omit_opfor_server}`
 
 The source and build scripts are available in the linked repository commits. No GitHub Release is created by this workflow.
@@ -234,7 +234,7 @@ The source and build scripts are available in the linked repository commits. No 
 - Recover CTF team/character menu display from the authoritative CTF protocol messages if the generic VGUI menu event is missed during client startup.
 - Keep Advanced Options Apply disabled until an option change is reported, then disable it again after applying/resetting; display the color picker as a centered viewport popup.
 - Ship current resource layouts for every Advanced Options page and draw the color-picker selector without optional marker textures.
-- Restore legacy Half-Life `func_pushable` behavior for Object Boost instead of the HL25/custom Lambda-fix logic.
+- Make the Advanced Options Object Boost checkbox control `opfor.dll`: enabled restores legacy Half-Life `func_pushable` and +use slowdown; disabled uses the 25th Anniversary/OP4 Updated behavior.
 - Source commit `{commit}`; Actions run {run}. In-game testing remains pending.
 """.encode()
 

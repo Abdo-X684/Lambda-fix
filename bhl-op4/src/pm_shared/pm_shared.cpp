@@ -282,6 +282,15 @@ void PM_SetDucktapCapEnabled(int state)
 
 static EUseSlowDownType PM_GetActualUseSlowDownType()
 {
+	// The shipped OP4 server mirrors cl_object_boost into physics key "ob".
+	// Use that authoritative per-player value when present so local
+	// prediction matches the server immediately after the menu toggle.
+	if (pmove && pmove->PM_Info_ValueForKey)
+	{
+		const char* objectBoost = pmove->PM_Info_ValueForKey(pmove->physinfo, "ob");
+		if (objectBoost && *objectBoost)
+			return atoi(objectBoost) != 0 ? EUseSlowDownType::Old : EUseSlowDownType::New;
+	}
 #ifdef CLIENT_DLL
 	if (s_nUseSlowDownType == EUseSlowDownType::AutoDetect)
 	{

@@ -13,6 +13,7 @@ public:
 	static void SpriteSet(HSPRITE hPic, int r, int g, int b);
 	static void SpriteDraw(int frame, int x, int y, const wrect_t *prc);
 	static void SpriteDrawAdditive(int frame, int x, int y, const wrect_t *prc);
+	static void SpriteDrawAdditiveScaled(int frame, float x, float y, float width, float height, const wrect_t *prc);
 
 private:
 	enum class SpriteDrawMode

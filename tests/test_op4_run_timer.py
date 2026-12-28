@@ -24,7 +24,8 @@ class RunTimerTests(unittest.TestCase):
         boss = (ROOT / 'src/game/server/op4/dlls/geneworm.cpp').read_text()
         client = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
         menu = (ROOT / 'gamedir/ui/resource/options/HudSubOptions.res').read_text()
-        self.assertIn('RunTimer_Stop();', boss[boss.index('void COFGeneWorm::DyingThink()'):])
+        self.assertIn('RunTimer_StopOnGeneWorm();', boss[boss.index('void COFGeneWorm::DyingThink()'):])
+        self.assertIn('cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO', client)
         self.assertIn('%03d', client)
         self.assertIn('hud_run_timer', client)
         self.assertIn('RunTimerCheckbox', menu)
@@ -63,11 +64,109 @@ class RunTimerTests(unittest.TestCase):
         ):
             self.assertIn('"%s", "%s", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO' % (name, default), timer)
             self.assertIn('pfnInfoKeyValue(info, "%s")' % name, server)
-            self.assertIn('"%s"' % control, res)
-            self.assertIn('"%s"' % name, general)
-            self.assertIn(member + '->ResetData()', general)
-            self.assertIn(member + '->ApplyChanges()', general)
+            self.assertNotIn('"%s"' % control, res)
+            self.assertNotIn('"%s"' % control, general)
+            self.assertNotIn('"%s"' % name, general)
+            self.assertNotIn(member, general)
+        self.assertIn('!campaign || !campaign[0] || atoi(campaign) != 0', server)
         self.assertIn('startCampaign && FStrEq(mapName, "of0a0")', server)
         self.assertIn('startOf1a1 && FStrEq(mapName, "of1a1")', server)
         self.assertIn('!g_runTimerAutoStartUsed && !g_runTimerStarted', server)
         self.assertIn('g_runTimerAutoStartUsed = true;', server)  # manual reset inhibits autostart
+
+    def test_dedicated_timer_page_beside_crosshair_with_live_preview(self):
+        overlay = ROOT.parent / 'merge/overrides/advanced-options'
+        dialog = (ROOT / 'src/game/client/gameui/options/adv_options_dialog.cpp').read_text()
+        self.assertEqual(dialog, (overlay / 'src/game/client/gameui/options/adv_options_dialog.cpp').read_text())
+        self.assertIn('options_timer.h', dialog)
+        self.assertIn('new CTimerSubOptions(this)', dialog)
+        self.assertIn('AddPage(m_pDeferredPages[2], "#BHL_AdvOptions_Cross");', dialog)
+        self.assertIn('AddPage(m_pDeferredPages[3], "Timer");', dialog)
+        self.assertLess(dialog.index('AddPage(m_pDeferredPages[3], "Timer");'),
+                        dialog.index('AddPage(m_pDeferredPages[4], "#BHL_AdvOptions_Multiplayer");'))
+        for rel in ('src/game/client/gameui/options/options_timer.cpp',
+                    'src/game/client/gameui/options/options_timer.h',
+                    'src/game/client/gameui/options/color_picker.h',
+                    'src/game/client/gameui/gameui_viewport.cpp',
+                    'src/game/client/gameui/gameui_viewport.h',
+                    'gamedir/ui/resource/options/TimerSubOptions.res'):
+            self.assertEqual((ROOT / rel).read_bytes(), (overlay / rel).read_bytes(), rel)
+        timer_res = (ROOT / 'gamedir/ui/resource/options/TimerSubOptions.res').read_text()
+        self.assertNotIn('PreviewValue', timer_res)
+        self.assertNotIn('HudNumbers', timer_res)
+        self.assertNotIn('PreviewLabel', timer_res)
+        self.assertNotIn('"fieldName"\t\t"ColorLabel"', timer_res)
+        self.assertNotIn('TimerColorLabel', timer_res)
+        self.assertIn('"fieldName"\t\t"ColorCvar"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"148"', timer_res)
+        page = (ROOT / 'src/game/client/gameui/options/options_timer.cpp').read_text()
+        self.assertNotIn('"PreviewLabel"', page)
+        self.assertNotIn('"ColorLabel"', page)
+        self.assertNotIn('"TimerColorLabel"', page)
+        self.assertIn('m_pPreviewPanel->SetBounds(282, 18, 196, 120);', page)
+        self.assertIn('m_pOptionsPanel->SetBounds(18, 18, 246, 270);', page)
+        for control in ('ShowTimer', 'StartCampaign', 'StartOf1a1', 'StopGeneWorm',
+                        'ColorCvar', 'ResetTimer'):
+            self.assertIn('"%s"' % control, page)
+        self.assertIn('gEngfuncs.pfnClientCmd("lf_timer_reset")', page)
+        self.assertIn('const char kPreviewTimerText[] = "6:18.742";', page)
+        self.assertNotIn('9:19:01:91', page)
+        self.assertNotIn('1:23.456', page)
+        self.assertIn('class CTimerPreviewPanel : public vgui2::Panel', page)
+        self.assertIn('SPR_GetList("sprites/hud.txt", &spriteCount)', page)
+        self.assertIn('CHudRenderer::SpriteDrawAdditiveScaled(0, x, startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit])', page)
+        self.assertIn('vgui2::surface()->DrawFilledRect', page)
+        self.assertIn('m_pPreviewPanel->SetTimerColor', page)
+        renderer = (ROOT / 'src/game/client/hud_renderer.cpp').read_text()
+        renderer_h = (ROOT / 'src/game/client/hud_renderer.h').read_text()
+        self.assertIn('SpriteDrawAdditiveScaled', renderer_h)
+        self.assertIn('void CHudRenderer::SpriteDrawAdditiveScaled', renderer)
+        self.assertIn('GetActiveColorPickerColor(m_pColorCvar, liveColor)', page)
+        self.assertIn('UpdatePreviewColor();', page.split('void CTimerSubOptions::OnThink()', 1)[1])
+        viewport = (ROOT / 'src/game/client/gameui/gameui_viewport.cpp').read_text()
+        self.assertIn('bool CGameUIViewport::GetActiveColorPickerColor', viewport)
+        picker = (ROOT / 'src/game/client/gameui/options/color_picker.h').read_text()
+        self.assertIn('Color GetSelectedColor() const', picker)
+        cmake = (ROOT / 'src/game/client/CMakeLists.txt').read_text()
+        self.assertIn('gameui/options/options_timer.cpp', cmake)
+        backup = (ROOT / 'src/game/client/settings_backup.cpp').read_text()
+        self.assertIn('"cl_run_stop_geneworm"', backup)
+
+    def test_opfor_server_builds_and_broadcasts_single_player_run_timer(self):
+        prepare = (ROOT.parent / 'tools/prepare_op4_msvc_server.py').read_text()
+        sr_server = (ROOT.parent / 'integration/op4_server/sr_server.cpp').read_text()
+        sr_header = (ROOT.parent / 'integration/op4_server/sr_server.h').read_text()
+        self.assertIn('REG_USER_MSG("RunTimer", 5)', prepare)
+        self.assertIn('SR_Server_RunTimer_StartFrame();', prepare)
+        self.assertIn('SR_Server_RunTimer_ClientCommand(pEntity, pcmd)', prepare)
+        self.assertIn('SR_Server_OnClientDisconnect(pEntity);', prepare)
+        self.assertIn('SR_Server_OnClientPutInServer(pEntity);', prepare)
+        self.assertIn('SR_Server_RunTimer_StopOnGeneWorm();', prepare)
+        self.assertIn('pfnInfoKeyValue(info, "cl_run_stop_geneworm")', sr_server)
+        self.assertIn('g_runTimerSeconds += gpGlobals->frametime', sr_server)
+        self.assertIn('WRITE_LONG(milliseconds)', sr_server)
+        self.assertIn('WRITE_BYTE(g_runTimerRunning ? 1 : 0)', sr_server)
+        self.assertIn('RunTimer_IsConnectedSlot(i, candidate)', sr_server)
+        self.assertIn('RunTimer_IsConnectedSlot(i, recipient)', sr_server)
+        self.assertIn('g_runTimerConnected[index] = true;', sr_server)
+        self.assertIn('g_runTimerConnected[index] = false;', sr_server)
+        self.assertNotIn('runner && runner->pev', sr_server)
+        self.assertNotIn('recipient && recipient->pev', sr_server)
+        self.assertIn('!campaign || !campaign[0] || atoi(campaign) != 0', sr_server)
+        self.assertIn('FStrEq(mapName, "of0a0")', sr_server)
+        self.assertIn('FStrEq(mapName, "of1a1")', sr_server)
+        self.assertIn('"lf_run_start"', sr_server)
+        self.assertIn('"lf_run_stop"', sr_server)
+        self.assertIn('"lf_run_reset"', sr_server)
+        for name in ('SR_Server_RunTimer_StartFrame', 'SR_Server_RunTimer_ClientCommand',
+                     'SR_Server_RunTimer_Stop', 'SR_Server_RunTimer_StopOnGeneWorm',
+                     'SR_Server_OnClientDisconnect'):
+            self.assertIn(name, sr_header)
+
+    def test_legacy_use_slowdown_is_enabled_for_object_boost(self):
+        client = (ROOT / 'src/game/client/hud_redraw.cpp').read_text()
+        server = (ROOT / 'src/game/server/gamerules.cpp').read_text()
+        prepare = (ROOT.parent / 'tools/prepare_op4_msvc_server.py').read_text()
+        self.assertIn('ConVar cl_useslowdown("cl_useslowdown", "0"', client)
+        self.assertIn('ConVar mp_useslowdown("mp_useslowdown", "0"', server)
+        self.assertIn('VectorScale(pmove->velocity, 0.3, pmove->velocity);', prepare)
+        self.assertIn('pmove->maxspeed *= 1.0f / 3.0f;', prepare)  # exact-removal anchor

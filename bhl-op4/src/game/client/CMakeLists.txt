@@ -33,6 +33,8 @@ set( SOURCE_FILES
 	gameui/options/options_chat.h
 	gameui/options/options_crosshair.cpp
 	gameui/options/options_crosshair.h
+	gameui/options/options_timer.cpp
+	gameui/options/options_timer.h
 	gameui/options/options_general.cpp
 	gameui/options/options_general.h
 	gameui/options/options_hud_colors.cpp

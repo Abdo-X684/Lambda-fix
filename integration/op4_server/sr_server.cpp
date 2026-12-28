@@ -12,6 +12,7 @@
 #include "extdll.h"
 #include "util.h"
 #include "cbase.h"
+#include "gamerules.h"
 
 #include "sr_core.h"
 #include "sr_server.h"
@@ -23,6 +24,7 @@
 #define SR_KIT_VERSION "0.1.1"
 
 int gmsgSRSplit = 0;
+int gmsgRunTimer = 0;
 
 // GoldSrc compiles with -fno-exceptions; keep the guard on the host and make
 // it a no-op branch inside the engine.
@@ -41,6 +43,52 @@ char g_LastMap[64] = {};
 bool g_Valid = true;
 bool g_CommandsRegistered = false;
 bool g_Announced = false;
+
+// Single-player campaign run timer state. This is session-local and is not
+// stored in save data, matching BXT's session timer behavior.
+double g_runTimerSeconds = 0.0;
+bool g_runTimerRunning = false;
+bool g_runTimerStarted = false;
+bool g_runTimerAutoStartUsed = false;
+char g_runTimerLastMap[64] = {};
+
+// OP4's CBasePlayer has no BHL-style IsConnected flag. Track connected
+// client slots from the server lifecycle hooks so stale edicts are ignored.
+constexpr int kRunTimerPlayerSlots = 33;
+bool g_runTimerConnected[kRunTimerPlayerSlots] = {};
+
+bool RunTimer_IsConnectedSlot(int index, const CBaseEntity* player) {
+    return index >= 1 && index < kRunTimerPlayerSlots &&
+           g_runTimerConnected[index] && player && player->pev;
+}
+
+void RunTimer_Send(edict_t* pPlayer) {
+    if (!pPlayer || gmsgRunTimer == 0) {
+        return;
+    }
+    // The protocol can represent runs of up to approximately 24 days.
+    const double maxSeconds = 2147483.0;
+    const int milliseconds = static_cast<int>(
+        (g_runTimerSeconds < maxSeconds ? g_runTimerSeconds : maxSeconds) * 1000.0);
+    MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, pPlayer);
+    WRITE_LONG(milliseconds);
+    WRITE_BYTE(g_runTimerRunning ? 1 : 0);
+    MESSAGE_END();
+}
+
+void RunTimer_ResetIfLastClientLeaves(edict_t* leaving) {
+    for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+        CBaseEntity* player = UTIL_PlayerByIndex(i);
+        if (RunTimer_IsConnectedSlot(i, player) && player->edict() != leaving) {
+            return;
+        }
+    }
+    g_runTimerSeconds = 0.0;
+    g_runTimerRunning = false;
+    g_runTimerStarted = false;
+    g_runTimerAutoStartUsed = false;
+    g_runTimerLastMap[0] = 0;
+}
 
 // Registered with CVAR_REGISTER below; without this, CVAR_GET_FLOAT() on an
 // unknown cvar returns 0 even when speedrun.cfg set it to 1.
@@ -187,7 +235,12 @@ void SR_Server_OnMapSpawn(const char* map) {
 }
 
 void SR_Server_OnClientPutInServer(edict_t* pEntity) {
-    (void)pEntity;
+    if (pEntity) {
+        const int index = ENTINDEX(pEntity);
+        if (index >= 1 && index < kRunTimerPlayerSlots) {
+            g_runTimerConnected[index] = true;
+        }
+    }
     if (CheatsEnabled()) {
         g_Valid = false;
     }
@@ -207,4 +260,118 @@ void SR_Server_Reset() {
 bool SR_Server_RunIsValid() {
     return g_Valid && !CheatsEnabled() &&
            CVAR_GET_FLOAT("sr_practice_mode") == 0.0f;
+}
+
+void SR_Server_RunTimer_StartFrame() {
+    if (gpGlobals->deathmatch || !g_pGameRules || g_fGameOver) {
+        return;
+    }
+    if (gmsgRunTimer == 0) {
+        gmsgRunTimer = REG_USER_MSG("RunTimer", 5);
+    }
+	const char* mapName = STRING(gpGlobals->mapname);
+	if (mapName && !FStrEq(mapName, g_runTimerLastMap)) {
+		// Entering the campaign start from another map is a new run.
+		if (FStrEq(mapName, "of0a0") && g_runTimerLastMap[0]) {
+			g_runTimerSeconds = 0.0;
+			g_runTimerRunning = g_runTimerStarted = g_runTimerAutoStartUsed = false;
+		}
+		std::snprintf(g_runTimerLastMap, sizeof(g_runTimerLastMap), "%s", mapName);
+	}
+	CBaseEntity* runner = NULL;
+	for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+		CBaseEntity* candidate = UTIL_PlayerByIndex(i);
+		if (RunTimer_IsConnectedSlot(i, candidate)) {
+			runner = candidate;
+			break;
+		}
+	}
+	if (!runner) {
+		return;
+	}
+	// Use the first connected player's archived choices for this shared
+	// campaign timer; its state is broadcast to every connected client.
+	char* info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
+	const char* campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
+	// The client cvar defaults to 1; treat a missing userinfo key as enabled.
+	const bool startCampaign = !campaign || !campaign[0] || atoi(campaign) != 0;
+	const char* of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
+	const bool startOf1a1 = of1a1 && atoi(of1a1) != 0;
+	if (!g_runTimerAutoStartUsed && !g_runTimerStarted &&
+		((startCampaign && FStrEq(mapName, "of0a0")) ||
+		 (startOf1a1 && FStrEq(mapName, "of1a1")))) {
+		g_runTimerSeconds = 0.0;
+		g_runTimerAutoStartUsed = g_runTimerStarted = g_runTimerRunning = true;
+	}
+	if (g_runTimerRunning && gpGlobals->frametime > 0.0f) {
+		g_runTimerSeconds += gpGlobals->frametime;
+	}
+	for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+		CBaseEntity* recipient = UTIL_PlayerByIndex(i);
+		if (RunTimer_IsConnectedSlot(i, recipient)) {
+			RunTimer_Send(recipient->edict());
+		}
+	}
+}
+
+bool SR_Server_RunTimer_ClientCommand(edict_t* pEntity, const char* pcmd) {
+	if (!pEntity || !pcmd || gpGlobals->deathmatch || ENTINDEX(pEntity) != 1) {
+		return false;
+	}
+	if (FStrEq(pcmd, "lf_run_start")) {
+		g_runTimerStarted = g_runTimerAutoStartUsed = g_runTimerRunning = true;
+		RunTimer_Send(pEntity);
+		return true;
+	}
+	if (FStrEq(pcmd, "lf_run_stop")) {
+		SR_Server_RunTimer_Stop();
+		RunTimer_Send(pEntity);
+		return true;
+	}
+	if (FStrEq(pcmd, "lf_run_reset")) {
+		g_runTimerSeconds = 0.0;
+		g_runTimerRunning = false;
+		g_runTimerStarted = false;
+		// Reset is explicit: never unexpectedly restart on the next frame.
+		g_runTimerAutoStartUsed = true;
+		RunTimer_Send(pEntity);
+		return true;
+	}
+	return false;
+}
+
+void SR_Server_RunTimer_Stop() {
+	g_runTimerRunning = false;
+}
+
+void SR_Server_RunTimer_StopOnGeneWorm() {
+	CBaseEntity* runner = NULL;
+	for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+		CBaseEntity* candidate = UTIL_PlayerByIndex(i);
+		if (RunTimer_IsConnectedSlot(i, candidate)) {
+			runner = candidate;
+			break;
+		}
+	}
+	if (!runner) {
+		SR_Server_RunTimer_Stop();
+		return;
+	}
+	char* info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
+	const char* stop = g_engfuncs.pfnInfoKeyValue(info, "cl_run_stop_geneworm");
+	// The client cvar defaults to 1; treat a missing userinfo key as enabled.
+	if (!stop || !stop[0] || atoi(stop) != 0) {
+		SR_Server_RunTimer_Stop();
+	}
+}
+
+void SR_Server_OnClientDisconnect(edict_t* pEntity) {
+	if (!pEntity) {
+		return;
+	}
+	const int index = ENTINDEX(pEntity);
+	if (index >= 1 && index < kRunTimerPlayerSlots) {
+		g_runTimerConnected[index] = false;
+	}
+	RunTimer_ResetIfLastClientLeaves(pEntity);
 }

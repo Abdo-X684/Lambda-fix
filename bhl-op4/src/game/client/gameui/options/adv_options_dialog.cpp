@@ -11,6 +11,7 @@
 #include "options_hud_root.h"
 #include "options_multiplayer_root.h"
 #include "options_crosshair.h"
+#include "options_timer.h"
 #include "options_general.h"
 #include "options_about.h"
 
@@ -21,6 +22,7 @@ enum class EAdvOptionsPage
 	General,
 	HUD,
 	Crosshair,
+	Timer,
 	Multiplayer,
 	About,
 };
@@ -53,6 +55,9 @@ public:
 			break;
 		case EAdvOptionsPage::Crosshair:
 			m_pContent = new CCrosshairSubOptions(this);
+			break;
+		case EAdvOptionsPage::Timer:
+			m_pContent = new CTimerSubOptions(this);
 			break;
 		case EAdvOptionsPage::Multiplayer:
 			m_pContent = new CMultiplayerSubOptionsRoot(this);
@@ -117,6 +122,9 @@ private:
 		case EAdvOptionsPage::Crosshair:
 			static_cast<CCrosshairSubOptions *>(m_pContent)->OnResetData();
 			break;
+		case EAdvOptionsPage::Timer:
+			static_cast<CTimerSubOptions *>(m_pContent)->OnResetData();
+			break;
 		case EAdvOptionsPage::Multiplayer:
 			static_cast<CMultiplayerSubOptionsRoot *>(m_pContent)->ResetAllData();
 			break;
@@ -140,6 +148,9 @@ private:
 			break;
 		case EAdvOptionsPage::Crosshair:
 			static_cast<CCrosshairSubOptions *>(m_pContent)->OnApplyChanges();
+			break;
+		case EAdvOptionsPage::Timer:
+			static_cast<CTimerSubOptions *>(m_pContent)->OnApplyChanges();
 			break;
 		case EAdvOptionsPage::Multiplayer:
 			static_cast<CMultiplayerSubOptionsRoot *>(m_pContent)->ApplyChanges();
@@ -193,24 +204,26 @@ CAdvOptionsDialog::CAdvOptionsDialog(vgui2::Panel *pParent)
 	m_pDeferredPages[0] = new CDeferredAdvOptionsPage(this, this, "GeneralSubOptions", EAdvOptionsPage::General);
 	m_pDeferredPages[1] = new CDeferredAdvOptionsPage(this, this, "HudSubOptionsRoot", EAdvOptionsPage::HUD);
 	m_pDeferredPages[2] = new CDeferredAdvOptionsPage(this, this, "CrosshairSubOptions", EAdvOptionsPage::Crosshair);
-	m_pDeferredPages[3] = new CDeferredAdvOptionsPage(this, this, "MultiplayerSubOptionsRoot", EAdvOptionsPage::Multiplayer);
-	m_pDeferredPages[4] = new CDeferredAdvOptionsPage(this, this, "AboutSubOptions", EAdvOptionsPage::About);
+	m_pDeferredPages[3] = new CDeferredAdvOptionsPage(this, this, "TimerSubOptions", EAdvOptionsPage::Timer);
+	m_pDeferredPages[4] = new CDeferredAdvOptionsPage(this, this, "MultiplayerSubOptionsRoot", EAdvOptionsPage::Multiplayer);
+	m_pDeferredPages[5] = new CDeferredAdvOptionsPage(this, this, "AboutSubOptions", EAdvOptionsPage::About);
 	AddPage(m_pDeferredPages[0], "#BHL_AdvOptions_General");
 	AddPage(m_pDeferredPages[1], "#BHL_AdvOptions_HUD");
 	AddPage(m_pDeferredPages[2], "#BHL_AdvOptions_Cross");
-	AddPage(m_pDeferredPages[3], "#BHL_AdvOptions_Multiplayer");
-	AddPage(m_pDeferredPages[4], "#BHL_AdvOptions_About");
+	AddPage(m_pDeferredPages[3], "Timer");
+	AddPage(m_pDeferredPages[4], "#BHL_AdvOptions_Multiplayer");
+	AddPage(m_pDeferredPages[5], "#BHL_AdvOptions_About");
 
 	SetTitle("#BHL_AdvOptions", true);
 	SetApplyButtonVisible(true);
 	EnableApplyButton(false);
-	GetPropertySheet()->SetTabWidth(84);
+	GetPropertySheet()->SetTabWidth(78);
 	MoveToCenterOfScreen();
 }
 
 bool CAdvOptionsDialog::PreloadNextPage()
 {
-	while (m_iNextPageToPreload < 5)
+	while (m_iNextPageToPreload < 6)
 	{
 		auto *page = static_cast<CDeferredAdvOptionsPage *>(m_pDeferredPages[m_iNextPageToPreload++]);
 		if (page->EnsureLoaded())

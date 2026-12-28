@@ -34,7 +34,7 @@ extern int gmsgDeathMsg; // client dll messages
 extern int gmsgMOTD;
 
 int g_teamplay = 0;
-ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");
+ConVar mp_useslowdown("mp_useslowdown", "0", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");
 
 //=========================================================
 //=========================================================

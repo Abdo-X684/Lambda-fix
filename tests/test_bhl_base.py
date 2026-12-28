@@ -233,16 +233,17 @@ class BhlBaseTreeTests(unittest.TestCase):
             self.assertIn('rec = L"(recommended)";', general)
 
             dialog = (tree / "src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
-            page_kinds = ("General", "HUD", "Crosshair", "Multiplayer", "About")
+            page_kinds = ("General", "HUD", "Crosshair", "Timer", "Multiplayer", "About")
             dialog_constructor = dialog.split("CAdvOptionsDialog::CAdvOptionsDialog", 1)[1].split(
                 "void CAdvOptionsDialog::Activate", 1)[0]
             parent_order = [dialog_constructor.index(f"EAdvOptionsPage::{page}")
                             for page in page_kinds]
             self.assertEqual(parent_order, sorted(parent_order))
-            self.assertEqual(dialog_constructor.count("new CDeferredAdvOptionsPage("), 5)
-            self.assertEqual(dialog_constructor.count("AddPage(m_pDeferredPages["), 5)
+            self.assertEqual(dialog_constructor.count("new CDeferredAdvOptionsPage("), 6)
+            self.assertEqual(dialog_constructor.count("AddPage(m_pDeferredPages["), 6)
             self.assertIn('"#BHL_AdvOptions_Multiplayer"', dialog)
-            self.assertIn("SetTabWidth(84)", dialog)
+            self.assertIn('AddPage(m_pDeferredPages[3], "Timer");', dialog)
+            self.assertIn("SetTabWidth(78)", dialog)
 
             multiplayer = (tree / "src/game/client/gameui/options/options_multiplayer_root.cpp").read_text()
             child_order = [

@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 694,
     "license": "GPL-3.0",
-    "merged_files": 81,
+    "merged_files": 87,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "6c034838d62afba6c25c7076f3fa9b6922f4f350198f42cfe10f95a7ea16cf67",
+    "tree_sha256": "e2624f92ddc5f7bb5d06b4333b62985827b4792222e287ccbe7dd05c5035927d",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 613
+    "verbatim_files": 607
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -871,7 +871,7 @@
     "gamedir/ui/resource/ClientScheme.res": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Use the original OP4 Updated Arial font scheme sizes for the CTF character menu.",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
       "sha256": "250bf832aeb31966b142b7f2e03880fe1a1f7993bf950da3666e60a9f1fbf752"
     },
@@ -962,7 +962,7 @@
     "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Use the exact original OP4 character button and class title strings.",
+      "edited_after_import": "Display Lambda-fix as the About page title.",
       "merge_rules": [
         {
           "rule": "op4-object-boost-option-ui"
@@ -1111,7 +1111,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "5e7b89f6b049a59ab8feb6270cec741e9d5581eaaf60b5e73d6a56e79defb03a"
+      "sha256": "2cc4be5c504e74b906932fed8973ef0fa1d3e575c23b19cc6350f4a33dd4da7d"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1153,6 +1153,12 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "eff5d824168c42cc674e2f2304f9ec3cb374543f3e0928cb065fde37fd9a6eb2"
+    },
+    "gamedir/ui/resource/options/TimerSubOptions.res": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "626015d3c678c2b571126e86de46793c756cef4ebbf6723abfdca99a1fe33309"
     },
     "gamedir/ui/resource/updater/UpdateDownloadStatusDialog.res": {
       "action": "verbatim",
@@ -1508,6 +1514,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Guard READ_FLOAT against truncated message buffers before reading four bytes.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "c1d81b76efc614993f9332f2dd8d5c904906426a7b5693c79cce94caacf7726e"
     },
@@ -1705,7 +1716,7 @@
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "566dea42736616fcdd826ad8e3aee7950fa29dc419f8503ffe3eda43bbccf5ef"
+      "sha256": "370cf73668c91fcfeaf07208ee479dbad79902c22124045144029dbe023ab5a9"
     },
     "src/game/client/Exports.h": {
       "action": "verbatim",
@@ -1828,7 +1839,7 @@
     "src/game/client/client_vgui.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Provide built-in English fallback labels that match the original OP4 character menu strings.",
+      "edited_after_import": "Provide built-in English labels for every CTF character menu token when localization is unavailable.",
       "merge_rules": [
         {
           "rule": "op4-hud-localization"
@@ -2055,14 +2066,14 @@
           "rule": "color-picker-viewport-popup"
         }
       ],
-      "sha256": "3d55b22c15547b6c5181386e9386eb51366e64f409d2d1b3ab8c82fc9af8ccb9"
+      "sha256": "f95c94a997cd768aacbfe9a6370dbab32bc89a5df888d1472bfbbfc1f2c27526"
     },
     "src/game/client/gameui/gameui_viewport.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "63cf5329ce2059bd0de65307c9eeafe0872caa72430aec0eb3f183783de10c32"
+      "sha256": "320a2b9686e3b3e4ef16b56dcdc1cfadc30e17500f932e095b5be9ccfa20fab5"
     },
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "verbatim+edit",
@@ -2075,7 +2086,7 @@
           "rule": "advanced-options-apply-pending-changes"
         }
       ],
-      "sha256": "2108ea7bfd8f7a710b3f49d531e4474f572a557bd8956f88e4f71fcbc8b9d81b"
+      "sha256": "725275d32246b7c4ab8c4a0ffa6bf84aa6d0d454e5a928411f8432f1dc135e4f"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim+edit",
@@ -2088,7 +2099,7 @@
           "rule": "advanced-options-apply-pending-changes"
         }
       ],
-      "sha256": "de850fdcfa0bfa1fc143503de27c0562381e06bd2a82de2da277c85e47091f15"
+      "sha256": "a4990bfe3e14624065172aa4e5aeced6539123ecc51875ac1b7859a10c93f058"
     },
     "src/game/client/gameui/options/color_picker.cpp": {
       "action": "bhl+op4-merge",
@@ -2104,10 +2115,11 @@
       "sha256": "03ab3678315b70e7a7b0c9f67cec925fb8aede09dad4c4f131fd6b68e31ec754"
     },
     "src/game/client/gameui/options/color_picker.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "a3ce02626fad1a7a7ff106c19b5379c5138e0b85cebe62535c698fd679b5f623"
+      "sha256": "f300bf2df53d513984545bf1711fd0b910e6247b760d92bcf092934067cb01ca"
     },
     "src/game/client/gameui/options/colorpicker/bar_panel.cpp": {
       "action": "verbatim",
@@ -2238,14 +2250,14 @@
       "commit": "4d32095e3c33",
       "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "ec7a5973a6027c62b47c6a54dee59bf313c94f9d7b76e73371210541bc00c8f4"
+      "sha256": "ecb6a500b246f33f90258689a19699344fb141a9eb0c10373036af93484edb2f"
     },
     "src/game/client/gameui/options/options_about.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "ef26b2e68920283f2185be98fe2174ce871538c76cdd2537cb98f35b16bab63d"
+      "sha256": "f2f7adfa9a8f8671209d242ab0c7ec899cc377c81784f11f829a80c769b150b9"
     },
     "src/game/client/gameui/options/options_chat.cpp": {
       "action": "verbatim",
@@ -2281,7 +2293,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "3c53a6f9fde7d2639d0fd6b9e48154b0378c7f15f28176a944356e29da1d7a0a"
+      "sha256": "56c203f307f61eeb11360a619b796f0996d726a91df10419c5161bffe9b5cbcf"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "bhl+op4-merge",
@@ -2293,7 +2305,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "d91c1aa03aadade8918ed275c5f68afe3ec14bccdedb678aa3c9a0b0fd7ac55f"
+      "sha256": "1b2d29c089ec8238902df26e029465709a118afe164b1542693a69812fbe553c"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2410,6 +2422,18 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "eea762fa1567ade0c56b0d3976f34464d3a7946425797bd2c1db4159a61b75c9"
+    },
+    "src/game/client/gameui/options/options_timer.cpp": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "7f70315547a268ebe72c75908fe2c6fe49615837840d082f9744e5fee6a2cbda"
+    },
+    "src/game/client/gameui/options/options_timer.h": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "dff2243a3f98d2a4e2f7ffd2e89a1c7e55647387493328f9a7f10137f1f347c5"
     },
     "src/game/client/global_consts.h": {
       "action": "verbatim",
@@ -2586,6 +2610,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Index charWidths with unsigned char so non-ASCII bytes cannot read before the table.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "68f88c0fc7c6e27aedca268b682d282e9b7a60b1667698f590ef153b04bfe625"
     },
@@ -2599,6 +2628,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Reject out-of-range player indices in Location messages and clamp invalid say-string lookups to slot 0.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "218d621bdd79afdbbcc41ce7b6eba5581954117278e0982c1e12211d05e6223b"
     },
@@ -2636,6 +2670,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Reject player ids outside 1..MAX_PLAYERS when receiving PlayerId messages and when drawing.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "fe57e3a3af048d311f3f70b7b80efa30b8591ad8a82e4920818e2a589a079004"
     },
@@ -2696,10 +2735,12 @@
     "src/game/client/hud/ammo.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Validate ammo and weapon indices in AmmoX, AmmoPickup, WeapPickup and CurWeapon messages.",
       "merge_rules": [
         {
           "rule": "op4-hud-localization"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -2738,6 +2779,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Bound GetWeapon and SetAmmo array accesses to valid weapon and ammo indices.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "3c91568a87c084599564c464fa5ebb6548e0c935e4adb05807ab814e00b30def"
     },
@@ -2754,8 +2800,14 @@
       "sha256": "1fa9a46092e1e7411b798c6d44892f5f5deba14bac8ce5460ce1aad93f139f4c"
     },
     "src/game/client/hud/battery.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "9eef38ed29605e948864604ebf28635d8c38f59e183cbd1455da79172c7dad6a"
     },
@@ -2778,8 +2830,14 @@
       "sha256": "eeedcc4ff0f42413b54d0395eda8c7913f6e8bd60d65c4d3d6d6265bbac45fe5"
     },
     "src/game/client/hud/crosshair.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "a2ea092af888654af54da15bf33aafb6ac40affc609cd2920d58e2cfffebb71a"
     },
@@ -2822,6 +2880,9 @@
         },
         {
           "rule": "op4-preferences-impulse"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -2856,6 +2917,9 @@
       "merge_rules": [
         {
           "rule": "op4-suit-warning-color"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -2918,10 +2982,12 @@
     "src/game/client/hud/spectator.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Validate the victim index before using DeathMessage state.",
       "merge_rules": [
         {
           "rule": "op4-general-display-options"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -3011,6 +3077,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Bound localization string copying, guard the word buffer, and format raw server messages with a literal %s format.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "08cf73157ebbe1f2cc942114988a0423bd095b334588f36b5bc097ff39d2618a"
     },
@@ -3040,6 +3111,9 @@
           "rule": "op4-run-timer-multiplayer"
         },
         {
+          "rule": "op4-run-timer-stop-option"
+        },
+        {
           "rule": "op4-multiplayer-timer-sync"
         },
         {
@@ -3059,7 +3133,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "81b1b8b26dfc7ef5155530860199d70ec3b586f188a8d30f4db93cd3f6c6e4ef"
+      "sha256": "2552687454be4e60e1906630bbfbae8b8aface15f9e575c9857bab8fcbd4a265"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3140,22 +3214,40 @@
       "merge_rules": [
         {
           "rule": "op4-general-display-options"
+        },
+        {
+          "rule": "op4-legacy-use-slowdown-client"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "adb1f1c56db3512a4c3bc261032b09573b32f47291cdcd097d7b006437f9cf15"
+      "sha256": "c35b7fbfd639af3ab7ad4dae3c3acb04e2950aad74900552964c3b8f68e0f024"
     },
     "src/game/client/hud_renderer.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Add scaled additive sprite drawing for the Timer preview and validate sprite dimensions before computing texture coordinates.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "dc7d16c0d44c25df13f1ad6b735647df3503820eed69b0ac56b6bab87d83c9df"
+      "sha256": "4be623db85002da4291f3f20cb09f103b4aa62a9f7160800c9a20a5af1302f8c"
     },
     "src/game/client/hud_renderer.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Declare scaled additive sprite drawing for the Timer preview.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "66e2050aa3d83d4bba7a50e94c90de0147cadc2a01d0cc475102288d8d90a6eb"
+      "sha256": "a88796627ee62620a79cb99058545f9bcc235f28294aab2599bb4605f10eaf2e"
     },
     "src/game/client/hud_update.cpp": {
       "action": "bhl+op4-merge",
@@ -3372,7 +3464,11 @@
     "src/game/client/op4/op4_client_prediction.cpp": {
       "action": "compat-glue",
       "commit": null,
-      "edited_after_import": "Only update weapon, old weapon and HUD color state after all reads succeed.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "this-repo",
       "sha256": "77d6c29bc8c6c5d23a0b7360ef990107231c0f41bb982b6a51c51ea93bd8c7d4"
     },
@@ -3610,7 +3706,7 @@
         }
       ],
       "origin": "this-repo",
-      "sha256": "e9d76bac8a5120907af40f2279582582ad777524a0705bec9d187caad9124877"
+      "sha256": "2f1e2ce7f4bd944e4c010d849beae5763c693815693c4acc24e035371ac7dc94"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
@@ -3634,6 +3730,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Clamp commands to the buffer in SanitizeCommands, fix length accounting, and stop cleanly at missing separators.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "d98c08fc87c31d1081ecb8ddffc9540e77f5642d4b4f3a9d48f03d615e7c726f"
     },
@@ -3742,7 +3843,7 @@
     "src/game/client/vgui/class_menu.cpp": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
-      "edited_after_import": "Match the original OP4 Updated character menu layout, fonts, strings, colors, portraits and briefing rendering.",
+      "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
       "merge_rules": [
         {
           "rule": "op4-ctf-menu-visuals"
@@ -3789,8 +3890,9 @@
       "sha256": "112be257192ac01dfe1b76ce5508ab3bd6dff5425d956219c40c11ae856fde7a"
     },
     "src/game/client/vgui/client_motd.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Replace with the OP4-matching CTF menu overlay.",
       "merge_rules": [
         {
           "rule": "op4-ctf-menu-visuals"
@@ -3802,7 +3904,7 @@
     "src/game/client/vgui/client_viewport.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Add the OP4 CTF character-selection panel, wire SetMenuTeam, and NUL-terminate team names after strncpy.",
+      "edited_after_import": "Replace with the OP4-matching CTF menu overlay.",
       "merge_rules": [
         {
           "description": "Hide team/class selectors while the welcome screen is open and resume the server-driven join flow after acknowledgement.",
@@ -3828,7 +3930,7 @@
     "src/game/client/vgui/client_viewport.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Add the OP4 CTF character-selection panel and wire its SetMenuTeam state.",
+      "edited_after_import": "Replace with the OP4-matching CTF menu overlay.",
       "merge_rules": [
         {
           "rule": "op4-ctf-menu-visuals"
@@ -3918,10 +4020,12 @@
     "src/game/client/vgui/score_panel.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Validate killer and victim indices before storing or drawing score-panel state.",
       "merge_rules": [
         {
           "rule": "op4-ctf-scoreboard-items"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -3973,8 +4077,9 @@
       "sha256": "59fde5a3558cf404c1818ec6b0d6b599f41a3eafa4a5ef9410c59ac8bb4d2132"
     },
     "src/game/client/vgui/team_menu.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Replace with the OP4-matching CTF menu overlay.",
       "merge_rules": [
         {
           "rule": "op4-ctf-menu-visuals"
@@ -4269,10 +4374,16 @@
           "rule": "op4-game-description"
         },
         {
-          "rule": "client-connect-entity-guard"
+          "rule": "op4-run-timer-multiplayer-broadcast"
         },
         {
-          "rule": "op4-run-timer-clear-on-disconnect"
+          "rule": "op4-run-timer-stop-option"
+        },
+        {
+          "rule": "op4-run-timer-clear-on-last-client-disconnect"
+        },
+        {
+          "rule": "client-connect-entity-guard"
         },
         {
           "rule": "host-say-private-data-guard"
@@ -4313,7 +4424,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "90f2ee150b06c6bf12c474c26b3db3f7d097966b73de09b8e3c7a4c0cbc5a36c"
+      "sha256": "7a163af5a55f24b1983e40909a13568c936142f5dfa07aa37a8a02a2bed3a4ab"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -4466,7 +4577,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "222aee78d35a0b1280a4a49d36d5a894e954297e29ee8d15f89aa5feee8d89c0"
+      "sha256": "48536f66312457c62885b7498c085ba225108ea7e74395f60700425c0b9e8908"
     },
     "src/game/server/func_break.h": {
       "action": "verbatim",
@@ -4518,11 +4629,14 @@
           "rule": "op4-audit-findings"
         },
         {
+          "rule": "op4-legacy-use-slowdown-server"
+        },
+        {
           "rule": "pause-policy-classification-and-per-frame-enforcement"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "ff22da08ec1b77e26198be730b8c058b1560e0779799d4de2294de7ed7e66464"
+      "sha256": "49ebb57f5c78c7264b07b16741146a43445a429d606a7b137260409f32e53892"
     },
     "src/game/server/gamerules.h": {
       "action": "bhl+op4-merge",
@@ -4592,8 +4706,14 @@
       "sha256": "e9ff01c10bb019f40ba1ba50c5adc61074456e539c51f81dd7b78d8427786537"
     },
     "src/game/server/h_battery.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "1ca25cbaba1afc8d84655d292b48d3175a3c5e31991255f76e2eb431e2ba4507"
     },
@@ -4639,8 +4759,14 @@
       "sha256": "2317f664cbf5fe12daf25426d34e70bd88e908eae407210493e52fed974a622f"
     },
     "src/game/server/healthkit.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "sha256": "822125d54915c911eae976f14600a2e03fbf375fd49bb6ae8feb1b5d6d933e99"
     },
@@ -4701,6 +4827,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Register the documented item_vest alias to CItemSuit.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -4811,6 +4942,9 @@
       "merge_rules": [
         {
           "rule": "welcome-cam-moved-to-shared-player-spawn"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -4879,8 +5013,13 @@
       "upstream_path": "dlls/CDrillSergeant.cpp"
     },
     "src/game/server/op4/dlls/COFAllyMonster.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "op4-allymonster-multiplayer-target"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -5849,7 +5988,7 @@
     "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
-      "edited_after_import": "Keep the CGameRules Think dispatch and avoid moving the stats player index backwards.",
+      "edited_after_import": "Call the shared CGameRules Think path so centralized pause policy runs in the custom CTF/co-op rules.",
       "merge_rules": [
         {
           "rule": "op4-ctf-health-armor-charge"
@@ -5874,6 +6013,9 @@
         },
         {
           "rule": "op4-multiplayer-pause-policy-in-derived-rules"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "op4",
@@ -5990,7 +6132,7 @@
       "upstream_path": "dlls/func_tank_of.cpp"
     },
     "src/game/server/op4/dlls/geneworm.cpp": {
-      "action": "op4+compat-patch",
+      "action": "bhl+op4-merge",
       "commit": "5368be7f8eba",
       "merge_rules": [
         {
@@ -5998,6 +6140,9 @@
         },
         {
           "rule": "op4-bool-save-width"
+        },
+        {
+          "rule": "op4-run-timer-stop-option"
         }
       ],
       "origin": "op4",
@@ -6027,7 +6172,7 @@
           "rule": "op4-compat-late-include"
         }
       ],
-      "sha256": "d90545cf4ea74629cd7f54c1ae46adee08ea96c2a05dbf4de0c21d4b9066db62",
+      "sha256": "28bd8063a368d4cd7b675f6a528a7eefc8210c589cc8a2074047a0ba56ddd38c",
       "upstream_path": "dlls/geneworm.cpp"
     },
     "src/game/server/op4/dlls/gonome.cpp": {
@@ -8280,6 +8425,9 @@
         },
         {
           "rule": "op4-object-boost-option-server"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -8289,7 +8437,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "dfed351dcf610147ef23007a28f03d99b5d1b1f4fdbccfa3d3b67d4f8cc5cf16"
+      "sha256": "27b35c52c8e25a561ff7cefc477dc516a948764d107aec5fe280e8f13dae3359"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
@@ -8316,10 +8464,13 @@
         },
         {
           "rule": "op4-object-boost-option-server"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "dd6156c5dcc38385b2db1991e672a9a0731db228a239729e8fb273e646ffee0f"
+      "sha256": "5850018b75a5937a91b8e9761d204d6f00ddd9464014cde8ec9f36e97765f3c1"
     },
     "src/game/server/playermonster.cpp": {
       "action": "verbatim",
@@ -8425,6 +8576,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Use the established HL best-weapon fallback for empty weapons.",
+      "merge_rules": [
+        {
+          "rule": "local-bhl-fixes"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -8533,6 +8689,12 @@
       "merge_rules": [
         {
           "rule": "op4-monster-map-options"
+        },
+        {
+          "rule": "op4-talkmonster-multiplayer-target"
+        },
+        {
+          "rule": "op4-talkmonster-switch-scope"
         }
       ],
       "origin": "bugfixhl",
@@ -8594,6 +8756,9 @@
       "merge_rules": [
         {
           "rule": "op4-roomtype-freeze-save"
+        },
+        {
+          "rule": "op4-triggers-multiplayer"
         },
         {
           "rule": "op4-camera-restore"
@@ -8700,6 +8865,9 @@
         "op4-client-ammo-registry-decls",
         {
           "rule": "op4-ctf-init-hornet-save"
+        },
+        {
+          "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
@@ -8890,10 +9058,15 @@
       "sha256": "b74cffc5aff84a337370bb2a4829b8dfc5c4b2a34528e67fa3df0b45cc42fdc3"
     },
     "src/pm_shared/pm_shared.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-object-boost-server-physinfo-slowdown"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "61eb91115ac18c0a022698b128a420943e5bc49bfb2a2f78d92168cc4a634d46"
+      "sha256": "ca2851d9c6ce05ae83344a00f14328c5435fd5f4d0b9bf38157e429de344f1d2"
     },
     "src/pm_shared/pm_shared.h": {
       "action": "verbatim",

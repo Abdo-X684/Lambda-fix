@@ -1,0 +1,1872 @@
+diff --git a/src/common/parsemsg.cpp b/src/common/parsemsg.cpp
+--- a/src/common/parsemsg.cpp
++++ b/src/common/parsemsg.cpp
+@@ -113,6 +113,12 @@
+ 
+ float READ_FLOAT(void)
+ {
++	if (giRead + 4 > giSize)
++	{
++		giBadRead = true;
++		return 0.0f;
++	}
++
+ 	union
+ 	{
+ 		byte b[4];
+diff --git a/src/game/client/hud/ag/ag_global.cpp b/src/game/client/hud/ag/ag_global.cpp
+--- a/src/game/client/hud/ag/ag_global.cpp
++++ b/src/game/client/hud/ag/ag_global.cpp
+@@ -143,7 +143,7 @@
+ 	int iSizeX = 0;
+ 	char *pszIt = (char *)szIt;
+ 	for (; *pszIt != 0 && *pszIt != '\n'; pszIt++)
+-		iSizeX += gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
++		iSizeX += gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
+ 
+ 	int rx = r, gx = g, bx = b;
+ 
+@@ -177,7 +177,7 @@
+ 				pszIt--;
+ 		}
+ 
+-		int next = xpos + gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
++		int next = xpos + gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
+ 		if (next > iMaxX)
+ 			return xpos;
+ 		TextMessageDrawChar(xpos, ypos, *pszIt, rx, gx, bx);
+@@ -237,7 +237,7 @@
+ 	int iSizeX = 0;
+ 	char *pszIt = (char *)szIt;
+ 	for (; *pszIt != 0 && *pszIt != '\n'; pszIt++)
+-		iSizeX += gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
++		iSizeX += gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
+ 
+ 	// Subtract half sizex from xpos to center it.
+ 	xpos = xpos - iSizeX / 2;
+@@ -274,7 +274,7 @@
+ 				pszIt--;
+ 		}
+ 
+-		int next = xpos + gHUD.m_scrinfo.charWidths[*pszIt]; // variable-width fonts look cool
++		int next = xpos + gHUD.m_scrinfo.charWidths[(unsigned char)*pszIt]; // variable-width fonts look cool
+ 		if (next > iMaxX)
+ 			return xpos;
+ 		TextMessageDrawChar(xpos, ypos, *pszIt, rx, gx, bx);
+diff --git a/src/game/client/hud/ag/ag_location.cpp b/src/game/client/hud/ag/ag_location.cpp
+--- a/src/game/client/hud/ag/ag_location.cpp
++++ b/src/game/client/hud/ag/ag_location.cpp
+@@ -38,7 +38,7 @@
+ 	m_iFlags = 0;
+ 	m_szMap[0] = '\0';
+ 
+-	for (int i = 1; i <= MAX_PLAYERS; i++)
++	for (int i = 0; i <= MAX_PLAYERS; i++)
+ 		m_vPlayerLocations[i] = Vector(0, 0, 0);
+ 
+ 	HookMessage<&AgHudLocation::MsgFunc_Location>("Location");
+@@ -340,6 +340,10 @@
+ 
+ void AgHudLocation::ParseAndEditSayString(int iPlayer, char *pszSay, int pszSaySize)
+ {
++	// Invalid indices use the zeroed slot 0 so location lookups stay in bounds.
++	if (iPlayer < 1 || iPlayer > MAX_PLAYERS)
++		iPlayer = 0;
++
+ 	// Make backup
+ 	char *pszText = new char[pszSaySize];
+ 	char *pszSayTemp = pszText;
+@@ -377,6 +381,8 @@
+ {
+ 	BEGIN_READ(pbuf, iSize);
+ 	int iPlayer = READ_BYTE();
++	if (iPlayer < 1 || iPlayer > MAX_PLAYERS)
++		return 1;
+ 	for (int i = 0; i < 3; i++)
+ 		m_vPlayerLocations[iPlayer][i] = READ_COORD();
+ 
+diff --git a/src/game/client/hud/ag/ag_playerid.cpp b/src/game/client/hud/ag/ag_playerid.cpp
+--- a/src/game/client/hud/ag/ag_playerid.cpp
++++ b/src/game/client/hud/ag/ag_playerid.cpp
+@@ -34,7 +34,7 @@
+ 
+ void AgHudPlayerId::Draw(float fTime)
+ {
+-	if (m_iPlayer <= 0 || m_pCvarHudPlayerId->value == 0)
++	if (m_iPlayer <= 0 || m_iPlayer > MAX_PLAYERS || m_pCvarHudPlayerId->value == 0)
+ 		return;
+ 
+ 	if (gHUD.m_flTime > m_flTurnoff)
+@@ -83,6 +83,9 @@
+ 	m_iHealth = READ_SHORT();
+ 	m_iArmour = READ_SHORT();
+ 
++	if (m_iPlayer < 1 || m_iPlayer > MAX_PLAYERS)
++		m_iPlayer = 0;
++
+ 	if (m_pCvarHudPlayerId->value == 0)
+ 		m_iFlags &= ~HUD_ACTIVE;
+ 	else
+diff --git a/src/game/client/hud/ammo.cpp b/src/game/client/hud/ammo.cpp
+--- a/src/game/client/hud/ammo.cpp
++++ b/src/game/client/hud/ammo.cpp
+@@ -412,10 +412,10 @@
+ 	if (gHUD.m_fPlayerDead || gHUD.m_iHideHUDDisplay & (HIDEHUD_WEAPONS | HIDEHUD_ALL))
+ 		return;
+ 
+-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
+-		return;
+-
+-	if (!(gHUD.m_iWeaponBits & ~(1 << (WEAPON_SUIT))))
++	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
++		return;
++
++	if (!(gHUD.m_iWeaponBits & ~(1u << (WEAPON_SUIT))))
+ 		return;
+ 
+ 	WEAPON *p = NULL;
+@@ -474,6 +474,9 @@
+ 	int iIndex = READ_BYTE();
+ 	int iCount = READ_BYTE();
+ 
++	if (iIndex < 0 || iIndex >= MAX_AMMO_TYPES)
++		return 1;
++
+ 	gWR.SetAmmo(iIndex, abs(iCount));
+ 
+ 	m_fFade = FADE_TIME;
+@@ -487,6 +490,9 @@
+ 	int iIndex = READ_BYTE();
+ 	int iCount = READ_BYTE();
+ 
++	if (iIndex < 0 || iIndex >= MAX_AMMO_TYPES)
++		return 1;
++
+ 	// Add ammo to the history
+ 	gHR.AddToHistory(HISTSLOT_AMMO, iIndex, abs(iCount));
+ 
+@@ -497,6 +503,9 @@
+ {
+ 	BEGIN_READ(pbuf, iSize);
+ 	int iIndex = READ_BYTE();
++
++	if (iIndex < 0 || iIndex >= MAX_WEAPONS)
++		return 1;
+ 
+ 	// Add the weapon to the history
+ 	gHR.AddToHistory(HISTSLOT_WEAP, iIndex);
+@@ -556,7 +565,7 @@
+ 	// detect if we're also on target
+ 	m_fOnTarget = iState > 1;
+ 
+-	if (iId < 1)
++	if (iId < 1 || iId >= MAX_WEAPONS)
+ 	{
+ 		m_pWeapon = NULL;
+ 		SetCrosshair(0, nullrc, 0, 0, 0);
+@@ -859,7 +868,7 @@
+ 	float a;
+ 	int AmmoWidth;
+ 
+-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
++	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
+ 	{
+ 		if (g_pViewport) {
+ 			g_pViewport->GetAmmoPanel()->ShowPanel(false);
+diff --git a/src/game/client/hud/ammohistory.h b/src/game/client/hud/ammohistory.h
+--- a/src/game/client/hud/ammohistory.h
++++ b/src/game/client/hud/ammohistory.h
+@@ -46,7 +46,12 @@
+ 	///// WEAPON /////
+ 	int iOldWeaponBits;
+ 
+-	WEAPON *GetWeapon(int iId) { return &rgWeapons[iId]; }
++	WEAPON *GetWeapon(int iId)
++	{
++		if (iId < 0 || iId >= MAX_WEAPONS)
++			return NULL;
++		return &rgWeapons[iId];
++	}
+ 	void AddWeapon(WEAPON *wp)
+ 	{
+ 		rgWeapons[wp->iId] = *wp;
+@@ -94,7 +99,12 @@
+ 
+ 	AMMO GetAmmo(int iId) { return iId; }
+ 
+-	void SetAmmo(int iId, int iCount) { riAmmo[iId] = iCount; }
++	void SetAmmo(int iId, int iCount)
++	{
++		if (iId < 0 || iId >= MAX_AMMO_TYPES)
++			return;
++		riAmmo[iId] = iCount;
++	}
+ 
+ 	int CountAmmo(int iId);
+ 
+diff --git a/src/game/client/hud/battery.cpp b/src/game/client/hud/battery.cpp
+--- a/src/game/client/hud/battery.cpp
++++ b/src/game/client/hud/battery.cpp
+@@ -85,7 +85,7 @@
+ 	rc = m_rc2;
+ 	rc.top += m_iHeight * ((float)(100 - (min(100, m_iBat))) * 0.01f); // battery can go from 0 to 100 so * 0.01 goes from 0 to 1
+ 
+-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
++	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
+ 		return;
+ 
+ 	if (!hud_dim.GetBool())
+diff --git a/src/game/client/hud/crosshair.cpp b/src/game/client/hud/crosshair.cpp
+--- a/src/game/client/hud/crosshair.cpp
++++ b/src/game/client/hud/crosshair.cpp
+@@ -28,7 +28,7 @@
+ 
+ void CHudCrosshair::Draw(float flTime)
+ {
+-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
++	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
+ 		return;
+ 
+ 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)
+diff --git a/src/game/client/hud/flashlight.cpp b/src/game/client/hud/flashlight.cpp
+--- a/src/game/client/hud/flashlight.cpp
++++ b/src/game/client/hud/flashlight.cpp
+@@ -100,7 +100,7 @@
+ 	float a;
+ 	wrect_t rc;
+ 
+-	if (!(gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT))))
++	if (!(gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT))))
+ 		return;
+ 
+ 	if (m_fOn)
+diff --git a/src/game/client/hud/health.cpp b/src/game/client/hud/health.cpp
+--- a/src/game/client/hud/health.cpp
++++ b/src/game/client/hud/health.cpp
+@@ -219,7 +219,7 @@
+ 	ScaleColors(r, g, b, a);
+ 
+ 	// Only draw health if we have the suit.
+-	if (gHUD.m_iWeaponBits & (1 << (WEAPON_SUIT)))
++	if (gHUD.m_iWeaponBits & (1u << (WEAPON_SUIT)))
+ 	{
+ 		HealthWidth = gHUD.GetSpriteRect(gHUD.m_HUD_number_0).right - gHUD.GetSpriteRect(gHUD.m_HUD_number_0).left;
+ 		int CrossWidth = m_rcCross.right - m_rcCross.left;
+diff --git a/src/game/client/hud/spectator.cpp b/src/game/client/hud/spectator.cpp
+--- a/src/game/client/hud/spectator.cpp
++++ b/src/game/client/hud/spectator.cpp
+@@ -1742,6 +1742,9 @@
+ 
+ void CHudSpectator::DeathMessage(int victim)
+ {
++	if (victim <= 0 || victim > MAX_PLAYERS)
++		return;
++
+ 	// find out where the victim is
+ 	cl_entity_t *pl = gEngfuncs.GetEntityByIndex(victim);
+ 
+diff --git a/src/game/client/hud/text_message.cpp b/src/game/client/hud/text_message.cpp
+--- a/src/game/client/hud/text_message.cpp
++++ b/src/game/client/hud/text_message.cpp
+@@ -48,16 +48,19 @@
+ // the new value is pushed into dst_buffer
+ char *CHudTextMessage::LocaliseTextString(const char *msg, char *dst_buffer, int buffer_size)
+ {
++	if (buffer_size <= 0)
++		return dst_buffer;
++
+ 	int size = buffer_size;
+ 	char *dst = dst_buffer;
+-	for (char *src = (char *)msg; *src != 0 && size > 0; size--)
++	for (char *src = (char *)msg; *src != 0 && size > 1;)
+ 	{
+ 		if (*src == '#')
+ 		{
+ 			// cut msg name out of string
+-			static char word_buf[255];
++			char word_buf[255];
+ 			char *wdst = word_buf, *word_start = src;
+-			for (++src; (*src >= 'A' && *src <= 'z') || (*src >= '0' && *src <= '9'); wdst++, src++)
++			for (++src; ((*src >= 'A' && *src <= 'z') || (*src >= '0' && *src <= '9')) && wdst < word_buf + sizeof(word_buf) - 1; wdst++, src++)
+ 			{
+ 				*wdst = *src;
+ 			}
+@@ -70,11 +73,13 @@
+ 				src = word_start;
+ 				*dst = *src;
+ 				dst++, src++;
++				*dst = 0;
++				--size;
+ 				continue;
+ 			}
+ 
+ 			// copy string into message over the msg name
+-			for (char *wsrc = (char *)clmsg->pMessage; *wsrc != 0; wsrc++, dst++)
++			for (char *wsrc = (char *)clmsg->pMessage; *wsrc != 0 && size > 1; wsrc++, dst++, --size)
+ 			{
+ 				*dst = *wsrc;
+ 			}
+@@ -85,6 +90,7 @@
+ 			*dst = *src;
+ 			dst++, src++;
+ 			*dst = 0;
++			--size;
+ 		}
+ 	}
+ 
+@@ -172,7 +178,9 @@
+ 	constexpr size_t MSG_BUF_SIZE = 128;
+ 
+ 	static char szBuf[6][MSG_BUF_SIZE];
+-	char *msg_text = LookupString(READ_STRING(), &msg_dest);
++	const char *raw_msg = READ_STRING();
++	char *msg_text = LookupString(raw_msg, &msg_dest);
++	const bool localised = (msg_text != raw_msg);
+ 	V_strcpy_safe(szBuf[0], msg_text);
+ 	msg_text = szBuf[0];
+ 
+@@ -207,24 +215,36 @@
+ 	case HUD_PRINTCENTER:
+ 		if (!hud_hide_center_messages.GetBool())
+ 		{
+-			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++			if (localised)
++				snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++			else
++				snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
+ 			CenterPrint(ConvertCRtoNL(psz));
+ 		}
+ 		break;
+ 
+ 	case HUD_PRINTNOTIFY:
+ 		psz[0] = 1; // mark this message to go into the notify buffer
+-		snprintf(psz + 1, MSG_BUF_SIZE - 1, msg_text, sstr1, sstr2, sstr3, sstr4);
++		if (localised)
++			snprintf(psz + 1, MSG_BUF_SIZE - 1, msg_text, sstr1, sstr2, sstr3, sstr4);
++		else
++			snprintf(psz + 1, MSG_BUF_SIZE - 1, "%s", msg_text);
+ 		ConsolePrint(ConvertCRtoNL(psz));
+ 		break;
+ 
+ 	case HUD_PRINTTALK:
+-		snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++		if (localised)
++			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++		else
++			snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
+ 		CHudChat::Get()->Printf("%s", ConvertCRtoNL(psz));
+ 		break;
+ 
+ 	case HUD_PRINTCONSOLE:
+-		snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++		if (localised)
++			snprintf(psz, MSG_BUF_SIZE, msg_text, sstr1, sstr2, sstr3, sstr4);
++		else
++			snprintf(psz, MSG_BUF_SIZE, "%s", msg_text);
+ 		ConsolePrint(ConvertCRtoNL(psz));
+ 		break;
+ 	}
+diff --git a/src/game/client/hud_redraw.cpp b/src/game/client/hud_redraw.cpp
+--- a/src/game/client/hud_redraw.cpp
++++ b/src/game/client/hud_redraw.cpp
+@@ -187,7 +187,7 @@
+ 	bool showCustomHudPanels =
+ 	    hud_draw.GetFloat() > 0 &&
+ 		hud_custom.GetBool() &&
+-		(m_iWeaponBits & (1 << (WEAPON_SUIT))) &&
++		(m_iWeaponBits & (1u << (WEAPON_SUIT))) &&
+ 		!(
+ 			(m_iHideHUDDisplay & (HIDEHUD_ALL | HIDEHUD_HEALTH)) ||
+ 			gEngfuncs.IsSpectateOnly()
+diff --git a/src/game/client/hud_renderer.cpp b/src/game/client/hud_renderer.cpp
+--- a/src/game/client/hud_renderer.cpp
++++ b/src/game/client/hud_renderer.cpp
+@@ -52,6 +52,11 @@
+ 	s_Instance.DrawSprite(frame, x, y, -1, -1, prc, SpriteDrawMode::Additive);
+ }
+ 
++void CHudRenderer::SpriteDrawAdditiveScaled(int frame, float x, float y, float width, float height, const wrect_t *prc)
++{
++	s_Instance.DrawSprite(frame, x, y, width, height, prc, SpriteDrawMode::Additive);
++}
++
+ void CHudRenderer::DrawSprite(int frame, float x, float y, float width, float height, const wrect_t *prc, SpriteDrawMode mode)
+ {
+ 	if (m_hPic <= 0)
+@@ -61,42 +66,47 @@
+ 	}
+ 
+ 	// This function is based on Xash3D code
+-	if (width == -1 && height == -1)
+-	{
+-		// assume we get sizes from image
+-		width = gEngfuncs.pfnSPR_Width(m_hPic, frame);
+-		height = gEngfuncs.pfnSPR_Height(m_hPic, frame);
+-	}
++	const float spriteWide = gEngfuncs.pfnSPR_Width(m_hPic, frame);
++	const float spriteTall = gEngfuncs.pfnSPR_Height(m_hPic, frame);
++	if (spriteWide <= 0.0f || spriteTall <= 0.0f)
++		return;
+ 
+ 	float s[2], t[2];
++	float sourceWidth = spriteWide;
++	float sourceHeight = spriteTall;
+ 
+ 	if (prc)
+ 	{
+ 		wrect_t rc = *prc;
+ 
+ 		// Sigh! some stupid modmakers set wrong rectangles in hud.txt
+-		if (rc.left <= 0 || rc.left >= width)
++		if (rc.left <= 0 || rc.left >= spriteWide)
+ 			rc.left = 0;
+-		if (rc.top <= 0 || rc.top >= height)
++		if (rc.top <= 0 || rc.top >= spriteTall)
+ 			rc.top = 0;
+-		if (rc.right <= 0 || rc.right > width)
+-			rc.right = width;
+-		if (rc.bottom <= 0 || rc.bottom > height)
+-			rc.bottom = height;
++		if (rc.right <= 0 || rc.right > spriteWide)
++			rc.right = spriteWide;
++		if (rc.bottom <= 0 || rc.bottom > spriteTall)
++			rc.bottom = spriteTall;
+ 
+ 		// calc user-defined rectangle
+-		s[0] = (float)rc.left / width;
+-		t[0] = (float)rc.top / height;
+-		s[1] = (float)rc.right / width;
+-		t[1] = (float)rc.bottom / height;
+-		width = rc.right - rc.left;
+-		height = rc.bottom - rc.top;
++		s[0] = (float)rc.left / spriteWide;
++		t[0] = (float)rc.top / spriteTall;
++		s[1] = (float)rc.right / spriteWide;
++		t[1] = (float)rc.bottom / spriteTall;
++		sourceWidth = rc.right - rc.left;
++		sourceHeight = rc.bottom - rc.top;
+ 	}
+ 	else
+ 	{
+ 		s[0] = t[0] = 0.0f;
+ 		s[1] = t[1] = 1.0f;
+ 	}
++
++	if (width < 0.0f)
++		width = sourceWidth;
++	if (height < 0.0f)
++		height = sourceHeight;
+ 
+ 	const model_t *spriteModel = gEngfuncs.GetSpritePointer(m_hPic);
+ 
+diff --git a/src/game/client/hud_renderer.h b/src/game/client/hud_renderer.h
+--- a/src/game/client/hud_renderer.h
++++ b/src/game/client/hud_renderer.h
+@@ -13,6 +13,7 @@
+ 	static void SpriteSet(HSPRITE hPic, int r, int g, int b);
+ 	static void SpriteDraw(int frame, int x, int y, const wrect_t *prc);
+ 	static void SpriteDrawAdditive(int frame, int x, int y, const wrect_t *prc);
++	static void SpriteDrawAdditiveScaled(int frame, float x, float y, float width, float height, const wrect_t *prc);
+ 
+ private:
+ 	enum class SpriteDrawMode
+diff --git a/src/game/client/op4/op4_client_prediction.cpp b/src/game/client/op4/op4_client_prediction.cpp
+--- a/src/game/client/op4/op4_client_prediction.cpp
++++ b/src/game/client/op4/op4_client_prediction.cpp
+@@ -117,15 +117,20 @@
+     BEGIN_READ(pbuf, iSize);
+     const int lowerBits = READ_LONG();
+     (void)READ_LONG(); // OP4's upper 32 bits; all shipped weapon IDs are < 32.
+-    gHUD.m_iWeaponBits = lowerBits;
+-    g_bOP4WeaponBits = true;
++    if (READ_OK())
++    {
++        gHUD.m_iWeaponBits = lowerBits;
++        g_bOP4WeaponBits = true;
++    }
+     return 1;
+ }
+ 
+ int OP4_MsgFunc_OldWeapon(const char *pszName, int iSize, void *pbuf)
+ {
+     BEGIN_READ(pbuf, iSize);
+-    g_iOP4OldWeapons = READ_BYTE() != 0 ? 1 : 0;
++    const int oldWeapons = READ_BYTE();
++    if (READ_OK())
++        g_iOP4OldWeapons = oldWeapons != 0 ? 1 : 0;
+     return 1;
+ }
+ 
+@@ -133,9 +138,15 @@
+ int OP4_MsgFunc_HudColor(const char *pszName, int iSize, void *pbuf)
+ {
+     BEGIN_READ(pbuf, iSize);
+-    g_iOP4HudColor[0] = READ_BYTE();
+-    g_iOP4HudColor[1] = READ_BYTE();
+-    g_iOP4HudColor[2] = READ_BYTE();
++    const int r = READ_BYTE();
++    const int g = READ_BYTE();
++    const int b = READ_BYTE();
++    if (READ_OK())
++    {
++        g_iOP4HudColor[0] = r;
++        g_iOP4HudColor[1] = g;
++        g_iOP4HudColor[2] = b;
++    }
+     return 1;
+ }
+ 
+diff --git a/src/game/client/svc_messages.cpp b/src/game/client/svc_messages.cpp
+--- a/src/game/client/svc_messages.cpp
++++ b/src/game/client/svc_messages.cpp
+@@ -198,11 +198,12 @@
+ 	char *text = str;
+ 	char command[MAX_CMD_LINE];
+ 	int i, quotes;
+-	int len = strlen(str);
+ 
+ 	// Split string into commands and check them separately
+ 	while (text[0] != 0)
+ 	{
++		const int len = (int)strlen(text);
++
+ 		// Find \n or ; splitter
+ 		quotes = 0;
+ 		for (i = 0; i < len; i++)
+@@ -214,10 +215,10 @@
+ 			if (text[i] == '\n')
+ 				break;
+ 		}
+-		if (i >= MAX_CMD_LINE)
+-			i = MAX_CMD_LINE; // game engine behaviour
+-		strncpy(command, text, i);
+-		command[i] = 0;
++		const bool hasSplitter = (i < len);
++		const int cmdLen = (i >= MAX_CMD_LINE) ? MAX_CMD_LINE - 1 : i; // leave room for the null terminator
++		strncpy(command, text, cmdLen);
++		command[cmdLen] = 0;
+ 
+ 		// Check command
+ 		bool isGood = IsCommandGood(command);
+@@ -286,17 +287,26 @@
+ 			}
+ 		}
+ 
+-		len -= i;
+ 		if (!isGood)
+ 		{
+-			// Trash command, but leave the splitter
+-			strncpy(text, text + i, len);
+-			text[len] = 0;
+-			text++;
++			// Trash the whole command, but keep the splitter.
++			if (hasSplitter)
++			{
++				const int tail = len - i;
++				memmove(text, text + i, tail);
++				text[tail] = 0;
++				text++; // skip the splitter
++			}
++			else
++			{
++				text[0] = 0;
++			}
+ 			changed = true;
+ 		}
+ 		else
+ 		{
++			if (!hasSplitter)
++				break;
+ 			text += i + 1;
+ 		}
+ 	}
+diff --git a/src/game/client/vgui/score_panel.cpp b/src/game/client/vgui/score_panel.cpp
+--- a/src/game/client/vgui/score_panel.cpp
++++ b/src/game/client/vgui/score_panel.cpp
+@@ -221,7 +221,7 @@
+ 	{
+ 		// if we were the one killed, set the scoreboard to indicate killer
+ 		m_flKillerHighlightStart = gHUD.m_flTime;
+-		m_iKillerIndex = killer;
++		m_iKillerIndex = (killer > 0 && killer <= MAX_PLAYERS) ? killer : 0;
+ 	}
+ }
+ 
+@@ -240,7 +240,7 @@
+ 
+ void CScorePanel::OnThink()
+ {
+-	if (m_iKillerIndex != 0 && m_PlayerData[m_iKillerIndex].nItemID != -1)
++	if (m_iKillerIndex > 0 && m_iKillerIndex <= MAX_PLAYERS && m_PlayerData[m_iKillerIndex].nItemID != -1)
+ 	{
+ 		// Update bg color
+ 		UpdateClientInfo(m_iKillerIndex);
+diff --git a/src/game/server/h_battery.cpp b/src/game/server/h_battery.cpp
+--- a/src/game/server/h_battery.cpp
++++ b/src/game/server/h_battery.cpp
+@@ -111,7 +111,7 @@
+ 	}
+ 
+ 	// if the player doesn't have the suit, or there is no juice left, make the deny noise
+-	if ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))
++	if ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))
+ 	{
+ 		if (m_flSoundTime <= gpGlobals->time)
+ 		{
+diff --git a/src/game/server/healthkit.cpp b/src/game/server/healthkit.cpp
+--- a/src/game/server/healthkit.cpp
++++ b/src/game/server/healthkit.cpp
+@@ -180,7 +180,7 @@
+ 	}
+ 
+ 	// if the player doesn't have the suit, or there is no juice left, make the deny noise
+-	if ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1 << WEAPON_SUIT))))
++	if ((m_iJuice <= 0) || (!(pActivator->pev->weapons & (1u << WEAPON_SUIT))))
+ 	{
+ 		if (m_flSoundTime <= gpGlobals->time)
+ 		{
+diff --git a/src/game/server/items.cpp b/src/game/server/items.cpp
+--- a/src/game/server/items.cpp
++++ b/src/game/server/items.cpp
+@@ -208,7 +208,7 @@
+ 	}
+ 	BOOL MyTouch(CBasePlayer *pPlayer)
+ 	{
+-		if (pPlayer->pev->weapons & (1 << WEAPON_SUIT))
++		if (pPlayer->pev->weapons & (1u << WEAPON_SUIT))
+ 			return FALSE;
+ 
+ 		if (pev->spawnflags & SF_SUIT_SHORTLOGON)
+@@ -216,7 +216,7 @@
+ 		else
+ 			EMIT_SOUND_SUIT(pPlayer->edict(), "!HEV_AAx"); // long version of suit logon
+ 
+-		pPlayer->pev->weapons |= (1 << WEAPON_SUIT);
++		pPlayer->pev->weapons |= (1u << WEAPON_SUIT);
+ 		return TRUE;
+ 	}
+ };
+@@ -245,7 +245,7 @@
+ 			return FALSE;
+ 		}
+ 
+-		if ((pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && (pPlayer->pev->weapons & (1 << WEAPON_SUIT)))
++		if ((pPlayer->pev->armorvalue < MAX_NORMAL_BATTERY) && (pPlayer->pev->weapons & (1u << WEAPON_SUIT)))
+ 		{
+ 			int pct;
+ 			char szcharge[64];
+@@ -339,7 +339,7 @@
+ 			return FALSE;
+ 		}
+ 
+-		if ((pPlayer->pev->weapons & (1 << WEAPON_SUIT)))
++		if ((pPlayer->pev->weapons & (1u << WEAPON_SUIT)))
+ 		{
+ 			pPlayer->m_fLongJump = TRUE; // player now has longjump module
+ 
+diff --git a/src/game/server/multiplay_gamerules.cpp b/src/game/server/multiplay_gamerules.cpp
+--- a/src/game/server/multiplay_gamerules.cpp
++++ b/src/game/server/multiplay_gamerules.cpp
+@@ -615,7 +615,7 @@
+ 	int aws = pPlayer->m_iAutoWepSwitch;
+ 	pPlayer->m_iAutoWepSwitch = 1;
+ 
+-	pPlayer->pev->weapons |= (1 << WEAPON_SUIT);
++	pPlayer->pev->weapons |= (1u << WEAPON_SUIT);
+ 
+ 	addDefault = TRUE;
+ 
+diff --git a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+--- a/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
++++ b/src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp
+@@ -508,9 +508,8 @@
+ 				}
+ 			}
+ 
+-			--m_iStatsPlayer;
+-
+-			//TODO: checks against an index that may not have been sent
++			// m_iStatsPlayer already points at the next unsent slot.
++			// Do not rewind it, or the last player of this batch is sent again.
+ 			if (gpGlobals->maxClients <= (m_iStatsPlayer + 1))
+ 				m_iStatsPhase = StatsPhase::OpenMenu;
+ 			break;
+diff --git a/src/game/server/player.cpp b/src/game/server/player.cpp
+--- a/src/game/server/player.cpp
++++ b/src/game/server/player.cpp
+@@ -2704,7 +2704,7 @@
+ 	int isearch = m_iSuitPlayNext;
+ 
+ 	// Ignore suit updates if no suit
+-	if (!(pev->weapons & (1 << WEAPON_SUIT)))
++	if (!(pev->weapons & (1u << WEAPON_SUIT)))
+ 		return;
+ 
+ 	// if in range of radiation source, ping geiger counter
+@@ -2766,7 +2766,7 @@
+ 	int iempty = -1;
+ 
+ 	// Ignore suit updates if no suit
+-	if (!(pev->weapons & (1 << WEAPON_SUIT)))
++	if (!(pev->weapons & (1u << WEAPON_SUIT)))
+ 		return;
+ 
+ 	if (g_pGameRules->IsMultiplayer())
+@@ -3674,6 +3674,7 @@
+ 
+ 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "slj", "0");
+ 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "hl", "1");
++	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
+ 
+ 	pev->fov = m_iFOV = 0; // init field of view.
+ 	m_iClientFOV = -1; // make sure fov reset is sent
+@@ -3902,6 +3903,7 @@
+ 	}
+ 
+ 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "hl", "1");
++	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
+ 
+ 	if (m_fLongJump)
+ 	{
+@@ -4223,7 +4225,7 @@
+ 		return;
+ 	}
+ 
+-	if ((pev->weapons & (1 << WEAPON_SUIT)))
++	if ((pev->weapons & (1u << WEAPON_SUIT)))
+ 	{
+ 		EMIT_SOUND_DYN(ENT(pev), CHAN_WEAPON, SOUND_FLASHLIGHT_ON, 1.0, ATTN_NORM, 0, PITCH_NORM);
+ 		SetBits(pev->effects, EF_BRIGHTLIGHT);
+@@ -5219,7 +5221,7 @@
+ {
+ 	const char *pszKeyVal;
+ 
+-	// Clients predating this preference retain the existing behavior.
++	// Older clients that do not send the preference retain the existing behavior.
+ 	pszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, "cl_object_boost");
+ 	m_bObjectBoostEnabled = FStrEq(pszKeyVal, "") ? TRUE : atoi(pszKeyVal) != 0;
+ 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
+diff --git a/src/game/server/player.h b/src/game/server/player.h
+--- a/src/game/server/player.h
++++ b/src/game/server/player.h
+@@ -164,8 +164,9 @@
+ 	float m_flJumpTime = 0;
+ 	bool m_fPlayingAChargeSound = false;
+ 	bool m_fPlayingHChargeSound = false;
+-	bool HasSuit() const { return (pev->weapons & (1 << WEAPON_SUIT)) != 0; }
+-	void SetHasSuit(bool b) { if (b) pev->weapons |= (1 << WEAPON_SUIT); else pev->weapons &= ~(1 << WEAPON_SUIT); }
++	// Keep the upstream API name, but this bit represents OP4's PCV.
++	bool HasSuit() const { return (pev->weapons & (1u << WEAPON_SUIT)) != 0; }
++	void SetHasSuit(bool b) { if (b) pev->weapons |= (1u << WEAPON_SUIT); else pev->weapons &= ~(1u << WEAPON_SUIT); }
+ 	/* OP4-MERGE: CTF menu / score state (OP4 dlls/player.h) */
+ 	int m_iNewTeamNum = 0;
+ 	unsigned int m_iClientItems = 0;
+diff --git a/src/game/server/singleplay_gamerules.cpp b/src/game/server/singleplay_gamerules.cpp
+--- a/src/game/server/singleplay_gamerules.cpp
++++ b/src/game/server/singleplay_gamerules.cpp
+@@ -201,6 +201,9 @@
+ //=========================================================
+ void CHalfLifeRules ::PlayerSpawn(CBasePlayer *pPlayer)
+ {
++	// OP4's protection suit is the PCV. Grant its possession bit at spawn so
++	// single-player players start equipped without relying on a world item_suit.
++	pPlayer->SetHasSuit(true);
+ }
+ 
+ //=========================================================
+diff --git a/src/game/server/weapons.h b/src/game/server/weapons.h
+--- a/src/game/server/weapons.h
++++ b/src/game/server/weapons.h
+@@ -85,9 +85,9 @@
+ #define WEAPON_SATCHEL     14
+ #define WEAPON_SNARK       15
+ 
+-#define WEAPON_ALLWEAPONS (~(1 << WEAPON_SUIT))
+-
+-#define WEAPON_SUIT 31 // ?????
++#define WEAPON_ALLWEAPONS (~(1u << WEAPON_SUIT))
++
++#define WEAPON_SUIT 31 // OP4 PCV possession bit (the upstream API calls it a suit).
+ 
+ #define MAX_WEAPONS 64 // OP4-MERGE
+ 
+diff --git a/PORT_STATUS.json b/PORT_STATUS.json
+new file mode 100644
+--- /dev/null
++++ b/PORT_STATUS.json
+@@ -0,0 +1,1075 @@
++{
++  "bhl_base": {
++    "clean": 103,
++    "files": {
++      "src/game/server/AI_BaseNPC_Schedule.cpp": {
++        "errors": 3,
++        "gaps": [
++          "no matching function for call to 'DotProduct'",
++          "no member named 'Make2D' in 'Vector'"
++        ],
++        "ok": false
++      },
++      "src/game/server/CBugfixedServer.cpp": {
++        "errors": 1,
++        "gaps": [
++          "'appversion.h' file not found"
++        ],
++        "ok": false
++      },
++      "src/game/server/aflock.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/agrunt.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/airtank.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/animating.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/animation.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/apache.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/barnacle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/barney.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/bigmomma.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/bloater.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/bmodels.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/bullsquid.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/buttons.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/cbase.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/client.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/com_utils.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/combat.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/controller.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/crossbow.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/crowbar.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/defaultai.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/doors.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/effects.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/egon.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/explode.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/flyingmonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/func_break.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/func_tank.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/game.cpp": {
++        "errors": 1,
++        "gaps": [
++          "'appversion.h' file not found"
++        ],
++        "ok": false
++      },
++      "src/game/server/gamerules.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/gargantua.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/gauss.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/genericmonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/ggrenade.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/globals.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/glock.cpp": {
++        "errors": 1,
++        "gaps": [
++          "redefinition of 'CGlock'"
++        ],
++        "ok": false
++      },
++      "src/game/server/gman.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/h_ai.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/h_battery.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/h_cine.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/h_cycler.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/h_export.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/handgrenade.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/hassassin.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/headcrab.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/healthkit.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/hgrunt.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/hornet.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/hornetgun.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/houndeye.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/ichthyosaur.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/islave.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/items.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/leech.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/lights.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/maprules.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/monstermaker.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/monsters.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/monsterstate.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/mortar.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/mp5.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/mpstubb.cpp": {
++        "errors": 2,
++        "gaps": [
++          "cannot cast from type 'void' to member pointer type 'void (CBaseEntity::*)()'",
++          "reference to non-static member function must be called; did you mean to call it with no arguments?"
++        ],
++        "ok": false
++      },
++      "src/game/server/multiplay_gamerules.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/nihilanth.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/nodes.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/observer.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/osprey.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/path.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/pathcorner.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/plane.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/plats.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/player.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/playermonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/python.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/rat.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/roach.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/rpg.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/satchel.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/schedule.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/scientist.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/scripted.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/shotgun.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/singleplay_gamerules.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/skill.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/sound.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/soundent.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/spectator.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/squadmonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/squeakgrenade.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/stats.cpp": {
++        "errors": 1,
++        "gaps": [
++          "'..\\engine\\shake.h' file not found"
++        ],
++        "ok": false
++      },
++      "src/game/server/subs.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/talkmonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/teamplay_gamerules.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/tempmonster.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/tentacle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/triggers.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/tripmine.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/turret.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/util.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/util_shared.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/vehicle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/voice_gamemgr.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/weapons.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/world.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/wpn_shared/hl_wpn_glock.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/xen.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/zombie.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      }
++    },
++    "note": "Verbatim BugfixedHL-Rebased server sources compiled against the merged tree; proves the BASE is real BHL code.",
++    "pending": 6,
++    "total": 109
++  },
++  "clean": 70,
++  "client_bhl": {
++    "clean": 2,
++    "files": {
++      "src/game/client/hud/ag/ag_ctf.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/client/player_info.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      }
++    },
++    "note": "BHL client translation units modified for OP4 HUD/user-message integration.",
++    "pending": 0,
++    "total": 2
++  },
++  "client_glue": {
++    "clean": 15,
++    "files": {
++      "src/game/client/op4/op4_client_prediction.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/client/op4/op4_weapon_events.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/client/settings_backup.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/ehandle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CDisplacer.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CEagle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CGrapple.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CGrappleTip.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CKnife.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CM249.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CPenguin.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CPipewrench.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CShockRifle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      },
++      "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp": {
++        "errors": 0,
++        "gaps": [],
++        "ok": true
++      }
++    },
++    "note": "Generated client weapon-event glue wired into the client CMake target; compiled as real client TUs with BHL's PCH.",
++    "pending": 0,
++    "total": 15
++  },
++  "compiler": "Zig 0.17.1 C++ frontend (-target x86-linux-gnu)",
++  "files": {
++    "src/game/client/hud/ag/ag_ctf.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/client/op4/op4_client_prediction.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/client/op4/op4_weapon_events.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/client/player_info.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/client/settings_backup.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/CDrillSergeant.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/COFAllyMonster.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/COFSquadTalkMonster.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/CRecruit.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/UserMessages.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/Wxdebug.cpp": {
++      "errors": 1,
++      "gaps": [
++        "'tchar.h' file not found"
++      ],
++      "ok": false
++    },
++    "src/game/server/op4/dlls/baby_voltigore.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/blkop_apache.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/blkop_osprey.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/blowercannon.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/cleansuit_scientist.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/coopplay_gamerules.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CHUDIconTrigger.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemAcceleratorCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemBackpackCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemLongJumpCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemPortableHEVCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemRegenerationCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CItemSpawnCTF.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CTFDetect.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CTFGoal.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CTFGoalBase.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CTFGoalFlag.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/CTFSpawn.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ctf/ctfplay_gamerules.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/ehandle.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/func_tank_of.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/geneworm.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/gonome.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/hfgrunt.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/hgrunt_ally.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/hgrunt_medic.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/hgrunt_torch.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/item_generic.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/loader.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/male_assassin.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/nuclearbomb.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/op4mortar.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/otis.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/penguin_grenade.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/pitdrone.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/pitworm_up.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/rope/CElectrifiedWire.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/rope/CRope.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/rope/CRopeSample.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/rope/CRopeSegment.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/shockroach.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/shocktrooper.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/squeakgrenade.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/voltigore.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CDisplacer.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CDisplacerBall.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CEagle.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CEagleLaser.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CGrapple.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CGrappleTip.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CKnife.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CM249.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CPenguin.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CPipewrench.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CShockBeam.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CShockRifle.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CSpore.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/weapons/CSporeLauncher.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/world.cpp": {
++      "errors": 15,
++      "gaps": [
++        "no matching constructor for initialization of 'CRestore'",
++        "no matching constructor for initialization of 'CSave'",
++        "no member named 'IsValidSaveRestoreData' in 'CSaveRestoreBuffer'",
++        "use of undeclared identifier 'gDisplayTitle'",
++        "use of undeclared identifier 'g_fGameOver'",
++        "use of undeclared identifier 'g_pBodyQueueHead'",
++        "use of undeclared identifier 'g_pLastSpawn'",
++        "use of undeclared identifier 'pSoundEnt'"
++      ],
++      "ok": false
++    },
++    "src/game/server/op4/dlls/zombie_barney.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/dlls/zombie_soldier.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/op4_compat.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/op4_ctf_player.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    },
++    "src/game/server/op4/op4_link_fixups.cpp": {
++      "errors": 0,
++      "gaps": [],
++      "ok": true
++    }
++  },
++  "pending": 2,
++  "source_sdk": ".cache/upstreams/hl1_source_sdk",
++  "status": "compiled",
++  "target": "x86-linux-gnu (ELF32 relocatable objects)",
++  "total": 72
++}

@@ -13,3 +13,10 @@ void SR_Server_OnClientPutInServer(edict_t* pEntity);
 void SR_Server_Split();
 void SR_Server_Reset();
 bool SR_Server_RunIsValid();
+
+// Single-player campaign run timer (BXT-style HUD timer).
+void SR_Server_RunTimer_StartFrame();
+bool SR_Server_RunTimer_ClientCommand(edict_t* pEntity, const char* pcmd);
+void SR_Server_RunTimer_Stop();
+void SR_Server_RunTimer_StopOnGeneWorm();
+void SR_Server_OnClientDisconnect(edict_t* pEntity);

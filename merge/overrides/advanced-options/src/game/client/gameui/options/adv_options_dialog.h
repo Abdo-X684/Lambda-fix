@@ -25,7 +25,7 @@ private:
 	MESSAGE_FUNC_PARAMS(OnItemSelected, "ItemSelected", kv);
 	MESSAGE_FUNC_PARAMS(OnMenuItemSelected, "MenuItemSelected", kv);
 
-	vgui2::Panel *m_pDeferredPages[5] = {};
+	vgui2::Panel *m_pDeferredPages[6] = {};
 	int m_iNextPageToPreload = 0;
 };
 

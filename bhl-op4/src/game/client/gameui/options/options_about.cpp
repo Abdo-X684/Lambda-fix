@@ -14,27 +14,6 @@
 #include "client_vgui.h"
 #include "options_about.h"
 
-// A low-key separator keeps the version footer visually distinct without a logo.
-class CAboutDividerPanel : public vgui2::Panel
-{
-public:
-	DECLARE_CLASS_SIMPLE(CAboutDividerPanel, vgui2::Panel);
-
-	CAboutDividerPanel(vgui2::Panel *parent, const char *name)
-	    : BaseClass(parent, name)
-	{
-		SetPaintBackgroundEnabled(false);
-		SetMouseInputEnabled(false);
-		SetKeyBoardInputEnabled(false);
-	}
-
-	void Paint() override
-	{
-		vgui2::surface()->DrawSetColor(Color(67, 81, 88, 255));
-		vgui2::surface()->DrawFilledRect(0, 0, GetWide(), GetTall());
-	}
-};
-
 class COptionsOSSCreditsDialog : public vgui2::Frame
 {
 public:
@@ -110,7 +89,6 @@ CAboutSubOptions::CAboutSubOptions(vgui2::Panel *parent)
 {
 	SetSize(100, 100); // Silence "parent not sized yet" warning
 
-	m_pDividerPanel = new CAboutDividerPanel(this, "AboutDividerPanel");
 	m_pBHLLabel = new vgui2::Label(this, "BHLLabel", "#BHL_AdvOptions_About_BHL");
 	m_pVerLabel = new vgui2::Label(this, "VerLabel", "?");
 	m_pMadeByLabel = new vgui2::Label(this, "MadeByLabel", "#BHL_AdvOptions_About_MadeBy");
@@ -133,7 +111,6 @@ void CAboutSubOptions::PerformLayout()
 	m_pIssuesLink->SetBounds(16, 102, 472, 26);
 	m_pMadeByLabel->SetBounds(16, 148, 472, 26);
 	m_pOSSCredits->SetBounds(16, 184, 472, 30);
-	m_pDividerPanel->SetBounds(16, 248, 472, 1);
 	m_pVerLabel->SetBounds(GetWide() - 138, GetTall() - 36, 122, 20);
 	m_pBHLLabel->SetFgColor(Color(0, 160, 0, 255));
 	m_pVerLabel->SetFgColor(Color(165, 174, 178, 255));

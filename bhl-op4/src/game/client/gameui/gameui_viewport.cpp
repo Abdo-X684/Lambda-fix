@@ -107,6 +107,16 @@ void CGameUIViewport::OpenColorPicker(CCvarColor *colorControl, const char *titl
 	m_hColorPicker->Activate();
 }
 
+bool CGameUIViewport::GetActiveColorPickerColor(CCvarColor *colorControl, Color &color)
+{
+	CColorPicker *picker = m_hColorPicker.Get();
+	if (!colorControl || !picker || !picker->IsVisible() || m_hActiveColorControl.Get() != colorControl)
+		return false;
+
+	color = picker->GetSelectedColor();
+	return true;
+}
+
 void CGameUIViewport::HideColorPicker()
 {
 	if (m_hColorPicker.Get())

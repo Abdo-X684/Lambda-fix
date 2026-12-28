@@ -118,12 +118,8 @@ public:
 	int m_afButtonPressed;
 	int m_afButtonReleased;
 
-	// Client preference synchronized through userinfo.
+	// Client preference synchronized through userinfo and physics key "ob".
 	BOOL m_bObjectBoostEnabled = TRUE;
-	// Per-player pending object boost, consumed on +use release.
-	Vector m_vecPushBoost;
-	BOOL m_bPushBoostArmed;
-	EHANDLE m_hPushBoostSource;
 	EHANDLE m_hViewEntity;
 	bool m_bResetViewEntity = false;
 

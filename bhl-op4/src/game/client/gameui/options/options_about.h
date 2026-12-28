@@ -10,7 +10,6 @@ class URLLabel;
 }
 
 class COptionsURLButton;
-class CAboutDividerPanel;
 
 class CAboutSubOptions : public vgui2::PropertyPage
 {
@@ -22,7 +21,6 @@ public:
 	void PerformLayout() override;
 
 private:
-	CAboutDividerPanel *m_pDividerPanel = nullptr;
 	vgui2::Label *m_pBHLLabel = nullptr;
 	vgui2::Label *m_pVerLabel = nullptr;
 	vgui2::Label *m_pMadeByLabel = nullptr;

@@ -273,6 +273,19 @@ index 25b79db..a4ea2ec 100644
  	if (g_pGameRules)
  		g_pGameRules->Think();
  
+@@ -135,6 +135,12 @@ void ClientDisconnect(edict_t *pEntity)
+ void ClientDisconnect(edict_t *pEntity)
+ {
++	if (!pEntity)
++		return;
++	g_runTimerSeconds = 0.0;
++	g_runTimerRunning = false;
++	g_runTimerStarted = false;
++	g_runTimerLastMap[0] = 0;
++
+ 	if (g_fGameOver)
+ 		return;
+ 
 diff --git a/src/game/server/op4/dlls/geneworm.cpp b/src/game/server/op4/dlls/geneworm.cpp
 index 1a5d212..bb9e1d9 100644
 --- a/src/game/server/op4/dlls/geneworm.cpp

@@ -64,6 +64,29 @@ void RunTimer_Stop()
 	g_runTimerRunning = false;
 }
 
+void RunTimer_StopOnGeneWorm()
+{
+	CBasePlayer *runner = NULL;
+	for (int i = 1; i <= gpGlobals->maxClients; ++i)
+	{
+		CBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
+		if (player && player->IsConnected())
+		{
+			runner = player;
+			break;
+		}
+	}
+	if (!runner)
+	{
+		RunTimer_Stop();
+		return;
+	}
+	const char *stop = g_engfuncs.pfnInfoKeyValue(g_engfuncs.pfnGetInfoKeyBuffer(runner->edict()), "cl_run_stop_geneworm");
+	// The client cvar defaults to 1; treat a missing userinfo key as enabled.
+	if (!stop || !stop[0] || atoi(stop) != 0)
+		RunTimer_Stop();
+}
+
 static void RunTimer_Send(CBasePlayer *player)
 {
 	if (!player || !player->IsConnected() || !gmsgRunTimer)
@@ -81,8 +104,8 @@ static void RunTimer_ResetIfLastClientLeaves(edict_t *leaving)
 {
 	for (int i = 1; i <= gpGlobals->maxClients; ++i)
 	{
-		CBaseEntity *player = UTIL_PlayerByIndex(i);
-		if (player && player->edict() != leaving)
+		CBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
+		if (player && player->IsConnected() && player->edict() != leaving)
 			return;
 	}
 
@@ -961,7 +984,8 @@ void StartFrame(void)
 			// campaign timer; its state is broadcast to every connected client.
 			char *info = g_engfuncs.pfnGetInfoKeyBuffer(runner->edict());
 			const char *campaign = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_campaign");
-			const bool startCampaign = campaign && atoi(campaign) != 0;
+			// The client cvar defaults to 1; treat a missing userinfo key as enabled.
+			const bool startCampaign = !campaign || !campaign[0] || atoi(campaign) != 0;
 			const char *of1a1 = g_engfuncs.pfnInfoKeyValue(info, "cl_run_start_of1a1");
 			const bool startOf1a1 = of1a1 && atoi(of1a1) != 0;
 			if (!g_runTimerAutoStartUsed && !g_runTimerStarted &&

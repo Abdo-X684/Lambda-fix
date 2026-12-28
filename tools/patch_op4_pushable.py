@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Restore legacy Half-Life func_pushable behavior in the OP4 server tree.
+"""Make func_pushable switch between legacy and 25th Anniversary Object Boost.
 
 The pinned ``halflife-op4-updated`` tree carries the HL25/Anniversary
 func_pushable logic, which scales the pull impulse by ``frametime`` and caps
-the box speed while pulling.  That removes the legacy Object Boost used in
-Half-Life speedruns.
+the box speed while pulling. The legacy code from ValveSoftware/halflife
+branch ``steam_legacy`` (``dlls/func_break.cpp``) adds player velocity to the
+box on every call, without a frametime or pull-speed cap, and assigns the box
+velocity back to the player.
 
-The legacy code from ValveSoftware/halflife branch ``steam_legacy``
-(``dlls/func_break.cpp``) instead adds player velocity to the box on every
-call, without a frametime or pull-speed cap, and assigns the box velocity back
-to the player.  This patch restores that logic in the prepared OP4 server
-source that produces ``opfor.dll``.
+The prepared OP4 server mirrors the client preference ``cl_object_boost`` into
+physics key ``ob``. This patch keeps both implementations in func_break.cpp
+and chooses one at runtime for each player, so the BHL Advanced Options toggle
+switches the shipped opfor.dll between the two behaviors.
 
 Usage:
     python tools/patch_op4_pushable.py --tree build/op4-msvc
@@ -30,9 +31,19 @@ START_MARKER = "// Pull the func_pushable"
 END_MARKER = "#if 0\nvoid CPushable::StopSound()"
 
 LEGACY_PUSHABLE = r'''// Pull the func_pushable
-// LF-LEGACY-PUSHABLE: restored from ValveSoftware/halflife steam_legacy
-// dlls/func_break.cpp. Do not frametime-scale or cap pulls; Object Boost
-// depends on the original per-frame velocity accumulation.
+// LF-LEGACY-PUSHABLE / LF-OBJECT-BOOST-TOGGLE: runtime-switchable 25th Anniversary and legacy
+// GoldSrc behavior. The client's "Enable Object Boost" option is mirrored by
+// the server into physics info key "ob": 1 selects legacy GoldSrc, 0 selects
+// the pinned OP4 Updated (25th Anniversary) behavior.
+static bool CPushable_ObjectBoostEnabled(entvars_t* pevToucher)
+{
+	if (!pevToucher || !(pevToucher->flags & FL_CLIENT))
+		return true;
+
+	const char* value = g_engfuncs.pfnGetPhysicsKeyValue(ENT(pevToucher), "ob");
+	return value == NULL || *value == '\0' || atoi(value) != 0;
+}
+
 void CPushable::Use(CBaseEntity* pActivator, CBaseEntity* pCaller, USE_TYPE useType, float value)
 {
 	if (!pActivator || !pActivator->IsPlayer())
@@ -60,6 +71,7 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 {
 	entvars_t* pevToucher = pOther->pev;
 	bool playerTouch = false;
+	const bool objectBoost = CPushable_ObjectBoostEnabled(pevToucher);
 
 	// Is entity standing on this pushable ?
 	if (FBitSet(pevToucher->flags, FL_ONGROUND) && pevToucher->groundentity && VARS(pevToucher->groundentity) == pev)
@@ -74,8 +86,22 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 
 	if (pOther->IsPlayer())
 	{
-		if (push && !(pevToucher->button & (IN_FORWARD | IN_USE))) // Don't push unless the player is pushing forward and NOT use (pull)
-			return;
+		if (push)
+		{
+			if (objectBoost)
+			{
+				// Legacy GoldSrc: allow touching while use or forward is held.
+				if (!(pevToucher->button & (IN_FORWARD | IN_USE))) // Don't push unless the player is pushing forward and NOT use (pull)
+					return;
+			}
+			else
+			{
+				// 25th Anniversary / OP4 Updated: use means pull, so touching
+				// the box with use held does not push it.
+				if (!!(pevToucher->button & IN_USE)) // Don't push unless the player is not useing (pull)
+					return;
+			}
+		}
 		playerTouch = true;
 	}
 
@@ -96,29 +122,83 @@ void CPushable::Move(CBaseEntity* pOther, bool push)
 	else
 		factor = 0.25;
 
-	pev->velocity.x += pevToucher->velocity.x * factor;
-	pev->velocity.y += pevToucher->velocity.y * factor;
+	if (objectBoost)
+	{
+		// Legacy GoldSrc: add momentum on every call; do not scale by frametime
+		// and do not cap the pull speed. Object Boost depends on this.
+		pev->velocity.x += pevToucher->velocity.x * factor;
+		pev->velocity.y += pevToucher->velocity.y * factor;
 
-	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
-	if (push && (length > MaxSpeed()))
-	{
-		pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
-		pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
-	}
-	if (playerTouch)
-	{
-		pevToucher->velocity.x = pev->velocity.x;
-		pevToucher->velocity.y = pev->velocity.y;
-		if ((gpGlobals->time - m_soundTime) > 0.7)
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (push && (length > MaxSpeed()))
 		{
-			m_soundTime = gpGlobals->time;
-			if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+			pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
+			pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
+		}
+		if (playerTouch)
+		{
+			pevToucher->velocity.x = pev->velocity.x;
+			pevToucher->velocity.y = pev->velocity.y;
+			if ((gpGlobals->time - m_soundTime) > 0.7)
 			{
-				m_lastSound = RANDOM_LONG(0, 2);
-				EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
 			}
-			else
-				STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+		}
+	}
+	else
+	{
+		// Pinned OP4 Updated / 25th Anniversary behavior.
+		// This used to be added every 'frame', but to be consistent at high fps,
+		// now act as if it's added at a constant rate with a fudge factor.
+		extern cvar_t sv_pushable_fixed_tick_fudge;
+
+		if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
+		{
+			factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
+		}
+
+		// JoshA: Always apply this if pushing, or if under the player's velocity.
+		if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
+			pev->velocity.x += pevToucher->velocity.x * factor;
+		if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
+			pev->velocity.y += pevToucher->velocity.y * factor;
+
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (length > MaxSpeed())
+		{
+			pev->velocity.x = (pev->velocity.x * MaxSpeed() / length);
+			pev->velocity.y = (pev->velocity.y * MaxSpeed() / length);
+		}
+		if (playerTouch)
+		{
+			// JoshA: Match the player to our pushable's velocity.
+			// Previously this always happened, but it should only
+			// happen if the player is pushing (or rather, being pushed.)
+			// This either stops the player in their tracks or nudges them along.
+			if (push)
+			{
+				pevToucher->velocity.x = pev->velocity.x;
+				pevToucher->velocity.y = pev->velocity.y;
+			}
+
+			if ((gpGlobals->time - m_soundTime) > 0.7)
+			{
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+			}
 		}
 	}
 }
@@ -150,6 +230,10 @@ def verify_text(text: str) -> list[str]:
         errors.append("legacy pushable marker missing")
 
     required = (
+        ("pfnGetPhysicsKeyValue(ENT(pevToucher), \"ob\")",
+         "per-player Object Boost physics key"),
+        ("if (!(pevToucher->button & (IN_FORWARD | IN_USE)))",
+         "legacy touch push condition"),
         ("pev->velocity.x += pevToucher->velocity.x * factor;",
          "legacy per-call x accumulation"),
         ("pev->velocity.y += pevToucher->velocity.y * factor;",
@@ -158,16 +242,20 @@ def verify_text(text: str) -> list[str]:
          "legacy pull speed uncapped"),
         ("pevToucher->velocity.x = pev->velocity.x;",
          "legacy player velocity copy"),
-        ("if (push && !(pevToucher->button & (IN_FORWARD | IN_USE)))",
-         "legacy touch push condition"),
+        ("if (!!(pevToucher->button & IN_USE))",
+         "25th Anniversary touch push condition"),
+        ("factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;",
+         "25th Anniversary frametime-scaled pull"),
+        ("if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))",
+         "25th Anniversary pull accumulation"),
+        ("if (length > MaxSpeed())",
+         "25th Anniversary speed cap"),
     )
     for needle, label in required:
         if needle not in text:
             errors.append(f"missing {label}")
 
     for forbidden, label in (
-        ("sv_pushable_fixed_tick_fudge", "HL25 frametime fudge"),
-        ("factor *= gpGlobals->frametime", "frametime-scaled pull"),
         ("m_bPushBoostArmed", "custom Lambda-fix release boost"),
         ("m_vecPushBoost", "custom Lambda-fix stored boost"),
         ("void CPushable::PushThink()", "self-driven push think"),

@@ -102,9 +102,6 @@ TYPEDESCRIPTION CBasePlayer::m_playerSaveData[] = {
 	DEFINE_FIELD(CBasePlayer, m_afButtonPressed, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),
 	DEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN),
-	DEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),
-	DEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),
-	DEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),
 	DEFINE_FIELD(CBasePlayer, m_hViewEntity, FIELD_EHANDLE),
 
 	DEFINE_ARRAY(CBasePlayer, m_rgItems, FIELD_INTEGER, MAX_ITEMS),
@@ -2091,36 +2088,6 @@ void CBasePlayer::PreThink(void)
 	m_afButtonPressed = buttonsChanged & pev->button; // The changed ones still down are "pressed"
 	m_afButtonReleased = buttonsChanged & (~pev->button); // The ones not down are "released"
 
-	if (m_bPushBoostArmed)
-	{
-		// Use distance to the brush bounds, not its centre (large boxes).
-		// The stored launch is invalid once the original object moves out of
-		// use range or is removed, including on the key-release frame.
-		CBaseEntity *object = m_hPushBoostSource ? m_hPushBoostSource.Entity<CBaseEntity>() : NULL;
-		bool inRange = m_bObjectBoostEnabled && object && !(object->pev->flags & FL_KILLME);
-		if (inRange)
-		{
-			Vector nearest = pev->origin;
-			for (int i = 0; i < 3; ++i)
-			{
-				if (nearest[i] < object->pev->absmin[i]) nearest[i] = object->pev->absmin[i];
-				if (nearest[i] > object->pev->absmax[i]) nearest[i] = object->pev->absmax[i];
-			}
-			inRange = (nearest - pev->origin).Length() <= PLAYER_SEARCH_RADIUS;
-		}
-		if (!inRange || !(pev->button & IN_USE) || pev->deadflag != DEAD_NO)
-		{
-			if (inRange && (m_afButtonReleased & IN_USE) && pev->deadflag == DEAD_NO)
-			{
-				pev->velocity.x = m_vecPushBoost.x;
-				pev->velocity.y = m_vecPushBoost.y;
-			}
-			m_bPushBoostArmed = false;
-			m_vecPushBoost = g_vecZero;
-			m_hPushBoostSource = NULL;
-		}
-	}
-
 	g_pGameRules->PlayerThink(this);
 
 	if (g_fGameOver)
@@ -3680,9 +3647,6 @@ void CBasePlayer::Spawn(void)
 
 	m_pRope = nullptr;
 	m_bIsClimbing = FALSE;
-	m_bPushBoostArmed = false;
-	m_vecPushBoost = g_vecZero;
-	m_hPushBoostSource = NULL;
 	m_flStartCharge = gpGlobals->time;
 	m_bConnected = TRUE;
 
@@ -3710,6 +3674,7 @@ void CBasePlayer::Spawn(void)
 
 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "slj", "0");
 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "hl", "1");
+	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
 
 	pev->fov = m_iFOV = 0; // init field of view.
 	m_iClientFOV = -1; // make sure fov reset is sent
@@ -3938,6 +3903,7 @@ int CBasePlayer::Restore(CRestore &restore)
 	}
 
 	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "hl", "1");
+	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
 
 	if (m_fLongJump)
 	{
@@ -5258,6 +5224,7 @@ void CBasePlayer ::SetPrefsFromUserinfo(char *infobuffer)
 	// Older clients that do not send the preference retain the existing behavior.
 	pszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, "cl_object_boost");
 	m_bObjectBoostEnabled = FStrEq(pszKeyVal, "") ? TRUE : atoi(pszKeyVal) != 0;
+	g_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");
 
 	// Set autoswitch preference
 	pszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, "cl_autowepswitch");

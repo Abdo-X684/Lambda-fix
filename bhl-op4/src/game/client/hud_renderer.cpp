@@ -52,6 +52,11 @@ void CHudRenderer::SpriteDrawAdditive(int frame, int x, int y, const wrect_t *pr
 	s_Instance.DrawSprite(frame, x, y, -1, -1, prc, SpriteDrawMode::Additive);
 }
 
+void CHudRenderer::SpriteDrawAdditiveScaled(int frame, float x, float y, float width, float height, const wrect_t *prc)
+{
+	s_Instance.DrawSprite(frame, x, y, width, height, prc, SpriteDrawMode::Additive);
+}
+
 void CHudRenderer::DrawSprite(int frame, float x, float y, float width, float height, const wrect_t *prc, SpriteDrawMode mode)
 {
 	if (m_hPic <= 0)
@@ -61,42 +66,47 @@ void CHudRenderer::DrawSprite(int frame, float x, float y, float width, float he
 	}
 
 	// This function is based on Xash3D code
-	if (width == -1 && height == -1)
-	{
-		// assume we get sizes from image
-		width = gEngfuncs.pfnSPR_Width(m_hPic, frame);
-		height = gEngfuncs.pfnSPR_Height(m_hPic, frame);
-	}
+	const float spriteWide = gEngfuncs.pfnSPR_Width(m_hPic, frame);
+	const float spriteTall = gEngfuncs.pfnSPR_Height(m_hPic, frame);
+	if (spriteWide <= 0.0f || spriteTall <= 0.0f)
+		return;
 
 	float s[2], t[2];
+	float sourceWidth = spriteWide;
+	float sourceHeight = spriteTall;
 
 	if (prc)
 	{
 		wrect_t rc = *prc;
 
 		// Sigh! some stupid modmakers set wrong rectangles in hud.txt
-		if (rc.left <= 0 || rc.left >= width)
+		if (rc.left <= 0 || rc.left >= spriteWide)
 			rc.left = 0;
-		if (rc.top <= 0 || rc.top >= height)
+		if (rc.top <= 0 || rc.top >= spriteTall)
 			rc.top = 0;
-		if (rc.right <= 0 || rc.right > width)
-			rc.right = width;
-		if (rc.bottom <= 0 || rc.bottom > height)
-			rc.bottom = height;
+		if (rc.right <= 0 || rc.right > spriteWide)
+			rc.right = spriteWide;
+		if (rc.bottom <= 0 || rc.bottom > spriteTall)
+			rc.bottom = spriteTall;
 
 		// calc user-defined rectangle
-		s[0] = (float)rc.left / width;
-		t[0] = (float)rc.top / height;
-		s[1] = (float)rc.right / width;
-		t[1] = (float)rc.bottom / height;
-		width = rc.right - rc.left;
-		height = rc.bottom - rc.top;
+		s[0] = (float)rc.left / spriteWide;
+		t[0] = (float)rc.top / spriteTall;
+		s[1] = (float)rc.right / spriteWide;
+		t[1] = (float)rc.bottom / spriteTall;
+		sourceWidth = rc.right - rc.left;
+		sourceHeight = rc.bottom - rc.top;
 	}
 	else
 	{
 		s[0] = t[0] = 0.0f;
 		s[1] = t[1] = 1.0f;
 	}
+
+	if (width < 0.0f)
+		width = sourceWidth;
+	if (height < 0.0f)
+		height = sourceHeight;
 
 	const model_t *spriteModel = gEngfuncs.GetSpritePointer(m_hPic);
 

@@ -15,6 +15,11 @@ class AboutLayoutTests(unittest.TestCase):
         self.assertNotIn("lambda_fix_logo", source)
         self.assertNotIn("DrawSetTextureFile", source)
         self.assertNotIn("glyph[]", source)
+        self.assertNotIn("CAboutDividerPanel", source)
+        self.assertNotIn("AboutDividerPanel", source)
+        self.assertNotIn("Color(67, 81, 88, 255)", source)
+        header = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.h").read_text()
+        self.assertNotIn("DividerPanel", header)
 
     def test_version_is_a_small_bottom_right_footer_and_assets_regenerate(self):
         for rel in (

@@ -221,9 +221,153 @@ def prepare(out: Path) -> None:
     text = replace_exact(
         text, needle,
         needle + '\textern int gmsgSRSplit;\n'
-        '\tgmsgSRSplit = REG_USER_MSG("SRSplit", -1);\n',
-        "dlls/UserMessages.cpp SRSplit")
+        '\tgmsgSRSplit = REG_USER_MSG("SRSplit", -1);\n'
+        '\textern int gmsgRunTimer;\n'
+        '\tgmsgRunTimer = REG_USER_MSG("RunTimer", 5);\n',
+        "dlls/UserMessages.cpp SRSplit and RunTimer")
     messages.write_text(text, encoding="utf-8")
+
+    # Single-player campaign run timer hooks in the actual OP4 server tree.
+    client_src = out / "dlls/client.cpp"
+    text = client_src.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "void ClientDisconnect(edict_t* pEntity)\n{\n",
+        "void ClientDisconnect(edict_t* pEntity)\n{\n"
+        "\tSR_Server_OnClientDisconnect(pEntity);\n",
+        "dlls/client.cpp run timer disconnect reset")
+    text = replace_exact(
+        text,
+        "void ClientCommand(edict_t* pEntity)\n{\n"
+        "\tconst char* pcmd = CMD_ARGV(0);\n",
+        "void ClientCommand(edict_t* pEntity)\n{\n"
+        "\tconst char* pcmd = CMD_ARGV(0);\n"
+        "\tif (SR_Server_RunTimer_ClientCommand(pEntity, pcmd))\n"
+        "\t\treturn;\n",
+        "dlls/client.cpp run timer commands")
+    text = replace_exact(
+        text,
+        "void StartFrame()\n{\n",
+        "void StartFrame()\n{\n"
+        "\tSR_Server_RunTimer_StartFrame();\n",
+        "dlls/client.cpp run timer frame update")
+    include_needle = '#include "bhl_systems.h"\n#include "sr_server.h"\n'
+    if include_needle not in text:
+        text = replace_exact(
+            text,
+            '#include "UserMessages.h"\n',
+            '#include "UserMessages.h"\n#include "sr_server.h"\n',
+            "dlls/client.cpp sr_server include")
+    text = replace_exact(
+        text,
+        "\tauto player = GetClassPtr((CBasePlayer*)&pEntity->v);\n",
+        "\tauto player = GetClassPtr((CBasePlayer*)&pEntity->v);\n"
+        "\tplayer->SetObjectBoostFromUserinfo(infobuffer);\n",
+        "dlls/client.cpp Object Boost userinfo sync")
+    client_src.write_text(text, encoding="utf-8")
+
+    # LF-OBJECT-BOOST-TOGGLE: mirror the client's Advanced Options preference
+    # into the player's physics info string ("ob") so both movement code and
+    # func_pushable can switch behavior per player at runtime.
+    player_header = out / "dlls/player.h"
+    text = player_header.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "\tvoid SetPrefsFromUserinfo(char* infobuffer);\n",
+        "\tvoid SetPrefsFromUserinfo(char* infobuffer);\n"
+        "\tvoid SetObjectBoostFromUserinfo(char* infobuffer);\n",
+        "dlls/player.h Object Boost preference declaration")
+    player_header.write_text(text, encoding="utf-8")
+
+    player = out / "dlls/player.cpp"
+    text = player.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "void CBasePlayer::SetPrefsFromUserinfo(char* infobuffer)\n{\n",
+        "void CBasePlayer::SetObjectBoostFromUserinfo(char* infobuffer)\n{\n"
+        "\tconst char* value = infobuffer ? g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_object_boost\") : NULL;\n"
+        "\tconst bool enabled = value == NULL || *value == '\\0' || atoi(value) != 0;\n"
+        "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"ob\", enabled ? \"1\" : \"0\");\n"
+        "}\n\n"
+        "void CBasePlayer::SetPrefsFromUserinfo(char* infobuffer)\n{\n",
+        "dlls/player.cpp Object Boost physics key setter")
+    text = replace_exact(
+        text,
+        "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"jpj\", \"0\");\n",
+        "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"jpj\", \"0\");\n"
+        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
+        "dlls/player.cpp Object Boost physics key on spawn")
+    text = replace_exact(
+        text,
+        "void CBasePlayer::PreThink()\n{\n",
+        "void CBasePlayer::PreThink()\n{\n"
+        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
+        "dlls/player.cpp Object Boost physics key refresh")
+    player.write_text(text, encoding="utf-8")
+
+    geneworm = out / "dlls/geneworm.cpp"
+    text = geneworm.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "void COFGeneWorm::DyingThink()\n{\n",
+        "extern void SR_Server_RunTimer_StopOnGeneWorm();\n\n"
+        "void COFGeneWorm::DyingThink()\n{\n"
+        "\tif (FStrEq(STRING(gpGlobals->mapname), \"of6a5\"))\n"
+        "\t\tSR_Server_RunTimer_StopOnGeneWorm();\n",
+        "dlls/geneworm.cpp run timer stop")
+    geneworm.write_text(text, encoding="utf-8")
+
+    # LF-OBJECT-BOOST-TOGGLE: the client preference is mirrored into physics
+    # info key "ob". Missing key (other servers) keeps the legacy path.
+    pm_shared = out / "pm_shared/pm_shared.cpp"
+    text = pm_shared.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "playermove_t* pmove = NULL;\n",
+        "playermove_t* pmove = NULL;\n\n"
+        "// LF-OBJECT-BOOST-TOGGLE: 1/empty = legacy GoldSrc, 0 = 25th Anniversary.\n"
+        "static bool PM_ObjectBoostEnabled()\n"
+        "{\n"
+        "\tif (!pmove || !pmove->PM_Info_ValueForKey)\n"
+        "\t\treturn true;\n"
+        "\tconst char* value = pmove->PM_Info_ValueForKey(pmove->physinfo, \"ob\");\n"
+        "\treturn value == NULL || *value == '\\0' || atoi(value) != 0;\n"
+        "}\n",
+        "pm_shared.cpp Object Boost physics key helper")
+    text = replace_exact(
+        text,
+        "\t// Slow down, I'm pulling it! (a box maybe) but only when I'm standing on ground\n"
+        "\t//\n"
+        "\t// JoshA: Moved this to CheckParamters rather than working on the velocity,\n"
+        "\t// as otherwise it affects every integration step incorrectly.\n"
+        "\tif ((pmove->onground != -1) && (pmove->cmd.buttons & IN_USE))\n"
+        "\t{\n"
+        "\t\tpmove->maxspeed *= 1.0f / 3.0f;\n"
+        "\t}\n"
+        "\n",
+        "\t// LF-OBJECT-BOOST-TOGGLE: 25th Anniversary slowdown when the client\n"
+        "\t// disabled Object Boost. The legacy method scales velocity below.\n"
+        "\tif (!PM_ObjectBoostEnabled() && (pmove->onground != -1) && (pmove->cmd.buttons & IN_USE))\n"
+        "\t{\n"
+        "\t\tpmove->maxspeed *= 1.0f / 3.0f;\n"
+        "\t}\n"
+        "\n",
+        "pm_shared.cpp 25th Anniversary use slowdown")
+    text = replace_exact(
+        text,
+        "\t// Handle movement\n"
+        "\tswitch (pmove->movetype)\n",
+        "\t// LF-OBJECT-BOOST-TOGGLE: legacy GoldSrc +USE slowdown. Scaling velocity\n"
+        "\t// by 0.3 while holding use is required for classic Object Boost.\n"
+        "\tif (PM_ObjectBoostEnabled() && (pmove->onground != -1) && (pmove->cmd.buttons & IN_USE))\n"
+        "\t{\n"
+        "\t\tVectorScale(pmove->velocity, 0.3, pmove->velocity);\n"
+        "\t}\n"
+        "\n"
+        "\t// Handle movement\n"
+        "\tswitch (pmove->movetype)\n",
+        "pm_shared.cpp legacy use slowdown")
+    pm_shared.write_text(text, encoding="utf-8")
 
     # `gearbox_addon` is the required mod directory, but the upstream check
     # used prefix matching and therefore misclassified it as the stock
@@ -409,7 +553,30 @@ def verify(tree: Path) -> list[str]:
     messages = (tree / "dlls/UserMessages.cpp").read_text(encoding="utf-8")
     chk('REG_USER_MSG("SRSplit", -1)' in messages,
         "UserMessages.cpp missing SRSplit")
+    chk('REG_USER_MSG("RunTimer", 5)' in messages,
+        "UserMessages.cpp missing RunTimer")
+    chk("SR_Server_RunTimer_StartFrame();" in client
+        and "SR_Server_RunTimer_ClientCommand(pEntity, pcmd)" in client
+        and "SR_Server_OnClientDisconnect(pEntity);" in client,
+        "client.cpp missing single-player run timer hooks")
+    geneworm = (tree / "dlls/geneworm.cpp").read_text(encoding="utf-8")
+    chk('SR_Server_RunTimer_StopOnGeneWorm();' in geneworm,
+        "geneworm.cpp must honor the run timer stop option on the Gene Worm death")
+    pm_shared = (tree / "pm_shared/pm_shared.cpp").read_text(encoding="utf-8")
+    chk('PM_Info_ValueForKey(pmove->physinfo, "ob")' in pm_shared
+        and "PM_ObjectBoostEnabled()" in pm_shared
+        and "VectorScale(pmove->velocity, 0.3, pmove->velocity);" in pm_shared
+        and "pmove->maxspeed *= 1.0f / 3.0f;" in pm_shared,
+        "pm_shared.cpp must switch between legacy and 25th Anniversary +USE slowdown from physics key ob")
+    chk("SetObjectBoostFromUserinfo(infobuffer);" in client
+        and 'pfnSetPhysicsKeyValue(edict(), "ob"' in player
+        and 'pfnInfoKeyValue(infobuffer, "cl_object_boost")' in player,
+        "player server must mirror cl_object_boost into physics key ob")
     sr_server = (tree / "dlls/sr_server.cpp").read_text(encoding="utf-8")
+    chk("WRITE_LONG(milliseconds)" in sr_server
+        and "WRITE_BYTE(g_runTimerRunning ? 1 : 0)" in sr_server
+        and "g_runTimerSeconds += gpGlobals->frametime" in sr_server,
+        "sr_server.cpp missing single-player RunTimer broadcast")
     split_guard = "if (g_Timer.SplitAt(map) < 0 || g_Timer.Splits().empty())"
     chk(split_guard in sr_server and "if (split.map != map)" in sr_server,
         "sr_server.cpp must reject failed splits before reading the previous split")

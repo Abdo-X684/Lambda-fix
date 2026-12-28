@@ -3472,6 +3472,8 @@ def _build_into(out: Path) -> dict:
     rec.setdefault("merge_rules", []).append({"rule": "op4-run-timer-multiplayer-broadcast"})
     rec["action"] = "bhl+op4-merge"
 
+    apply_run_timer_stop_option(out, prov)
+
     # Apply multiplayer disconnect cleanup only after the timer patch has
     # introduced its session-state fields and transition logic.
     apply_weapon_prediction_compat_fixes(out, prov)
@@ -3573,56 +3575,259 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-object-boost-option-ui"})
         rec["action"] = "bhl+op4-merge"
 
-    def object_boost_edit(rel: str, edits: tuple[tuple[str, str], ...]) -> None:
+    # Object Boost preference: the BHL server mirrors cl_object_boost into the
+    # physics key "ob" and uses the same legacy/25th Anniversary switch as opfor.dll.
+    def object_boost_replace(rel: str, old: str, new: str) -> None:
         path = out / rel
         text = path.read_text(errors="surrogateescape")
-        for old, new in edits:
-            if text.count(old) != 1:
-                raise SystemExit(f"Object Boost preference source drift: {rel}")
-            text = text.replace(old, new, 1)
-        path.write_text(text, errors="surrogateescape")
+        if new and new in text:
+            return
+        if text.count(old) != 1:
+            raise SystemExit(f"Object Boost preference source drift: {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+
+    object_boost_replace("src/game/server/player.h",
+        "\t// Per-player pending object boost, consumed on +use release.\n"
+        "\tVector m_vecPushBoost;\n"
+        "\tBOOL m_bPushBoostArmed;\n"
+        "\tEHANDLE m_hPushBoostSource;\n",
+        "\t// Client preference synchronized through userinfo and physics key \"ob\".\n"
+        "\tBOOL m_bObjectBoostEnabled = TRUE;\n")
+    object_boost_replace("src/game/server/player.cpp",
+        "\tDEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),\n"
+        "\tDEFINE_FIELD(CBasePlayer, m_bPushBoostArmed, FIELD_BOOLEAN),\n"
+        "\tDEFINE_FIELD(CBasePlayer, m_hPushBoostSource, FIELD_EHANDLE),\n",
+        "\tDEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN),\n")
+    player_path = out / "src/game/server/player.cpp"
+    player_text = player_path.read_text(errors="surrogateescape")
+    if "\tif (m_bPushBoostArmed)\n" in player_text:
+        boost_start = player_text.index("\tif (m_bPushBoostArmed)\n")
+        boost_end = player_text.index("\tg_pGameRules->PlayerThink(this);", boost_start)
+        player_text = player_text[:boost_start] + player_text[boost_end:]
+    player_text = player_text.replace(
+        "\tm_bPushBoostArmed = false;\n"
+        "\tm_vecPushBoost = g_vecZero;\n"
+        "\tm_hPushBoostSource = NULL;\n", "", 1)
+    old_prefs = (
+        "\tpszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_object_boost\");\n"
+        "\tm_bObjectBoostEnabled = FStrEq(pszKeyVal, \"\") ? TRUE : atoi(pszKeyVal) != 0;\n"
+    )
+    if old_prefs not in player_text:
+        anchor = "\tconst char *pszKeyVal;\n\n\t// Set autoswitch preference\n"
+        replacement = (
+            "\tconst char *pszKeyVal;\n\n"
+            "\t// Clients predating this preference retain the existing behavior.\n"
+            "\tpszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_object_boost\");\n"
+            "\tm_bObjectBoostEnabled = FStrEq(pszKeyVal, \"\") ? TRUE : atoi(pszKeyVal) != 0;\n"
+            "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"ob\", m_bObjectBoostEnabled ? \"1\" : \"0\");\n\n"
+            "\t// Set autoswitch preference\n"
+        )
+        if player_text.count(anchor) != 1:
+            raise SystemExit("Object Boost preference source drift: src/game/server/player.cpp")
+        player_text = player_text.replace(anchor, replacement, 1)
+    else:
+        player_text = player_text.replace(
+            old_prefs,
+            old_prefs + '\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");\n',
+            1)
+    hl_key = '\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), "hl", "1");\n'
+    ob_key = '\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), "ob", m_bObjectBoostEnabled ? "1" : "0");\n'
+    if ob_key not in player_text:
+        player_text = player_text.replace(hl_key, hl_key + ob_key)
+    player_path.write_text(player_text, errors="surrogateescape")
+
+    func_break_path = out / "src/game/server/func_break.cpp"
+    func_break_text = func_break_path.read_text(errors="surrogateescape")
+    move_start = func_break_text.index("void CPushable ::Move(CBaseEntity *pOther, int push)")
+    move_end = func_break_text.index("\n}\n\n#if 0\nvoid CPushable::StopSound", move_start) + len("\n}\n")
+    new_move = r'''void CPushable ::Move(CBaseEntity *pOther, int push)
+{
+	entvars_t *pevToucher = pOther->pev;
+	int playerTouch = 0;
+	CBasePlayer *player = pOther->IsPlayer() ? static_cast<CBasePlayer *>(pOther) : NULL;
+	const bool objectBoost = !player || player->m_bObjectBoostEnabled;
+
+	// Is entity standing on this pushable ?
+	if (FBitSet(pevToucher->flags, FL_ONGROUND) && pevToucher->groundentity && VARS(pevToucher->groundentity) == pev)
+	{
+		// Only push if floating
+		if (pev->waterlevel > 0)
+			pev->velocity.z += pevToucher->velocity.z * 0.1;
+
+		return;
+	}
+
+	if (pOther->IsPlayer())
+	{
+		if (push)
+		{
+			if (objectBoost)
+			{
+				// Legacy GoldSrc: allow touching while use or forward is held.
+				if (!(pevToucher->button & (IN_FORWARD | IN_USE)))
+					return;
+			}
+			else
+			{
+				// 25th Anniversary / OP4 Updated: use means pull, so touching
+				// the box with use held does not push it.
+				if (!!(pevToucher->button & IN_USE))
+					return;
+			}
+		}
+		playerTouch = 1;
+	}
+
+	float factor;
+
+	if (playerTouch)
+	{
+		if (!(pevToucher->flags & FL_ONGROUND)) // Don't push away from jumping/falling players unless in water
+		{
+			if (pev->waterlevel < 1)
+				return;
+			else
+				factor = 0.1;
+		}
+		else
+			factor = 1;
+	}
+	else
+		factor = 0.25;
+
+	if (objectBoost)
+	{
+		// Legacy GoldSrc: add momentum on every call; do not scale by frametime
+		// and do not cap the pull speed. Object Boost depends on this.
+		pev->velocity.x += pevToucher->velocity.x * factor;
+		pev->velocity.y += pevToucher->velocity.y * factor;
+
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (push && length > MaxSpeed())
+		{
+			pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
+			pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
+		}
+		if (playerTouch)
+		{
+			pevToucher->velocity.x = pev->velocity.x;
+			pevToucher->velocity.y = pev->velocity.y;
+			if ((gpGlobals->time - m_soundTime) > 0.7)
+			{
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+			}
+		}
+	}
+	else
+	{
+		// Pinned OP4 Updated / 25th Anniversary behavior.
+		extern cvar_t sv_pushable_fixed_tick_fudge;
+
+		if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
+		{
+			factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
+		}
+
+		if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
+			pev->velocity.x += pevToucher->velocity.x * factor;
+		if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
+			pev->velocity.y += pevToucher->velocity.y * factor;
+
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (length > MaxSpeed())
+		{
+			pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
+			pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
+		}
+		if (playerTouch)
+		{
+			if (push)
+			{
+				pevToucher->velocity.x = pev->velocity.x;
+				pevToucher->velocity.y = pev->velocity.y;
+			}
+
+			if ((gpGlobals->time - m_soundTime) > 0.7)
+			{
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+			}
+		}
+	}
+}
+'''
+    func_break_text = func_break_text[:move_start] + new_move + func_break_text[move_end:]
+    func_break_path.write_text(func_break_text, errors="surrogateescape")
+
+    for rel in ("src/game/server/player.h", "src/game/server/player.cpp",
+                "src/game/server/func_break.cpp"):
         rec = prov[rel]
-        rec["sha256"] = sha256(path)
+        rec["sha256"] = sha256(out / rel)
         entry = {"rule": "op4-object-boost-option-server"}
         if entry not in rec.setdefault("merge_rules", []):
             rec["merge_rules"].append(entry)
         rec["action"] = "bhl+op4-merge"
 
-    object_boost_edit("src/game/server/player.h", (
-        ("\t// Per-player pending object boost, consumed on +use release.\n",
-         "\t// Client preference synchronized through userinfo.\n"
-         "\tBOOL m_bObjectBoostEnabled = TRUE;\n"
-         "\t// Per-player pending object boost, consumed on +use release.\n"),))
-    object_boost_edit("src/game/server/player.cpp", (
-        ("\tDEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),\n"
-         "\tDEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),\n",
-         "\tDEFINE_FIELD(CBasePlayer, m_afButtonReleased, FIELD_INTEGER),\n"
-         "\tDEFINE_FIELD(CBasePlayer, m_bObjectBoostEnabled, FIELD_BOOLEAN),\n"
-         "\tDEFINE_FIELD(CBasePlayer, m_vecPushBoost, FIELD_VECTOR),\n"),
-        ("\tconst char *pszKeyVal;\n\n\t// Set autoswitch preference\n",
-         "\tconst char *pszKeyVal;\n\n"
-         "\t// Clients predating this preference retain the existing behavior.\n"
-         "\tpszKeyVal = g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_object_boost\");\n"
-         "\tm_bObjectBoostEnabled = FStrEq(pszKeyVal, \"\") ? TRUE : atoi(pszKeyVal) != 0;\n\n"
-         "\t// Set autoswitch preference\n"),
-        ("\tbool inRange = object && !(object->pev->flags & FL_KILLME);",
-         "\tbool inRange = m_bObjectBoostEnabled && object && !(object->pev->flags & FL_KILLME);")))
-    object_boost_edit("src/game/server/func_break.cpp", (
-        ("\t\tVector boxVelocity(pev->velocity.x, pev->velocity.y, 0);\n"
-         "\t\tif (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())\n"
-         "\t\t\tplayer->m_vecPushBoost = boxVelocity;\n"
-         "\t\tplayer->m_bPushBoostArmed = true;\n"
-         "\t\tplayer->m_hPushBoostSource = this;",
-         "\t\tif (player->m_bObjectBoostEnabled)\n\t\t{\n"
-         "\t\t\tVector boxVelocity(pev->velocity.x, pev->velocity.y, 0);\n"
-         "\t\t\tif (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())\n"
-         "\t\t\t\tplayer->m_vecPushBoost = boxVelocity;\n"
-         "\t\t\tplayer->m_bPushBoostArmed = true;\n"
-         "\t\t\tplayer->m_hPushBoostSource = this;\n\t\t}")))
-
     # Final OP4 CTF menu visuals: welcome screen, team menu, menu routing and
     # OP4 titles.txt/language tokens replace every earlier edit to these files.
     apply_op4_ctf_menu_overrides(out, prov)
+
+    # Keep the previously reviewed local source fixes (audit hardening and the
+    # Timer preview renderer changes) reproducible after regeneration.
+    local_patch = ROOT / "merge/patches/local-bhl-fixes.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(local_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying local BHL fixes: " + result.stderr.strip())
+    local_fix_notes = {
+        "src/common/parsemsg.cpp": "Guard READ_FLOAT against truncated message buffers before reading four bytes.",
+        "src/game/client/hud/ag/ag_global.cpp": "Index charWidths with unsigned char so non-ASCII bytes cannot read before the table.",
+        "src/game/client/hud/ag/ag_location.cpp": "Reject out-of-range player indices in Location messages and clamp invalid say-string lookups to slot 0.",
+        "src/game/client/hud/ag/ag_playerid.cpp": "Reject player ids outside 1..MAX_PLAYERS when receiving PlayerId messages and when drawing.",
+        "src/game/client/hud/ammohistory.h": "Bound GetWeapon and SetAmmo array accesses to valid weapon and ammo indices.",
+        "src/game/client/hud/battery.cpp": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+        "src/game/client/hud/crosshair.cpp": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+        "src/game/client/hud/text_message.cpp": "Bound localization string copying, guard the word buffer, and format raw server messages with a literal %s format.",
+        "src/game/client/hud_renderer.cpp": "Add scaled additive sprite drawing for the Timer preview and validate sprite dimensions before computing texture coordinates.",
+        "src/game/client/hud_renderer.h": "Declare scaled additive sprite drawing for the Timer preview.",
+        "src/game/client/svc_messages.cpp": "Clamp commands to the buffer in SanitizeCommands, fix length accounting, and stop cleanly at missing separators.",
+        "src/game/server/h_battery.cpp": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+        "src/game/server/healthkit.cpp": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+        "src/game/server/items.cpp": "Register the documented item_vest alias to CItemSuit.",
+        "src/game/server/singleplay_gamerules.cpp": "Use the established HL best-weapon fallback for empty weapons.",
+    }
+    for rel in re.findall(r"^diff --git a/(\S+) b/", local_patch.read_text(), re.M):
+        if rel not in prov:
+            continue
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        entry = {"rule": "local-bhl-fixes"}
+        if entry not in rec.setdefault("merge_rules", []):
+            rec["merge_rules"].append(entry)
+        if rec.get("origin") == "bugfixhl" and rec.get("action") in ("verbatim", "verbatim+edit"):
+            rec["action"] = "verbatim+edit"
+            note = local_fix_notes.get(rel)
+            if note:
+                rec["edited_after_import"] = note
+            elif not rec.get("edited_after_import"):
+                rec["edited_after_import"] = "Locally reviewed source fix recorded in merge/patches/local-bhl-fixes.patch."
 
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(
@@ -3643,7 +3848,9 @@ def _build_into(out: Path) -> dict:
                 "files": sum(1 for v in prov.values() if v["origin"] == "op4")},
         "source_sdk": {"repo": "tmp64/hl1_source_sdk", "commit": SOURCE_SDK_COMMIT,
                        "note": "BHL build-time submodule; required for a full CMake build"},
-        "glue_files": [k for k, v in prov.items() if v["origin"] == "this-repo"],
+        # titles.txt is a copied UI resource overlay rather than code glue.
+        "glue_files": [k for k, v in prov.items() if v["origin"] == "this-repo"
+                       and k != "gamedir/titles.txt"],
         "cmake": cmake_sources,
         "port_pending": {"count": len(pending), "files": pending,
                          "note": "Ported OP4 sources present in the tree but not yet "
@@ -4088,6 +4295,10 @@ def apply_motd_before_ctf_menus(tree: Path, provenance: dict) -> None:
     for old, new, rule_name in edits:
         if new in text:
             continue
+        if rule_name == "class-menu-after-welcome" and (
+            "\tcase MENU_CLASS:\n\t\tif (!m_pMOTD->IsVisible())" in text
+        ):
+            continue
         if text.count(old) != 1:
             raise RuntimeError(f"welcome/menu ordering rule {rule_name}: anchor drift in {rel}")
         text = text.replace(old, new, 1)
@@ -4285,8 +4496,8 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
         "{\n"
         "\tfor (int i = 1; i <= gpGlobals->maxClients; ++i)\n"
         "\t{\n"
-        "\t\tCBaseEntity *player = UTIL_PlayerByIndex(i);\n"
-        "\t\tif (player && player->edict() != leaving)\n"
+        "\t\tCBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));\n"
+        "\t\tif (player && player->IsConnected() && player->edict() != leaving)\n"
         "\t\t\treturn;\n"
         "\t}\n\n"
         "\tg_runTimerSeconds = 0.0;\n"
@@ -4368,6 +4579,29 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
         "\tif (m_bWasMultiplayer && !bMultiplayer)\n\t\tResetMultiplayerSession();\n"
         "\tif (bMultiplayer != m_bWasMultiplayer)\n")
     edit(timer, think_anchor, think_replacement, "timer-disconnect-session-reset")
+
+    edit("src/game/client/hud_redraw.cpp",
+         'ConVar cl_useslowdown("cl_useslowdown", "2", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");',
+         'ConVar cl_useslowdown("cl_useslowdown", "0", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");',
+         "op4-legacy-use-slowdown-client")
+    edit("src/game/server/gamerules.cpp",
+         'ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
+         'ConVar mp_useslowdown("mp_useslowdown", "0", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
+         "op4-legacy-use-slowdown-server")
+    edit("src/pm_shared/pm_shared.cpp",
+         "static EUseSlowDownType PM_GetActualUseSlowDownType()\n{\n#ifdef CLIENT_DLL",
+         "static EUseSlowDownType PM_GetActualUseSlowDownType()\n{\n"
+         "\t// The shipped OP4 server mirrors cl_object_boost into physics key \"ob\".\n"
+         "\t// Use that authoritative per-player value when present so local\n"
+         "\t// prediction matches the server immediately after the menu toggle.\n"
+         "\tif (pmove && pmove->PM_Info_ValueForKey)\n"
+         "\t{\n"
+         "\t\tconst char* objectBoost = pmove->PM_Info_ValueForKey(pmove->physinfo, \"ob\");\n"
+         "\t\tif (objectBoost && *objectBoost)\n"
+         "\t\t\treturn atoi(objectBoost) != 0 ? EUseSlowDownType::Old : EUseSlowDownType::New;\n"
+         "\t}\n"
+         "#ifdef CLIENT_DLL",
+         "op4-object-boost-server-physinfo-slowdown")
 
     team_menu = "src/game/client/vgui/team_menu.cpp"
     edit(team_menu,
@@ -4876,6 +5110,74 @@ def apply_weapon_prediction_compat_fixes(tree: Path, provenance: dict) -> None:
         "\t\t\t? player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] : 0;\n",
         "op4-prediction-ammo-output-bounds")
 
+def apply_run_timer_stop_option(tree: Path, provenance: dict) -> None:
+    """Add the Timer page preference to stop the run at the Gene Worm death."""
+    def edit(rel: str, anchor: str, replacement: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if replacement not in text:
+            if text.count(anchor) != 1:
+                raise RuntimeError(f"run timer stop option {rule}: anchor drift in {rel}")
+            text = text.replace(anchor, replacement, 1)
+            path.write_text(text, errors="surrogateescape")
+        rec = provenance[rel]
+        rec["sha256"] = sha256(path)
+        rec.setdefault("merge_rules", []).append({"rule": rule})
+        rec["action"] = "bhl+op4-merge"
+
+    timer_rel = "src/game/client/hud/timer.cpp"
+    edit(timer_rel,
+         'ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");\n',
+         'ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");\n'
+         'ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Stop the run timer when the Gene Worm dies");\n',
+         "op4-run-timer-stop-option")
+
+    server_rel = "src/game/server/client.cpp"
+    server_anchor = (
+        "void RunTimer_Stop()\n{\n"
+        "\tg_runTimerRunning = false;\n"
+        "}\n")
+    server_replacement = server_anchor + (
+        "\nvoid RunTimer_StopOnGeneWorm()\n"
+        "{\n"
+        "\tCBasePlayer *runner = NULL;\n"
+        "\tfor (int i = 1; i <= gpGlobals->maxClients; ++i)\n"
+        "\t{\n"
+        "\t\tCBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));\n"
+        "\t\tif (player && player->IsConnected())\n"
+        "\t\t{\n"
+        "\t\t\trunner = player;\n"
+        "\t\t\tbreak;\n"
+        "\t\t}\n"
+        "\t}\n"
+        "\tif (!runner)\n"
+        "\t{\n"
+        "\t\tRunTimer_Stop();\n"
+        "\t\treturn;\n"
+        "\t}\n"
+        "\tconst char *stop = g_engfuncs.pfnInfoKeyValue(g_engfuncs.pfnGetInfoKeyBuffer(runner->edict()), \"cl_run_stop_geneworm\");\n"
+        "\t// The client cvar defaults to 1; treat a missing userinfo key as enabled.\n"
+        "\tif (!stop || !stop[0] || atoi(stop) != 0)\n"
+        "\t\tRunTimer_Stop();\n"
+        "}\n")
+    edit(server_rel, server_anchor, server_replacement, "op4-run-timer-stop-option")
+
+    geneworm_rel = "src/game/server/op4/dlls/geneworm.cpp"
+    old_boss = (
+        "extern void RunTimer_Stop();\n\n"
+        "void COFGeneWorm::DyingThink()\n{\n"
+        "\t// BXT ends OP4 runs on the first Gene Worm DyingThink.\n"
+        "\tif (FStrEq(STRING(gpGlobals->mapname), \"of6a5\"))\n"
+        "\t\tRunTimer_Stop();\n")
+    new_boss = (
+        "extern void RunTimer_StopOnGeneWorm();\n\n"
+        "void COFGeneWorm::DyingThink()\n{\n"
+        "\t// BXT ends OP4 runs on the first Gene Worm DyingThink unless the player disabled it.\n"
+        "\tif (FStrEq(STRING(gpGlobals->mapname), \"of6a5\"))\n"
+        "\t\tRunTimer_StopOnGeneWorm();\n")
+    edit(geneworm_rel, old_boss, new_boss, "op4-run-timer-stop-option")
+
+
 def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     """Wire Lambda-fix's settings backup into the generated client tree.
 
@@ -4978,6 +5280,9 @@ def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:
             entry = {"rule": "op4-ctf-menu-visuals"}
             if entry not in rules:
                 rules.append(entry)
+            if rec.get("origin") == "bugfixhl" and rec.get("action") in ("verbatim", "verbatim+edit"):
+                rec["action"] = "verbatim+edit"
+                rec["edited_after_import"] = "Replace with the OP4-matching CTF menu overlay."
 
 
 def build(out: Path) -> dict:

@@ -40,8 +40,7 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
 
 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
-	m_pRunStartCampaign = new CCvarCheckButton(this, "RunStartCampaign", "Start timer automatically at game start (of0a0)", "cl_run_start_campaign");
-	m_pRunStartOf1a1 = new CCvarCheckButton(this, "RunStartOf1a1", "Start timer automatically at of1a1", "cl_run_start_of1a1");
+	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
 
@@ -67,8 +66,7 @@ void CGeneralSubOptions::OnResetData()
 
 	m_pAutoJump->ResetData();
 	m_pNightVisionOverlay->ResetData();
-	m_pRunStartCampaign->ResetData();
-	m_pRunStartOf1a1->ResetData();
+	m_pObjectBoost->ResetData();
 }
 
 void CGeneralSubOptions::OnApplyChanges()
@@ -79,8 +77,7 @@ void CGeneralSubOptions::OnApplyChanges()
 
 	m_pAutoJump->ApplyChanges();
 	m_pNightVisionOverlay->ApplyChanges();
-	m_pRunStartCampaign->ApplyChanges();
-	m_pRunStartOf1a1->ApplyChanges();
+	m_pObjectBoost->ApplyChanges();
 
 	for (int i = 0; i <= 2; i++)
 	{

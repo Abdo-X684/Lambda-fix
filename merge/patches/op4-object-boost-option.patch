@@ -22,31 +22,6 @@ index f1df88d..0d93542 100644
  "BHL_AdvOptions_General_LogChat"	"Хранить чат игроков"
  "BHL_AdvOptions_General_LogChat2"	"Записывать сообщения игроков в лог игры"
  "BHL_AdvOptions_General_LogOther"	"Хранить иной чат"
-diff --git a/gamedir/ui/resource/options/GeneralSubOptions.res b/gamedir/ui/resource/options/GeneralSubOptions.res
-index a6a2052..ecdd80f 100644
---- a/gamedir/ui/resource/options/GeneralSubOptions.res
-+++ b/gamedir/ui/resource/options/GeneralSubOptions.res
-@@ -229,6 +229,20 @@
- 		"textAlignment" "west"
- 		"textinsetx" "6"
- 	}
-+	"ObjectBoost"
-+	{
-+		"ControlName" "CCvarCheckButton"
-+		"fieldName" "ObjectBoost"
-+		"xpos" "34"
-+		"ypos" "240"
-+		"wide" "450"
-+		"tall" "24"
-+		"visible" "1"
-+		"enabled" "1"
-+		"labelText" "#BHL_AdvOptions_General_ObjectBoost"
-+		"textAlignment" "west"
-+		"textinsetx" "6"
-+	}
- 	"BuildModeDialog"
- 	{
- 		"ControlName"		"BuildModeDialog"
 diff --git a/src/game/client/client_vgui.cpp b/src/game/client/client_vgui.cpp
 index 7164616..0244fc6 100644
 --- a/src/game/client/client_vgui.cpp
@@ -59,46 +34,6 @@ index 7164616..0244fc6 100644
  	{"BHL_AdvOptions_General_LogChat", L"Log player chat"},
  	{"BHL_AdvOptions_General_LogChat2", L"Write player chat messages to the log"},
  	{"BHL_AdvOptions_General_LogOther", L"Log other chat"},
-diff --git a/src/game/client/gameui/options/options_general.cpp b/src/game/client/gameui/options/options_general.cpp
-index 1667c44..5243257 100644
---- a/src/game/client/gameui/options/options_general.cpp
-+++ b/src/game/client/gameui/options/options_general.cpp
-@@ -42,6 +42,7 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
- 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
- 	m_pRunStartCampaign = new CCvarCheckButton(this, "RunStartCampaign", "Start timer automatically at game start (of0a0)", "cl_run_start_campaign");
- 	m_pRunStartOf1a1 = new CCvarCheckButton(this, "RunStartOf1a1", "Start timer automatically at of1a1", "cl_run_start_of1a1");
-+	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");
- 
- 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
- 
-@@ -69,6 +70,7 @@ void CGeneralSubOptions::OnResetData()
- 	m_pNightVisionOverlay->ResetData();
- 	m_pRunStartCampaign->ResetData();
- 	m_pRunStartOf1a1->ResetData();
-+	m_pObjectBoost->ResetData();
- }
- 
- void CGeneralSubOptions::OnApplyChanges()
-@@ -81,6 +83,7 @@ void CGeneralSubOptions::OnApplyChanges()
- 	m_pNightVisionOverlay->ApplyChanges();
- 	m_pRunStartCampaign->ApplyChanges();
- 	m_pRunStartOf1a1->ApplyChanges();
-+	m_pObjectBoost->ApplyChanges();
- 
- 	for (int i = 0; i <= 2; i++)
- 	{
-diff --git a/src/game/client/gameui/options/options_general.h b/src/game/client/gameui/options/options_general.h
-index f5df9b6..13f1d95 100644
---- a/src/game/client/gameui/options/options_general.h
-+++ b/src/game/client/gameui/options/options_general.h
-@@ -38,6 +38,7 @@ private:
- 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
- 	CCvarCheckButton *m_pRunStartCampaign = nullptr;
- 	CCvarCheckButton *m_pRunStartOf1a1 = nullptr;
-+	CCvarCheckButton *m_pObjectBoost = nullptr;
- 	vgui2::Label *m_pAutoJumpLabel = nullptr;
- 
- 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
 diff --git a/src/game/client/hud.cpp b/src/game/client/hud.cpp
 index abab906..f445fc3 100644
 --- a/src/game/client/hud.cpp
@@ -112,15 +47,3 @@ index abab906..f445fc3 100644
  ConVar aghl_version("aghl_version", APP_VERSION, 0, "BugfixedHL version");
  ConVar aghl_supports("aghl_supports", "0", 0, "Bitfield of features supported by this client");
  ConVar cl_enable_html_motd("cl_enable_html_motd", "1", FCVAR_BHL_ARCHIVE, "Enables/disables support for HTML MOTDs");
-diff --git a/src/game/client/settings_backup.cpp b/src/game/client/settings_backup.cpp
-index 0fadab2..64c53c1 100644
---- a/src/game/client/settings_backup.cpp
-+++ b/src/game/client/settings_backup.cpp
-@@ -52,6 +52,7 @@ static const char* g_szSettingsToSave[] = {
-     "cl_op4_nightvision_overlay",
-     "cl_run_start_campaign",
-     "cl_run_start_of1a1",
-+    "cl_object_boost",
- 
-     // Chat
-     "cl_chat_log",

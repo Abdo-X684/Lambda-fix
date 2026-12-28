@@ -29,6 +29,7 @@ public:
 	void OpenTestPanel();
 	CAdvOptionsDialog *GetOptionsDialog();
 	void OpenColorPicker(CCvarColor *colorControl, const char *title, int rawColor);
+	bool GetActiveColorPickerColor(CCvarColor *colorControl, Color &color);
 	void HideColorPicker();
 	void UpdateViewportBounds();
 

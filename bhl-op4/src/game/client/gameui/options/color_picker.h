@@ -49,6 +49,7 @@ public:
 
 	void SetColor(Color color);
 	void SetInitialColor(Color color);
+	Color GetSelectedColor() const { return m_SelectedColor; }
 
 private:
 	Color m_SelectedColor;

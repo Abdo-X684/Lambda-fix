@@ -775,8 +775,8 @@ class UserReportedFixesTests(unittest.TestCase):
         overlay_path = ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/adv_options_dialog.cpp"
         dialog = dialog_path.read_text()
         self.assertEqual(dialog, overlay_path.read_text())
-        self.assertEqual(dialog.count("new CDeferredAdvOptionsPage("), 5)
-        self.assertEqual(dialog.count("AddPage(m_pDeferredPages["), 5)
+        self.assertEqual(dialog.count("new CDeferredAdvOptionsPage("), 6)
+        self.assertEqual(dialog.count("AddPage(m_pDeferredPages["), 6)
         lazy_page = dialog.split("class CDeferredAdvOptionsPage", 1)[1].split(
             "CON_COMMAND(gameui_cl_open_adv_options", 1)[0]
         self.assertIn("if (m_pContent)", lazy_page)

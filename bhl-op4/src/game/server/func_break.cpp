@@ -906,6 +906,8 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 {
 	entvars_t *pevToucher = pOther->pev;
 	int playerTouch = 0;
+	CBasePlayer *player = pOther->IsPlayer() ? static_cast<CBasePlayer *>(pOther) : NULL;
+	const bool objectBoost = !player || player->m_bObjectBoostEnabled;
 
 	// Is entity standing on this pushable ?
 	if (FBitSet(pevToucher->flags, FL_ONGROUND) && pevToucher->groundentity && VARS(pevToucher->groundentity) == pev)
@@ -919,9 +921,22 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 
 	if (pOther->IsPlayer())
 	{
-		// Use() handles a pull. Do not accumulate a second time via Touch().
-		if (push && ((pevToucher->button & IN_USE) || !(pevToucher->button & IN_FORWARD)))
-			return;
+		if (push)
+		{
+			if (objectBoost)
+			{
+				// Legacy GoldSrc: allow touching while use or forward is held.
+				if (!(pevToucher->button & (IN_FORWARD | IN_USE)))
+					return;
+			}
+			else
+			{
+				// 25th Anniversary / OP4 Updated: use means pull, so touching
+				// the box with use held does not push it.
+				if (!!(pevToucher->button & IN_USE))
+					return;
+			}
+		}
 		playerTouch = 1;
 	}
 
@@ -942,49 +957,76 @@ void CPushable ::Move(CBaseEntity *pOther, int push)
 	else
 		factor = 0.25;
 
-	// OP4-style accumulation: pulls are not clamped to MaxSpeed. Record the
-	// peak while +use is held and transfer it only when that key is released.
-	pev->velocity.x += pevToucher->velocity.x * factor;
-	pev->velocity.y += pevToucher->velocity.y * factor;
+	if (objectBoost)
+	{
+		// Legacy GoldSrc: add momentum on every call; do not scale by frametime
+		// and do not cap the pull speed. Object Boost depends on this.
+		pev->velocity.x += pevToucher->velocity.x * factor;
+		pev->velocity.y += pevToucher->velocity.y * factor;
 
-	float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
-	if (playerTouch && !push && (pevToucher->button & IN_USE))
-	{
-		CBasePlayer *player = static_cast<CBasePlayer *>(pOther);
-		if (player->m_bObjectBoostEnabled)
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (push && length > MaxSpeed())
 		{
-			Vector boxVelocity(pev->velocity.x, pev->velocity.y, 0);
-			if (!player->m_bPushBoostArmed || boxVelocity.Length() > player->m_vecPushBoost.Length())
-				player->m_vecPushBoost = boxVelocity;
-			player->m_bPushBoostArmed = true;
-			player->m_hPushBoostSource = this;
+			pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
+			pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
 		}
-	}
-	if (push && length > MaxSpeed())
-	{
-		pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
-		pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
-	}
-	if (playerTouch)
-	{
-		if (push)
+		if (playerTouch)
 		{
 			pevToucher->velocity.x = pev->velocity.x;
 			pevToucher->velocity.y = pev->velocity.y;
+			if ((gpGlobals->time - m_soundTime) > 0.7)
+			{
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+			}
+		}
+	}
+	else
+	{
+		// Pinned OP4 Updated / 25th Anniversary behavior.
+		extern cvar_t sv_pushable_fixed_tick_fudge;
+
+		if (!push && sv_pushable_fixed_tick_fudge.value >= 0.0f)
+		{
+			factor *= gpGlobals->frametime * sv_pushable_fixed_tick_fudge.value;
 		}
 
-		if ((gpGlobals->time - m_soundTime) > 0.7)
+		if (push || (abs(pev->velocity.x) < abs(pevToucher->velocity.x - pevToucher->velocity.x * factor)))
+			pev->velocity.x += pevToucher->velocity.x * factor;
+		if (push || (abs(pev->velocity.y) < abs(pevToucher->velocity.y - pevToucher->velocity.y * factor)))
+			pev->velocity.y += pevToucher->velocity.y * factor;
+
+		float length = sqrt(pev->velocity.x * pev->velocity.x + pev->velocity.y * pev->velocity.y);
+		if (length > MaxSpeed())
 		{
-			m_soundTime = gpGlobals->time;
-			if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+			pev->velocity.x = pev->velocity.x * MaxSpeed() / length;
+			pev->velocity.y = pev->velocity.y * MaxSpeed() / length;
+		}
+		if (playerTouch)
+		{
+			if (push)
 			{
-				m_lastSound = RANDOM_LONG(0, 2);
-				EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
-				//			SetThink( StopSound );
-				//			pev->nextthink = pev->ltime + 0.1;
+				pevToucher->velocity.x = pev->velocity.x;
+				pevToucher->velocity.y = pev->velocity.y;
 			}
-			else
-				STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+
+			if ((gpGlobals->time - m_soundTime) > 0.7)
+			{
+				m_soundTime = gpGlobals->time;
+				if (length > 0 && FBitSet(pev->flags, FL_ONGROUND))
+				{
+					m_lastSound = RANDOM_LONG(0, 2);
+					EMIT_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound], 0.5, ATTN_NORM);
+				}
+				else
+					STOP_SOUND(ENT(pev), CHAN_WEAPON, m_soundNames[m_lastSound]);
+			}
 		}
 	}
 }
