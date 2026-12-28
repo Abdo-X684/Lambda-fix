@@ -1,4 +1,5 @@
 #include <exception>
+#include <cstdio>
 #include <string>
 #include <fstream>
 #include <sstream>
@@ -8,17 +9,42 @@
 #include "hud.h"
 #include "cl_util.h"
 
-#define BHL_CONFIG_NAME       "bugfixedhl.cfg"
+#define BHL_CONFIG_NAME       "lambda-fix.cfg"
+#define BHL_LEGACY_CONFIG_NAME "bugfixedhl.cfg"
 #define BHL_CONFIG_USER_BEGIN "// [USER CONFIG BEGIN - DO NOT EDIT THIS LINE]"
 
 namespace bhlcfg
 {
 static void SaveConfig(const char *cfgname);
+static void MigrateLegacyConfig();
 }
 
 void bhlcfg::Init()
 {
+	MigrateLegacyConfig();
 	gEngfuncs.pfnClientCmd("exec " BHL_CONFIG_NAME);
+}
+
+void bhlcfg::MigrateLegacyConfig()
+{
+	char legacyPath[256];
+	char configPath[256];
+	snprintf(legacyPath, sizeof(legacyPath), "%s/%s", gEngfuncs.pfnGetGameDirectory(), BHL_LEGACY_CONFIG_NAME);
+	snprintf(configPath, sizeof(configPath), "%s/%s", gEngfuncs.pfnGetGameDirectory(), BHL_CONFIG_NAME);
+
+	std::ifstream existing(configPath, std::ios::binary);
+	if (existing.good())
+		return;
+
+	std::ifstream legacy(legacyPath, std::ios::binary);
+	if (!legacy.good())
+		return;
+
+	std::ofstream migrated(configPath, std::ios::binary);
+	if (!migrated.good())
+		return;
+
+	migrated << legacy.rdbuf();
 }
 
 void bhlcfg::Shutdown()
@@ -30,6 +56,18 @@ void bhlcfg::Shutdown()
 	catch (const std::exception &)
 	{
 		// Ignore. Nothing we can do at this point.
+	}
+}
+
+void bhlcfg::Save()
+{
+	try
+	{
+		SaveConfig(BHL_CONFIG_NAME);
+	}
+	catch (const std::exception &)
+	{
+		// Ignore. The settings backup still keeps the change for the next run.
 	}
 }
 
@@ -75,7 +113,7 @@ void bhlcfg::SaveConfig(const char *cfgname)
 	}
 
 	// Header
-	file << "// BugfixedHL v" << APP_VERSION << " config file\n";
+	file << "// Lambda-fix v" << APP_VERSION << " config file\n";
 	file << "// The first part is generated automatically.\n";
 	file << "// The second part can be modified manually.\n";
 	file << "// Look for a huge block of comments below.\n";
@@ -93,7 +131,7 @@ void bhlcfg::SaveConfig(const char *cfgname)
 	// User commands
 	file << "\n\n";
 	file << "// You can add your own commands below.\n";
-	file << "// It works just like userconfig.cfg, but will only be executed on BugfixedHL clients.\n";
+	file << "// It works just like userconfig.cfg, but will only be executed on Lambda-fix clients.\n";
 	file << "// It is recomended to add your custom commands to a separate\n";
 	file << "// config file and execute it here like this:\n";
 	file << "//     exec myconfigname.cfg\n";

@@ -37,10 +37,10 @@
 "BHL_Update_HashingTitle"			"Проверка целостности файлов"
 "BHL_Update_InstallingTitle"		"Установка обновления"
 "BHL_Update_UserCancel"				"Установка была отменена"
-"BHL_Update_MetadataNotFound"		"Ваш установленный BugfixedHL поврежден.\n\nНе найден файл с метаданными.\n\nВам придется вручную обновить мод."
-"BHL_Update_InvalidModDir"			"Ваш установленный BugfixedHL поврежден.\n\nДиректория, в которую установлен BHL, не совпадает с загруженной двжиком.\n\nЧтобы получить подробности, проверьте консоль."
+"BHL_Update_MetadataNotFound"		"Ваш установленный Lambda-fix поврежден.\n\nНе найден файл с метаданными.\n\nВам придется вручную обновить мод."
+"BHL_Update_InvalidModDir"			"Ваш установленный Lambda-fix поврежден.\n\nДиректория, в которую установлен BHL, не совпадает с загруженной двжиком.\n\nЧтобы получить подробности, проверьте консоль."
 "BHL_Update_InternalError"			"Произошла внутренняя ошибка\n\nЧтобы получить подробности, проверьте консоль."
-"BHL_Update_MetadataCorrupted"		"Ваш установленный BugfixedHL поврежден.\n\nВам придется вручную обновить мод."
+"BHL_Update_MetadataCorrupted"		"Ваш установленный Lambda-fix поврежден.\n\nВам придется вручную обновить мод."
 "BHL_Update_TempDirFailed"			"Не удалось создать временную директорию."
 "BHL_Update_NoAsset"				"Не удалось найти подходящие ресурсы на GitHub.\n\nПожалуйста свяжитесь с разработчиками."
 "BHL_Update_DLWriteOpenFailed"		"Не удалось открыть временный загрузочный файл для записи.\n\nЧтобы получить подробности, проверьте консоль."
@@ -57,8 +57,8 @@
 "BHL_Update_ReplaceAll"				"Заменить все"
 "BHL_Update_Keep"					"Оставить"
 "BHL_Update_KeepAll"				"Оставить все"
-"BHL_Update_InternalError2"			"Произошла внутренняя ошибка при установке обновленных файлов.\n\nИгра может быть повреждена, BugfixedHL может потребовать ручной переустановки.\nЧтобы получить подробности, проверьте консоль."
-"BHL_Update_UpdaterDisabled"		"Данная версия BugfixedHL требует ручной установки."
+"BHL_Update_InternalError2"			"Произошла внутренняя ошибка при установке обновленных файлов.\n\nИгра может быть повреждена, Lambda-fix может потребовать ручной переустановки.\nЧтобы получить подробности, проверьте консоль."
+"BHL_Update_UpdaterDisabled"		"Данная версия Lambda-fix требует ручной установки."
 
 // Advanced options
 "BHL_PickColor"						"Выбрать"
@@ -96,7 +96,6 @@
 "BHL_AdvOptions_HUD_SpeedColor_Title"	"Цвет спидометра"
 "BHL_AdvOptions_HUD_ArmorColor"	"Броня"
 "BHL_AdvOptions_HUD_ArmorColor_Title"	"Цвет брони"
-"BHL_AdvOptions_HUD_ArmorCustom"	"Один цвет брони (вместо зависимости от количества)"
 "BHL_AdvOptions_HUD_CustomHud"	"Пользовательский интерфейс VGUI2 (ХП/АП/Патроны) *"
 
 "BHL_AdvOptions_HUD_Speed"			"Показывать спидометр"
@@ -113,6 +112,18 @@
 "BHL_AdvOptions_Hud_Timer1"			"Осталось времени"
 "BHL_AdvOptions_Hud_Timer2"			"Прошло времени"
 "BHL_AdvOptions_Hud_Timer3"			"Местное время"
+"BHL_Timer_Title"	Таймер
+"BHL_Timer_AutoStartHeading"	Автозапуск таймера
+"BHL_Timer_BehaviorHeading"	Когда забег завершён
+"BHL_Timer_ShowTimer"	Показывать таймер
+"BHL_Timer_StartCampaign"	В начале кампании (of0a0)
+"BHL_Timer_StartOf1a1"	В of1a1
+"BHL_Timer_StopGeneWorm"	Остановить при смерти Gene Worm
+"BHL_Timer_Reset"	Сбросить таймер
+"BHL_Timer_Start"	Запустить таймер
+"BHL_Timer_Stop"	Остановить таймер
+"BHL_Timer_ColorTitle"	Цвет таймера
+"BHL_Timer_Hint"	Цвет сразу виден в превью. Нажмите «Применить», чтобы сохранить.
 
 "BHL_AdvOptions_Hud_Scale"		    "Масштаб интерфейса (треб. перезапуск)"
 "BHL_AdvOptions_Hud_ScaleAuto"		"Автоматически"

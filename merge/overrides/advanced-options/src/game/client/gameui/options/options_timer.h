@@ -36,6 +36,8 @@ private:
 	CCvarCheckButton *m_pStopGeneWorm = nullptr;
 	CCvarColor *m_pColorCvar = nullptr;
 	vgui2::Button *m_pResetButton = nullptr;
+	vgui2::Button *m_pStartButton = nullptr;
+	vgui2::Button *m_pStopButton = nullptr;
 };
 
 #endif

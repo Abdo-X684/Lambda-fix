@@ -49,10 +49,10 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_Update_HashingTitle", L"Validating files"},
 	{"BHL_Update_InstallingTitle", L"Installing the update"},
 	{"BHL_Update_UserCancel", L"Installation was aborted."},
-	{"BHL_Update_MetadataNotFound", L"Your BugfixedHL installation is corrupted.\n\nFailed to locate metadata file.\n\nYou have to manually update the mod."},
-	{"BHL_Update_InvalidModDir", L"Your BugfixedHL installation is corrupted.\n\nMod directory in which BHL is installed doesn't match with the one loaded by the engine.\n\nCheck the console for details."},
+	{"BHL_Update_MetadataNotFound", L"Your Lambda-fix installation is corrupted.\n\nFailed to locate metadata file.\n\nYou have to manually update the mod."},
+	{"BHL_Update_InvalidModDir", L"Your Lambda-fix installation is corrupted.\n\nMod directory in which BHL is installed doesn't match with the one loaded by the engine.\n\nCheck the console for details."},
 	{"BHL_Update_InternalError", L"An internal error has occured.\n\nCheck the console for details."},
-	{"BHL_Update_MetadataCorrupted", L"Your BugfixedHL installation is corrupted.\n\nYou have to manually update the mod."},
+	{"BHL_Update_MetadataCorrupted", L"Your Lambda-fix installation is corrupted.\n\nYou have to manually update the mod."},
 	{"BHL_Update_TempDirFailed", L"Failed to create temporary directory."},
 	{"BHL_Update_NoAsset", L"Failed to find a compatible asset on GitHub.\n\nPlease, contact the maintainers."},
 	{"BHL_Update_DLWriteOpenFailed", L"Failed to open temporary download file for writing.\n\nCheck the console for details."},
@@ -69,8 +69,8 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_Update_ReplaceAll", L"Replace All"},
 	{"BHL_Update_Keep", L"Keep"},
 	{"BHL_Update_KeepAll", L"Keep All"},
-	{"BHL_Update_InternalError2", L"An internal error has occured while installing updated files.\n\nThe game may be left in an inconsistent state, BugfixedHL may require manual reinstallation.\nCheck the console for details."},
-	{"BHL_Update_UpdaterDisabled", L"This version of BugfixedHL requires manual installation."},
+	{"BHL_Update_InternalError2", L"An internal error has occured while installing updated files.\n\nThe game may be left in an inconsistent state, Lambda-fix may require manual reinstallation.\nCheck the console for details."},
+	{"BHL_Update_UpdaterDisabled", L"This version of Lambda-fix requires manual installation."},
 	{"BHL_PickColor", L"Pick"},
 	{"BHL_GameMenu_AdvOptions", L"Advanced options"},
 	{"BHL_AdvOptions", L"Advanced options"},
@@ -92,7 +92,6 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_HUD_SpeedColor_Title", L"Speedometer color"},
 	{"BHL_AdvOptions_HUD_ArmorColor", L"Armor"},
 	{"BHL_AdvOptions_HUD_ArmorColor_Title", L"Armor color"},
-	{"BHL_AdvOptions_HUD_ArmorCustom", L"Use one color for armor (instead of by amount)"},
 	{"BHL_AdvOptions_HUD_Render", L"Enhanced sprite rendering *"},
 	{"BHL_AdvOptions_HUD_Dim", L"Dim HUD when inactive"},
 	{"BHL_AdvOptions_HUD_MenuFKeys", L"Use F1-F10 in HUD menus"},
@@ -111,6 +110,18 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_Hud_Timer1", L"Time Left"},
 	{"BHL_AdvOptions_Hud_Timer2", L"Time Passed"},
 	{"BHL_AdvOptions_Hud_Timer3", L"Local time"},
+	{"BHL_Timer_Title", L"Timer"},
+	{"BHL_Timer_AutoStartHeading", L"Start timer automatically"},
+	{"BHL_Timer_BehaviorHeading", L"When the run ends"},
+	{"BHL_Timer_ShowTimer", L"Show timer"},
+	{"BHL_Timer_StartCampaign", L"At campaign start (of0a0)"},
+	{"BHL_Timer_StartOf1a1", L"At of1a1"},
+	{"BHL_Timer_StopGeneWorm", L"Stop at Gene Worm death"},
+	{"BHL_Timer_Reset", L"Reset Timer"},
+	{"BHL_Timer_Start", L"Start Timer"},
+	{"BHL_Timer_Stop", L"Stop Timer"},
+	{"BHL_Timer_ColorTitle", L"Speedrun timer color"},
+	{"BHL_Timer_Hint", L"Color changes preview live. Press Apply to save."},
 	{"BHL_AdvOptions_Hud_Scale", L"HUD Scale (req. restart)"},
 	{"BHL_AdvOptions_Hud_ScaleAuto", L"Auto"},
 	{"BHL_AdvOptions_Chat", L"Chat"},
@@ -272,7 +283,7 @@ void CClientVGUI::Initialize(CreateInterfaceFn *pFactories, int iNumFactories)
 	vgui2::VGui_SetProportionalBaseCallback(&GetProportionalBase);
 
 	// Add language files
-	g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");
+	g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/lambda-fix_%language%.txt");
 	if (!g_pVGuiLocalize->Find("BHL_AdvOptions") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||
@@ -280,7 +291,7 @@ void CClientVGUI::Initialize(CreateInterfaceFn *pFactories, int iNumFactories)
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||
 		!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))
-		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");
+		g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/lambda-fix_english.txt");
 
 	// Supply only missing tokens; keep any translations loaded from disk.
 	for (auto &entry : kEnglishFallback)

@@ -70,7 +70,7 @@ class ReleasePackageTextTests(unittest.TestCase):
         for path in mod.rglob("*.res"):
             references.update(re.findall(
                 r"#(BHL_[A-Za-z0-9_]+)", path.read_text(encoding="utf-8", errors="ignore")))
-        lang = (mod / "ui/resource/language/bugfixedhl_english.txt").read_bytes()
+        lang = (mod / "ui/resource/language/lambda-fix_english.txt").read_bytes()
         text = lang.decode("utf-16" if lang.startswith(b"\xff\xfe") else "utf-8-sig")
         translations = set(re.findall(r'"(BHL_[A-Za-z0-9_]+)"\s*"', text))
         self.assertFalse(references - translations, sorted(references - translations))

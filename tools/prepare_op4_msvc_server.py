@@ -408,6 +408,37 @@ def prepare(out: Path) -> None:
             raise SystemExit("func_break.cpp legacy pushable patch: " + "; ".join(fb_errors))
         func_break.write_text(fb_text, encoding="utf-8")
 
+    # Retail Opposing Force saves FIELD_BOOLEAN as 4 bytes and stores entvars
+    # controller/blending as FIELD_INTEGER. OP4 Updated writes 1-byte booleans
+    # and 2-byte blending, so vanilla opfor.dll misreads Lambda-fix saves.
+    # Write the retail widths while still reading both old and new saves.
+    util_path = out / "dlls/util.cpp"
+    util_text = util_path.read_text(encoding="utf-8")
+    util_text = replace_exact(
+        util_text,
+        "\tbyte boolArray[MAX_ENTITYARRAY];\n",
+        "\tint boolArray[MAX_ENTITYARRAY];\n",
+        "util.cpp FIELD_BOOLEAN save buffer width")
+    util_text = replace_exact(
+        util_text,
+        "\t\t\tWriteData(pTest->fieldName, pTest->fieldSize, (char*)boolArray);\n",
+        "\t\t\tWriteData(pTest->fieldName, pTest->fieldSize * sizeof(int), (char*)boolArray);\n",
+        "util.cpp write FIELD_BOOLEAN as retail 4-byte int")
+    util_text = replace_exact(
+        util_text,
+        "\t\t\t\t\t\tconst bool value = *((byte*)pInputData) != 0;\n",
+        "\t\t\t\t\t\tconst bool value = (size >= static_cast<int>(sizeof(int)))\n"
+        "\t\t\t\t\t\t\t? (*((int*)pInputData) != 0) : (*((byte*)pInputData) != 0);\n",
+        "util.cpp read retail and old FIELD_BOOLEAN widths")
+    util_text = replace_exact(
+        util_text,
+        "\t\tDEFINE_ENTITY_ARRAY(controller, FIELD_CHARACTER, NUM_ENT_CONTROLLERS),\n"
+        "\t\tDEFINE_ENTITY_ARRAY(blending, FIELD_CHARACTER, NUM_ENT_BLENDERS),\n",
+        "\t\tDEFINE_ENTITY_FIELD(controller, FIELD_INTEGER),\n"
+        "\t\tDEFINE_ENTITY_FIELD(blending, FIELD_INTEGER),\n",
+        "util.cpp retail entvars controller/blending width")
+    util_path.write_text(util_text, encoding="utf-8")
+
     project = out / "projects/vs2019/hldll.vcxproj"
     text = project.read_text(encoding="utf-8")
     if text.count("<PlatformToolset>v142</PlatformToolset>") != 2:
@@ -633,6 +664,15 @@ def verify(tree: Path) -> list[str]:
     player_tree = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
     chk("m_bPushBoostArmed" not in player_tree and "m_vecPushBoost" not in player_tree,
         "player.cpp must not contain the custom Lambda-fix Object Boost code")
+    util_tree = (tree / "dlls/util.cpp").read_text(encoding="utf-8")
+    chk("int boolArray[MAX_ENTITYARRAY];" in util_tree
+        and "WriteData(pTest->fieldName, pTest->fieldSize * sizeof(int), (char*)boolArray);" in util_tree
+        and "size >= static_cast<int>(sizeof(int))" in util_tree,
+        "util.cpp must write retail 4-byte FIELD_BOOLEAN and read both widths")
+    chk("DEFINE_ENTITY_FIELD(controller, FIELD_INTEGER)," in util_tree
+        and "DEFINE_ENTITY_FIELD(blending, FIELD_INTEGER)," in util_tree
+        and "DEFINE_ENTITY_ARRAY(controller, FIELD_CHARACTER" not in util_tree,
+        "util.cpp entvars controller/blending must match retail save layout")
     project = (tree / "projects/vs2019/hldll.vcxproj").read_text(
         encoding="utf-8")
     chk("v143" in project and "v142" not in project,

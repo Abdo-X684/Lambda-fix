@@ -1,7 +1,7 @@
 #include <windows.h>
 
 // Hard-coded names
-#define _PRODUCTNAME "BugfixedHL-Rebased"
+#define _PRODUCTNAME "Lambda-fix"
 #define _COMPANYNAME "aghl.ru"
 #define _LEGALCOPYRIGHT "Copyright (c) @current_year@ aghl.ru"
 

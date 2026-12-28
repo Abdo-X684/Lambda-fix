@@ -31,7 +31,6 @@ CHudSubOptionsColors::CHudSubOptionsColors(vgui2::Panel *parent)
 
 	m_pArmorColorLabel = new vgui2::Label(this, "ArmorColorLabel", "#BHL_AdvOptions_HUD_ArmorColor");
 	m_pArmorColorValue = new CCvarColor(this, "ArmorColorValue", "hud_armor_color", "#BHL_AdvOptions_HUD_ArmorColor_Title");
-	m_pArmorCustom = new CCvarCheckButton(this, "ArmorCustomCheckbox", "#BHL_AdvOptions_HUD_ArmorCustom", "hud_armor_custom");
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/HudSubOptionsColors.res");
 }
@@ -46,7 +45,6 @@ void CHudSubOptionsColors::OnResetData()
 	m_pColorOverride->ResetData();
 	m_pSpeedColorValue->ResetData();
 	m_pArmorColorValue->ResetData();
-	m_pArmorCustom->ResetData();
 }
 
 void CHudSubOptionsColors::OnApplyChanges()
@@ -59,5 +57,4 @@ void CHudSubOptionsColors::OnApplyChanges()
 	m_pColorOverride->ApplyChanges();
 	m_pSpeedColorValue->ApplyChanges();
 	m_pArmorColorValue->ApplyChanges();
-	m_pArmorCustom->ApplyChanges();
 }

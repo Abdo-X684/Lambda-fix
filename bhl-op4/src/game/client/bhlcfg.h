@@ -4,6 +4,7 @@
 namespace bhlcfg
 {
 void Init();
+void Save();
 void Shutdown();
 }
 

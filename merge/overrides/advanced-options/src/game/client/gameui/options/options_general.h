@@ -37,7 +37,6 @@ private:
 	CCvarCheckButton *m_pAutoJump = nullptr;
 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
 	CCvarCheckButton *m_pObjectBoost = nullptr;
-	vgui2::Label *m_pAutoJumpLabel = nullptr;
 
 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
 	MESSAGE_FUNC_PARAMS(OnCvarTextChanged, "CvarTextChanged", kv);

@@ -1,7 +1,7 @@
-diff --git a/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt b/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
+diff --git a/gamedir/ui/resource/language/lambda-fix_english.utf8.txt b/gamedir/ui/resource/language/lambda-fix_english.utf8.txt
 index ff1f285..dee6e03 100644
---- a/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
-+++ b/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt
+--- a/gamedir/ui/resource/language/lambda-fix_english.utf8.txt
++++ b/gamedir/ui/resource/language/lambda-fix_english.utf8.txt
 @@ -188,6 +188,7 @@
  "BHL_AdvOptions_General_HTML2"		"Enable HTML in Message Of The Day dialog"
  "BHL_AdvOptions_General_AutoJump"	"Auto-jump"
@@ -10,10 +10,10 @@ index ff1f285..dee6e03 100644
  "BHL_AdvOptions_General_LogChat"	"Log player chat"
  "BHL_AdvOptions_General_LogChat2"	"Write player chat messages to the log"
  "BHL_AdvOptions_General_LogOther"	"Log other chat"
-diff --git a/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt b/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
+diff --git a/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt b/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt
 index f1df88d..0d93542 100644
---- a/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
-+++ b/gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt
+--- a/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt
++++ b/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt
 @@ -185,6 +185,7 @@
  "BHL_AdvOptions_General_HTML2"		"Включить HTML в окне Сообщение дня"
  "BHL_AdvOptions_General_AutoJump"	"Авто-прыжок"

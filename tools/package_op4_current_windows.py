@@ -114,6 +114,18 @@ def build(evidence_dir: Path, output: Path, version: str,
     for name in list(files):
         if name.startswith("gearbox_addon/ui/gfx/ctf/"):
             del files[name]
+    # Remove inherited updater resources and BugfixedHL-named localization files.
+    for name in list(files):
+        if name.startswith("gearbox_addon/ui/resource/updater/"):
+            del files[name]
+        elif name.startswith("gearbox_addon/ui/resource/language/bugfixedhl_"):
+            del files[name]
+        elif name.startswith("gearbox_addon/addons/"):
+            del files[name]
+        elif name in ("gearbox_addon/op4weapons.cfg", "gearbox_addon/cfg/op4weapons.cfg"):
+            del files[name]
+        elif name in ("gearbox_addon/autoexec.cfg", "gearbox_addon/commandmenu_default.txt"):
+            del files[name]
     if omit_opfor_server:
         # Diagnostic bundle: let GoldSrc fall back to the installed gearbox
         # server DLL, isolating the addon client from our custom opfor.dll.
@@ -127,17 +139,25 @@ def build(evidence_dir: Path, output: Path, version: str,
 
     resource_root = ROOT / "bhl-op4/gamedir/ui/resource"
     # Override the stale team-menu layout inherited from the RC1 base archive.
+    tracker_scheme = ROOT / "bhl-op4/gamedir/resource/TrackerScheme.res"
+    if tracker_scheme.is_file():
+        files["gearbox_addon/resource/TrackerScheme.res"] = tracker_scheme.read_bytes()
     files["gearbox_addon/ui/resource/TeamMenu.res"] = (resource_root / "TeamMenu.res").read_bytes()
     # The engine reads titles.txt for chat/centerprint tokens such as the OP4
     # CTF team names (CTFTeam_BM / CTFTeam_OF); the base archive lacks it.
     files["gearbox_addon/titles.txt"] = (ROOT / "bhl-op4/gamedir/titles.txt").read_bytes()
+    # Ship the BHL CTF flag/score sprites; the old base archive lacks them.
+    for sprite in ("ag_ctf.spr", "ag_ctf_score.spr"):
+        sprite_path = ROOT / "bhl-op4/gamedir/sprites" / sprite
+        if sprite_path.is_file():
+            files[f"gearbox_addon/sprites/{sprite}"] = sprite_path.read_bytes()
     # Ship the current layouts for every Advanced Options page. The base ZIP
     # may contain stale controls/coordinates, including ColorPicker.res, which
     # can make current client code appear clipped or partly unresponsive.
     option_resources = resource_root / "options"
     for resource in sorted(option_resources.glob("*.res")):
         files[f"gearbox_addon/ui/resource/options/{resource.name}"] = resource.read_bytes()
-    for language_file in ("bugfixedhl_english.utf8.txt", "bugfixedhl_russian.utf8.txt"):
+    for language_file in ("lambda-fix_english.utf8.txt", "lambda-fix_russian.utf8.txt"):
         language_path = resource_root / "language" / language_file
         files[f"gearbox_addon/ui/resource/language/{language_file}"] = language_path.read_bytes()
         # The client calls AddFile() with the legacy .txt path. The base archive
@@ -286,6 +306,14 @@ The source and build scripts are available in the linked repository commits. No 
                             if name.lower().endswith("liblist.gam")]
         if archive_liblists:
             raise ValueError(f"package must not include a synthetic liblist.gam: {archive_liblists}")
+        if any(name.startswith("gearbox_addon/ui/resource/updater/") or
+               "/ui/resource/language/bugfixedhl_" in name for name in archive_names):
+            raise ValueError("package still includes updater or BugfixedHL-named locale files")
+        if any(name.startswith("gearbox_addon/addons/") or
+               name in ("gearbox_addon/op4weapons.cfg", "gearbox_addon/cfg/op4weapons.cfg",
+                        "gearbox_addon/autoexec.cfg", "gearbox_addon/commandmenu_default.txt")
+               for name in archive_names):
+            raise ValueError("package still includes addons, op4weapons.cfg, autoexec.cfg or commandmenu_default.txt")
         has_addon_opfor = "gearbox_addon/dlls/opfor.dll" in archive_names
         if has_addon_opfor == omit_opfor_server:
             raise ValueError("package OP4 server presence does not match diagnostic mode")

@@ -3,7 +3,7 @@
 
 ARCHITECTURE (this is the whole point of the module):
 
-    BASE  = BugfixedHL-Rebased @ 4d32095e3c33  (verbatim, all 694 files)
+    BASE  = BugfixedHL-Rebased @ 4d32095e3c33  (verbatim, 687 retained files)
     ADD   = halflife-op4-updated @ 5368be7f8eba subsystems (weapons, CTF,
             rope, OP4 entities, OP4 client events/HUD)
     MERGE = additive, anchored merges of OP4 declarations INTO BHL headers
@@ -1679,26 +1679,202 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
         detail = (team_menu_result.stderr or team_menu_result.stdout).strip()
         raise SystemExit(f"failed applying team-menu popup patch: {detail}")
 
-    # Force a fresh VGUI filesystem lookup when a menu requests a TGA image;
-    # this keeps resolution tied to the active game's mounted search paths.
+    # Decode TGA portraits in-process and upload RGBA texels directly. VGUI's
+    # DrawSetTextureFile could not load the stock gearbox CTF portraits, so the
+    # character menu showed empty slots even though the search path had the TGA.
     tga_rel = "src/game/client/vgui/tga_image.cpp"
     tga_path = tree / tga_rel
-    tga_text = tga_path.read_text(errors="surrogateescape")
-    tga_old = "\tm_iTextureID = vgui2::surface()->CreateNewTextureID();"
-    tga_new = "\tm_iTextureID = vgui2::surface()->CreateNewTextureID(true);"
-    if tga_new not in tga_text:
-        if tga_text.count(tga_old) != 1:
-            raise RuntimeError("CTF portrait texture ID anchor drift")
-        tga_text = tga_text.replace(tga_old, tga_new, 1)
-    draw_old = "\tvgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, false);"
-    draw_new = (
-        "\t// Force a fresh filesystem lookup for the requested VGUI image.\n"
-        "\tvgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, true);")
-    if draw_new not in tga_text:
-        if tga_text.count(draw_old) != 1:
-            raise RuntimeError("CTF portrait texture load anchor drift")
-        tga_text = tga_text.replace(draw_old, draw_new, 1)
-    tga_path.write_text(tga_text, errors="surrogateescape")
+    tga_path.write_text(r'''#include <FileSystem.h>
+#include <vgui/ISurface.h>
+#include <vgui_controls/Controls.h>
+#include <cstdint>
+#include <cstring>
+#include <vector>
+#include "tga_image.h"
+
+namespace
+{
+bool DecodeTga(const unsigned char *data, int length, int &wide, int &tall, std::vector<unsigned char> &rgba)
+{
+	if (!data || length < 18)
+		return false;
+
+	const int idLength = data[0];
+	const int colorMapType = data[1];
+	const int imageType = data[2];
+	const int colorMapLength = data[5] | (data[6] << 8);
+	const int colorMapEntryBits = data[7];
+	wide = data[12] | (data[13] << 8);
+	tall = data[14] | (data[15] << 8);
+	const int bitsPerPixel = data[16];
+	const int descriptor = data[17];
+
+	if (colorMapType != 0 || wide <= 0 || tall <= 0)
+		return false;
+	if (imageType != 2 && imageType != 10)
+		return false;
+	if (bitsPerPixel != 24 && bitsPerPixel != 32)
+		return false;
+
+	const int bytesPerPixel = bitsPerPixel / 8;
+	size_t offset = 18 + static_cast<size_t>(idLength);
+	if (colorMapLength > 0)
+		offset += static_cast<size_t>(colorMapLength) * ((colorMapEntryBits + 7) / 8);
+	if (offset >= static_cast<size_t>(length))
+		return false;
+
+	const size_t pixelCount = static_cast<size_t>(wide) * static_cast<size_t>(tall);
+	std::vector<unsigned char> pixels(pixelCount * bytesPerPixel);
+	if (imageType == 2)
+	{
+		if (offset + pixels.size() > static_cast<size_t>(length))
+			return false;
+		memcpy(pixels.data(), data + offset, pixels.size());
+	}
+	else
+	{
+		size_t pixel = 0;
+		while (pixel < pixelCount)
+		{
+			if (offset >= static_cast<size_t>(length))
+				return false;
+			const unsigned char header = data[offset++];
+			const size_t count = static_cast<size_t>(header & 0x7F) + 1;
+			if (header & 0x80)
+			{
+				if (offset + bytesPerPixel > static_cast<size_t>(length))
+					return false;
+				for (size_t i = 0; i < count && pixel < pixelCount; ++i)
+				{
+					memcpy(&pixels[pixel * bytesPerPixel], data + offset, bytesPerPixel);
+					pixel++;
+				}
+				offset += bytesPerPixel;
+			}
+			else
+			{
+				if (offset + count * bytesPerPixel > static_cast<size_t>(length))
+					return false;
+				for (size_t i = 0; i < count && pixel < pixelCount; ++i)
+				{
+					memcpy(&pixels[pixel * bytesPerPixel], data + offset + i * bytesPerPixel, bytesPerPixel);
+					pixel++;
+				}
+				offset += count * bytesPerPixel;
+			}
+		}
+	}
+
+	const bool topOrigin = (descriptor & 0x20) != 0;
+	const bool rightToLeft = (descriptor & 0x10) != 0;
+	rgba.resize(pixelCount * 4);
+	for (int y = 0; y < tall; ++y)
+	{
+		const int sourceRow = topOrigin ? y : (tall - 1 - y);
+		for (int x = 0; x < wide; ++x)
+		{
+			const int sourceColumn = rightToLeft ? (wide - 1 - x) : x;
+			const unsigned char *source = &pixels[(static_cast<size_t>(sourceRow) * wide + sourceColumn) * bytesPerPixel];
+			unsigned char *target = &rgba[(static_cast<size_t>(y) * wide + x) * 4];
+			target[0] = source[2];
+			target[1] = source[1];
+			target[2] = source[0];
+			target[3] = bytesPerPixel == 4 ? source[3] : 255;
+		}
+	}
+	return true;
+}
+} // namespace
+
+CTGAImage::CTGAImage()
+{
+	m_iTextureID = vgui2::surface()->CreateNewTextureID(true);
+}
+
+CTGAImage::CTGAImage(const char *pFilePath)
+    : CTGAImage()
+{
+	LoadImage(pFilePath);
+}
+
+void CTGAImage::LoadImage(const char *pFilePath)
+{
+	if (!pFilePath || !*pFilePath)
+		return;
+
+	if (g_pFullFileSystem)
+	{
+		FileHandle_t file = g_pFullFileSystem->Open(pFilePath, "rb");
+		if (file)
+		{
+			const int length = g_pFullFileSystem->Size(file);
+			std::vector<unsigned char> data(static_cast<size_t>(length > 0 ? length : 0));
+			int bytesRead = 0;
+			if (length > 0)
+				bytesRead = g_pFullFileSystem->Read(data.data(), length, file);
+			g_pFullFileSystem->Close(file);
+
+			int wide = 0;
+			int tall = 0;
+			std::vector<unsigned char> rgba;
+			if (bytesRead > 0 && DecodeTga(data.data(), bytesRead, wide, tall, rgba))
+			{
+				m_wide = wide;
+				m_tall = tall;
+				vgui2::surface()->DrawSetTextureRGBA(m_iTextureID, rgba.data(), wide, tall, true, false);
+				return;
+			}
+		}
+	}
+
+	// Fallback to the surface loader for non-TGA inputs.
+	vgui2::surface()->DrawSetTextureFile(m_iTextureID, pFilePath, true, true);
+}
+
+CTGAImage::~CTGAImage()
+{
+	if (m_iTextureID != -1)
+		vgui2::surface()->DeleteTextureByID(m_iTextureID);
+}
+
+void CTGAImage::Paint()
+{
+	if (m_iTextureID != -1)
+	{
+		vgui2::surface()->DrawSetTexture(m_iTextureID);
+		vgui2::surface()->DrawSetColor(m_Color);
+		vgui2::surface()->DrawTexturedRect(m_nX, m_nY, m_nX + m_wide, m_nY + m_tall);
+	}
+}
+
+void CTGAImage::SetPos(int x, int y)
+{
+	m_nX = x;
+	m_nY = y;
+}
+
+void CTGAImage::GetContentSize(int &wide, int &tall)
+{
+	wide = m_wide;
+	tall = m_tall;
+}
+
+void CTGAImage::GetSize(int &wide, int &tall)
+{
+	GetContentSize(wide, tall);
+}
+
+void CTGAImage::SetSize(int wide, int tall)
+{
+	m_wide = wide;
+	m_tall = tall;
+}
+
+void CTGAImage::SetColor(Color col)
+{
+	m_Color = col;
+}
+''', encoding="utf-8")
 
     # OP4 resets its attack-timing accumulator as soon as primary fire is
     # released. Without this, the next pipewrench swing inherits stale creep
@@ -1739,7 +1915,7 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
     # key and add the capitalized alias used by the .res resource so the menu
     # never displays the unresolved #BHL token.
     for lang in ("english", "russian"):
-        rel = f"gamedir/ui/resource/language/bugfixedhl_{lang}.utf8.txt"
+        rel = f"gamedir/ui/resource/language/lambda-fix_{lang}.utf8.txt"
         path = tree / rel
         data = path.read_bytes()
         alias_key = b'"BHL_AdvOptions_Models_NoViewModel"'
@@ -1757,11 +1933,42 @@ def apply_bhl_source_fixes(tree: Path, provenance: dict) -> None:
             lines.insert(i + 1, alias + b"\n")
             path.write_bytes(b"".join(lines))
 
+    branding = {
+        "src/game/client/cdll_int.cpp": [
+            ("constexpr char TITLE[] = \"BugfixedHL - Unsupported game\";",
+             "constexpr char TITLE[] = \"Lambda-fix - Unsupported game\";"),
+            ("SDL_MESSAGEBOX_ERROR, \"BugfixedHL Fatal Error\", buf",
+             "SDL_MESSAGEBOX_ERROR, \"Lambda-fix Fatal Error\", buf"),
+        ],
+        "src/common/version_info.rc.in": [
+            ('#define _PRODUCTNAME "BugfixedHL-Rebased"',
+             '#define _PRODUCTNAME "Lambda-fix"'),
+        ],
+    }
+    for rel, replacements in branding.items():
+        path = tree / rel
+        text = path.read_text(encoding="utf-8")
+        for old_text, new_text in replacements:
+            if new_text in text:
+                continue
+            if text.count(old_text) != 1:
+                raise RuntimeError(f"Lambda-fix branding anchor drift in {rel}: {old_text}")
+            text = text.replace(old_text, new_text, 1)
+        path.write_text(text, encoding="utf-8")
+        rec = provenance[rel]
+        rec["action"] = "verbatim+edit"
+        rec["sha256"] = sha256(path)
+        rec["edited_after_import"] = "Replace visible BugfixedHL branding with Lambda-fix."
+        rules = rec.setdefault("patch_rules", [])
+        rule = {"rule": "lambda-fix-branding", "description": "Replace visible BugfixedHL branding with Lambda-fix."}
+        if rule not in rules:
+            rules.append(rule)
+
     edited = {
-        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": (
+        "gamedir/ui/resource/language/lambda-fix_english.utf8.txt": (
             "localization-viewmodel-token-alias",
             "Add the case-matched #BHL alias used by ModelSubOptions.res."),
-        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": (
+        "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": (
             "localization-viewmodel-token-alias",
             "Add the case-matched #BHL alias used by ModelSubOptions.res."),
         "CMakeLists.txt": ("version-1.0.0", "Align CMake/PE version resources with stable version 1.0.0."),
@@ -2030,7 +2237,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
     source_fixes = {
         "src/game/client/client_vgui.cpp": (
             '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n',
-            '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_%language%.txt");\n'
+            '\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/lambda-fix_%language%.txt");\n'
             '\tif (!g_pVGuiLocalize->Find("BHL_AdvOptions") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_HUD") ||\n'
@@ -2038,7 +2245,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_Multiplayer") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_About") ||\n'
             '\t\t!g_pVGuiLocalize->Find("BHL_AdvOptions_General_Input"))\n'
-            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");\n'
+            '\t\tg_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/lambda-fix_english.txt");\n'
             '\n'
             '\t// Supply only missing tokens; keep any translations loaded from disk.\n'
             '\tfor (auto &entry : kEnglishFallback)\n'
@@ -2121,7 +2328,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rules.append(rule)
 
     additional_source_fixes = {
-        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
+        "gamedir/ui/resource/language/lambda-fix_english.utf8.txt": [
             ('"BHL_AdvOptions_About_BHL"\t\t\t"Bugfixed and Improved Half-Life Release"',
              '"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"',
              "about-title-lambda-fix"),
@@ -2132,7 +2339,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              '"BHL_AdvOptions_About_Issues"\t"Report issues"',
              "about-report-issues-label"),
         ],
-        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
+        "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": [
             ('"BHL_AdvOptions_About_BHL"\t\t\t"Bugfixed and Improved Half-Life Release"',
              '"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"',
              "about-title-lambda-fix"),
@@ -2180,13 +2387,13 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
         ],
         "src/game/client/hud.cpp": [
             ('ConVar hud_color("hud_color", "255 160 0",',
-             'ConVar hud_color("hud_color", "0 255 0",', "green-main-hud-default"),
+             'ConVar hud_color("hud_color", "0 160 0",', "green-main-hud-default"),
             ('HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");\n',
              'HookViewportMessage<&CClientViewport::MsgFunc_SetMenuTeam>("SetMenuTeam");\n'
              'HookViewportMessage<&CClientViewport::MsgFunc_TeamNames>("TeamNames");\n',
              "ctf-set-menu-team-message"),
         ],
-        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": [
+        "gamedir/ui/resource/language/lambda-fix_english.utf8.txt": [
             ("Visit GitHub repository (releases, wiki, etc)",
              "Homepage", "about-lambda-fix-project-label"),
             ('"BHL_AdvOptions_About_Version"\t\t"Version: "',
@@ -2230,7 +2437,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
              '\"BHL_CTF_ClassTitle_Random_OF\"\t\"Random\"',
              "ctf-class-menu-english"),
         ],
-        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": [
+        "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": [
             ("Посетить репозиторий GitHub (релизы, вики, и т.д.)",
              "Главная страница Lambda-fix на GitHub", "about-lambda-fix-project-label"),
             ('"BHL_AdvOptions_About_Version"\t\t"Версия: "',
@@ -2439,7 +2646,20 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_AdvOptions_HUD_SpeedColor_Title"\t"Speedometer color"',
                 '"BHL_AdvOptions_HUD_ArmorColor"\t"Armor"',
                 '"BHL_AdvOptions_HUD_ArmorColor_Title"\t"Armor color"',
-                '"BHL_AdvOptions_HUD_ArmorCustom"\t"Use one color for armor (instead of by amount)"',
+            ],
+            "BHL_AdvOptions_Hud_Timer3": [
+                '"BHL_Timer_Title"\t\t"Timer"',
+                '"BHL_Timer_AutoStartHeading"\t"Start timer automatically"',
+                '"BHL_Timer_BehaviorHeading"\t"When the run ends"',
+                '"BHL_Timer_ShowTimer"\t\t"Show timer"',
+                '"BHL_Timer_StartCampaign"\t"At campaign start (of0a0)"',
+                '"BHL_Timer_StartOf1a1"\t\t"At of1a1"',
+                '"BHL_Timer_StopGeneWorm"\t\t"Stop at Gene Worm death"',
+                '"BHL_Timer_Reset"\t\t"Reset Timer"',
+                '"BHL_Timer_Start"\t\t"Start Timer"',
+                '"BHL_Timer_Stop"\t\t"Stop Timer"',
+                '"BHL_Timer_ColorTitle"\t\t"Speedrun timer color"',
+                '"BHL_Timer_Hint"\t\t"Color changes preview live. Press Apply to save."',
             ],
             "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"More options"'],
         },
@@ -2452,14 +2672,27 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_AdvOptions_HUD_SpeedColor_Title"\t"Цвет спидометра"',
                 '"BHL_AdvOptions_HUD_ArmorColor"\t"Броня"',
                 '"BHL_AdvOptions_HUD_ArmorColor_Title"\t"Цвет брони"',
-                '"BHL_AdvOptions_HUD_ArmorCustom"\t"Один цвет брони (вместо зависимости от количества)"',
                 '"BHL_AdvOptions_HUD_CustomHud"\t"Пользовательский интерфейс VGUI2 (ХП/АП/Патроны) *"',
+            ],
+            "BHL_AdvOptions_Hud_Timer3": [
+                '"BHL_Timer_Title"\t\t"Таймер"',
+                '"BHL_Timer_AutoStartHeading"\t"Автозапуск таймера"',
+                '"BHL_Timer_BehaviorHeading"\t"Когда забег завершён"',
+                '"BHL_Timer_ShowTimer"\t\t"Показывать таймер"',
+                '"BHL_Timer_StartCampaign"\t"В начале кампании (of0a0)"',
+                '"BHL_Timer_StartOf1a1"\t\t"В of1a1"',
+                '"BHL_Timer_StopGeneWorm"\t\t"Остановить при смерти Gene Worm"',
+                '"BHL_Timer_Reset"\t\t"Сбросить таймер"',
+                '"BHL_Timer_Start"\t\t"Запустить таймер"',
+                '"BHL_Timer_Stop"\t\t"Остановить таймер"',
+                '"BHL_Timer_ColorTitle"\t\t"Цвет таймера"',
+                '"BHL_Timer_Hint"\t\t"Цвет сразу виден в превью. Нажмите «Применить», чтобы сохранить."',
             ],
             "BHL_AdvOptions_Models": ['"BHL_AdvOptions_More"\t\t\t\t"Дополнительно"'],
         },
     }
     for language, anchors in language_entries.items():
-        rel = f"gamedir/ui/resource/language/bugfixedhl_{language}.utf8.txt"
+        rel = f"gamedir/ui/resource/language/lambda-fix_{language}.utf8.txt"
         path = tree / rel
         lines = path.read_bytes().splitlines(keepends=True)
         for anchor, entries in anchors.items():
@@ -2514,12 +2747,40 @@ def _build_into(out: Path) -> dict:
         shutil.rmtree(out)
     shutil.copytree(BHL, out, symlinks=True)
 
+    # Lambda-fix does not ship updater resources or BugfixedHL-named locale files.
+    updater_dir = out / "gamedir/ui/resource/updater"
+    if updater_dir.exists():
+        shutil.rmtree(updater_dir)
+    addons_dir = out / "gamedir/addons"
+    if addons_dir.exists():
+        shutil.rmtree(addons_dir)
+    for unused in (out / "gamedir/autoexec.cfg", out / "gamedir/commandmenu_default.txt"):
+        if unused.exists():
+            unused.unlink()
+    gamedir_cmake = out / "gamedir/CMakeLists.txt"
+    cmake_text = gamedir_cmake.read_text()
+    cmake_lines = [line.replace("bugfixedhl_", "lambda-fix_")
+                      .replace("README_BugfixedHL.md", "README_Lambda-fix.md")
+                   for line in cmake_text.splitlines(keepends=True)
+                   if "ui/resource/updater/" not in line]
+    gamedir_cmake.write_text("".join(cmake_lines))
+    for lang in ("english", "russian"):
+        old_lang = out / f"gamedir/ui/resource/language/bugfixedhl_{lang}.utf8.txt"
+        new_lang = out / f"gamedir/ui/resource/language/lambda-fix_{lang}.utf8.txt"
+        if old_lang.exists():
+            old_lang.rename(new_lang)
+
     prov: dict = {}
     for p in sorted(out.rglob("*")):
         if p.is_file():
             rel = str(p.relative_to(out))
             prov[rel] = {"origin": "bugfixhl", "commit": BHL_COMMIT,
                          "action": "verbatim", "sha256": sha256(p)}
+
+    if "gamedir/CMakeLists.txt" in prov:
+        rec = prov["gamedir/CMakeLists.txt"]
+        rec["action"] = "verbatim+edit"
+        rec["edited_after_import"] = "Remove updater resources from the mod package."
 
     # OP4's HUD/localization overlay replaces the BHL dictionaries, so apply
     # our named localization fixes after that overlay to keep generated output
@@ -3495,7 +3756,7 @@ def _build_into(out: Path) -> dict:
     # Reapply About dictionary branding after the source merge, which can
     # overlay OP4 locale resources after the initial BHL localization pass.
     for locale in ("english", "russian"):
-        rel = f"gamedir/ui/resource/language/bugfixedhl_{locale}.utf8.txt"
+        rel = f"gamedir/ui/resource/language/lambda-fix_{locale}.utf8.txt"
         path = out / rel
         text = path.read_text(errors="surrogateescape")
         old_title = '"BHL_AdvOptions_About_BHL"\t\t\t"Bugfixed and Improved Half-Life Release"'
@@ -3563,8 +3824,8 @@ def _build_into(out: Path) -> dict:
                             capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("failed applying Object Boost option patch: " + result.stderr.strip())
-    for rel in ("gamedir/ui/resource/language/bugfixedhl_english.utf8.txt",
-                "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt",
+    for rel in ("gamedir/ui/resource/language/lambda-fix_english.utf8.txt",
+                "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt",
                 "gamedir/ui/resource/options/GeneralSubOptions.res",
                 "src/game/client/gameui/options/options_general.cpp",
                 "src/game/client/gameui/options/options_general.h",
@@ -3828,6 +4089,94 @@ def _build_into(out: Path) -> dict:
                 rec["edited_after_import"] = note
             elif not rec.get("edited_after_import"):
                 rec["edited_after_import"] = "Locally reviewed source fix recorded in merge/patches/local-bhl-fixes.patch."
+
+    # Default the custom crosshair to the same green as the main HUD color.
+    crosshair_rel = "src/game/client/hud/crosshair.cpp"
+    crosshair_path = out / crosshair_rel
+    crosshair_text = crosshair_path.read_text(errors="surrogateescape")
+    cross_old = (
+        "static ConVar cl_cross_red(\"cl_cross_red\", \"0\", FCVAR_BHL_ARCHIVE);\n"
+        "static ConVar cl_cross_green(\"cl_cross_green\", \"255\", FCVAR_BHL_ARCHIVE);\n"
+        "static ConVar cl_cross_blue(\"cl_cross_blue\", \"255\", FCVAR_BHL_ARCHIVE);\n")
+    cross_new = (
+        "static ConVar cl_cross_red(\"cl_cross_red\", \"0\", FCVAR_BHL_ARCHIVE);\n"
+        "static ConVar cl_cross_green(\"cl_cross_green\", \"160\", FCVAR_BHL_ARCHIVE);\n"
+        "static ConVar cl_cross_blue(\"cl_cross_blue\", \"0\", FCVAR_BHL_ARCHIVE);\n")
+    if cross_new not in crosshair_text:
+        if crosshair_text.count(cross_old) != 1:
+            raise RuntimeError("green crosshair default: source drift")
+        crosshair_text = crosshair_text.replace(cross_old, cross_new, 1)
+        crosshair_path.write_text(crosshair_text, errors="surrogateescape")
+    cross_enable_old = 'static ConVar cl_cross_enable("cl_cross_enable", "1", FCVAR_BHL_ARCHIVE);\n'
+    cross_enable_new = 'static ConVar cl_cross_enable("cl_cross_enable", "0", FCVAR_BHL_ARCHIVE);\n'
+    if cross_enable_new not in crosshair_text:
+        if crosshair_text.count(cross_enable_old) != 1:
+            raise RuntimeError("disabled crosshair default: source drift")
+        crosshair_text = crosshair_text.replace(cross_enable_old, cross_enable_new, 1)
+        crosshair_path.write_text(crosshair_text, errors="surrogateescape")
+    rec = prov[crosshair_rel]
+    rec["sha256"] = sha256(crosshair_path)
+    entry = {"rule": "green-crosshair-default"}
+    if entry not in rec.setdefault("merge_rules", []):
+        rec["merge_rules"].append(entry)
+    entry = {"rule": "disabled-crosshair-default"}
+    if entry not in rec.setdefault("merge_rules", []):
+        rec["merge_rules"].append(entry)
+    if rec.get("origin") == "bugfixhl" and rec.get("action") in ("verbatim", "verbatim+edit"):
+        rec["action"] = "verbatim+edit"
+        rec["edited_after_import"] = (
+            "Use an unsigned shift for the WEAPON_SUIT bit check, default the custom crosshair to green (0 160 0), and keep it disabled by default.")
+
+    # Match the original Opposing Force CTF scoreboard palette and keep row
+    # colors applied after every item update.
+    score_patch = ROOT / "merge/patches/local-op4-scoreboard-colors.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(score_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying scoreboard color patch: " + result.stderr.strip())
+    rec = prov["src/game/client/vgui/score_panel.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/vgui/score_panel.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "local-op4-scoreboard-colors"})
+    rec["action"] = "bhl+op4-merge"
+
+    # Save BHL settings under the Lambda-fix config name and migrate the old
+    # bugfixedhl.cfg contents on first run.
+    config_patch = ROOT / "merge/patches/local-lambda-fix-config.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(config_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying Lambda-fix config patch: " + result.stderr.strip())
+    rec = prov["src/game/client/bhlcfg.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/bhlcfg.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "local-lambda-fix-config"})
+    rec["action"] = "verbatim+edit"
+    rec["edited_after_import"] = (
+        "Save settings to lambda-fix.cfg, migrate bugfixedhl.cfg on first run, "
+        "and use Lambda-fix naming in the generated config header.")
+
+    save_patch = ROOT / "merge/patches/local-lambda-fix-save.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(save_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying Lambda-fix live save patch: " + result.stderr.strip())
+    for rel in ("src/game/client/bhlcfg.cpp", "src/game/client/bhlcfg.h"):
+        rec = prov[rel]
+        rec["sha256"] = sha256(out / rel)
+        rec.setdefault("merge_rules", []).append({"rule": "local-lambda-fix-live-save"})
+        rec["action"] = "verbatim+edit"
+        rec["edited_after_import"] = "Allow Advanced Options Apply/OK to save lambda-fix.cfg immediately."
 
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(
@@ -4444,11 +4793,9 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
         "\t\t\tDrawTimerInternal((int)timeleft, ypos, r, g, b, true);\n")
     draw_replacement = (
         "\tcase 1: // multiplayer time left\n"
-        "\t\t// hud_timer is the match countdown, not a single-player campaign timer.\n"
-        "\t\t// Never render it in a local game: mp_timeleft and Timer messages can\n"
-        "\t\t// survive a server transition long enough to look like stale SP state.\n"
-        "\t\t// In multiplayer, wait for an authoritative time-left value before\n"
-        "\t\t// showing the countdown; the initial timelimit is only a guess.\n"
+        "\t\t// Wait for an authoritative time-left value before showing the\n"
+        "\t\t// countdown; the initial timelimit is only a guess. Single-player has\n"
+        "\t\t// no match countdown, so keep it hidden there.\n"
         "\t\tif (gEngfuncs.GetMaxClients() > 1 && currentTime > 0 && timeleft > 0 &&\n"
         "\t\t\t(m_flSynced || (m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))\n"
         "\t\t\tDrawTimerInternal((int)timeleft, ypos, r, g, b, true);\n")
@@ -5243,12 +5590,37 @@ def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
     dialog_rel = "src/game/client/gameui/options/adv_options_dialog.cpp"
     include(dialog_rel, '#include "adv_options_dialog.h"\n',
             "settings-backup-apply-include")
+    edit(dialog_rel, '#include "settings_backup.h"\n',
+         '#include "settings_backup.h"\n#include "bhlcfg.h"\n',
+         "settings-save-include")
     edit(dialog_rel, '\t\tBaseClass::OnCommand("Apply");',
          '\t\tBaseClass::OnCommand("Apply");\n'
          '\t\t// Page controls submit cvar commands through the engine command buffer.\n'
-         '\t\t// Save on the following frame so the backup reflects the committed cvars.\n'
-         '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });',
+         '\t\t// Save on the following frame so the backup and config reflect the committed cvars.\n'
+         '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); bhlcfg::Save(); });',
          "settings-backup-save-on-apply")
+    hud_res_rel = "gamedir/ui/resource/options/HudSubOptions.res"
+    if (tree / hud_res_rel).is_file():
+        edit(hud_res_rel,
+         '\t\t"fieldName"\t\t"TimerBox"\n'
+         '\t\t"xpos"\t\t"274"\n'
+         '\t\t"ypos"\t\t"45"\n'
+         '\t\t"wide"\t\t"192"',
+         '\t\t"fieldName"\t\t"TimerBox"\n'
+         '\t\t"xpos"\t\t"276"\n'
+         '\t\t"ypos"\t\t"45"\n'
+         '\t\t"wide"\t\t"214"',
+             "hud-timer-align")
+        edit(hud_res_rel,
+             '\t\t"fieldName"\t\t"ScaleBox"\n'
+         '\t\t"xpos"\t\t"274"\n'
+         '\t\t"ypos"\t\t"100"\n'
+         '\t\t"wide"\t\t"192"',
+             '\t\t"fieldName"\t\t"ScaleBox"\n'
+             '\t\t"xpos"\t\t"276"\n'
+             '\t\t"ypos"\t\t"100"\n'
+             '\t\t"wide"\t\t"214"',
+             "hud-timer-align")
 
 def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:
     """Install the final OP4-matching VGUI2 CTF menus and titles/language tokens."""
@@ -5263,8 +5635,8 @@ def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:
         "src/game/client/vgui/client_viewport.h",
         "src/game/client/hud.cpp",
         "gamedir/titles.txt",
-        "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt",
-        "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt",
+        "gamedir/ui/resource/language/lambda-fix_english.utf8.txt",
+        "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt",
     )
     for rel in files:
         data = (src / rel).read_bytes()

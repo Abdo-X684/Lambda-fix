@@ -26,7 +26,7 @@ class ReportedRegressionsTests(unittest.TestCase):
 
     def test_speed_color_is_registered_and_used(self):
         speed = (HUD / 'speedometer.cpp').read_text()
-        self.assertIn('ConVar hud_speedometer_color(', speed)
+        self.assertIn('ConVar hud_speedometer_color("hud_speedometer_color", "255 160 0"', speed)
         self.assertIn('ParseColor(hud_speedometer_color.GetString()', speed)
         self.assertIn('hud_speedometer_color', (ROOT / 'bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp').read_text())
 

@@ -419,28 +419,13 @@
 		"useproportionalinsets"		"0"
 		"Default"		"0"
 	}
-	"RunTimerCheckbox"
-	{
-		"ControlName" "CCvarCheckButton"
-		"fieldName" "RunTimerCheckbox"
-		"xpos" "230"
-		"ypos" "136"
-		"wide" "240"
-		"tall" "24"
-		"visible" "1"
-		"enabled" "1"
-		"labelText" "Speedrun timer"
-		"textAlignment" "west"
-		"textinsetx" "6"
-	}
-
 	"TimerBox"
 	{
 		"ControlName"		"CCVarComboBox"
 		"fieldName"		"TimerBox"
-		"xpos"		"274"
+		"xpos"		"276"
 		"ypos"		"45"
-		"wide"		"192"
+		"wide"		"214"
 		"tall"		"24"
 		"autoResize"		"0"
 		"pinCorner"		"0"
@@ -460,9 +445,9 @@
 	{
 		"ControlName"		"CCVarComboBox"
 		"fieldName"		"ScaleBox"
-		"xpos"		"274"
+		"xpos"		"276"
 		"ypos"		"100"
-		"wide"		"192"
+		"wide"		"214"
 		"tall"		"24"
 		"autoResize"		"0"
 		"pinCorner"		"0"

@@ -1,0 +1,76 @@
+diff --git a/src/game/client/vgui/score_panel.cpp b/src/game/client/vgui/score_panel.cpp
+index 57fe14f..62d28ef 100644
+--- a/src/game/client/vgui/score_panel.cpp
++++ b/src/game/client/vgui/score_panel.cpp
+@@ -40,6 +40,20 @@ namespace
+ 
+ int s_iMutedIconTexture = -1;
+ 
++// Original Opposing Force CTF scoreboard palette (ScoreColorsBG).
++constexpr Color kOp4TeamColors[5] = {
++	Color(0, 0, 0, 255),
++	Color(255, 160, 0, 255),
++	Color(0, 160, 0, 255),
++	Color(236, 212, 48, 255),
++	Color(68, 199, 42, 255)
++};
++
++Color GetOp4TeamColor(int team)
++{
++	return kOp4TeamColors[team % ARRAYSIZE(kOp4TeamColors)];
++}
++
+ class CPlayerImage : public vgui2::IImage
+ {
+ public:
+@@ -468,7 +482,12 @@ void CScorePanel::CreateSection(int nTeamID)
+ 	TeamData &td = m_TeamData[nTeamID];
+ 
+ 	m_pPlayerList->AddSection(nTeamID, "", StaticPlayerSortFuncByFrags);
+-	m_pPlayerList->SetSectionFgColor(nTeamID, g_pViewport->GetTeamColor(nTeamID));
++	if (nTeamID == HEADER_SECTION_ID)
++		m_pPlayerList->SetSectionFgColor(nTeamID, Color(255, 255, 255, 255));
++	else if (nTeamID == TEAM_SPECTATOR)
++		m_pPlayerList->SetSectionFgColor(nTeamID, Color(100, 100, 100, 255));
++	else
++		m_pPlayerList->SetSectionFgColor(nTeamID, GetOp4TeamColor(nTeamID));
+ 
+ 	if (nTeamID == HEADER_SECTION_ID)
+ 	{
+@@ -661,7 +680,6 @@ void CScorePanel::UpdateClientInfo(int client)
+ 	{
+ 		// Create player's row
+ 		pd.nItemID = m_pPlayerList->AddItem(pd.nTeamID, playerKv);
+-		m_pPlayerList->SetItemFgColor(pd.nItemID, gHUD.GetClientColor(client, NoTeamColor::White));
+ 		m_pPlayerList->InvalidateLayout();
+ 	}
+ 	else
+@@ -670,6 +688,17 @@ void CScorePanel::UpdateClientInfo(int client)
+ 		m_pPlayerList->ModifyItem(pd.nItemID, pd.nTeamID, playerKv);
+ 	}
+ 
++	// Original OP4 scoreboard: team-colored names, white for your own row,
++	// grey for spectators. Set it on every update because ModifyItem can
++	// reset the row foreground to the scheme default.
++	Color playerColor;
++	if (pi->IsSpectator())
++		playerColor = Color(100, 100, 100, 255);
++	else if (pi->IsThisPlayer())
++		playerColor = Color(255, 255, 255, 255);
++	else
++		playerColor = GetOp4TeamColor(GetPlayerTeam(pi));
++	m_pPlayerList->SetItemFgColor(pd.nItemID, playerColor);
+ 	m_pPlayerList->SetItemBgColor(pd.nItemID, GetPlayerBgColor(pi));
+ 
+ 	playerKv->deleteThis();
+@@ -839,7 +868,9 @@ Color CScorePanel::GetPlayerBgColor(CPlayerInfo *pi)
+ {
+ 	if (pi->IsThisPlayer())
+ 	{
+-		return m_ThisPlayerBgColor;
++		Color color = GetOp4TeamColor(GetPlayerTeam(pi));
++		color[3] = 196;
++		return color;
+ 	}
+ 	else if (m_iKillerIndex == pi->GetIndex())
+ 	{

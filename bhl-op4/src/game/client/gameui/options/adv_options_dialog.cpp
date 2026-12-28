@@ -2,6 +2,7 @@
 #include <vgui_controls/PropertySheet.h>
 #include "adv_options_dialog.h"
 #include "settings_backup.h"
+#include "bhlcfg.h"
 #include "client_vgui.h"
 #include "gameui/gameui_viewport.h"
 #include "IBaseUI.h"
@@ -210,7 +211,7 @@ CAdvOptionsDialog::CAdvOptionsDialog(vgui2::Panel *pParent)
 	AddPage(m_pDeferredPages[0], "#BHL_AdvOptions_General");
 	AddPage(m_pDeferredPages[1], "#BHL_AdvOptions_HUD");
 	AddPage(m_pDeferredPages[2], "#BHL_AdvOptions_Cross");
-	AddPage(m_pDeferredPages[3], "Timer");
+	AddPage(m_pDeferredPages[3], "#BHL_Timer_Title");
 	AddPage(m_pDeferredPages[4], "#BHL_AdvOptions_Multiplayer");
 	AddPage(m_pDeferredPages[5], "#BHL_AdvOptions_About");
 
@@ -308,8 +309,8 @@ void CAdvOptionsDialog::OnCommand(const char *command)
 	{
 		BaseClass::OnCommand("Apply");
 		// Page controls submit cvar commands through the engine command buffer.
-		// Save on the following frame so the backup reflects the committed cvars.
-		gHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });
+		// Save on the following frame so the backup and config reflect the committed cvars.
+		gHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); bhlcfg::Save(); });
 		EnableApplyButton(false);
 		return;
 	}
@@ -322,5 +323,5 @@ void CAdvOptionsDialog::OnCommand(const char *command)
 		EnableApplyButton(false);
 	// OK applies the property pages too; persist the same way as Apply.
 	if (accepted)
-		gHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });
+		gHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); bhlcfg::Save(); });
 }

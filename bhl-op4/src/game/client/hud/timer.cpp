@@ -31,8 +31,8 @@
 #define CUSTOM_TIMER_G      160
 #define CUSTOM_TIMER_B      0
 
-ConVar hud_run_timer_color("hud_run_timer_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Speedrun timer color");
-ConVar hud_run_timer("hud_run_timer", "1", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
+ConVar hud_run_timer_color("hud_run_timer_color", "255 160 0", FCVAR_BHL_ARCHIVE, "Speedrun timer color");
+ConVar hud_run_timer("hud_run_timer", "0", FCVAR_BHL_ARCHIVE, "Show the OP4 speedrun timer");
 ConVar cl_run_start_campaign("cl_run_start_campaign", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of0a0");
 ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");
 ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Stop the run timer when the Gene Worm dies");
@@ -680,7 +680,7 @@ void CHudTimer::Draw(float fTime)
 			snprintf(text, sizeof(text), "%d.%03d", seconds, ms);
 		Color runColor;
 		if (!ParseColor(hud_run_timer_color.GetString(), runColor))
-			runColor = Color(0, 160, 0, 255);
+			runColor = Color(255, 160, 0, 255);
 		// Match BXT's default anchor (left edge, halfway down the screen)
 		// and its HUD-number sprite dimensions, rather than the small text font.
 		const int firstDigit = gHUD.m_HUD_number_0;
@@ -736,11 +736,9 @@ void CHudTimer::Draw(float fTime)
 	switch (hud_timer)
 	{
 	case 1: // multiplayer time left
-		// hud_timer is the match countdown, not a single-player campaign timer.
-		// Never render it in a local game: mp_timeleft and Timer messages can
-		// survive a server transition long enough to look like stale SP state.
-		// In multiplayer, wait for an authoritative time-left value before
-		// showing the countdown; the initial timelimit is only a guess.
+		// Wait for an authoritative time-left value before showing the
+		// countdown; the initial timelimit is only a guess. Single-player has
+		// no match countdown, so keep it hidden there.
 		if (gEngfuncs.GetMaxClients() > 1 && currentTime > 0 && timeleft > 0 &&
 			(m_flSynced || (m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);

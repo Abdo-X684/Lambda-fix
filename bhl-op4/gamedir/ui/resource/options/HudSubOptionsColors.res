@@ -309,31 +309,6 @@
 		"enabled"		"1"
 		"tabPosition"		"0"
 	}
-	"RunTimerColorLabel"
-	{
-		"ControlName" "Label"
-		"fieldName" "RunTimerColorLabel"
-		"xpos" "310"
-		"ypos" "188"
-		"wide" "180"
-		"tall" "24"
-		"visible" "1"
-		"enabled" "1"
-		"labelText" "Speedrun timer color"
-		"textAlignment" "west"
-	}
-	"RunTimerColorValue"
-	{
-		"ControlName" "CCvarColor"
-		"fieldName" "RunTimerColorValue"
-		"xpos" "310"
-		"ypos" "212"
-		"wide" "128"
-		"tall" "24"
-		"visible" "1"
-		"enabled" "1"
-	}
-
 	"ArmorColorLabel"
 	{
 		"ControlName"		"Label"
@@ -377,34 +352,6 @@
 		"visible"		"1"
 		"enabled"		"1"
 		"tabPosition"		"0"
-	}
-	"ArmorCustomCheckbox"
-	{
-		"ControlName"		"CCvarCheckButton"
-		"fieldName"		"ArmorCustomCheckbox"
-		"xpos"		"5"
-		"ypos"		"244"
-		"wide"		"300"
-		"tall"		"24"
-		"autoResize"		"0"
-		"pinCorner"		"0"
-		"RoundedCorners"		"15"
-		"pin_corner_to_sibling"		"0"
-		"pin_to_sibling_corner"		"0"
-		"visible"		"1"
-		"enabled"		"1"
-		"tabPosition"		"0"
-		"labelText"		"#BHL_AdvOptions_HUD_ArmorCustom"
-		"textAlignment"		"west"
-		"dulltext"		"0"
-		"brighttext"		"0"
-		"wrap"		"0"
-		"centerwrap"		"0"
-		"textinsetx"		"6"
-		"textinsety"		"0"
-		"autowidetocontents"		"0"
-		"useproportionalinsets"		"0"
-		"Default"		"0"
 	}
 	"BuildModeDialog"
 	{

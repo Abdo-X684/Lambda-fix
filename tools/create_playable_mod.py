@@ -137,7 +137,7 @@ def write_utf16le(src: Path, dst: Path) -> None:
 def fix_viewmodel_localization(lang_dir: Path) -> None:
     """Alias the exact key used by ModelSubOptions.res in both shipped locales."""
     for language in ("english", "russian"):
-        path = lang_dir / f"bugfixedhl_{language}.utf8.txt"
+        path = lang_dir / f"lambda-fix_{language}.utf8.txt"
         data = path.read_bytes()
         alias_key = b'"BHL_AdvOptions_Models_NoViewModel"'
         if alias_key in data:

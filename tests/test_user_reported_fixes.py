@@ -190,13 +190,29 @@ class UserReportedFixesTests(unittest.TestCase):
 
     def test_main_hud_default_is_green(self):
         source = (ROOT / "bhl-op4/src/game/client/hud.cpp").read_text()
-        self.assertIn('ConVar hud_color("hud_color", "0 255 0"', source)
+        self.assertIn('ConVar hud_color("hud_color", "0 160 0"', source)
+
+    def test_removed_armor_custom_option(self):
+        for rel in (
+            "bhl-op4/src/game/client/gameui/options/options_hud_colors.cpp",
+            "bhl-op4/src/game/client/gameui/options/options_hud_colors.h",
+            "bhl-op4/gamedir/ui/resource/options/HudSubOptionsColors.res",
+            "bhl-op4/src/game/client/client_vgui.cpp",
+            "bhl-op4/src/game/client/settings_backup.cpp",
+            "bhl-op4/gamedir/ui/resource/language/lambda-fix_english.utf8.txt",
+            "bhl-op4/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt",
+            "merge/bhl_base.py",
+        ):
+            text = (ROOT / rel).read_text()
+            self.assertNotIn("ArmorCustom", text, rel)
+            self.assertNotIn("hud_armor_custom", text, rel)
+            self.assertNotIn("Use one color for armor", text, rel)
 
     def test_about_identifies_lambda_fix_and_links_project_and_issues(self):
         urls = (ROOT / "bhl-op4/src/common/bhl_urls.h").read_text()
         resource = (ROOT / "bhl-op4/gamedir/ui/resource/options/AboutSubOptions.res").read_text()
         code = (ROOT / "bhl-op4/src/game/client/gameui/options/options_about.cpp").read_text()
-        english = (ROOT / "bhl-op4/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt").read_text()
+        english = (ROOT / "bhl-op4/gamedir/ui/resource/language/lambda-fix_english.utf8.txt").read_text()
         self.assertIn('https://github.com/Abdo-X684/Lambda-fix"', urls)
         self.assertIn('https://github.com/Abdo-X684/Lambda-fix/issues', urls)
         self.assertIn('BHL_AdvOptions_About_Homepage', resource)
@@ -206,7 +222,7 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('"BHL_AdvOptions_About_BHL"', english)
         self.assertIn('"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"', english)
         packaged_legacy = legacy_localization_bytes(
-            ROOT / "bhl-op4/gamedir/ui/resource/language/bugfixedhl_english.utf8.txt"
+            ROOT / "bhl-op4/gamedir/ui/resource/language/lambda-fix_english.utf8.txt"
         ).decode("utf-16")
         self.assertIn('"BHL_AdvOptions_About_BHL"\t\t\t"Lambda-fix"', packaged_legacy)
         self.assertNotIn("Bugfixed and Improved Half-Life Release", packaged_legacy)
@@ -608,6 +624,7 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertNotIn("gEngfuncs.GetMaxClients() <= 1", time_left)
         self.assertNotIn("m_bDelayTimeleftReading", time_left)
         self.assertIn("m_pCvarHudTimerSync->value == 0", time_left)
+        self.assertNotIn("pMpTimelimit", time_left)
         self.assertIn("case 1: // multiplayer time left", timer)
         next_map = timer.split("// Draw next map", 1)[1].split("// Draw custom timers", 1)[0]
         self.assertIn("gEngfuncs.GetMaxClients() > 1", next_map)
@@ -939,8 +956,8 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('--opfor-server', (ROOT / "tools/record_msvc_package_evidence.py").read_text())
         self.assertIn('map:_monsters` entry remains unresolved', package)
         self.assertIn('option_resources.glob("*.res")', package)
-        self.assertIn('bugfixedhl_english.utf8.txt', package)
-        self.assertIn('bugfixedhl_russian.utf8.txt', package)
+        self.assertIn('lambda-fix_english.utf8.txt', package)
+        self.assertIn('lambda-fix_russian.utf8.txt', package)
         self.assertIn('legacy_file = language_file.replace(".utf8.txt", ".txt")', package)
         self.assertIn('legacy_localization_bytes(language_path)', package)
 
@@ -1034,6 +1051,7 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn('!stricmp(command, "OK")', commands)
         self.assertGreaterEqual(commands.count("gHUD.CallOnNextFrame"), 2)
         self.assertIn("SaveAdvancedSettings();", commands)
+        self.assertIn("bhlcfg::Save();", commands)
         self.assertIn("EnableApplyButton(false);", commands)
         overlay = (ROOT / "merge/overrides/advanced-options/src/game/client/gameui/options/adv_options_dialog.cpp").read_text()
         self.assertEqual(dialog, overlay)
@@ -1124,6 +1142,99 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("--x-install-root=$env:RUNNER_TEMP/vcpkg-sdl2-x86", workflow)
         self.assertIn("$_.TrimEnd()", workflow)
         self.assertIn('build-evidence/bhl-base/mod/dlls/opfor.dll', workflow)
+
+    def test_class_portraits_decode_tga_and_upload_rgba(self):
+        source = (ROOT / "bhl-op4/src/game/client/vgui/tga_image.cpp").read_text()
+        self.assertIn("DecodeTga", source)
+        self.assertIn("DrawSetTextureRGBA", source)
+        self.assertIn("#include <cstring>", source)
+        for method in ("CTGAImage::Paint", "CTGAImage::SetPos", "CTGAImage::GetContentSize",
+                       "CTGAImage::GetSize", "CTGAImage::SetSize", "CTGAImage::SetColor"):
+            self.assertIn(method, source)
+        self.assertIn("DrawTexturedRect(m_nX, m_nY, m_nX + m_wide, m_nY + m_tall);", source)
+        self.assertEqual(source.count("{"), source.count("}"))
+
+    def test_scoreboard_uses_original_op4_team_palette_every_update(self):
+        source = (ROOT / "bhl-op4/src/game/client/vgui/score_panel.cpp").read_text()
+        self.assertIn("kOp4TeamColors", source)
+        self.assertIn("Color(255, 160, 0, 255)", source)
+        self.assertIn("Color(0, 160, 0, 255)", source)
+        self.assertGreaterEqual(source.count("SetItemFgColor"), 1)
+        # Set after ModifyItem so row updates do not drop the color.
+        after_modify = source.split("ModifyItem(pd.nItemID", 1)[1]
+        self.assertIn("SetItemFgColor(pd.nItemID", after_modify)
+        self.assertIn("local-op4-scoreboard-colors", (ROOT / "merge/bhl_base.py").read_text())
+
+    def test_main_menu_tracker_scheme_removes_item_fade_in(self):
+        scheme = (ROOT / "merge/overrides/advanced-options/gamedir/resource/TrackerScheme.res").read_text()
+        self.assertIn('"MenuItemVisibilityRate"\t"0.001"', scheme)
+        packaged = (ROOT / "bhl-op4/gamedir/resource/TrackerScheme.res").read_text()
+        self.assertEqual(scheme, packaged)
+        self.assertIn("gearbox_addon/resource/TrackerScheme.res",
+                      (ROOT / "tools/package_op4_current_windows.py").read_text())
+
+    def test_rollangle_default_is_zero(self):
+        source = (ROOT / "bhl-op4/src/game/client/view.cpp").read_text()
+        self.assertIn('ConVar cl_rollangle("cl_rollangle", "0"', source)
+
+    def test_op4_server_writes_retail_compatible_save_field_widths(self):
+        script = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
+        self.assertIn("WriteData(pTest->fieldName, pTest->fieldSize * sizeof(int), (char*)boolArray);", script)
+        self.assertIn("size >= static_cast<int>(sizeof(int))", script)
+        self.assertIn("DEFINE_ENTITY_FIELD(controller, FIELD_INTEGER)", script)
+        self.assertIn("DEFINE_ENTITY_FIELD(blending, FIELD_INTEGER)", script)
+
+    def test_lambda_fix_uses_its_own_config_file_and_migrates_old_one(self):
+        cfg = (ROOT / "bhl-op4/src/game/client/bhlcfg.cpp").read_text()
+        self.assertIn('#define BHL_CONFIG_NAME       "lambda-fix.cfg"', cfg)
+        self.assertIn('#define BHL_LEGACY_CONFIG_NAME "bugfixedhl.cfg"', cfg)
+        self.assertIn("MigrateLegacyConfig();", cfg)
+        self.assertIn('"// Lambda-fix v"', cfg)
+        self.assertIn("Lambda-fix clients", cfg)
+        self.assertNotIn('"// BugfixedHL v"', cfg)
+        self.assertNotIn("BugfixedHL clients", cfg)
+
+    def test_lambda_fix_removes_updater_and_bugfixedhl_locale_names(self):
+        lang = ROOT / "bhl-op4/gamedir/ui/resource/language"
+        self.assertTrue((lang / "lambda-fix_english.utf8.txt").is_file())
+        self.assertTrue((lang / "lambda-fix_russian.utf8.txt").is_file())
+        self.assertFalse((lang / "bugfixedhl_english.utf8.txt").exists())
+        self.assertFalse((lang / "bugfixedhl_russian.utf8.txt").exists())
+        self.assertFalse((ROOT / "bhl-op4/gamedir/ui/resource/updater").exists())
+        cmake = (ROOT / "bhl-op4/gamedir/CMakeLists.txt").read_text()
+        self.assertNotIn("ui/resource/updater/", cmake)
+        self.assertNotIn("bugfixedhl_", cmake)
+        for rel in ("bhl-op4/gamedir/ui/resource/language/lambda-fix_english.utf8.txt",
+                    "bhl-op4/gamedir/ui/resource/language/lambda-fix_russian.utf8.txt"):
+            self.assertNotIn("BugfixedHL", (ROOT / rel).read_text())
+        vgui = (ROOT / "bhl-op4/src/game/client/client_vgui.cpp").read_text()
+        self.assertIn("resource/language/lambda-fix_%language%.txt", vgui)
+        self.assertIn("resource/language/lambda-fix_english.txt", vgui)
+        package = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        self.assertIn('name.startswith("gearbox_addon/ui/resource/updater/")', package)
+        self.assertIn('name.startswith("gearbox_addon/ui/resource/language/bugfixedhl_")', package)
+        self.assertIn('name.startswith("gearbox_addon/addons/")', package)
+        self.assertIn('gearbox_addon/op4weapons.cfg', package)
+        self.assertIn('gearbox_addon/autoexec.cfg', package)
+        self.assertIn('gearbox_addon/commandmenu_default.txt', package)
+        self.assertFalse((ROOT / "bhl-op4/gamedir/addons").exists())
+        self.assertFalse((ROOT / "bhl-op4/gamedir/commandmenu_default.txt").exists())
+        self.assertTrue((ROOT / "bhl-op4/gamedir/titles.txt").is_file())
+        self.assertTrue((ROOT / "bhl-op4/gamedir/delta.lst").is_file())
+
+    def test_lambda_fix_branding_replaces_visible_bugfixedhl_names(self):
+        for rel, forbidden in (
+            ("bhl-op4/src/game/client/cdll_int.cpp", ("BugfixedHL - Unsupported game", "BugfixedHL Fatal Error")),
+            ("bhl-op4/src/game/client/hud.cpp", ("BugfixedHL version", "BugfixedHL-Rebased", "BugfixedHL Error")),
+            ("bhl-op4/src/common/version_info.rc.in", ("_PRODUCTNAME \"BugfixedHL-Rebased\"",)),
+            ("bhl-op4/gamedir/CMakeLists.txt", ("README_BugfixedHL.md",)),
+        ):
+            text = (ROOT / rel).read_text()
+            for item in forbidden:
+                self.assertNotIn(item, text, f"{rel}: {item}")
+        package = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        self.assertIn('for sprite in ("ag_ctf.spr", "ag_ctf_score.spr"):', package)
+        self.assertIn('gearbox_addon/sprites/{sprite}', package)
 
 
 if __name__ == "__main__":

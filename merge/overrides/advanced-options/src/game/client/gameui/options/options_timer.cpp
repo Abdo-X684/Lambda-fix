@@ -137,15 +137,44 @@ public:
 
 			const int digit = c - '0';
 			CHudRenderer::SpriteSet(m_hDigits[digit], r, g, b);
-			CHudRenderer::SpriteDrawAdditiveScaled(0, x, startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit]);
+			// TriAPI draws in engine screen coordinates while surface() draws in
+			// panel-local coordinates, so move the digits to this panel's place.
+			CHudRenderer::SpriteDrawAdditiveScaled(0, static_cast<float>(GetAbsX()) + x,
+			    static_cast<float>(GetAbsY()) + startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit]);
 		}
 	}
 
 private:
 	bool EnsureDigitsLoaded()
 	{
+		const int targetRes = GetPreviewTargetRes();
 		if (m_bDigitsLoaded)
-			return true;
+		{
+			bool stillValid = (m_iLoadedRes == targetRes);
+			if (stillValid && m_bDigitsFromHud)
+			{
+				stillValid = (gHUD.m_iRes > 0 && gHUD.m_HUD_number_0 >= 0);
+				for (int digit = 0; stillValid && digit < 10; ++digit)
+				{
+					const int sprite = gHUD.m_HUD_number_0 + digit;
+					const wrect_t &rect = gHUD.GetSpriteRect(sprite);
+					stillValid = gHUD.GetSprite(sprite) == m_hDigits[digit] &&
+					    rect.left == m_rcDigits[digit].left && rect.right == m_rcDigits[digit].right &&
+					    rect.top == m_rcDigits[digit].top && rect.bottom == m_rcDigits[digit].bottom;
+				}
+			}
+			else if (stillValid && !m_bDigitsFromHud &&
+			    gHUD.m_iRes > 0 && gHUD.m_HUD_number_0 >= 0)
+			{
+				stillValid = false;
+			}
+			if (stillValid)
+				return true;
+
+			m_bDigitsLoaded = false;
+			memset(m_hDigits, 0, sizeof(m_hDigits));
+			memset(m_rcDigits, 0, sizeof(m_rcDigits));
+		}
 
 		if (gHUD.m_iRes > 0 && gHUD.m_HUD_number_0 >= 0)
 		{
@@ -160,6 +189,8 @@ private:
 			if (ok)
 			{
 				m_bDigitsLoaded = true;
+				m_iLoadedRes = targetRes;
+				m_bDigitsFromHud = true;
 				return true;
 			}
 		}
@@ -231,6 +262,8 @@ private:
 			if (ok)
 			{
 				m_bDigitsLoaded = true;
+				m_iLoadedRes = targetRes;
+				m_bDigitsFromHud = false;
 				return true;
 			}
 		}
@@ -243,7 +276,9 @@ private:
 	HSPRITE m_hDigits[10] = {};
 	wrect_t m_rcDigits[10] = {};
 	bool m_bDigitsLoaded = false;
-	Color m_Color = Color(0, 160, 0, 255);
+	bool m_bDigitsFromHud = false;
+	int m_iLoadedRes = 0;
+	Color m_Color = Color(255, 160, 0, 255);
 };
 
 CTimerSubOptions::CTimerSubOptions(vgui2::Panel *parent)
@@ -256,19 +291,21 @@ CTimerSubOptions::CTimerSubOptions(vgui2::Panel *parent)
 	m_pOptionsPanel->SetPaintBackgroundEnabled(true);
 
 	m_pPreviewPanel = new CTimerPreviewPanel(this, "PreviewPanel");
-	m_pPreviewPanel->SetBounds(282, 18, 196, 120);
+	m_pPreviewPanel->SetBounds(282, 18, 204, 120);
 
-	new vgui2::Label(this, "OptionsHeading", "Timer");
-	new vgui2::Label(this, "AutoStartHeading", "Start timer automatically");
-	new vgui2::Label(this, "BehaviorHeading", "When the run ends");
-	new vgui2::Label(this, "HintLabel", "Color changes preview live. Press Apply to save.");
+	new vgui2::Label(this, "OptionsHeading", "#BHL_Timer_Title");
+	new vgui2::Label(this, "AutoStartHeading", "#BHL_Timer_AutoStartHeading");
+	new vgui2::Label(this, "BehaviorHeading", "#BHL_Timer_BehaviorHeading");
+	new vgui2::Label(this, "HintLabel", "#BHL_Timer_Hint");
 
-	m_pShowTimer = new CCvarCheckButton(this, "ShowTimer", "Show timer", "hud_run_timer");
-	m_pStartCampaign = new CCvarCheckButton(this, "StartCampaign", "At campaign start (of0a0)", "cl_run_start_campaign");
-	m_pStartOf1a1 = new CCvarCheckButton(this, "StartOf1a1", "At of1a1", "cl_run_start_of1a1");
-	m_pStopGeneWorm = new CCvarCheckButton(this, "StopGeneWorm", "Stop at Gene Worm death", "cl_run_stop_geneworm");
-	m_pColorCvar = new CCvarColor(this, "ColorCvar", "hud_run_timer_color", "Speedrun timer color");
-	m_pResetButton = new vgui2::Button(this, "ResetTimer", "Reset Timer", this, "resettimer");
+	m_pShowTimer = new CCvarCheckButton(this, "ShowTimer", "#BHL_Timer_ShowTimer", "hud_run_timer");
+	m_pStartCampaign = new CCvarCheckButton(this, "StartCampaign", "#BHL_Timer_StartCampaign", "cl_run_start_campaign");
+	m_pStartOf1a1 = new CCvarCheckButton(this, "StartOf1a1", "#BHL_Timer_StartOf1a1", "cl_run_start_of1a1");
+	m_pStopGeneWorm = new CCvarCheckButton(this, "StopGeneWorm", "#BHL_Timer_StopGeneWorm", "cl_run_stop_geneworm");
+	m_pColorCvar = new CCvarColor(this, "ColorCvar", "hud_run_timer_color", "#BHL_Timer_ColorTitle");
+	m_pResetButton = new vgui2::Button(this, "ResetTimer", "#BHL_Timer_Reset", this, "resettimer");
+	m_pStartButton = new vgui2::Button(this, "StartTimer", "#BHL_Timer_Start", this, "starttimer");
+	m_pStopButton = new vgui2::Button(this, "StopTimer", "#BHL_Timer_Stop", this, "stoptimer");
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/TimerSubOptions.res");
 	UpdatePreviewColor();
@@ -318,6 +355,16 @@ void CTimerSubOptions::OnCommand(const char *command)
 	if (!stricmp(command, "resettimer"))
 	{
 		gEngfuncs.pfnClientCmd("lf_timer_reset");
+		return;
+	}
+	if (!stricmp(command, "starttimer"))
+	{
+		gEngfuncs.pfnClientCmd("lf_timer_start");
+		return;
+	}
+	if (!stricmp(command, "stoptimer"))
+	{
+		gEngfuncs.pfnClientCmd("lf_timer_stop");
 		return;
 	}
 

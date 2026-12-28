@@ -37,7 +37,6 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 
 
 	m_pAutoJump = new CCvarCheckButton(this, "AutoJump", "#BHL_AdvOptions_General_AutoJump", "cl_autojump");
-	m_pAutoJumpLabel = new vgui2::Label(this, "AutoJumpLabel", "#BHL_AdvOptions_General_AutoJump2");
 
 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
 	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");

@@ -28,7 +28,8 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO', client)
         self.assertIn('%03d', client)
         self.assertIn('hud_run_timer', client)
-        self.assertIn('RunTimerCheckbox', menu)
+        self.assertNotIn('RunTimerCheckbox', menu)
+        self.assertNotIn('Speedrun timer', menu)
 
     def test_layout_uses_hud_digits_and_bxt_default_anchor(self):
         client = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
@@ -42,16 +43,14 @@ class RunTimerTests(unittest.TestCase):
         hud = (ROOT / 'src/game/client/gameui/options/options_hud.cpp').read_text()
         colors = (ROOT / 'src/game/client/gameui/options/options_hud_colors.cpp').read_text()
         colors_res = (ROOT / 'gamedir/ui/resource/options/HudSubOptionsColors.res').read_text()
-        self.assertIn('hud_run_timer_color("hud_run_timer_color", "0 160 0"', timer)
+        self.assertIn('hud_run_timer_color("hud_run_timer_color", "255 160 0"', timer)
         self.assertIn('ParseColor(hud_run_timer_color.GetString(), runColor)', timer)
         self.assertNotIn('ParseColor(hud_speedometer_color.GetString(), runColor)', timer)
-        self.assertIn('"RunTimerCheckbox", "Speedrun timer", "hud_run_timer"', hud)
-        self.assertIn('m_pRunTimer->ResetData()', hud)
-        self.assertIn('m_pRunTimer->ApplyChanges()', hud)
-        self.assertIn('"RunTimerColorValue", "hud_run_timer_color"', colors)
-        self.assertIn('m_pRunTimerColorValue->ResetData()', colors)
-        self.assertIn('m_pRunTimerColorValue->ApplyChanges()', colors)
-        self.assertIn('"RunTimerColorValue"', colors_res)
+        self.assertNotIn('"RunTimerCheckbox"', hud)
+        self.assertNotIn('m_pRunTimer', hud)
+        self.assertNotIn('"RunTimerColorValue"', colors)
+        self.assertNotIn('m_pRunTimerColorValue', colors)
+        self.assertNotIn('"RunTimerColorValue"', colors_res)
 
     def test_general_autostart_options_and_precedence(self):
         timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
@@ -81,8 +80,8 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('options_timer.h', dialog)
         self.assertIn('new CTimerSubOptions(this)', dialog)
         self.assertIn('AddPage(m_pDeferredPages[2], "#BHL_AdvOptions_Cross");', dialog)
-        self.assertIn('AddPage(m_pDeferredPages[3], "Timer");', dialog)
-        self.assertLess(dialog.index('AddPage(m_pDeferredPages[3], "Timer");'),
+        self.assertIn('AddPage(m_pDeferredPages[3], "#BHL_Timer_Title");', dialog)
+        self.assertLess(dialog.index('AddPage(m_pDeferredPages[3], "#BHL_Timer_Title");'),
                         dialog.index('AddPage(m_pDeferredPages[4], "#BHL_AdvOptions_Multiplayer");'))
         for rel in ('src/game/client/gameui/options/options_timer.cpp',
                     'src/game/client/gameui/options/options_timer.h',
@@ -102,18 +101,29 @@ class RunTimerTests(unittest.TestCase):
         self.assertNotIn('"PreviewLabel"', page)
         self.assertNotIn('"ColorLabel"', page)
         self.assertNotIn('"TimerColorLabel"', page)
-        self.assertIn('m_pPreviewPanel->SetBounds(282, 18, 196, 120);', page)
+        self.assertIn('m_pPreviewPanel->SetBounds(282, 18, 204, 120);', page)
         self.assertIn('m_pOptionsPanel->SetBounds(18, 18, 246, 270);', page)
+        self.assertIn('"fieldName"\t\t"HintLabel"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"184"\n\t\t"wide"\t\t"204"', timer_res)
         for control in ('ShowTimer', 'StartCampaign', 'StartOf1a1', 'StopGeneWorm',
-                        'ColorCvar', 'ResetTimer'):
+                        'ColorCvar', 'ResetTimer', 'StartTimer', 'StopTimer'):
             self.assertIn('"%s"' % control, page)
         self.assertIn('gEngfuncs.pfnClientCmd("lf_timer_reset")', page)
+        self.assertIn('gEngfuncs.pfnClientCmd("lf_timer_start")', page)
+        self.assertIn('gEngfuncs.pfnClientCmd("lf_timer_stop")', page)
+        for name, xpos, command, label in (('ResetTimer', '18', 'resettimer', 'BHL_Timer_Reset'),
+                                           ('StartTimer', '188', 'starttimer', 'BHL_Timer_Start'),
+                                           ('StopTimer', '358', 'stoptimer', 'BHL_Timer_Stop')):
+            self.assertIn('"fieldName"\t\t"%s"\n\t\t"xpos"\t\t"%s"\n\t\t"ypos"\t\t"252"\n'
+                          '\t\t"wide"\t\t"128"\n\t\t"tall"\t\t"24"' % (name, xpos), timer_res)
+            self.assertIn('"labelText"\t\t"#%s"\n\t\t"textAlignment"\t\t"center"\n'
+                          '\t\t"textinsetx"\t\t"6"\n\t\t"Command"\t\t"%s"' % (label, command), timer_res)
         self.assertIn('const char kPreviewTimerText[] = "6:18.742";', page)
         self.assertNotIn('9:19:01:91', page)
         self.assertNotIn('1:23.456', page)
         self.assertIn('class CTimerPreviewPanel : public vgui2::Panel', page)
         self.assertIn('SPR_GetList("sprites/hud.txt", &spriteCount)', page)
-        self.assertIn('CHudRenderer::SpriteDrawAdditiveScaled(0, x, startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit])', page)
+        self.assertIn('SpriteDrawAdditiveScaled(0, static_cast<float>(GetAbsX()) + x,', page)
+        self.assertIn('static_cast<float>(GetAbsY()) + startY, drawDigitWide, drawDigitTall', page)
         self.assertIn('vgui2::surface()->DrawFilledRect', page)
         self.assertIn('m_pPreviewPanel->SetTimerColor', page)
         renderer = (ROOT / 'src/game/client/hud_renderer.cpp').read_text()
@@ -130,6 +140,67 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('gameui/options/options_timer.cpp', cmake)
         backup = (ROOT / 'src/game/client/settings_backup.cpp').read_text()
         self.assertIn('"cl_run_stop_geneworm"', backup)
+        self.assertIn('bhlcfg::Save();', dialog)
+        self.assertIn('#include "bhlcfg.h"', dialog)
+        self.assertIn('void Save();', (ROOT / 'src/game/client/bhlcfg.h').read_text())
+        self.assertIn('void bhlcfg::Save()', (ROOT / 'src/game/client/bhlcfg.cpp').read_text())
+        hud_res = (ROOT / 'gamedir/ui/resource/options/HudSubOptions.res').read_text()
+        self.assertIn('"fieldName"\t\t"TimerBox"\n\t\t"xpos"\t\t"276"\n\t\t"ypos"\t\t"45"\n\t\t"wide"\t\t"214"', hud_res)
+        self.assertIn('"fieldName"\t\t"ScaleBox"\n\t\t"xpos"\t\t"276"\n\t\t"ypos"\t\t"100"\n\t\t"wide"\t\t"214"', hud_res)
+
+    def test_singleplayer_time_left_is_hidden(self):
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        time_left = timer.split('case 1: // multiplayer time left', 1)[1].split('case 2:', 1)[0]
+        self.assertIn('gEngfuncs.GetMaxClients() > 1', time_left)
+        self.assertNotIn('pMpTimelimit', time_left)
+        self.assertNotIn('remaining', time_left)
+
+    def test_timer_page_polish_and_color_chain(self):
+        page = (ROOT / 'src/game/client/gameui/options/options_timer.cpp').read_text()
+        res = (ROOT / 'gamedir/ui/resource/options/TimerSubOptions.res').read_text()
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        dialog = (ROOT / 'src/game/client/gameui/options/adv_options_dialog.cpp').read_text()
+        picker_control = (ROOT / 'src/game/client/gameui/options/cvar_color.cpp').read_text()
+        viewport = (ROOT / 'src/game/client/gameui/gameui_viewport.cpp').read_text()
+        english = (ROOT / 'gamedir/ui/resource/language/lambda-fix_english.utf8.txt').read_text()
+        russian = (ROOT / 'gamedir/ui/resource/language/lambda-fix_russian.utf8.txt').read_text()
+        fallback = (ROOT / 'src/game/client/client_vgui.cpp').read_text()
+
+        # Both runtime fallbacks match BXT's default yellow.
+        self.assertIn('runColor = Color(255, 160, 0, 255);', timer)
+        self.assertIn('Color m_Color = Color(255, 160, 0, 255);', page)
+
+        # Preview digits refresh if HUD sprites or target resolution change.
+        self.assertIn('const int targetRes = GetPreviewTargetRes();', page)
+        self.assertIn('m_iLoadedRes = targetRes;', page)
+        self.assertIn('m_bDigitsFromHud = true;', page)
+        self.assertIn('m_bDigitsFromHud = false;', page)
+        self.assertIn('rect.left == m_rcDigits[digit].left', page)
+
+        # Every visible Timer page string uses a localization token present in both locales.
+        tokens = (
+            'BHL_Timer_Title', 'BHL_Timer_AutoStartHeading', 'BHL_Timer_BehaviorHeading',
+            'BHL_Timer_ShowTimer', 'BHL_Timer_StartCampaign', 'BHL_Timer_StartOf1a1',
+            'BHL_Timer_StopGeneWorm', 'BHL_Timer_Reset', 'BHL_Timer_Start', 'BHL_Timer_Stop',
+            'BHL_Timer_ColorTitle', 'BHL_Timer_Hint',
+        )
+        for token in tokens:
+            self.assertIn('#' + token, page + res + dialog)
+            self.assertIn('"%s"' % token, english)
+            self.assertIn('"%s"' % token, russian)
+            self.assertIn(token, fallback)
+
+        # Picker -> live preview -> Apply -> cvar -> in-game HUD color.
+        self.assertIn('colorControl->SetPickedColor(kv->GetInt("color"));', viewport)
+        self.assertIn('bool CGameUIViewport::GetActiveColorPickerColor', viewport)
+        self.assertIn('m_NewColor.SetRawColor(rawColor);', picker_control)
+        self.assertIn('snprintf(buf, sizeof(buf), "%s \\"%d %d %d\\"", m_pCvar->name, m_NewColor.r(), m_NewColor.g(), m_NewColor.b());', picker_control)
+        self.assertIn('viewport->GetActiveColorPickerColor(m_pColorCvar, liveColor)', page)
+        self.assertIn('m_pPreviewPanel->SetTimerColor(Color(color.r(), color.g(), color.b(), 255));', page)
+        self.assertIn('m_Color = color;\n\t\tRepaint();', page)
+        self.assertIn('m_pColorCvar->ApplyChanges();\n\tUpdatePreviewColor();', page)
+        self.assertIn('ParseColor(hud_run_timer_color.GetString(), runColor)', timer)
+        self.assertIn('SPR_Set(gHUD.GetSprite(sprite), runColor.r(), runColor.g(), runColor.b());', timer)
 
     def test_opfor_server_builds_and_broadcasts_single_player_run_timer(self):
         prepare = (ROOT.parent / 'tools/prepare_op4_msvc_server.py').read_text()

@@ -50,7 +50,7 @@ class BhlBaseTreeTests(unittest.TestCase):
         self.assertEqual(self.prov["base"]["license"], "GPL-3.0")
         self.assertEqual(self.prov["op4"]["repo"],
                          "twhl-community/halflife-op4-updated")
-        self.assertGreaterEqual(self.prov["base"]["files"], 690)
+        self.assertGreaterEqual(self.prov["base"]["files"], 687)
         self.assertGreater(self.prov["op4"]["files"], 100)
         self.assertEqual(len(self.prov["glue_files"]), 14)
         self.assertIn("src/game/client/op4/op4_client_prediction.cpp",
@@ -70,8 +70,8 @@ class BhlBaseTreeTests(unittest.TestCase):
         dialog = (client / "gameui/options/adv_options_dialog.cpp").read_text()
         self.assertIn('BaseClass::OnCommand("Apply");\n'
                       '\t\t// Page controls submit cvar commands through the engine command buffer.\n'
-                      '\t\t// Save on the following frame so the backup reflects the committed cvars.\n'
-                      '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });', dialog)
+                      '\t\t// Save on the following frame so the backup and config reflect the committed cvars.\n'
+                      '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); bhlcfg::Save(); });', dialog)
         self.assertNotIn("SaveAdvancedSettings();", (client / "cdll_int.cpp").read_text())
         for page in (client / "gameui/options").glob("options_*.cpp"):
             self.assertNotIn("SaveAdvancedSettings();", page.read_text(), page.name)
@@ -129,8 +129,8 @@ class BhlBaseTreeTests(unittest.TestCase):
             dialog_text = dialog.read_text()
             self.assertIn('BaseClass::OnCommand("Apply");\n'
                           '\t\t// Page controls submit cvar commands through the engine command buffer.\n'
-                          '\t\t// Save on the following frame so the backup reflects the committed cvars.\n'
-                          '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); });', dialog_text)
+                          '\t\t// Save on the following frame so the backup and config reflect the committed cvars.\n'
+                          '\t\tgHUD.CallOnNextFrame([]() { SaveAdvancedSettings(); bhlcfg::Save(); });', dialog_text)
             self.assertTrue((client / "settings_backup.cpp").is_file())
             self.assertTrue((tree / "gamedir/VAC_WARNING.txt").is_file())
 
@@ -168,7 +168,7 @@ class BhlBaseTreeTests(unittest.TestCase):
             tree = Path(td)
             provenance = {}
             for language in ("english", "russian"):
-                rel = f"gamedir/ui/resource/language/bugfixedhl_{language}.utf8.txt"
+                rel = f"gamedir/ui/resource/language/lambda-fix_{language}.utf8.txt"
                 target = tree / rel
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.write_bytes((TREE / rel).read_bytes())
@@ -226,7 +226,7 @@ class BhlBaseTreeTests(unittest.TestCase):
                 "BHL_AdvOptions_General_Input",
             ):
                 self.assertIn(f'Find("{token}")', vgui)
-            self.assertIn('g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/bugfixedhl_english.txt");', vgui)
+            self.assertIn('g_pVGuiLocalize->AddFile(g_pFullFileSystem, VGUI2_ROOT_DIR "resource/language/lambda-fix_english.txt");', vgui)
             self.assertNotIn('DevMsg("Failed to load Advanced Options localization fallback', vgui)
             general = (tree / "src/game/client/gameui/options/options_general.cpp").read_text()
             self.assertIn('text = Q_stristr(token, "InputSDL") ? L"Raw Input" : L"DirectInput";', general)
@@ -242,7 +242,7 @@ class BhlBaseTreeTests(unittest.TestCase):
             self.assertEqual(dialog_constructor.count("new CDeferredAdvOptionsPage("), 6)
             self.assertEqual(dialog_constructor.count("AddPage(m_pDeferredPages["), 6)
             self.assertIn('"#BHL_AdvOptions_Multiplayer"', dialog)
-            self.assertIn('AddPage(m_pDeferredPages[3], "Timer");', dialog)
+            self.assertIn('AddPage(m_pDeferredPages[3], "#BHL_Timer_Title");', dialog)
             self.assertIn("SetTabWidth(78)", dialog)
 
             multiplayer = (tree / "src/game/client/gameui/options/options_multiplayer_root.cpp").read_text()
@@ -328,7 +328,7 @@ class BhlBaseTreeTests(unittest.TestCase):
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
         self.assertEqual(len(verbatim), self.prov["base"]["verbatim_files"])
-        self.assertGreater(len(verbatim), 600)  # Most BHL files remain byte-for-byte upstream
+        self.assertGreaterEqual(len(verbatim), 600)  # Most BHL files remain byte-for-byte upstream
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel
@@ -371,9 +371,9 @@ class BhlBaseTreeTests(unittest.TestCase):
         # Every BHL file is either byte-identical or has a NAMED merge rule.
         # The exact split grows as weapon-scoped merges are added.
         self.assertEqual(self.prov["base"]["verbatim_files"]
-                         + self.prov["base"]["merged_files"], 694)
+                         + self.prov["base"]["merged_files"], 687)
         self.assertGreaterEqual(self.prov["base"]["merged_files"], 16)
-        self.assertEqual(len(bhl_files), 694)
+        self.assertEqual(len(bhl_files), 687)
 
     def test_12_verbatim_bhl_server_sources_compile(self):
         self.require_compile_status()

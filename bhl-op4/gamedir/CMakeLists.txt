@@ -38,8 +38,8 @@ set( CLIENT_FILES
 	ui/resource/fonts/HemiHead426-Linux-Regular.ttf
 	ui/resource/fonts/boxrocket.ttf
 
-	ui/resource/language/bugfixedhl_english.utf8.txt
-	ui/resource/language/bugfixedhl_russian.utf8.txt
+	ui/resource/language/lambda-fix_english.utf8.txt
+	ui/resource/language/lambda-fix_russian.utf8.txt
 	ui/resource/language/chat_english.utf8.txt
 	ui/resource/language/chat_french.utf8.txt
 	ui/resource/language/chat_german.utf8.txt
@@ -60,10 +60,6 @@ set( CLIENT_FILES
 	ui/resource/options/ModelSubOptions.res
 	ui/resource/options/ScoreboardSubOptions.res
 
-	ui/resource/updater/UpdateDownloadStatusDialog.res
-	ui/resource/updater/UpdateFileProgressDialog.res
-	ui/resource/updater/UpdateFileReplaceDialog.res
-	ui/resource/updater/UpdateNotificationDialog.res
 
 	ui/resource/Chat.res
 	ui/resource/ChatScheme.res
@@ -149,7 +145,7 @@ function(bhl_install_files component_name file_list)
 		FILES ${CMAKE_SOURCE_DIR}/README.md
 		DESTINATION "."
 		COMPONENT ${component_name}
-		RENAME README_BugfixedHL.md
+		RENAME README_Lambda-fix.md
 	)
 endfunction()
 

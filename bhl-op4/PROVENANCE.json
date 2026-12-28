@@ -2,13 +2,13 @@
   "architecture": "BASE=BugfixedHL-Rebased, ADD/MERGE=halflife-op4-updated",
   "base": {
     "commit": "4d32095e3c33",
-    "files": 694,
+    "files": 687,
     "license": "GPL-3.0",
     "merged_files": 87,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "e2624f92ddc5f7bb5d06b4333b62985827b4792222e287ccbe7dd05c5035927d",
+    "tree_sha256": "c1874dc91f2765d8046f9688badebe178438482188dbf019646b8829cd1408cd",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 607
+    "verbatim_files": 600
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -792,34 +792,17 @@
       "sha256": "09fd66fcfd5452e8a0845b31abc582eac2e70fe58fb07b767a3ae9cb574efa16"
     },
     "gamedir/CMakeLists.txt": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Remove updater resources from the mod package.",
       "origin": "bugfixhl",
-      "sha256": "a48ab5fb44b2cdbd64c1d52532062f227ac83f64e46220b3fdf5041c313a6bea"
+      "sha256": "756794f79cea18da618aeda241c5a6225151bb00f7c5a9be5d404218be1a5ecf"
     },
     "gamedir/VAC_WARNING.txt": {
       "action": "restore-vac-warning",
       "commit": "local",
       "origin": "this-repo",
       "sha256": "f6bcc6933f6e8b835ac5f68ec75b7f2b2bd9f9bf88c6c93fd1f133d2658bb30e"
-    },
-    "gamedir/addons/amxmodx/scripting/bhl_api_example.sma": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "2b4bbc1948f1ca9dfffab12e6b2c08ff627a8573fd4c5f4acd5e7f3f7602f4d2"
-    },
-    "gamedir/addons/amxmodx/scripting/include/bugfixedapi.inc": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "f7812fd030226889cfcbd5992e896fe0af6e3a3be99116363d4daec267217c74"
-    },
-    "gamedir/commandmenu_default.txt": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "448cc79bf1b99f94b44934b5aefb6eac8fa6165754668a366e51e1a12ade33c1"
     },
     "gamedir/delta.lst": {
       "action": "verbatim",
@@ -832,6 +815,12 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "d01b50b6f2cdabe0525d69fd75f606c80cc6a6f06d61f226d87b18c05140aef4"
+    },
+    "gamedir/resource/TrackerScheme.res": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "40b7f26b4b102fc4cf47efb0e73f421c699ce235d2640cc4f995766de45f086e"
     },
     "gamedir/sprites/ag_ctf.spr": {
       "action": "verbatim",
@@ -959,56 +948,6 @@
       "origin": "bugfixhl",
       "sha256": "83110e5dba6b8cade754dd577d29e918937669a35fb316111634aa0c60347403"
     },
-    "gamedir/ui/resource/language/bugfixedhl_english.utf8.txt": {
-      "action": "bhl+op4-merge",
-      "commit": "4d32095e3c33",
-      "edited_after_import": "Display Lambda-fix as the About page title.",
-      "merge_rules": [
-        {
-          "rule": "op4-object-boost-option-ui"
-        },
-        {
-          "rule": "op4-ctf-menu-visuals"
-        }
-      ],
-      "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
-          "rule": "localization-viewmodel-token-alias"
-        },
-        {
-          "description": "Display Lambda-fix as the About page title.",
-          "rule": "about-title-lambda-fix"
-        }
-      ],
-      "sha256": "99d2889c09a69e25420d680c05009e83981cb88fee4651d842dad937b0096e18"
-    },
-    "gamedir/ui/resource/language/bugfixedhl_russian.utf8.txt": {
-      "action": "bhl+op4-merge",
-      "commit": "4d32095e3c33",
-      "edited_after_import": "Display Lambda-fix as the About page title.",
-      "merge_rules": [
-        {
-          "rule": "op4-object-boost-option-ui"
-        },
-        {
-          "rule": "op4-ctf-menu-visuals"
-        }
-      ],
-      "origin": "bugfixhl",
-      "patch_rules": [
-        {
-          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
-          "rule": "localization-viewmodel-token-alias"
-        },
-        {
-          "description": "Display Lambda-fix as the About page title.",
-          "rule": "about-title-lambda-fix"
-        }
-      ],
-      "sha256": "a1e0b2464baff9ace67ffa0987da625fd90d6aaf68c1302c111722bd59ba82fa"
-    },
     "gamedir/ui/resource/language/chat_english.utf8.txt": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
@@ -1063,6 +1002,56 @@
       "origin": "bugfixhl",
       "sha256": "b544804e70a3e0410c9d85dcb5a6ca4df3cbbfc3ee2ad6ede029e54011d3baab"
     },
+    "gamedir/ui/resource/language/lambda-fix_english.utf8.txt": {
+      "action": "bhl+op4-merge",
+      "commit": "4d32095e3c33",
+      "edited_after_import": "Display Lambda-fix as the About page title.",
+      "merge_rules": [
+        {
+          "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        {
+          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
+          "rule": "localization-viewmodel-token-alias"
+        },
+        {
+          "description": "Display Lambda-fix as the About page title.",
+          "rule": "about-title-lambda-fix"
+        }
+      ],
+      "sha256": "63b634f30b6f1de029e99c351251518a0732f7a1aa51af8208bc44f0c594e1f3"
+    },
+    "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": {
+      "action": "bhl+op4-merge",
+      "commit": "4d32095e3c33",
+      "edited_after_import": "Display Lambda-fix as the About page title.",
+      "merge_rules": [
+        {
+          "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-ctf-menu-visuals"
+        }
+      ],
+      "origin": "bugfixhl",
+      "patch_rules": [
+        {
+          "description": "Add the case-matched #BHL alias used by ModelSubOptions.res.",
+          "rule": "localization-viewmodel-token-alias"
+        },
+        {
+          "description": "Display Lambda-fix as the About page title.",
+          "rule": "about-title-lambda-fix"
+        }
+      ],
+      "sha256": "d6874fd7ef95930746ff07b96ec8e23de5b9d9196cecc9cdbca06431bded95b2"
+    },
     "gamedir/ui/resource/open_source_software.txt": {
       "action": "verbatim",
       "commit": "4d32095e3c33",
@@ -1111,7 +1100,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "2cc4be5c504e74b906932fed8973ef0fa1d3e575c23b19cc6350f4a33dd4da7d"
+      "sha256": "07911c53ea8b7f93e8c32258bf0744d6b223bd7fed6097a81fbeaccc34efcc9a"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1119,10 +1108,13 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "hud-timer-align"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "ab490e3ad3d4db920d88610f574455b3ef15bc432f08836f3a17c616d5e87117"
+      "sha256": "6ec1bcc11f5d5821e167478da52482626bcd9e5c85e1917aa966c1f16d83602e"
     },
     "gamedir/ui/resource/options/HudSubOptionsColors.res": {
       "action": "bhl+op4-merge",
@@ -1134,7 +1126,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "7a872bfbcdc84148b88f84497f5d606207ef41def55ac633505cfaf6d4374ce4"
+      "sha256": "ae8ef00940bb252a793cf6c9c6d583a44bfcd09b6aaede79a5897614d405d2c5"
     },
     "gamedir/ui/resource/options/ModelSubOptions.res": {
       "action": "verbatim",
@@ -1158,31 +1150,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "626015d3c678c2b571126e86de46793c756cef4ebbf6723abfdca99a1fe33309"
-    },
-    "gamedir/ui/resource/updater/UpdateDownloadStatusDialog.res": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "61f64b56f0a7db62811eeaada3469e4a66109d88f885be6ff7606a66157d86d0"
-    },
-    "gamedir/ui/resource/updater/UpdateFileProgressDialog.res": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "56ef467526fcbe9ef9e6084cde3a53f5a1b038f808d0f7750bcc350926f7a07b"
-    },
-    "gamedir/ui/resource/updater/UpdateFileReplaceDialog.res": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "fc5a32356c8c07588a30dd13b76dfee6e1741afb8abe7d6d72d37c87b0a51c45"
-    },
-    "gamedir/ui/resource/updater/UpdateNotificationDialog.res": {
-      "action": "verbatim",
-      "commit": "4d32095e3c33",
-      "origin": "bugfixhl",
-      "sha256": "1dec03cac3032944811c6f00e6794da772b28dbaa771549202d3382809b1c40a"
+      "sha256": "a72bafbb726f75234b4f437f58cd106f3388bcd59a48980305906a8351216224"
     },
     "gamedir/ui/scripts/HudAnimations.txt": {
       "action": "verbatim",
@@ -1595,10 +1563,17 @@
       "sha256": "518fb67c1d93ef86addf554b514e2b7a590a6fd489c4d52995b209005b086e2f"
     },
     "src/common/version_info.rc.in": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Replace visible BugfixedHL branding with Lambda-fix.",
       "origin": "bugfixhl",
-      "sha256": "1723dc79a8d50157e3e0b9d806344ccaed37c8c1a3e19db26ba785dbeb376820"
+      "patch_rules": [
+        {
+          "description": "Replace visible BugfixedHL branding with Lambda-fix.",
+          "rule": "lambda-fix-branding"
+        }
+      ],
+      "sha256": "bb81ed9c780e517d9cf53cf62dd0a907be0be8e0bb0d9cb897383afe4a4e16e7"
     },
     "src/common/weaponinfo.h": {
       "action": "verbatim",
@@ -1766,16 +1741,31 @@
       "sha256": "da4aaa672f9bb20657c89108276a72e15ac795a0c461164fab71073fb75ccc32"
     },
     "src/game/client/bhlcfg.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Allow Advanced Options Apply/OK to save lambda-fix.cfg immediately.",
+      "merge_rules": [
+        {
+          "rule": "local-lambda-fix-config"
+        },
+        {
+          "rule": "local-lambda-fix-live-save"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "822b80c7acb7d1fbcf1684430cad51993df35e9bcbbd3ad8b53ecc345900149b"
+      "sha256": "6e10908787b9254b8f0f12cc2e9541267428254db93e2dcf0f852af2bb2f41ac"
     },
     "src/game/client/bhlcfg.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Allow Advanced Options Apply/OK to save lambda-fix.cfg immediately.",
+      "merge_rules": [
+        {
+          "rule": "local-lambda-fix-live-save"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "9573e278879e071296796c790236db86a5624b492084d4382a67b7bb322338ad"
+      "sha256": "b47d38210cd07c8b0fcb884a98225189a9893e7a1821859cfb1585f2a5a80ca9"
     },
     "src/game/client/camera.h": {
       "action": "verbatim",
@@ -1786,13 +1776,20 @@
     "src/game/client/cdll_int.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Replace visible BugfixedHL branding with Lambda-fix.",
       "merge_rules": [
         {
           "rule": "hl-reset-local-mode-after-disconnect"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "8cdb604c5f823b50f34e68e5a7a3e3d2806f8a0b93bede651ae4d9fff498040a"
+      "patch_rules": [
+        {
+          "description": "Replace visible BugfixedHL branding with Lambda-fix.",
+          "rule": "lambda-fix-branding"
+        }
+      ],
+      "sha256": "4076925d09ccadb237fbf98c70a95365394d77cc4cc13cf30773ec29a6392c04"
     },
     "src/game/client/cl_dll.h": {
       "action": "verbatim",
@@ -1862,7 +1859,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "09f8e40b3f3587821aabcd2c46401f26e803780ae765376abbcdd63bda5bbaf2"
+      "sha256": "114ec810c0c877d6403577a83520234dac73ea2673bd43ac65a091687b2d347a"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2079,6 +2076,11 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Keep Apply disabled until an option change is reported, then disable it again after applying or resetting.",
+      "merge_rules": [
+        {
+          "rule": "settings-save-include"
+        }
+      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2086,7 +2088,7 @@
           "rule": "advanced-options-apply-pending-changes"
         }
       ],
-      "sha256": "725275d32246b7c4ab8c4a0ffa6bf84aa6d0d454e5a928411f8432f1dc135e4f"
+      "sha256": "2775f4dda188398e9656d94e291eb39afdea2ebcf3321d7d3ee6dfea9f21fa18"
     },
     "src/game/client/gameui/options/adv_options_dialog.h": {
       "action": "verbatim+edit",
@@ -2293,7 +2295,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "56c203f307f61eeb11360a619b796f0996d726a91df10419c5161bffe9b5cbcf"
+      "sha256": "f139601565a4c2a205215153b0d7492690229708fcd3a900ba75682f774dbbe1"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "bhl+op4-merge",
@@ -2305,7 +2307,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "1b2d29c089ec8238902df26e029465709a118afe164b1542693a69812fbe553c"
+      "sha256": "7050a8b0d2b2cb257685a9ca81221c813962663ea4a23322fc9d5610964fa6a9"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2316,7 +2318,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "e37dc7ae7fd39887d54c5efbcda9c468d1975f55f074275b43d0d0dd67031250"
+      "sha256": "2524a0d411387be84557b3db6fff41ce0fae76701bcf9339bf330cd918001e35"
     },
     "src/game/client/gameui/options/options_hud.h": {
       "action": "bhl+op4-merge",
@@ -2327,7 +2329,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "4b828cc972d93ead19ca5b2dfc9c0190185f5c85e145306d6b55201abb51935f"
+      "sha256": "d2f79bf36097900c04eaf1bdeec1abd94027921af99d0f62d150d3d4ccfb1956"
     },
     "src/game/client/gameui/options/options_hud_colors.cpp": {
       "action": "bhl+op4-merge",
@@ -2339,7 +2341,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "d20dccc2d69bb9af8f21f44738ffc3979de007f592509afadef79f2277f0bb0b"
+      "sha256": "3e3a106718fb69e3b9ea45b6c24ff1d6c53208ade55b22f8d5545b1be153c7a0"
     },
     "src/game/client/gameui/options/options_hud_colors.h": {
       "action": "bhl+op4-merge",
@@ -2351,7 +2353,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "a237eeeae7a97dd7d11b1496edbf6d48058484b5a38e8fd3298e4bb334fc6457"
+      "sha256": "d9912f0bd53e044ec94dc15f14b68fb9da45e08f93ce44adf78360b3be5b073f"
     },
     "src/game/client/gameui/options/options_hud_root.cpp": {
       "action": "verbatim",
@@ -2427,13 +2429,13 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "7f70315547a268ebe72c75908fe2c6fe49615837840d082f9744e5fee6a2cbda"
+      "sha256": "8f11eb6e83636d35a3ca3ea840356a0d3f14df8cf55e44c8ab54de5f93b9d912"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "dff2243a3f98d2a4e2f7ffd2e89a1c7e55647387493328f9a7f10137f1f347c5"
+      "sha256": "1f8102b82d51243cbfbccb4644b16a7ae9b77d8d10d0c09ab8ed23ad7d550d07"
     },
     "src/game/client/global_consts.h": {
       "action": "verbatim",
@@ -2539,7 +2541,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "9a77a040d6826676ffe8ceda2a0f67e7463772a33a322780708aefa6e263c641"
+      "sha256": "761d352775e35cb348261b984c27e8a70a4f0d27a78979ed4db5ea2cfb35d069"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -2832,14 +2834,20 @@
     "src/game/client/hud/crosshair.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check.",
+      "edited_after_import": "Use an unsigned shift for the WEAPON_SUIT bit check, default the custom crosshair to green (0 160 0), and keep it disabled by default.",
       "merge_rules": [
         {
           "rule": "local-bhl-fixes"
+        },
+        {
+          "rule": "green-crosshair-default"
+        },
+        {
+          "rule": "disabled-crosshair-default"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "a2ea092af888654af54da15bf33aafb6ac40affc609cd2920d58e2cfffebb71a"
+      "sha256": "8f02ec62fcb5bec557289e05e8964808100831e1eef5f3550dff21a76ea2c193"
     },
     "src/game/client/hud/crosshair.h": {
       "action": "verbatim",
@@ -3011,7 +3019,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "0076eaa4c645eede0ce6f12307d4c3d1707c4b61f7a7d82b98e5d122ab0ee28b"
+      "sha256": "f90a2f01043ac3cda40132df21953133881dd8850cac4474f89d0ac3e2678f47"
     },
     "src/game/client/hud/speedometer.h": {
       "action": "verbatim",
@@ -3133,7 +3141,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "2552687454be4e60e1906630bbfbae8b8aface15f9e575c9857bab8fcbd4a265"
+      "sha256": "481bc52ca80114ecb86921a99d898571cecbbc5b1a5f57b3421b3a55bd99703c"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3706,7 +3714,7 @@
         }
       ],
       "origin": "this-repo",
-      "sha256": "2f1e2ce7f4bd944e4c010d849beae5763c693815693c4acc24e035371ac7dc94"
+      "sha256": "f0f5a77702fbb589c00a514e55a63d56e575c0ab86c34c3dc3d3c01e301b813a"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
@@ -4026,10 +4034,13 @@
         },
         {
           "rule": "local-bhl-fixes"
+        },
+        {
+          "rule": "local-op4-scoreboard-colors"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f520137af835598aba82ac5bbbea4956bbeac19917588be708336e53943299a5"
+      "sha256": "74928979bc6375e8e6dd0b30fc051093edace9f52de3a2a85f2910d51488e9a0"
     },
     "src/game/client/vgui/score_panel.h": {
       "action": "verbatim",
@@ -4099,7 +4110,7 @@
           "rule": "ctf-portrait-addon-reload"
         }
       ],
-      "sha256": "0f427adcaf9449b839ee95be00745a63dfcff03faa06a21a3de60a7ca6b88ceb"
+      "sha256": "f35a385476d28460580687babd5247abf28512724aa70681e36d2c8d72671460"
     },
     "src/game/client/vgui/tga_image.h": {
       "action": "verbatim",

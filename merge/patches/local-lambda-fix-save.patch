@@ -1,0 +1,33 @@
+diff --git a/src/game/client/bhlcfg.cpp b/src/game/client/bhlcfg.cpp
+--- a/src/game/client/bhlcfg.cpp
++++ b/src/game/client/bhlcfg.cpp
+@@ -58,6 +58,18 @@ void bhlcfg::Shutdown()
+ 	}
+ }
+ 
++void bhlcfg::Save()
++{
++	try
++	{
++		SaveConfig(BHL_CONFIG_NAME);
++	}
++	catch (const std::exception &)
++	{
++		// Ignore. The settings backup still keeps the change for the next run.
++	}
++}
++
+ void bhlcfg::SaveConfig(const char *cfgname)
+ {
+ 	char filename[256];
+diff --git a/src/game/client/bhlcfg.h b/src/game/client/bhlcfg.h
+--- a/src/game/client/bhlcfg.h
++++ b/src/game/client/bhlcfg.h
+@@ -4,6 +4,7 @@
+ namespace bhlcfg
+ {
+ void Init();
++void Save();
+ void Shutdown();
+ }
+ 

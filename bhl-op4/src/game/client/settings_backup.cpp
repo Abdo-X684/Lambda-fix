@@ -16,7 +16,6 @@ static const char* g_szSettingsToSave[] = {
     "hud_color4",
     "hud_color_override",
     "hud_armor_color",
-    "hud_armor_custom",
     "hud_speedometer_color",
     "hud_run_timer_color",
     "hud_run_timer",

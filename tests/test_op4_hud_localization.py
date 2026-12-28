@@ -7,7 +7,7 @@ ROOT = Path(__file__).resolve().parents[1] / 'bhl-op4'
 
 class HudLocalizationTest(unittest.TestCase):
     def test_all_english_tokens_have_builtin_fallback(self):
-        source = (ROOT / 'gamedir/ui/resource/language/bugfixedhl_english.utf8.txt').read_text()
+        source = (ROOT / 'gamedir/ui/resource/language/lambda-fix_english.utf8.txt').read_text()
         tokens = set(re.findall(r'^\s*"(BHL_[^"]+)"\s+"', source, re.M))
         client = (ROOT / 'src/game/client/client_vgui.cpp').read_text()
         fallback = set(re.findall(r'\{"(BHL_[^"]+)", L"', client))
@@ -16,7 +16,7 @@ class HudLocalizationTest(unittest.TestCase):
         self.assertLessEqual(tokens, fallback)
         self.assertIn('if (!g_pVGuiLocalize->Find(entry.name))', client)
         self.assertIn('g_pVGuiLocalize->AddString(entry.name, entry.value', client)
-        self.assertLess(client.index('bugfixedhl_%language%.txt'), client.index('for (auto &entry : kEnglishFallback)'))
+        self.assertLess(client.index('lambda-fix_%language%.txt'), client.index('for (auto &entry : kEnglishFallback)'))
 
     def test_seven_slots_are_drawn_and_independently_resolved(self):
         ammo = (ROOT / 'src/game/client/hud/ammo.cpp').read_text()

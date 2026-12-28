@@ -5,7 +5,7 @@ index 0e92abb..12840ea 100644
 @@ -604,7 +604,32 @@ void CHudTimer::Draw(float fTime)
  		Color runColor;
  		if (!ParseColor(hud_speedometer_color.GetString(), runColor))
- 			runColor = Color(0, 160, 0, 255);
+ 			runColor = Color(255, 160, 0, 255);
 -		gHUD.DrawHudString(12, 12, ScreenWidth - 12, text, runColor.r(), runColor.g(), runColor.b());
 +		// Match BXT's default anchor (left edge, halfway down the screen)
 +		// and its HUD-number sprite dimensions, rather than the small text font.
