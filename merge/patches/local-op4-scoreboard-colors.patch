@@ -7,7 +7,7 @@ index 57fe14f..62d28ef 100644
  int s_iMutedIconTexture = -1;
  
 +// Original Opposing Force CTF scoreboard palette (ScoreColorsBG).
-+constexpr Color kOp4TeamColors[5] = {
++const Color kOp4TeamColors[5] = {
 +	Color(0, 0, 0, 255),
 +	Color(255, 160, 0, 255),
 +	Color(0, 160, 0, 255),

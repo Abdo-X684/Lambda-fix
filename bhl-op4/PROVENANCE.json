@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 87,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "c1874dc91f2765d8046f9688badebe178438482188dbf019646b8829cd1408cd",
+    "tree_sha256": "4f54cdcfffeec74b679b912491e6bc16cae12c51402477d234229cdc79f26b09",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 600
   },
@@ -2429,7 +2429,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "8f11eb6e83636d35a3ca3ea840356a0d3f14df8cf55e44c8ab54de5f93b9d912"
+      "sha256": "a96cf2298332b799b9f57bc797ee88940cdc209f21422140b25d361f25be0583"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
@@ -4040,7 +4040,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "74928979bc6375e8e6dd0b30fc051093edace9f52de3a2a85f2910d51488e9a0"
+      "sha256": "0271e5d3414e6a08e77f1eaa6b2e66193bb12d38a75952d0a4b981d8336cec0b"
     },
     "src/game/client/vgui/score_panel.h": {
       "action": "verbatim",

@@ -128,6 +128,15 @@ public:
 		const int r = m_Color.r();
 		const int g = m_Color.g();
 		const int b = m_Color.b();
+		int absX = 0;
+		int absY = 0;
+		for (vgui2::Panel *panel = this; panel; panel = panel->GetParent())
+		{
+			int panelX, panelY, panelWide, panelTall;
+			panel->GetBounds(panelX, panelY, panelWide, panelTall);
+			absX += panelX;
+			absY += panelY;
+		}
 		x = startX;
 		for (int i = 0; i < charCount; ++i, x += drawDigitWide)
 		{
@@ -139,8 +148,8 @@ public:
 			CHudRenderer::SpriteSet(m_hDigits[digit], r, g, b);
 			// TriAPI draws in engine screen coordinates while surface() draws in
 			// panel-local coordinates, so move the digits to this panel's place.
-			CHudRenderer::SpriteDrawAdditiveScaled(0, static_cast<float>(GetAbsX()) + x,
-			    static_cast<float>(GetAbsY()) + startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit]);
+			CHudRenderer::SpriteDrawAdditiveScaled(0, static_cast<float>(absX) + x,
+			    static_cast<float>(absY) + startY, drawDigitWide, drawDigitTall, &m_rcDigits[digit]);
 		}
 	}
 
