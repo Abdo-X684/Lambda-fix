@@ -22,6 +22,7 @@
 #include "particleman.h"
 #include "tri.h"
 #include "fog.h"
+#include "hud/map_triggers.h"
 
 CSysModule *g_hParticleManModule = NULL;
 IParticleMan *g_pParticleMan = NULL;
@@ -106,4 +107,6 @@ void CL_DLLEXPORT HUD_DrawTransparentTriangles(void)
 
 	if (g_pParticleMan)
 		g_pParticleMan->Update();
+
+	HUD_DrawMapTriggers();
 }

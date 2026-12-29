@@ -191,6 +191,11 @@ void CEnginePatchesWindows::RunFrame()
 
 CEnginePatches::Renderer CEnginePatchesWindows::GetRenderer()
 {
+	// Options UI can query the renderer from the main menu, before
+	// PlatformPatchesInit runs on the first map load. Detect lazily so
+	// client-side HUD previews work immediately in GAMEUI.
+	if (m_Renderer == Renderer::Unknown)
+		GetEngineModule();
 	return m_Renderer;
 }
 

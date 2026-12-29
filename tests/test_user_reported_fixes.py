@@ -1165,13 +1165,21 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetItemFgColor(pd.nItemID", after_modify)
         self.assertIn("local-op4-scoreboard-colors", (ROOT / "merge/bhl_base.py").read_text())
 
-    def test_main_menu_tracker_scheme_removes_item_fade_in(self):
+    def test_main_menu_tracker_scheme_and_game_menu_use_hl25_format(self):
         scheme = (ROOT / "merge/overrides/advanced-options/gamedir/resource/TrackerScheme.res").read_text()
         self.assertIn('"MenuItemVisibilityRate"\t"0.001"', scheme)
+        self.assertIn('"ProportionalBaseWidth" "640"', scheme)
+        self.assertIn('"ProportionalBaseHeight" "480"', scheme)
+        self.assertIn('"GameMenuInset"\t\t\t\t"110"', scheme)
         packaged = (ROOT / "bhl-op4/gamedir/resource/TrackerScheme.res").read_text()
         self.assertEqual(scheme, packaged)
-        self.assertIn("gearbox_addon/resource/TrackerScheme.res",
-                      (ROOT / "tools/package_op4_current_windows.py").read_text())
+        menu = (ROOT / "merge/overrides/advanced-options/gamedir/resource/GameMenu.res").read_text()
+        self.assertIn('#GameUI_MainMenu_Hint_Configuration', menu)
+        self.assertIn('"label" "#BHL_GameMenu_AdvOptions"\n\t\t"command" "engine gameui_cl_open_adv_options"', menu)
+        self.assertEqual(menu, (ROOT / "bhl-op4/gamedir/resource/GameMenu.res").read_text())
+        packaging = (ROOT / "tools/package_op4_current_windows.py").read_text()
+        self.assertIn("gearbox_addon/resource/TrackerScheme.res", packaging)
+        self.assertIn("gearbox_addon/resource/GameMenu.res", packaging)
 
     def test_rollangle_default_is_zero(self):
         source = (ROOT / "bhl-op4/src/game/client/view.cpp").read_text()

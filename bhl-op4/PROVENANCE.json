@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 687,
     "license": "GPL-3.0",
-    "merged_files": 87,
+    "merged_files": 88,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "4f54cdcfffeec74b679b912491e6bc16cae12c51402477d234229cdc79f26b09",
+    "tree_sha256": "113cc4a71ee95b721cc67cb0f978871ca4e74573156dc7e27b587c014bb8dc95",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 600
+    "verbatim_files": 599
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -811,16 +811,30 @@
       "sha256": "a581ae5454e3da9c4789e377bdef6f2530dfcf04278b548fbde84a682ee794cc"
     },
     "gamedir/resource/GameMenu.res": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Ship the HL25 main-menu resource and add Advanced options after Options.",
       "origin": "bugfixhl",
-      "sha256": "d01b50b6f2cdabe0525d69fd75f606c80cc6a6f06d61f226d87b18c05140aef4"
+      "patch_rules": [
+        {
+          "description": "Ship the HL25 main-menu resource and add Advanced options after Options.",
+          "rule": "hl25-main-menu-resource"
+        }
+      ],
+      "sha256": "a37f977ec9d6f4fba32a13ba7753d946ccf21eae1de5171f9132d34510d7ba8c"
     },
     "gamedir/resource/TrackerScheme.res": {
-      "action": "restored-advanced-options-layout",
+      "action": "verbatim+edit",
       "commit": "local",
+      "edited_after_import": "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility.",
       "origin": "local-ui",
-      "sha256": "40b7f26b4b102fc4cf47efb0e73f421c699ce235d2640cc4f995766de45f086e"
+      "patch_rules": [
+        {
+          "description": "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility.",
+          "rule": "hl25-main-menu-tracker-scheme"
+        }
+      ],
+      "sha256": "f18906b0f6612fc085d7716c345f134ba77e48dd0a95ead9456cf988f32eca17"
     },
     "gamedir/sprites/ag_ctf.spr": {
       "action": "verbatim",
@@ -1025,7 +1039,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "63b634f30b6f1de029e99c351251518a0732f7a1aa51af8208bc44f0c594e1f3"
+      "sha256": "cada641246aa67e1a9c96e740e692f64ef0776888e5934632a9f8a17c6187664"
     },
     "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": {
       "action": "bhl+op4-merge",
@@ -1050,7 +1064,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "d6874fd7ef95930746ff07b96ec8e23de5b9d9196cecc9cdbca06431bded95b2"
+      "sha256": "62d3a6088dc00ed695ea271ddac553a1eac929d4053fcb112f53acab0805aec7"
     },
     "gamedir/ui/resource/open_source_software.txt": {
       "action": "verbatim",
@@ -1100,7 +1114,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "07911c53ea8b7f93e8c32258bf0744d6b223bd7fed6097a81fbeaccc34efcc9a"
+      "sha256": "92ff6054aa0b9d2a5523f3b49672b366028e74f5d21bcb7603fb0196ba46d850"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1108,6 +1122,9 @@
       "merge_rules": [
         {
           "rule": "op4-run-timer"
+        },
+        {
+          "rule": "hud-timer-align"
         },
         {
           "rule": "hud-timer-align"
@@ -1691,7 +1708,7 @@
           "rule": "op4-ctf-character-menu"
         }
       ],
-      "sha256": "370cf73668c91fcfeaf07208ee479dbad79902c22124045144029dbe023ab5a9"
+      "sha256": "76e7d39c090bd31509552d9335ab4fd307caf1defb6c30a31be7a58080de5cfd"
     },
     "src/game/client/Exports.h": {
       "action": "verbatim",
@@ -1743,17 +1760,20 @@
     "src/game/client/bhlcfg.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Allow Advanced Options Apply/OK to save lambda-fix.cfg immediately.",
+      "edited_after_import": "Only save Advanced Options and Timer cvars, and strip non-menu console cvars from lambda-fix.cfg before executing it.",
       "merge_rules": [
         {
           "rule": "local-lambda-fix-config"
         },
         {
           "rule": "local-lambda-fix-live-save"
+        },
+        {
+          "rule": "local-lambda-fix-curated-save"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "6e10908787b9254b8f0f12cc2e9541267428254db93e2dcf0f852af2bb2f41ac"
+      "sha256": "edb9cf802f3a79d9fee5c7a0d293131eeab65966f6fa00cb557aaebbfa028775"
     },
     "src/game/client/bhlcfg.h": {
       "action": "verbatim+edit",
@@ -1846,6 +1866,9 @@
         },
         {
           "rule": "op4-object-boost-option-ui"
+        },
+        {
+          "rule": "op4-show-triggers-option-ui"
         }
       ],
       "origin": "bugfixhl",
@@ -1859,7 +1882,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "114ec810c0c877d6403577a83520234dac73ea2673bd43ac65a091687b2d347a"
+      "sha256": "b3356c8ab2ff2eb878b3cb534355b979443d2ff1ba9a68604ed2fabc418a216e"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -1984,9 +2007,13 @@
         {
           "description": "Track whether crash reporting is already in progress.",
           "rule": "crash-handler-reentrancy-state"
+        },
+        {
+          "description": "Detect the active renderer on demand so client-side previews work in the main menu before HUD_Init.",
+          "rule": "op4-lazy-renderer-detection"
         }
       ],
-      "sha256": "735be28bc374582ca636a03cda42763791c2e20eae3c743d470b9384909bfc42"
+      "sha256": "894436ab7e4b3402f0cf8cd4cb9db274f52a610e929a36bb00a7263803dfbef3"
     },
     "src/game/client/entity.cpp": {
       "action": "bhl+op4-merge",
@@ -2076,11 +2103,6 @@
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Keep Apply disabled until an option change is reported, then disable it again after applying or resetting.",
-      "merge_rules": [
-        {
-          "rule": "settings-save-include"
-        }
-      ],
       "origin": "bugfixhl",
       "patch_rules": [
         {
@@ -2295,7 +2317,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "f139601565a4c2a205215153b0d7492690229708fcd3a900ba75682f774dbbe1"
+      "sha256": "c7d6c41df51b88bff25bb7bb952f5dbecd1191b9c1fd46b4e99c8b8bb898908d"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "bhl+op4-merge",
@@ -2307,7 +2329,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "7050a8b0d2b2cb257685a9ca81221c813962663ea4a23322fc9d5610964fa6a9"
+      "sha256": "a8aa22561c1ebeba2fbe648932c786774cc46d24a2121890bb1c8cdc421a2c83"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2429,7 +2451,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "a96cf2298332b799b9f57bc797ee88940cdc209f21422140b25d361f25be0583"
+      "sha256": "d7e92cee70699fc5d2e6f0b3ad3fad55ce966f1aebfb534a30825b6aa86ca349"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
@@ -2950,6 +2972,18 @@
       "commit": "4d32095e3c33",
       "origin": "bugfixhl",
       "sha256": "05a98af41492191564984dbd91e924e6ba764cb1b9c13b76058202c37d42147c"
+    },
+    "src/game/client/hud/map_triggers.cpp": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "35cb4c54962e2e151081502127d3c61f663602ed00f506ced955372f0ad7cce7"
+    },
+    "src/game/client/hud/map_triggers.h": {
+      "action": "restored-advanced-options-layout",
+      "commit": "local",
+      "origin": "local-ui",
+      "sha256": "b2961dc2eea4d6075248403e5cba0b502139c40d02a0559fd72136a88c60c7be"
     },
     "src/game/client/hud/menu.cpp": {
       "action": "verbatim",
@@ -3714,13 +3748,13 @@
         }
       ],
       "origin": "this-repo",
-      "sha256": "f0f5a77702fbb589c00a514e55a63d56e575c0ab86c34c3dc3d3c01e301b813a"
+      "sha256": "645acbdc034b25eafb123e5ebe16d39c89fd2e201e8a613377a30aab14dca02c"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
       "commit": "local",
       "origin": "this-repo",
-      "sha256": "b04aceec49e27a15db907a20de670a663c086f250ac65174ec106ce9d2e55f3e"
+      "sha256": "0bb67123e102df4d8a7e272cae683dd1ab8cf6941f1b31ab2cf0a26e2830383d"
     },
     "src/game/client/studio_util.cpp": {
       "action": "verbatim",
@@ -3759,10 +3793,15 @@
       "sha256": "d7811633bf5f6adf794cbc3604d7f3c0eae82f11e5c219b936c1efd6e2d481b2"
     },
     "src/game/client/tri.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "op4-show-triggers"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "a5b8e72f4077f47c2c44ac4027563ef0daaf9d8b6abaa8690498aff21c5c2bd5"
+      "sha256": "ff5114ab544f7527507d38757dac80ab82c5a297c370f76a7412afca88a64bee"
     },
     "src/game/client/tri.h": {
       "action": "verbatim",
@@ -4376,9 +4415,6 @@
           "rule": "op4-run-timer-autostart"
         },
         {
-          "rule": "op4-show-triggers"
-        },
-        {
           "rule": "op4-entity-eflags"
         },
         {
@@ -4435,7 +4471,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "7a163af5a55f24b1983e40909a13568c936142f5dfa07aa37a8a02a2bed3a4ab"
+      "sha256": "14afba643c125ec10eefdd3557b781e381dbcc11189c29b90f12bd940cb9b199"
     },
     "src/game/server/client.h": {
       "action": "verbatim",

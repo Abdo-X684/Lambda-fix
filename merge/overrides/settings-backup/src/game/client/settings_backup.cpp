@@ -8,7 +8,7 @@
 
 // قائمة الإعدادات التي يجب حفظها
 static const char* g_szSettingsToSave[] = {
-    // HUD Colors
+    // HUD colors and HUD page
     "hud_color",
     "hud_color1",
     "hud_color2",
@@ -17,8 +17,6 @@ static const char* g_szSettingsToSave[] = {
     "hud_color_override",
     "hud_armor_color",
     "hud_speedometer_color",
-    "hud_run_timer_color",
-    "hud_run_timer",
     "hud_draw",
     "hud_client_renderer",
     "hud_dim",
@@ -32,32 +30,37 @@ static const char* g_szSettingsToSave[] = {
     "hud_jumpspeed_below_cross",
     "hud_deathnotice_vgui",
     "hud_custom",
+    "hud_timer",
+    "hud_scale",
+
+    // Timer page
+    "hud_run_timer_color",
+    "hud_run_timer",
+    "cl_run_start_campaign",
+    "cl_run_start_of1a1",
+    "cl_run_stop_geneworm",
 
     // Crosshair
-    "cl_cross_color",
-    "cl_cross_alpha",
+    "cl_cross_enable",
+    "cl_cross_red",
+    "cl_cross_green",
+    "cl_cross_blue",
     "cl_cross_gap",
     "cl_cross_size",
     "cl_cross_thickness",
     "cl_cross_outline_thickness",
     "cl_cross_dot",
     "cl_cross_t",
-    "cl_cross_enable",
 
     // General
-    "cl_killsound",
-    "cl_showplayerids",
+    "m_input",
     "default_fov",
     "cl_op4_nightvision_overlay",
-    "cl_run_start_campaign",
-    "cl_run_start_of1a1",
-    "cl_run_stop_geneworm",
     "cl_object_boost",
+    "cl_show_triggers",
+    "cl_autojump",
 
     // Chat
-    "cl_chat_log",
-    "cl_chat_log_other",
-    "cl_chat_demo_record",
     "hud_saytext_time",
     "hud_saytext",
     "hud_saytext_sound",
@@ -74,22 +77,35 @@ static const char* g_szSettingsToSave[] = {
     "cl_noshells",
     "r_drawviewmodel",
 
-    // More Options
+    // Scoreboard and More options
+    "hud_scoreboard_showavatars",
+    "hud_scoreboard_showsteamid",
+    "hud_scoreboard_showloss",
+    "hud_scoreboard_showeff",
+    "hud_scoreboard_efftype",
+    "hud_scoreboard_mousebtn",
+    "hud_scoreboard_size",
+    "hud_scores",
+    "cl_killsound",
     "cl_enable_html_motd",
     "results_log_chat",
     "results_log_other",
     "results_demo_autorecord",
     "results_demo_keepdays",
-
-    "cl_autojump",
-    "cl_check_for_updates",
-    "hud_scoreboard_showavatars",
-    "hud_scoreboard_showeff",
-    "hud_scoreboard_showloss",
-    "hud_scoreboard_showsteamid",
-    "hud_scores",
     nullptr
 };
+
+bool IsSavedAdvancedSetting(const char* name)
+{
+    if (!name)
+        return false;
+    for (int i = 0; g_szSettingsToSave[i] != nullptr; i++)
+    {
+        if (strcmp(g_szSettingsToSave[i], name) == 0)
+            return true;
+    }
+    return false;
+}
 
 // اسم ملف الإعدادات
 static const char* g_szSettingsFile = "lambda_fix_settings.cfg";

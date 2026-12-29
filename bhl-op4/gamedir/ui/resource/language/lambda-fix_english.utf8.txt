@@ -114,18 +114,18 @@
 "BHL_AdvOptions_Hud_Timer1"			"Time Left"
 "BHL_AdvOptions_Hud_Timer2"			"Time Passed"
 "BHL_AdvOptions_Hud_Timer3"			"Local time"
-"BHL_Timer_Title"	Timer
-"BHL_Timer_AutoStartHeading"	Start timer automatically
-"BHL_Timer_BehaviorHeading"	When the run ends
-"BHL_Timer_ShowTimer"	Show timer
-"BHL_Timer_StartCampaign"	At campaign start (of0a0)
-"BHL_Timer_StartOf1a1"	At of1a1
-"BHL_Timer_StopGeneWorm"	Stop at Gene Worm death
-"BHL_Timer_Reset"	Reset Timer
-"BHL_Timer_Start"	Start Timer
-"BHL_Timer_Stop"	Stop Timer
-"BHL_Timer_ColorTitle"	Speedrun timer color
-"BHL_Timer_Hint"	Color changes preview live. Press Apply to save.
+"BHL_Timer_Title"	"Timer"
+"BHL_Timer_AutoStartHeading"	"Start timer automatically"
+"BHL_Timer_BehaviorHeading"	"When the run ends"
+"BHL_Timer_ShowTimer"	"Show timer"
+"BHL_Timer_StartCampaign"	"At campaign start (of0a0)"
+"BHL_Timer_StartOf1a1"	"At of1a1"
+"BHL_Timer_StopGeneWorm"	"Stop at Gene Worm death"
+"BHL_Timer_Reset"	"Reset Timer"
+"BHL_Timer_Start"	"Start Timer"
+"BHL_Timer_Stop"	"Stop Timer"
+"BHL_Timer_ColorTitle"	"Speedrun timer color"
+"BHL_Timer_Hint"	"Color changes preview live. Press Apply to save."
 
 "BHL_AdvOptions_Hud_Scale"		    "HUD Scale (req. restart)"
 "BHL_AdvOptions_Hud_ScaleAuto"		"Auto"
@@ -200,6 +200,7 @@
 "BHL_AdvOptions_General_AutoJump"	"Auto-jump"
 "BHL_AdvOptions_General_AutoJump2"	"Enable auto jumping when spacebar is held"
 "BHL_AdvOptions_General_ObjectBoost"	"Enable Object Boost"
+"BHL_AdvOptions_General_ShowMapTriggers"	"Show map triggers"
 "BHL_AdvOptions_General_LogChat"	"Log player chat"
 "BHL_AdvOptions_General_LogChat2"	"Write player chat messages to the log"
 "BHL_AdvOptions_General_LogOther"	"Log other chat"

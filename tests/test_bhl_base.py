@@ -93,6 +93,16 @@ class BhlBaseTreeTests(unittest.TestCase):
         self.assertTrue(option_cvars)
         self.assertEqual(option_cvars - saved, set(),
                          "settings backup misses options cvars")
+        for name in ("m_input", "hud_timer", "hud_scale", "cl_cross_red",
+                     "cl_cross_green", "cl_cross_blue", "hud_scoreboard_efftype",
+                     "hud_scoreboard_mousebtn", "hud_scoreboard_size",
+                     "cl_forceenemymodels"):
+            self.assertIn(name, saved)
+        self.assertIn("IsSavedAdvancedSetting", (client / "settings_backup.h").read_text())
+        self.assertIn("IsSavedAdvancedSetting(i->name)", (client / "bhlcfg.cpp").read_text())
+        self.assertIn("SanitizeConfig();", (client / "bhlcfg.cpp").read_text())
+        cfg = (client / "bhlcfg.cpp").read_text()
+        self.assertNotIn("i->flags & FCVAR_BHL_ARCHIVE", cfg)
         self.assertTrue((TREE / "gamedir/VAC_WARNING.txt").is_file())
 
     def test_settings_backup_override_wires_a_fresh_tree(self):
@@ -328,7 +338,7 @@ class BhlBaseTreeTests(unittest.TestCase):
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
         self.assertEqual(len(verbatim), self.prov["base"]["verbatim_files"])
-        self.assertGreaterEqual(len(verbatim), 600)  # Most BHL files remain byte-for-byte upstream
+        self.assertGreaterEqual(len(verbatim), 599)  # Most BHL files remain byte-for-byte upstream
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel

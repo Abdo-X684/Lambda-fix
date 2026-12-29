@@ -188,6 +188,20 @@
 		"textAlignment" "west"
 		"textinsetx" "6"
 	}
+	"ShowMapTriggers"
+	{
+		"ControlName" "CCvarCheckButton"
+		"fieldName" "ShowMapTriggers"
+		"xpos" "34"
+		"ypos" "216"
+		"wide" "450"
+		"tall" "24"
+		"visible" "1"
+		"enabled" "1"
+		"labelText" "#BHL_AdvOptions_General_ShowMapTriggers"
+		"textAlignment" "west"
+		"textinsetx" "6"
+	}
 	"BuildModeDialog"
 	{
 		"ControlName"		"BuildModeDialog"

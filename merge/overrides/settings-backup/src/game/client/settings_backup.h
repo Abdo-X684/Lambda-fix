@@ -10,4 +10,7 @@ void SaveAdvancedSettings();
 // تحميل الإعدادات من الملف
 void LoadAdvancedSettings();
 
+// هل هذا الإعداد من إعدادات قائمة Advanced Options أو Timer؟
+bool IsSavedAdvancedSetting(const char* name);
+
 #endif // SETTINGS_BACKUP_H

@@ -112,18 +112,18 @@
 "BHL_AdvOptions_Hud_Timer1"			"Осталось времени"
 "BHL_AdvOptions_Hud_Timer2"			"Прошло времени"
 "BHL_AdvOptions_Hud_Timer3"			"Местное время"
-"BHL_Timer_Title"	Таймер
-"BHL_Timer_AutoStartHeading"	Автозапуск таймера
-"BHL_Timer_BehaviorHeading"	Когда забег завершён
-"BHL_Timer_ShowTimer"	Показывать таймер
-"BHL_Timer_StartCampaign"	В начале кампании (of0a0)
-"BHL_Timer_StartOf1a1"	В of1a1
-"BHL_Timer_StopGeneWorm"	Остановить при смерти Gene Worm
-"BHL_Timer_Reset"	Сбросить таймер
-"BHL_Timer_Start"	Запустить таймер
-"BHL_Timer_Stop"	Остановить таймер
-"BHL_Timer_ColorTitle"	Цвет таймера
-"BHL_Timer_Hint"	Цвет сразу виден в превью. Нажмите «Применить», чтобы сохранить.
+"BHL_Timer_Title"	"Таймер"
+"BHL_Timer_AutoStartHeading"	"Автозапуск таймера"
+"BHL_Timer_BehaviorHeading"	"Когда забег завершён"
+"BHL_Timer_ShowTimer"	"Показывать таймер"
+"BHL_Timer_StartCampaign"	"В начале кампании (of0a0)"
+"BHL_Timer_StartOf1a1"	"В of1a1"
+"BHL_Timer_StopGeneWorm"	"Остановить при смерти Gene Worm"
+"BHL_Timer_Reset"	"Сбросить таймер"
+"BHL_Timer_Start"	"Запустить таймер"
+"BHL_Timer_Stop"	"Остановить таймер"
+"BHL_Timer_ColorTitle"	"Цвет таймера"
+"BHL_Timer_Hint"	"Цвет сразу виден в превью. Нажмите «Применить», чтобы сохранить."
 
 "BHL_AdvOptions_Hud_Scale"		    "Масштаб интерфейса (треб. перезапуск)"
 "BHL_AdvOptions_Hud_ScaleAuto"		"Автоматически"
@@ -197,6 +197,7 @@
 "BHL_AdvOptions_General_AutoJump"	"Авто-прыжок"
 "BHL_AdvOptions_General_AutoJump2"	"Прыгать автоматически, когда пробел зажат"
 "BHL_AdvOptions_General_ObjectBoost"	"Включить ускорение от объектов"
+"BHL_AdvOptions_General_ShowMapTriggers"	"Показать триггеры карты"
 "BHL_AdvOptions_General_LogChat"	"Хранить чат игроков"
 "BHL_AdvOptions_General_LogChat2"	"Записывать сообщения игроков в лог игры"
 "BHL_AdvOptions_General_LogOther"	"Хранить иной чат"

@@ -122,9 +122,12 @@ class RunTimerTests(unittest.TestCase):
         self.assertNotIn('1:23.456', page)
         self.assertIn('class CTimerPreviewPanel : public vgui2::Panel', page)
         self.assertIn('SPR_GetList("sprites/hud.txt", &spriteCount)', page)
-        self.assertIn('SpriteDrawAdditiveScaled(0, static_cast<float>(absX) + x,', page)
-        self.assertIn('static_cast<float>(absY) + startY, drawDigitWide, drawDigitTall', page)
-        self.assertIn('panel->GetBounds(panelX, panelY, panelWide, panelTall);', page)
+        self.assertIn('DecodeSpriteSheet(path, sheet)', page)
+        self.assertIn('vgui2::surface()->DrawSetTextureRGBA(m_iDigitTextures[digit]', page)
+        self.assertIn('vgui2::surface()->DrawSetTexture(m_iDigitTextures[digit]);', page)
+        self.assertIn('vgui2::surface()->DrawTexturedRect(left, top, right, bottom);', page)
+        self.assertNotIn('CHudRenderer::SpriteDrawAdditiveScaled', page)
+        self.assertNotIn('absX', page)
         self.assertIn('vgui2::surface()->DrawFilledRect', page)
         self.assertIn('m_pPreviewPanel->SetTimerColor', page)
         renderer = (ROOT / 'src/game/client/hud_renderer.cpp').read_text()
@@ -171,12 +174,15 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('runColor = Color(255, 160, 0, 255);', timer)
         self.assertIn('Color m_Color = Color(255, 160, 0, 255);', page)
 
-        # Preview digits refresh if HUD sprites or target resolution change.
+        # Preview digits load from hud.txt and sprite files without SPR_Init,
+        # so the preview works before New Game; refresh when target resolution changes.
         self.assertIn('const int targetRes = GetPreviewTargetRes();', page)
+        self.assertIn('std::free(spriteList);', page)
+        self.assertIn('CreateNewTextureID(true)', page)
+        self.assertIn('DrawSetTextureRGBA(m_iDigitTextures[digit]', page)
         self.assertIn('m_iLoadedRes = targetRes;', page)
-        self.assertIn('m_bDigitsFromHud = true;', page)
-        self.assertIn('m_bDigitsFromHud = false;', page)
-        self.assertIn('rect.left == m_rcDigits[digit].left', page)
+        self.assertNotIn('gHUD.m_iRes', page)
+        self.assertNotIn('m_bDigitsFromHud', page)
 
         # Every visible Timer page string uses a localization token present in both locales.
         tokens = (
@@ -187,8 +193,10 @@ class RunTimerTests(unittest.TestCase):
         )
         for token in tokens:
             self.assertIn('#' + token, page + res + dialog)
-            self.assertIn('"%s"' % token, english)
-            self.assertIn('"%s"' % token, russian)
+            for locale in (english, russian):
+                matching = [line for line in locale.splitlines() if line.startswith('"%s"' % token)]
+                self.assertTrue(matching, token)
+                self.assertTrue(matching[0].rstrip().endswith('"'), matching[0])
             self.assertIn(token, fallback)
 
         # Picker -> live preview -> Apply -> cvar -> in-game HUD color.

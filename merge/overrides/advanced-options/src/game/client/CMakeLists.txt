@@ -111,6 +111,8 @@ set( SOURCE_FILES
 	hud/health.h
 	hud/jumpspeed.cpp
 	hud/jumpspeed.h
+	hud/map_triggers.cpp
+	hud/map_triggers.h
 	hud/menu.cpp
 	hud/menu.h
 	hud/message.cpp

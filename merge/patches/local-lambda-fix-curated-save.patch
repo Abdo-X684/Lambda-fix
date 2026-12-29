@@ -1,0 +1,106 @@
+diff --git a/src/game/client/bhlcfg.cpp b/src/game/client/bhlcfg.cpp
+--- a/src/game/client/bhlcfg.cpp
++++ b/src/game/client/bhlcfg.cpp
+@@ -1,6 +1,7 @@
+ #include <exception>
+ #include <cstdio>
+ #include <string>
++#include <vector>
+ #include <fstream>
+ #include <sstream>
+ 
+@@ -8,6 +9,7 @@
+ #include "bhlcfg.h"
+ #include "hud.h"
+ #include "cl_util.h"
++#include "settings_backup.h"
+ 
+ #define BHL_CONFIG_NAME       "lambda-fix.cfg"
+ #define BHL_LEGACY_CONFIG_NAME "bugfixedhl.cfg"
+@@ -17,11 +19,13 @@
+ {
+ static void SaveConfig(const char *cfgname);
+ static void MigrateLegacyConfig();
++static void SanitizeConfig();
+ }
+ 
+ void bhlcfg::Init()
+ {
+ 	MigrateLegacyConfig();
++	SanitizeConfig();
+ 	gEngfuncs.pfnClientCmd("exec " BHL_CONFIG_NAME);
+ }
+ 
+@@ -45,6 +49,63 @@
+ 		return;
+ 
+ 	migrated << legacy.rdbuf();
++}
++
++void bhlcfg::SanitizeConfig()
++{
++	char filename[256];
++	snprintf(filename, sizeof(filename), "%s/%s", gEngfuncs.pfnGetGameDirectory(), BHL_CONFIG_NAME);
++
++	std::ifstream input(filename, std::ios::binary);
++	if (!input.good())
++		return;
++
++	std::vector<std::string> keptLines;
++	std::string userCfg;
++	bool inUserSection = false;
++	std::string line;
++	while (std::getline(input, line))
++	{
++		if (inUserSection)
++		{
++			userCfg += line + "\n";
++			continue;
++		}
++		if (line == BHL_CONFIG_USER_BEGIN)
++		{
++			inUserSection = true;
++			continue;
++		}
++		size_t first = line.find_first_not_of(" \t\r");
++		if (first == std::string::npos || line[first] == '/' || line[first] == '#')
++			continue;
++		char name[128] = {};
++		if (sscanf(line.c_str() + first, "%127s", name) == 1 && IsSavedAdvancedSetting(name))
++			keptLines.push_back(line);
++	}
++	input.close();
++
++	std::ofstream output(filename, std::ios::binary | std::ios::trunc);
++	if (!output.good())
++		return;
++
++	output << "// Lambda-fix v" << APP_VERSION << " config file\n";
++	output << "// The first part is generated automatically.\n";
++	output << "// The second part can be modified manually.\n";
++	output << "// Look for a huge block of comments below.\n\n";
++	for (const std::string &kept : keptLines)
++		output << kept << "\n";
++	output << "\n\n";
++	output << "// You can add your own commands below.\n";
++	output << "// It works just like userconfig.cfg, but will only be executed on Lambda-fix clients.\n";
++	output << "// It is recomended to add your custom commands to a separate\n";
++	output << "// config file and execute it here like this:\n";
++	output << "//     exec myconfigname.cfg\n";
++	output << "// That way you won't lose your config if this file was damaged\n";
++	output << "// and subsequently overwritten.\n";
++	output << "// DO NOT TOUCH line just next to this one.\n";
++	output << BHL_CONFIG_USER_BEGIN << "\n";
++	output << userCfg;
+ }
+ 
+ void bhlcfg::Shutdown()
+@@ -122,7 +183,7 @@
+ 	// Cvars
+ 	for (cvar_t *i = gEngfuncs.GetFirstCvarPtr(); i; i = i->next)
+ 	{
+-		if (i->flags & FCVAR_BHL_ARCHIVE)
++		if (IsSavedAdvancedSetting(i->name))
+ 		{
+ 			file << i->name << " \"" << i->string << "\"\n";
+ 		}

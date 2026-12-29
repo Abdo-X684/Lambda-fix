@@ -179,6 +179,7 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_AdvOptions_General_AutoJump", L"Auto-jump"},
 	{"BHL_AdvOptions_General_AutoJump2", L"Enable auto jumping when spacebar is held"},
 	{"BHL_AdvOptions_General_ObjectBoost", L"Enable Object Boost"},
+	{"BHL_AdvOptions_General_ShowMapTriggers", L"Show map triggers"},
 	{"BHL_AdvOptions_General_LogChat", L"Log player chat"},
 	{"BHL_AdvOptions_General_LogChat2", L"Write player chat messages to the log"},
 	{"BHL_AdvOptions_General_LogOther", L"Log other chat"},

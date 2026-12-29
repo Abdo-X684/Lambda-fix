@@ -37,6 +37,7 @@ private:
 	CCvarCheckButton *m_pAutoJump = nullptr;
 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
 	CCvarCheckButton *m_pObjectBoost = nullptr;
+	CCvarCheckButton *m_pShowMapTriggers = nullptr;
 
 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
 	MESSAGE_FUNC_PARAMS(OnCvarTextChanged, "CvarTextChanged", kv);

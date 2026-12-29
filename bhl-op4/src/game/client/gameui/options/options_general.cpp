@@ -40,6 +40,7 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 
 	m_pNightVisionOverlay = new CCvarCheckButton(this, "NightVisionOverlay", "night vision green overlay", "cl_op4_nightvision_overlay");
 	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");
+	m_pShowMapTriggers = new CCvarCheckButton(this, "ShowMapTriggers", "#BHL_AdvOptions_General_ShowMapTriggers", "cl_show_triggers");
 
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
 
@@ -66,6 +67,7 @@ void CGeneralSubOptions::OnResetData()
 	m_pAutoJump->ResetData();
 	m_pNightVisionOverlay->ResetData();
 	m_pObjectBoost->ResetData();
+	m_pShowMapTriggers->ResetData();
 }
 
 void CGeneralSubOptions::OnApplyChanges()
@@ -77,6 +79,7 @@ void CGeneralSubOptions::OnApplyChanges()
 	m_pAutoJump->ApplyChanges();
 	m_pNightVisionOverlay->ApplyChanges();
 	m_pObjectBoost->ApplyChanges();
+	m_pShowMapTriggers->ApplyChanges();
 
 	for (int i = 0; i <= 2; i++)
 	{

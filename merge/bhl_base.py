@@ -2117,6 +2117,22 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             rec["edited_after_import"] = (
                 "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.")
         rec["sha256"] = sha256(target)
+        if rel == "gamedir/resource/TrackerScheme.res":
+            description = "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility."
+            rec["action"] = "verbatim+edit"
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "hl25-main-menu-tracker-scheme", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel == "gamedir/resource/GameMenu.res":
+            description = "Ship the HL25 main-menu resource and add Advanced options after Options."
+            rec["action"] = "verbatim+edit"
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "hl25-main-menu-resource", "description": description}
+            if rule not in rules:
+                rules.append(rule)
         if rel in {
             "src/game/client/gameui/options/adv_options_dialog.cpp",
             "src/game/client/gameui/options/adv_options_dialog.h",
@@ -2587,6 +2603,28 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             raise RuntimeError(f"expected one crash-safety anchor for {rule_name}")
         engine_text = engine_text.replace(old, new, 1)
 
+    old_get_renderer = (
+        "CEnginePatches::Renderer CEnginePatchesWindows::GetRenderer()\n"
+        "{\n"
+        "\treturn m_Renderer;\n"
+        "}"
+    )
+    new_get_renderer = (
+        "CEnginePatches::Renderer CEnginePatchesWindows::GetRenderer()\n"
+        "{\n"
+        "\t// Options UI can query the renderer from the main menu, before\n"
+        "\t// PlatformPatchesInit runs on the first map load. Detect lazily so\n"
+        "\t// client-side HUD previews work immediately in GAMEUI.\n"
+        "\tif (m_Renderer == Renderer::Unknown)\n"
+        "\t\tGetEngineModule();\n"
+        "\treturn m_Renderer;\n"
+        "}"
+    )
+    if new_get_renderer not in engine_text:
+        if engine_text.count(old_get_renderer) != 1:
+            raise RuntimeError("lazy renderer detection anchor drift")
+        engine_text = engine_text.replace(old_get_renderer, new_get_renderer, 1)
+
     detach_call = "\t\ts_EnginePatchesInstance.StopServerBrowserThreads();\n"
     engine_text = engine_text.replace(detach_call, "")
     shutdown_anchor = (
@@ -2630,6 +2668,8 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
          "Skip Wine's unreliable DbgHelp stack walk while retaining the exception and module report."),
         ("crash-handler-reentrancy-state",
          "Track whether crash reporting is already in progress."),
+        ("op4-lazy-renderer-detection",
+         "Detect the active renderer on demand so client-side previews work in the main menu before HUD_Init."),
     ):
         rule = {"rule": rule_name, "description": description}
         if rule not in rules:
@@ -3178,7 +3218,7 @@ def _build_into(out: Path) -> dict:
     result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(), capture_output=True, text=True)
     if result.returncode:
         raise SystemExit("failed applying show triggers patch: " + result.stderr.strip())
-    for rel in ('src/game/server/client.cpp', 'src/game/client/hud.cpp'):
+    for rel in ('src/game/client/hud.cpp', 'src/game/client/tri.cpp'):
         rec = prov[rel]
         rec["sha256"] = sha256(out / rel)
         rec.setdefault("merge_rules", []).append({"rule": "op4-show-triggers"})
@@ -3836,6 +3876,21 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "op4-object-boost-option-ui"})
         rec["action"] = "bhl+op4-merge"
 
+    # General-page toggle for the map-based trigger visualization.
+    client_vgui_path = out / "src/game/client/client_vgui.cpp"
+    client_vgui_text = client_vgui_path.read_text(errors="surrogateescape")
+    trigger_fallback = '\t{"BHL_AdvOptions_General_ShowMapTriggers", L"Show map triggers"},\n'
+    if "BHL_AdvOptions_General_ShowMapTriggers" not in client_vgui_text:
+        fallback_anchor = '\t{"BHL_AdvOptions_General_ObjectBoost", L"Enable Object Boost"},\n'
+        if client_vgui_text.count(fallback_anchor) != 1:
+            raise SystemExit("Show map triggers fallback source drift: src/game/client/client_vgui.cpp")
+        client_vgui_text = client_vgui_text.replace(fallback_anchor, fallback_anchor + trigger_fallback, 1)
+        client_vgui_path.write_text(client_vgui_text, errors="surrogateescape")
+    rec = prov["src/game/client/client_vgui.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/client_vgui.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-show-triggers-option-ui"})
+    rec["action"] = "bhl+op4-merge"
+
     # Object Boost preference: the BHL server mirrors cl_object_boost into the
     # physics key "ob" and uses the same legacy/25th Anniversary switch as opfor.dll.
     def object_boost_replace(rel: str, old: str, new: str) -> None:
@@ -4177,6 +4232,23 @@ def _build_into(out: Path) -> dict:
         rec.setdefault("merge_rules", []).append({"rule": "local-lambda-fix-live-save"})
         rec["action"] = "verbatim+edit"
         rec["edited_after_import"] = "Allow Advanced Options Apply/OK to save lambda-fix.cfg immediately."
+
+    curated_patch = ROOT / "merge/patches/local-lambda-fix-curated-save.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(curated_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying Lambda-fix curated save patch: " + result.stderr.strip())
+    rec = prov["src/game/client/bhlcfg.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/bhlcfg.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "local-lambda-fix-curated-save"})
+    rec["action"] = "verbatim+edit"
+    rec["edited_after_import"] = (
+        "Only save Advanced Options and Timer cvars, and strip non-menu console cvars "
+        "from lambda-fix.cfg before executing it.")
 
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(

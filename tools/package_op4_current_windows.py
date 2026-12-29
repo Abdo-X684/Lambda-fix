@@ -142,6 +142,9 @@ def build(evidence_dir: Path, output: Path, version: str,
     tracker_scheme = ROOT / "bhl-op4/gamedir/resource/TrackerScheme.res"
     if tracker_scheme.is_file():
         files["gearbox_addon/resource/TrackerScheme.res"] = tracker_scheme.read_bytes()
+    game_menu = ROOT / "bhl-op4/gamedir/resource/GameMenu.res"
+    if game_menu.is_file():
+        files["gearbox_addon/resource/GameMenu.res"] = game_menu.read_bytes()
     files["gearbox_addon/ui/resource/TeamMenu.res"] = (resource_root / "TeamMenu.res").read_bytes()
     # The engine reads titles.txt for chat/centerprint tokens such as the OP4
     # CTF team names (CTFTeam_BM / CTFTeam_OF); the base archive lacks it.
