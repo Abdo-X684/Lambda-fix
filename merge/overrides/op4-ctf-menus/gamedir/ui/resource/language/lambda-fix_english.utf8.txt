@@ -121,6 +121,7 @@
 "BHL_Timer_StartCampaign"	"At campaign start (of0a0)"
 "BHL_Timer_StartOf1a1"	"At of1a1"
 "BHL_Timer_StopGeneWorm"	"Stop at Gene Worm death"
+"BHL_Timer_PauseOnEscape"	"Stop timer while ESC menu is open"
 "BHL_Timer_Reset"	"Reset Timer"
 "BHL_Timer_Start"	"Start Timer"
 "BHL_Timer_Stop"	"Stop Timer"

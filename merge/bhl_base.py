@@ -2695,6 +2695,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_Timer_StartCampaign"\t"At campaign start (of0a0)"',
                 '"BHL_Timer_StartOf1a1"\t\t"At of1a1"',
                 '"BHL_Timer_StopGeneWorm"\t\t"Stop at Gene Worm death"',
+                '"BHL_Timer_PauseOnEscape"\t"Stop timer while ESC menu is open"',
                 '"BHL_Timer_Reset"\t\t"Reset Timer"',
                 '"BHL_Timer_Start"\t\t"Start Timer"',
                 '"BHL_Timer_Stop"\t\t"Stop Timer"',
@@ -2722,6 +2723,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 '"BHL_Timer_StartCampaign"\t"В начале кампании (of0a0)"',
                 '"BHL_Timer_StartOf1a1"\t\t"В of1a1"',
                 '"BHL_Timer_StopGeneWorm"\t\t"Остановить при смерти Gene Worm"',
+                '"BHL_Timer_PauseOnEscape"\t"Останавливать таймер при открытом меню ESC"',
                 '"BHL_Timer_Reset"\t\t"Сбросить таймер"',
                 '"BHL_Timer_Start"\t\t"Запустить таймер"',
                 '"BHL_Timer_Stop"\t\t"Остановить таймер"',
@@ -3784,6 +3786,7 @@ def _build_into(out: Path) -> dict:
     # rules already add session state to this same source file.
     apply_multiplayer_timer_sync(out, prov)
     apply_multiplayer_stability_guards(out, prov)
+    apply_bxt_style_run_timer(out, prov)
     apply_multiplayer_pause_policy(out, prov)
     apply_welcome_cam_before_gameplay(out, prov)
     apply_startup_ctf_crash_safety(out, prov)
@@ -4891,6 +4894,368 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
         if entry not in record.setdefault("merge_rules", []):
             record["merge_rules"].append(entry)
     record["action"] = "bhl+op4-merge"
+
+
+def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
+    """Own the speedrun timer in the client, like BXT.
+
+    The timer state, commands and auto-start live in the client HUD. It no
+    longer waits for the server to send milliseconds every frame. The server
+    only sends a sentinel (milliseconds -1) when the Gene Worm dies.
+    """
+    rel = "src/game/client/hud/timer.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+
+    def replace_once(old: str, new: str, rule: str) -> None:
+        nonlocal text
+        if new and new in text:
+            return
+        if old not in text or text.count(old) != 1:
+            raise RuntimeError(f"bxt run timer rule {rule}: anchor drift in {rel}")
+        text = text.replace(old, new, 1)
+
+    commands_old = (
+        'CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")\n'
+        '{\n'
+        '\tgEngfuncs.pfnServerCmd("lf_run_start");\n'
+        '}\n'
+        'CON_COMMAND(lf_timer_stop, "Stop the single-player run timer")\n'
+        '{\n'
+        '\tgEngfuncs.pfnServerCmd("lf_run_stop");\n'
+        '}\n'
+        'CON_COMMAND(lf_timer_reset, "Reset and stop the single-player run timer")\n'
+        '{\n'
+        '\tgEngfuncs.pfnServerCmd("lf_run_reset");\n'
+        '}\n')
+    commands_new = (
+        'CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")\n'
+        '{\n'
+        '\tif (CHudTimer::Get())\n'
+        '\t\tCHudTimer::Get()->StartRunTimer();\n'
+        '}\n'
+        'CON_COMMAND(lf_timer_stop, "Stop the single-player run timer")\n'
+        '{\n'
+        '\tif (CHudTimer::Get())\n'
+        '\t\tCHudTimer::Get()->StopRunTimer();\n'
+        '}\n'
+        'CON_COMMAND(lf_timer_reset, "Reset and stop the single-player run timer")\n'
+        '{\n'
+        '\tif (CHudTimer::Get())\n'
+        '\t\tCHudTimer::Get()->ResetRunTimer();\n'
+        '}\n')
+    replace_once(commands_old, commands_new, "client-timer-commands")
+
+    cvar_old = 'ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Stop the run timer when the Gene Worm dies");\n'
+    cvar_new = cvar_old + (
+        'ConVar cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE, "Stop the run timer while the ESC menu is open");\n'
+        'extern bool g_bGamePaused;\n')
+    replace_once(cvar_old, cvar_new, "client-timer-pause-cvar")
+
+    msg_old = (
+        'int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)\n'
+        '{\n'
+        '\tif (iSize != 5)\n'
+        '\t\treturn 0;\n'
+        '\tBEGIN_READ(pbuf, iSize);\n'
+        '\tconst int milliseconds = READ_LONG();\n'
+        '\tconst int running = READ_BYTE();\n'
+        '\tif (milliseconds < 0 || (running != 0 && running != 1))\n'
+        '\t\treturn 0;\n'
+        '\tm_runTimeMS = milliseconds;\n'
+        '\tm_runTimerRunning = running != 0;\n'
+        '\tm_hasRunTime = true;\n'
+        '\t// The message comes from the session we are in right now. Only a server\n'
+        '\t// that drives the run itself (story mode) sends it in multiplayer.\n'
+        '\tm_bRunTimerFromServer = true;\n'
+        '\treturn 1;\n'
+        '}\n')
+    msg_new = (
+        'int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)\n'
+        '{\n'
+        '\tif (iSize != 5)\n'
+        '\t\treturn 0;\n'
+        '\tBEGIN_READ(pbuf, iSize);\n'
+        '\tconst int milliseconds = READ_LONG();\n'
+        '\tREAD_BYTE();\n'
+        '\t// The timer runs in the client (BXT style). The server only sends\n'
+        '\t// milliseconds -1 when the Gene Worm dies.\n'
+        '\tif (milliseconds == -1)\n'
+        '\t\tm_runTimerRunning = false;\n'
+        '\treturn 1;\n'
+        '}\n')
+    replace_once(msg_old, msg_new, "client-timer-message")
+
+    methods_anchor = 'int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)\n'
+    methods_new = (
+        'void CHudTimer::StartRunTimer()\n'
+        '{\n'
+        '\tif (gEngfuncs.GetMaxClients() > 1)\n'
+        '\t\treturn;\n'
+        '\tm_runTimerAutoStartUsed = true;\n'
+        '\tm_runTimerRunning = true;\n'
+        '}\n\n'
+        'void CHudTimer::StopRunTimer()\n'
+        '{\n'
+        '\tm_runTimerRunning = false;\n'
+        '}\n\n'
+        'void CHudTimer::ResetRunTimer()\n'
+        '{\n'
+        '\tm_runTimerTime = 0.0;\n'
+        '\tm_runTimerRunning = false;\n'
+        '\t// Reset is explicit: never unexpectedly restart on the next frame.\n'
+        '\tm_runTimerAutoStartUsed = true;\n'
+        '}\n\n')
+    if 'void CHudTimer::StartRunTimer()' not in text:
+        replace_once(methods_anchor, methods_new + methods_anchor, "client-timer-methods")
+
+    think_old = (
+        '\tfloat flTime = gEngfuncs.GetClientTime();\n'
+        '\t// The speedrun timer belongs to the single-player campaign. Joining a\n'
+        '\t// server hides it right away and drops the stale local run, so it never\n'
+        '\t// follows the player into a multiplayer session. A campaign server\n'
+        '\t// (story mode) sends its own run timer messages, which re-enable it.\n'
+        '\tconst bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;\n'
+        '\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n'
+        '\tconst bool bDisconnected = !levelName || !levelName[0];\n'
+        '\tif (bDisconnected)\n'
+        '\t{\n'
+        '\t\tm_hasRunTime = false;\n'
+        '\t\tm_runTimerRunning = false;\n'
+        '\t\tm_runTimeMS = 0;\n'
+        '\t\tm_bRunTimerFromServer = false;\n'
+        '\t}\n'
+        '\tif (m_bWasMultiplayer && !bMultiplayer)\n'
+        '\t\tResetMultiplayerSession();\n'
+        '\tif (bMultiplayer != m_bWasMultiplayer)\n'
+        '\t{\n'
+        '\t\tm_bWasMultiplayer = bMultiplayer;\n'
+        '\t\tif (bMultiplayer)\n'
+        '\t\t{\n'
+        '\t\t\tm_hasRunTime = false;\n'
+        '\t\t\tm_runTimerRunning = false;\n'
+        '\t\t\tm_runTimeMS = 0;\n'
+        '\t\t\tm_bRunTimerFromServer = false;\n'
+        '\t\t}\n'
+        '\t}\n')
+    think_new = (
+        '\tfloat flTime = gEngfuncs.GetClientTime();\n'
+        '\tconst bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;\n'
+        '\tif (m_bWasMultiplayer && !bMultiplayer)\n'
+        '\t\tResetMultiplayerSession();\n'
+        '\tif (bMultiplayer != m_bWasMultiplayer)\n'
+        '\t{\n'
+        '\t\tm_bWasMultiplayer = bMultiplayer;\n'
+        '\t\tif (bMultiplayer)\n'
+        '\t\t{\n'
+        '\t\t\tm_runTimerRunning = false;\n'
+        '\t\t\tm_runTimerTime = 0.0;\n'
+        '\t\t\tm_runTimerAutoStartUsed = false;\n'
+        '\t\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\t}\n'
+        '\t}\n'
+        '\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n'
+        '\tconst bool bDisconnected = !levelName || !levelName[0];\n'
+        '\tif (bDisconnected)\n'
+        '\t{\n'
+        '\t\tm_runTimerRunning = false;\n'
+        '\t\tm_runTimerTime = 0.0;\n'
+        '\t\tm_runTimerAutoStartUsed = false;\n'
+        '\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\tm_flLastRunTimerTime = flTime;\n'
+        '\t}\n'
+        '\telse if (!m_bWasMultiplayer)\n'
+        '\t{\n'
+        '\t\tchar mapName[64];\n'
+        '\t\tconst char *base = levelName;\n'
+        '\t\tfor (const char *p = levelName; *p; ++p)\n'
+        '\t\t{\n'
+        '\t\t\tif (*p == \'/\' || *p == \'\\\\\')\n'
+        '\t\t\t\tbase = p + 1;\n'
+        '\t\t}\n'
+        '\t\tstrncpy(mapName, base, sizeof(mapName) - 1);\n'
+        '\t\tmapName[sizeof(mapName) - 1] = 0;\n'
+        '\t\tchar *dot = strrchr(mapName, \'.\');\n'
+        '\t\tif (dot)\n'
+        '\t\t\t*dot = 0;\n'
+        '\t\tif (strcmp(mapName, m_runTimerLastMap) != 0)\n'
+        '\t\t{\n'
+        '\t\t\t// Entering the campaign start from another map is a new run.\n'
+        '\t\t\tif (!strcmp(mapName, "of0a0") && m_runTimerLastMap[0])\n'
+        '\t\t\t{\n'
+        '\t\t\t\tm_runTimerTime = 0.0;\n'
+        '\t\t\t\tm_runTimerRunning = false;\n'
+        '\t\t\t\tm_runTimerAutoStartUsed = false;\n'
+        '\t\t\t}\n'
+        '\t\t\tstrncpy(m_runTimerLastMap, mapName, sizeof(m_runTimerLastMap) - 1);\n'
+        '\t\t\tm_runTimerLastMap[sizeof(m_runTimerLastMap) - 1] = 0;\n'
+        '\t\t}\n'
+        '\t\tif (!m_runTimerAutoStartUsed && !m_runTimerRunning &&\n'
+        '\t\t\t((cl_run_start_campaign.GetBool() && !strcmp(mapName, "of0a0")) ||\n'
+        '\t\t\t (cl_run_start_of1a1.GetBool() && !strcmp(mapName, "of1a1"))))\n'
+        '\t\t{\n'
+        '\t\t\tm_runTimerTime = 0.0;\n'
+        '\t\t\tm_runTimerAutoStartUsed = true;\n'
+        '\t\t\tm_runTimerRunning = true;\n'
+        '\t\t}\n'
+        '\t\tconst double runDelta = flTime - m_flLastRunTimerTime;\n'
+        '\t\tconst bool bPausedByEscape = cl_run_pause_on_escape.GetBool() && g_bGamePaused;\n'
+        '\t\tif (m_runTimerRunning && !bPausedByEscape && runDelta > 0.0 && runDelta < 1.0)\n'
+        '\t\t\tm_runTimerTime += runDelta;\n'
+        '\t\tm_flLastRunTimerTime = flTime;\n'
+        '\t}\n')
+    replace_once(think_old, think_new, "client-timer-think")
+
+    draw_old = (
+        '\t// Only a single-player session or a campaign server (story mode) shows\n'
+        '\t// the speedrun timer; a plain multiplayer server never does.\n'
+        '\tconst bool bMultiplayerSession = gEngfuncs.GetMaxClients() > 1;\n'
+        '\tif (hud_run_timer.GetBool() && m_hasRunTime && (!bMultiplayerSession || m_bRunTimerFromServer))\n'
+        '\t{\n'
+        '\t\tconst int ms = m_runTimeMS % 1000;\n'
+        '\t\tconst int total = m_runTimeMS / 1000;\n')
+    draw_new = (
+        '\t// The client owns the speedrun timer (BXT style). It shows only in\n'
+        '\t// a single-player session.\n'
+        '\tconst char *runLevel = gEngfuncs.pfnGetLevelName();\n'
+        '\tif (hud_run_timer.GetBool() && gEngfuncs.GetMaxClients() <= 1 &&\n'
+        '\t\trunLevel && runLevel[0])\n'
+        '\t{\n'
+        '\t\tconst double maxSeconds = 2147483.0;\n'
+        '\t\tconst double runSeconds = m_runTimerTime < maxSeconds ? m_runTimerTime : maxSeconds;\n'
+        '\t\tconst int runTotalMS = (int)(runSeconds * 1000.0);\n'
+        '\t\tconst int ms = runTotalMS % 1000;\n'
+        '\t\tconst int total = runTotalMS / 1000;\n')
+    replace_once(draw_old, draw_new, "client-timer-draw")
+
+    path.write_text(text, errors="surrogateescape")
+    record = provenance[rel]
+    record["sha256"] = sha256(path)
+    record["action"] = "bhl+op4-merge"
+    entry = {"rule": "bxt-style-client-run-timer"}
+    if entry not in record.setdefault("merge_rules", []):
+        record["merge_rules"].append(entry)
+
+    view_rel = "src/game/client/view.cpp"
+    view_path = tree / view_rel
+    view_text = view_path.read_text(errors="surrogateescape")
+    if "g_bGamePaused" not in view_text:
+        view_anchor = "void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)\n{\n"
+        view_repl = (
+            "bool g_bGamePaused = false;\n\n"
+            "void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)\n{\n"
+            "\tg_bGamePaused = pparams->paused != 0;\n")
+        if view_text.count(view_anchor) != 1:
+            raise RuntimeError("bxt run timer rule: view.cpp anchor drift")
+        view_text = view_text.replace(view_anchor, view_repl, 1)
+        view_path.write_text(view_text, errors="surrogateescape")
+        vrec = provenance[view_rel]
+        vrec["sha256"] = sha256(view_path)
+        vrec["action"] = "bhl+op4-merge"
+        ventry = {"rule": "bxt-style-client-run-timer"}
+        if ventry not in vrec.setdefault("merge_rules", []):
+            vrec["merge_rules"].append(ventry)
+
+    gui_rel = "src/game/client/client_vgui.cpp"
+    gui_path = tree / gui_rel
+    gui_text = gui_path.read_text(errors="surrogateescape")
+    fallback_anchor = '\t{"BHL_Timer_StopGeneWorm", L"Stop at Gene Worm death"},\n'
+    fallback_new = fallback_anchor + '\t{"BHL_Timer_PauseOnEscape", L"Stop timer while ESC menu is open"},\n'
+    if fallback_new not in gui_text:
+        if gui_text.count(fallback_anchor) != 1:
+            raise RuntimeError("bxt run timer rule: client_vgui fallback anchor drift")
+        gui_path.write_text(gui_text.replace(fallback_anchor, fallback_new, 1), errors="surrogateescape")
+        grec = provenance[gui_rel]
+        grec["sha256"] = sha256(gui_path)
+        grec["action"] = "bhl+op4-merge"
+        gentry = {"rule": "bxt-style-client-run-timer"}
+        if gentry not in grec.setdefault("merge_rules", []):
+            grec["merge_rules"].append(gentry)
+
+    header_rel = "src/game/client/hud/timer.h"
+    header_path = tree / header_rel
+    header = header_path.read_text(errors="surrogateescape")
+    fields_old = (
+        '\tint m_runTimeMS = 0;\n'
+        '\tbool m_hasRunTime = false;\n'
+        '\tbool m_runTimerRunning = false;\n'
+        '\t// True once the current session sent us a run timer message. A server\n'
+        '\t// that runs the campaign (story mode) drives the timer itself, a plain\n'
+        '\t// multiplayer server never does, so a stale single-player run is not\n'
+        '\t// shown after joining one.\n'
+        '\tbool m_bRunTimerFromServer = false;\n'
+        '\t// Tracks the multiplayer state so the timer can be dropped the moment\n'
+        '\t// the player joins a server.\n'
+        '\tbool m_bWasMultiplayer = false;\n')
+    fields_new = (
+        '\t// Client-side speedrun timer state (BXT style).\n'
+        '\tdouble m_runTimerTime = 0.0;\n'
+        '\tbool m_runTimerRunning = false;\n'
+        '\tbool m_runTimerAutoStartUsed = false;\n'
+        '\tchar m_runTimerLastMap[64] = {};\n'
+        '\tdouble m_flLastRunTimerTime = 0.0;\n'
+        '\tbool m_bWasMultiplayer = false;\n')
+    if fields_new not in header:
+        if fields_old not in header:
+            raise RuntimeError("bxt run timer rule: header fields anchor drift")
+        header = header.replace(fields_old, fields_new, 1)
+    methods_decl = (
+        '\tvoid StartRunTimer();\n'
+        '\tvoid StopRunTimer();\n'
+        '\tvoid ResetRunTimer();\n')
+    if methods_decl not in header:
+        anchor = '\tvoid ResetMultiplayerSession();\n'
+        if anchor not in header:
+            raise RuntimeError("bxt run timer rule: header methods anchor drift")
+        header = header.replace(anchor, methods_decl + anchor, 1)
+    header_path.write_text(header, errors="surrogateescape")
+    record = provenance[header_rel]
+    record["sha256"] = sha256(header_path)
+    record["action"] = "bhl+op4-merge"
+    entry = {"rule": "bxt-style-client-run-timer"}
+    if entry not in record.setdefault("merge_rules", []):
+        record["merge_rules"].append(entry)
+
+    # The server only notifies clients when the Gene Worm dies.
+    server_rel = "src/game/server/client.cpp"
+    server_path = tree / server_rel
+    server = server_path.read_text(errors="surrogateescape")
+    stop_anchor = (
+        '\tif (!stop || !stop[0] || atoi(stop) != 0)\n'
+        '\t\tRunTimer_Stop();\n'
+        '}\n')
+    stop_new = (
+        '\tif (!stop || !stop[0] || atoi(stop) != 0)\n'
+        '\t{\n'
+        '\t\tRunTimer_Stop();\n'
+        '\t\t// Milliseconds -1 tells clients to stop the local (BXT style) timer.\n'
+        '\t\tif (gmsgRunTimer)\n'
+        '\t\t{\n'
+        '\t\t\tfor (int i = 1; i <= gpGlobals->maxClients; ++i)\n'
+        '\t\t\t{\n'
+        '\t\t\t\tCBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));\n'
+        '\t\t\t\tif (player && player->IsConnected())\n'
+        '\t\t\t\t{\n'
+        '\t\t\t\t\tMESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, player->pev);\n'
+        '\t\t\t\t\tWRITE_LONG(-1);\n'
+        '\t\t\t\t\tWRITE_BYTE(0);\n'
+        '\t\t\t\t\tMESSAGE_END();\n'
+        '\t\t\t\t}\n'
+        '\t\t\t}\n'
+        '\t\t}\n'
+        '\t}\n'
+        '}\n')
+    if 'WRITE_LONG(-1);' not in server:
+        if stop_anchor not in server:
+            raise RuntimeError("bxt run timer rule: server stop anchor drift")
+        server = server.replace(stop_anchor, stop_new, 1)
+        server_path.write_text(server, errors="surrogateescape")
+        record = provenance[server_rel]
+        record["sha256"] = sha256(server_path)
+        record["action"] = "bhl+op4-merge"
+        entry = {"rule": "bxt-style-client-run-timer"}
+        if entry not in record.setdefault("merge_rules", []):
+            record["merge_rules"].append(entry)
 
 
 def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:

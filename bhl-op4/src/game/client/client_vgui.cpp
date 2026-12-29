@@ -117,6 +117,7 @@ static EnglishFallback kEnglishFallback[] = {
 	{"BHL_Timer_StartCampaign", L"At campaign start (of0a0)"},
 	{"BHL_Timer_StartOf1a1", L"At of1a1"},
 	{"BHL_Timer_StopGeneWorm", L"Stop at Gene Worm death"},
+	{"BHL_Timer_PauseOnEscape", L"Stop timer while ESC menu is open"},
 	{"BHL_Timer_Reset", L"Reset Timer"},
 	{"BHL_Timer_Start", L"Start Timer"},
 	{"BHL_Timer_Stop", L"Stop Timer"},

@@ -6,6 +6,9 @@
 class CHudTimer : public CHudElemBase<CHudTimer>
 {
 public:
+	void StartRunTimer();
+	void StopRunTimer();
+	void ResetRunTimer();
 	void ResetMultiplayerSession();
 	void Init();
 	void VidInit();
@@ -33,16 +36,12 @@ public:
 	void SetNextmap(const char *nextmap);
 
 private:
-	int m_runTimeMS = 0;
-	bool m_hasRunTime = false;
+	// Client-side speedrun timer state (BXT style).
+	double m_runTimerTime = 0.0;
 	bool m_runTimerRunning = false;
-	// True once the current session sent us a run timer message. A server
-	// that runs the campaign (story mode) drives the timer itself, a plain
-	// multiplayer server never does, so a stale single-player run is not
-	// shown after joining one.
-	bool m_bRunTimerFromServer = false;
-	// Tracks the multiplayer state so the timer can be dropped the moment
-	// the player joins a server.
+	bool m_runTimerAutoStartUsed = false;
+	char m_runTimerLastMap[64] = {};
+	double m_flLastRunTimerTime = 0.0;
 	bool m_bWasMultiplayer = false;
 	enum
 	{

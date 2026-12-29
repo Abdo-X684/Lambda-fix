@@ -1681,8 +1681,11 @@ void V_CalcSpectatorRefdef(struct ref_params_s *pparams)
 	VectorCopy(v_origin, pparams->vieworg);
 }
 
+bool g_bGamePaused = false;
+
 void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)
 {
+	g_bGamePaused = pparams->paused != 0;
 	CHudSpeedometer::Get()->UpdateSpeed(pparams->simvel);
 	CHudJumpspeed::Get()->UpdateSpeed(pparams->simvel);
 	CHudStrafeGuide::Get()->Update(pparams);

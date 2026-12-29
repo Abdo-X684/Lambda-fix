@@ -84,7 +84,24 @@ void RunTimer_StopOnGeneWorm()
 	const char *stop = g_engfuncs.pfnInfoKeyValue(g_engfuncs.pfnGetInfoKeyBuffer(runner->edict()), "cl_run_stop_geneworm");
 	// The client cvar defaults to 1; treat a missing userinfo key as enabled.
 	if (!stop || !stop[0] || atoi(stop) != 0)
+	{
 		RunTimer_Stop();
+		// Milliseconds -1 tells clients to stop the local (BXT style) timer.
+		if (gmsgRunTimer)
+		{
+			for (int i = 1; i <= gpGlobals->maxClients; ++i)
+			{
+				CBasePlayer *player = static_cast<CBasePlayer *>(UTIL_PlayerByIndex(i));
+				if (player && player->IsConnected())
+				{
+					MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, player->pev);
+					WRITE_LONG(-1);
+					WRITE_BYTE(0);
+					MESSAGE_END();
+				}
+			}
+		}
+	}
 }
 
 static void RunTimer_Send(CBasePlayer *player)

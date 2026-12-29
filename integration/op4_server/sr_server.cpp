@@ -76,6 +76,22 @@ void RunTimer_Send(edict_t* pPlayer) {
     MESSAGE_END();
 }
 
+void RunTimer_SendStop() {
+    if (gmsgRunTimer == 0) {
+        return;
+    }
+    // Milliseconds -1 tells clients to stop their local (BXT style) timer.
+    for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+        CBaseEntity* recipient = UTIL_PlayerByIndex(i);
+        if (RunTimer_IsConnectedSlot(i, recipient)) {
+            MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRunTimer, NULL, recipient->edict());
+            WRITE_LONG(-1);
+            WRITE_BYTE(0);
+            MESSAGE_END();
+        }
+    }
+}
+
 void RunTimer_ResetIfLastClientLeaves(edict_t* leaving) {
     for (int i = 1; i <= gpGlobals->maxClients; ++i) {
         CBaseEntity* player = UTIL_PlayerByIndex(i);
@@ -362,6 +378,7 @@ void SR_Server_RunTimer_StopOnGeneWorm() {
 	// The client cvar defaults to 1; treat a missing userinfo key as enabled.
 	if (!stop || !stop[0] || atoi(stop) != 0) {
 		SR_Server_RunTimer_Stop();
+		RunTimer_SendStop();
 	}
 }
 

@@ -338,7 +338,7 @@ class BhlBaseTreeTests(unittest.TestCase):
                     if rec["action"] in ("verbatim", "verbatim+edit")
                     and rec["origin"] == "bugfixhl"]
         self.assertEqual(len(verbatim), self.prov["base"]["verbatim_files"])
-        self.assertGreaterEqual(len(verbatim), 599)  # Most BHL files remain byte-for-byte upstream
+        self.assertGreaterEqual(len(verbatim), 598)  # Most BHL files remain byte-for-byte upstream
         bad = []
         for rel, rec in verbatim:
             src = upstream / rel

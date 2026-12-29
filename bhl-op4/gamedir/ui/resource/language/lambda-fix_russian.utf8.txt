@@ -119,6 +119,7 @@
 "BHL_Timer_StartCampaign"	"В начале кампании (of0a0)"
 "BHL_Timer_StartOf1a1"	"В of1a1"
 "BHL_Timer_StopGeneWorm"	"Остановить при смерти Gene Worm"
+"BHL_Timer_PauseOnEscape"	"Останавливать таймер при открытом меню ESC"
 "BHL_Timer_Reset"	"Сбросить таймер"
 "BHL_Timer_Start"	"Запустить таймер"
 "BHL_Timer_Stop"	"Остановить таймер"

@@ -242,6 +242,30 @@ class RunTimerTests(unittest.TestCase):
                      'SR_Server_OnClientDisconnect'):
             self.assertIn(name, sr_header)
 
+    def test_pause_timer_while_escape_menu_is_open_option(self):
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        view = (ROOT / 'src/game/client/view.cpp').read_text()
+        page = (ROOT / 'src/game/client/gameui/options/options_timer.cpp').read_text()
+        res = (ROOT / 'gamedir/ui/resource/options/TimerSubOptions.res').read_text()
+        backup = (ROOT / 'src/game/client/settings_backup.cpp').read_text()
+        fallback = (ROOT / 'src/game/client/client_vgui.cpp').read_text()
+        english = (ROOT / 'gamedir/ui/resource/language/lambda-fix_english.utf8.txt').read_text()
+        russian = (ROOT / 'gamedir/ui/resource/language/lambda-fix_russian.utf8.txt').read_text()
+        self.assertIn('cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE', timer)
+        self.assertIn('extern bool g_bGamePaused;', timer)
+        self.assertIn('cl_run_pause_on_escape.GetBool() && g_bGamePaused', timer)
+        self.assertIn('m_runTimerRunning && !bPausedByEscape', timer)
+        self.assertIn('bool g_bGamePaused = false;', view)
+        self.assertIn('g_bGamePaused = pparams->paused != 0;', view)
+        self.assertIn('m_pPauseOnEscape = new CCvarCheckButton(this, "PauseOnEscape", "#BHL_Timer_PauseOnEscape", "cl_run_pause_on_escape");', page)
+        self.assertIn('m_pPauseOnEscape->ResetData();', page)
+        self.assertIn('m_pPauseOnEscape->ApplyChanges();', page)
+        self.assertIn('"fieldName"\t\t"PauseOnEscape"\n\t\t"xpos"\t\t"34"\n\t\t"ypos"\t\t"220"', res)
+        self.assertIn('"cl_run_pause_on_escape"', backup)
+        self.assertIn('BHL_Timer_PauseOnEscape', fallback)
+        for locale in (english, russian):
+            self.assertIn('"BHL_Timer_PauseOnEscape"', locale)
+
     def test_legacy_use_slowdown_is_enabled_for_object_boost(self):
         client = (ROOT / 'src/game/client/hud_redraw.cpp').read_text()
         server = (ROOT / 'src/game/server/gamerules.cpp').read_text()

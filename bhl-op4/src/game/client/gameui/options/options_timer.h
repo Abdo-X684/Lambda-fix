@@ -34,6 +34,7 @@ private:
 	CCvarCheckButton *m_pStartCampaign = nullptr;
 	CCvarCheckButton *m_pStartOf1a1 = nullptr;
 	CCvarCheckButton *m_pStopGeneWorm = nullptr;
+	CCvarCheckButton *m_pPauseOnEscape = nullptr;
 	CCvarColor *m_pColorCvar = nullptr;
 	vgui2::Button *m_pResetButton = nullptr;
 	vgui2::Button *m_pStartButton = nullptr;

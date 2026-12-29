@@ -39,6 +39,7 @@ static const char* g_szSettingsToSave[] = {
     "cl_run_start_campaign",
     "cl_run_start_of1a1",
     "cl_run_stop_geneworm",
+    "cl_run_pause_on_escape",
 
     // Crosshair
     "cl_cross_enable",

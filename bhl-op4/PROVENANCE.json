@@ -4,11 +4,11 @@
     "commit": "4d32095e3c33",
     "files": 687,
     "license": "GPL-3.0",
-    "merged_files": 88,
+    "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "113cc4a71ee95b721cc67cb0f978871ca4e74573156dc7e27b587c014bb8dc95",
+    "tree_sha256": "243cff62343ad351403cf5b126ef8d08d526fcfb8a2664ac69e5222174caa052",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
-    "verbatim_files": 599
+    "verbatim_files": 598
   },
   "cmake": {
     "src/game/client/CMakeLists.txt": [
@@ -1039,7 +1039,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "cada641246aa67e1a9c96e740e692f64ef0776888e5934632a9f8a17c6187664"
+      "sha256": "6bd3103dad6fc21380c803cb876543536603ed4c331e73b7176a8dd5ddd4fb9f"
     },
     "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": {
       "action": "bhl+op4-merge",
@@ -1064,7 +1064,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "62d3a6088dc00ed695ea271ddac553a1eac929d4053fcb112f53acab0805aec7"
+      "sha256": "74f48421f856f3410ea1dad18e62b50115e6f88dae9993876147f3dfd0356bda"
     },
     "gamedir/ui/resource/open_source_software.txt": {
       "action": "verbatim",
@@ -1167,7 +1167,7 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "a72bafbb726f75234b4f437f58cd106f3388bcd59a48980305906a8351216224"
+      "sha256": "3d303f411da4853c464365b313be2ba035553858d2d5c8b419c79167ef044632"
     },
     "gamedir/ui/scripts/HudAnimations.txt": {
       "action": "verbatim",
@@ -1865,6 +1865,9 @@
           "rule": "about-title-lambda-fix-fallback"
         },
         {
+          "rule": "bxt-style-client-run-timer"
+        },
+        {
           "rule": "op4-object-boost-option-ui"
         },
         {
@@ -1882,7 +1885,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "b3356c8ab2ff2eb878b3cb534355b979443d2ff1ba9a68604ed2fabc418a216e"
+      "sha256": "46835265b087d85b3f22e37705cd9f7a9a4c20a25d4defc5ea7ce6db895ec695"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2451,13 +2454,13 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "d7e92cee70699fc5d2e6f0b3ad3fad55ce966f1aebfb534a30825b6aa86ca349"
+      "sha256": "09a4645ce9f59cc91c19bc50f8752f2fdec3d54a056ea811388d646064d66353"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "1f8102b82d51243cbfbccb4644b16a7ae9b77d8d10d0c09ab8ed23ad7d550d07"
+      "sha256": "2ac378c0ac57fe5fb4bf17ce425ce3d0c56bbd4da8c0587936bb06a9163fb16e"
     },
     "src/game/client/global_consts.h": {
       "action": "verbatim",
@@ -3172,10 +3175,13 @@
         },
         {
           "rule": "timer-disconnect-session-reset"
+        },
+        {
+          "rule": "bxt-style-client-run-timer"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "481bc52ca80114ecb86921a99d898571cecbbc5b1a5f57b3421b3a55bd99703c"
+      "sha256": "d7682f1e2bb04ebf07ac9cea1ea10af27952ea977253f3b11271820b0cc3a15a"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3189,10 +3195,13 @@
         },
         {
           "rule": "reset-multiplayer-timer-session"
+        },
+        {
+          "rule": "bxt-style-client-run-timer"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "0ddae1cc6ad089c1e1d709e5e0e9127227101a1c54c044e7e3f980171737498d"
+      "sha256": "52f26898164bb75371329bab0eeddc7c90aef1c15cdde75fb37e476c10491ef5"
     },
     "src/game/client/hud/train.cpp": {
       "action": "verbatim",
@@ -3748,7 +3757,7 @@
         }
       ],
       "origin": "this-repo",
-      "sha256": "645acbdc034b25eafb123e5ebe16d39c89fd2e201e8a613377a30aab14dca02c"
+      "sha256": "e4d637e05797c5fbe72d5c412e83c8757ed38f4e8cae3f79fde56b4f8d5d18da"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
@@ -4164,10 +4173,15 @@
       "sha256": "3035915621993c6b72033cd6ad52c78cfa4a954dfc482c8bfe7540032d17d874"
     },
     "src/game/client/view.cpp": {
-      "action": "verbatim",
+      "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "merge_rules": [
+        {
+          "rule": "bxt-style-client-run-timer"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "79f6d1c659a1281c64379c9a1d8e3b55ce162d1851dfdf72ba907cc01f5f7190"
+      "sha256": "67d5e125f0a1a2177d455bafa6c169ad2157029e901a12e008f8abe9901e3076"
     },
     "src/game/client/view.h": {
       "action": "verbatim",
@@ -4460,6 +4474,9 @@
           "rule": "observer-target-edict-guard"
         },
         {
+          "rule": "bxt-style-client-run-timer"
+        },
+        {
           "description": "Reject null cvar reply payloads before forwarding them to the server API.",
           "rule": "cvar-value-callback-payload-guard"
         }
@@ -4471,7 +4488,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "14afba643c125ec10eefdd3557b781e381dbcc11189c29b90f12bd940cb9b199"
+      "sha256": "c10bb1c073a6c409b20f03d1fe5354f5f817e736c7e6d717ed634954378e67cc"
     },
     "src/game/server/client.h": {
       "action": "verbatim",

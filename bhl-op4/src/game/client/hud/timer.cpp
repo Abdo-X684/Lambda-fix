@@ -36,18 +36,23 @@ ConVar hud_run_timer("hud_run_timer", "0", FCVAR_BHL_ARCHIVE, "Show the OP4 spee
 ConVar cl_run_start_campaign("cl_run_start_campaign", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of0a0");
 ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Automatically start the run timer in of1a1");
 ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Stop the run timer when the Gene Worm dies");
+ConVar cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE, "Stop the run timer while the ESC menu is open");
+extern bool g_bGamePaused;
 
 CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
 {
-	gEngfuncs.pfnServerCmd("lf_run_start");
+	if (CHudTimer::Get())
+		CHudTimer::Get()->StartRunTimer();
 }
 CON_COMMAND(lf_timer_stop, "Stop the single-player run timer")
 {
-	gEngfuncs.pfnServerCmd("lf_run_stop");
+	if (CHudTimer::Get())
+		CHudTimer::Get()->StopRunTimer();
 }
 CON_COMMAND(lf_timer_reset, "Reset and stop the single-player run timer")
 {
-	gEngfuncs.pfnServerCmd("lf_run_reset");
+	if (CHudTimer::Get())
+		CHudTimer::Get()->ResetRunTimer();
 }
 
 CON_COMMAND(customtimer, "Sets a timer to count down from N secs to zero")
@@ -119,16 +124,33 @@ int CHudTimer::MsgFunc_RunTimer(const char *pszName, int iSize, void *pbuf)
 		return 0;
 	BEGIN_READ(pbuf, iSize);
 	const int milliseconds = READ_LONG();
-	const int running = READ_BYTE();
-	if (milliseconds < 0 || (running != 0 && running != 1))
-		return 0;
-	m_runTimeMS = milliseconds;
-	m_runTimerRunning = running != 0;
-	m_hasRunTime = true;
-	// The message comes from the session we are in right now. Only a server
-	// that drives the run itself (story mode) sends it in multiplayer.
-	m_bRunTimerFromServer = true;
+	READ_BYTE();
+	// The timer runs in the client (BXT style). The server only sends
+	// milliseconds -1 when the Gene Worm dies.
+	if (milliseconds == -1)
+		m_runTimerRunning = false;
 	return 1;
+}
+
+void CHudTimer::StartRunTimer()
+{
+	if (gEngfuncs.GetMaxClients() > 1)
+		return;
+	m_runTimerAutoStartUsed = true;
+	m_runTimerRunning = true;
+}
+
+void CHudTimer::StopRunTimer()
+{
+	m_runTimerRunning = false;
+}
+
+void CHudTimer::ResetRunTimer()
+{
+	m_runTimerTime = 0.0;
+	m_runTimerRunning = false;
+	// Reset is explicit: never unexpectedly restart on the next frame.
+	m_runTimerAutoStartUsed = true;
 }
 
 int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
@@ -469,20 +491,7 @@ void CHudTimer::SyncTimerRemote(unsigned int ip, unsigned short port, float fTim
 void CHudTimer::Think(void)
 {
 	float flTime = gEngfuncs.GetClientTime();
-	// The speedrun timer belongs to the single-player campaign. Joining a
-	// server hides it right away and drops the stale local run, so it never
-	// follows the player into a multiplayer session. A campaign server
-	// (story mode) sends its own run timer messages, which re-enable it.
 	const bool bMultiplayer = gEngfuncs.GetMaxClients() > 1;
-	const char *levelName = gEngfuncs.pfnGetLevelName();
-	const bool bDisconnected = !levelName || !levelName[0];
-	if (bDisconnected)
-	{
-		m_hasRunTime = false;
-		m_runTimerRunning = false;
-		m_runTimeMS = 0;
-		m_bRunTimerFromServer = false;
-	}
 	if (m_bWasMultiplayer && !bMultiplayer)
 		ResetMultiplayerSession();
 	if (bMultiplayer != m_bWasMultiplayer)
@@ -490,11 +499,61 @@ void CHudTimer::Think(void)
 		m_bWasMultiplayer = bMultiplayer;
 		if (bMultiplayer)
 		{
-			m_hasRunTime = false;
 			m_runTimerRunning = false;
-			m_runTimeMS = 0;
-			m_bRunTimerFromServer = false;
+			m_runTimerTime = 0.0;
+			m_runTimerAutoStartUsed = false;
+			m_runTimerLastMap[0] = 0;
 		}
+	}
+	const char *levelName = gEngfuncs.pfnGetLevelName();
+	const bool bDisconnected = !levelName || !levelName[0];
+	if (bDisconnected)
+	{
+		m_runTimerRunning = false;
+		m_runTimerTime = 0.0;
+		m_runTimerAutoStartUsed = false;
+		m_runTimerLastMap[0] = 0;
+		m_flLastRunTimerTime = flTime;
+	}
+	else if (!m_bWasMultiplayer)
+	{
+		char mapName[64];
+		const char *base = levelName;
+		for (const char *p = levelName; *p; ++p)
+		{
+			if (*p == '/' || *p == '\\')
+				base = p + 1;
+		}
+		strncpy(mapName, base, sizeof(mapName) - 1);
+		mapName[sizeof(mapName) - 1] = 0;
+		char *dot = strrchr(mapName, '.');
+		if (dot)
+			*dot = 0;
+		if (strcmp(mapName, m_runTimerLastMap) != 0)
+		{
+			// Entering the campaign start from another map is a new run.
+			if (!strcmp(mapName, "of0a0") && m_runTimerLastMap[0])
+			{
+				m_runTimerTime = 0.0;
+				m_runTimerRunning = false;
+				m_runTimerAutoStartUsed = false;
+			}
+			strncpy(m_runTimerLastMap, mapName, sizeof(m_runTimerLastMap) - 1);
+			m_runTimerLastMap[sizeof(m_runTimerLastMap) - 1] = 0;
+		}
+		if (!m_runTimerAutoStartUsed && !m_runTimerRunning &&
+			((cl_run_start_campaign.GetBool() && !strcmp(mapName, "of0a0")) ||
+			 (cl_run_start_of1a1.GetBool() && !strcmp(mapName, "of1a1"))))
+		{
+			m_runTimerTime = 0.0;
+			m_runTimerAutoStartUsed = true;
+			m_runTimerRunning = true;
+		}
+		const double runDelta = flTime - m_flLastRunTimerTime;
+		const bool bPausedByEscape = cl_run_pause_on_escape.GetBool() && g_bGamePaused;
+		if (m_runTimerRunning && !bPausedByEscape && runDelta > 0.0 && runDelta < 1.0)
+			m_runTimerTime += runDelta;
+		m_flLastRunTimerTime = flTime;
 	}
 	// Check for time reset (can it happen?)
 	if (m_flNextSyncTime - flTime > 60)
@@ -662,13 +721,17 @@ void CHudTimer::Draw(float fTime)
 	if (gHUD.m_iHideHUDDisplay & HIDEHUD_ALL)
 		return;
 
-	// Only a single-player session or a campaign server (story mode) shows
-	// the speedrun timer; a plain multiplayer server never does.
-	const bool bMultiplayerSession = gEngfuncs.GetMaxClients() > 1;
-	if (hud_run_timer.GetBool() && m_hasRunTime && (!bMultiplayerSession || m_bRunTimerFromServer))
+	// The client owns the speedrun timer (BXT style). It shows only in
+	// a single-player session.
+	const char *runLevel = gEngfuncs.pfnGetLevelName();
+	if (hud_run_timer.GetBool() && gEngfuncs.GetMaxClients() <= 1 &&
+		runLevel && runLevel[0])
 	{
-		const int ms = m_runTimeMS % 1000;
-		const int total = m_runTimeMS / 1000;
+		const double maxSeconds = 2147483.0;
+		const double runSeconds = m_runTimerTime < maxSeconds ? m_runTimerTime : maxSeconds;
+		const int runTotalMS = (int)(runSeconds * 1000.0);
+		const int ms = runTotalMS % 1000;
+		const int total = runTotalMS / 1000;
 		const int seconds = total % 60;
 		const int minutes = (total / 60) % 60;
 		const int hours = total / 3600;
