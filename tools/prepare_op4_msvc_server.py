@@ -322,6 +322,17 @@ def prepare(out: Path) -> None:
         "void CBasePlayer::PreThink()\n{\n"
         "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
         "dlls/player.cpp Object Boost physics key refresh")
+    # The BHL client can miss the one-frame jump-press edge while attached to a
+    # rope, leaving the player hanging. A held jump must also release the rope.
+    text = replace_exact(
+        text,
+        "\t\tif ((m_afButtonPressed & IN_JUMP) != 0)\n"
+        "\t\t{\n"
+        "\t\t\t//We've jumped off the rope",
+        "\t\tif ((pev->button & IN_JUMP) != 0)\n"
+        "\t\t{\n"
+        "\t\t\t//We've jumped off the rope",
+        "dlls/player.cpp rope jump release")
     player.write_text(text, encoding="utf-8")
 
     geneworm = out / "dlls/geneworm.cpp"
@@ -694,6 +705,8 @@ def verify(tree: Path) -> list[str]:
     player_tree = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
     chk("m_bPushBoostArmed" not in player_tree and "m_vecPushBoost" not in player_tree,
         "player.cpp must not contain the custom Lambda-fix Object Boost code")
+    chk("if ((pev->button & IN_JUMP) != 0)\n\t\t{\n\t\t\t//We've jumped off the rope" in player_tree,
+        "player.cpp must release a held rope on jump (Space)")
     util_tree = (tree / "dlls/util.cpp").read_text(encoding="utf-8")
     chk("int boolArray[MAX_ENTITYARRAY];" in util_tree
         and "WriteData(pTest->fieldName, pTest->fieldSize * sizeof(int), (char*)boolArray);" in util_tree

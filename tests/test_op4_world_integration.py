@@ -110,8 +110,11 @@ class WorldIntegrationTests(unittest.TestCase):
             self.assertIn(f'DEFINE_FIELD(CBasePlayer, {field}, {kind})', s)
         pre = function(s, 'void CBasePlayer::PreThink(void)', 'void CBasePlayer::Jump(')
         for required in ('m_pRope->GetAttachedObjectsPosition()', 'm_pRope->MoveUp(flDelta)',
-                         'm_pRope->MoveDown(flDelta)', 'm_pRope->DetachObject()', 'm_afButtonPressed & IN_JUMP'):
+                         'm_pRope->MoveDown(flDelta)', 'm_pRope->DetachObject()', 'pev->button & IN_JUMP'):
             self.assertIn(required, pre)
+        prepare = (ROOT / 'tools/prepare_op4_msvc_server.py').read_text()
+        self.assertIn('dlls/player.cpp rope jump release', prepare)
+        self.assertIn('if ((pev->button & IN_JUMP) != 0)', prepare)
         self.assertIn('pTrain && pTrain->Classify() == CLASS_VEHICLE', pre)
 
     def test_rope_missing_entity_is_handled(self):

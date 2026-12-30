@@ -126,6 +126,7 @@ class RunTimerTests(unittest.TestCase):
         self.assertNotIn('1:23.456', page)
         self.assertIn('class CTimerPreviewPanel : public vgui2::Panel', page)
         self.assertIn('SPR_GetList("sprites/hud.txt", &spriteCount)', page)
+        self.assertNotIn('free(spriteList)', page)
         self.assertIn('DecodeSpriteSheet(path, sheet)', page)
         self.assertIn('vgui2::surface()->DrawSetTextureRGBA(m_iDigitTextures[digit]', page)
         self.assertIn('vgui2::surface()->DrawSetTexture(m_iDigitTextures[digit]);', page)
@@ -181,7 +182,7 @@ class RunTimerTests(unittest.TestCase):
         # Preview digits load from hud.txt and sprite files without SPR_Init,
         # so the preview works before New Game; refresh when target resolution changes.
         self.assertIn('const int targetRes = GetPreviewTargetRes();', page)
-        self.assertIn('std::free(spriteList);', page)
+        self.assertNotIn('free(spriteList)', page)
         self.assertIn('CreateNewTextureID(true)', page)
         self.assertIn('DrawSetTextureRGBA(m_iDigitTextures[digit]', page)
         self.assertIn('m_iLoadedRes = targetRes;', page)

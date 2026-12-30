@@ -2277,7 +2277,9 @@ void CBasePlayer::PreThink(void)
 			m_bIsClimbing = false;
 		}
 
-		if ((m_afButtonPressed & IN_JUMP) != 0)
+		// The BHL client can miss the one-frame jump-press edge while attached;
+		// a held jump must still release the rope.
+		if ((pev->button & IN_JUMP) != 0)
 		{
 			//We've jumped off the rope, give us some momentum - Solokiller
 			pev->movetype = MOVETYPE_WALK;

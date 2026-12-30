@@ -312,12 +312,10 @@ private:
 			return true;
 
 		int spriteCount = 0;
+		// The engine owns this cached list; freeing it corrupts the heap.
 		client_sprite_t *spriteList = SPR_GetList("sprites/hud.txt", &spriteCount);
 		if (!spriteList || spriteCount <= 0)
-		{
-			std::free(spriteList);
 			return false;
-		}
 
 		int candidates[8] = {};
 		int candidateCount = 0;
@@ -373,7 +371,6 @@ private:
 			if (ok)
 				found = true;
 		}
-		std::free(spriteList);
 		if (!found)
 			return false;
 

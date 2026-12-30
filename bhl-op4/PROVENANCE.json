@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "eaa07e6a5ba6a3162be78a971a6b04842ea00677531df57f6498bd01b97264f9",
+    "tree_sha256": "540df62b3b6d197411e833b942753aa0a5cf3b6048c7f5f517df4f2ae5c5ebcb",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -2515,7 +2515,7 @@
           "rule": "timer-page-resource-layout"
         }
       ],
-      "sha256": "11ccaf9547a8f0ea0dee15e3b19831c1376bd72612de4501ab935cbc6fe8278a"
+      "sha256": "d5a69343318c8a9eab711826b8da63fcb2dbdc7ee8845d7dd755d6f9c6293bf9"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
@@ -8576,7 +8576,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "27b35c52c8e25a561ff7cefc477dc516a948764d107aec5fe280e8f13dae3359"
+      "sha256": "c0e8fc2b609fe0a9ada3a9cced27cfd78b0444166124cb0f49e74d50983c7476"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",
