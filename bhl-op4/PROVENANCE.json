@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "2b85ccfba515d9c053cc6ac459d9332ce4f5cc0465c811662471042411c819b9",
+    "tree_sha256": "48acf7a02c4884dbe9cc5d84ed27854de7e23597d405e114bcc81a52a2347466",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -860,10 +860,17 @@
       "sha256": "c9a4983dead854532b6313acb1a1e6b46216043ebac4ad39fbf4a2c0b321a308"
     },
     "gamedir/ui/resource/ChatScheme.res": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default.",
       "origin": "bugfixhl",
-      "sha256": "35791709cc624d08210eb5b2b570ee46aeec98953367cad1773a1d6d07aad657"
+      "patch_rules": [
+        {
+          "description": "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default.",
+          "rule": "op4-chat-style"
+        }
+      ],
+      "sha256": "19c0a525e9c490572a7f81326cfa0e3e6179ec607a880daada295bba339f737d"
     },
     "gamedir/ui/resource/ChatSchemeBase.res": {
       "action": "verbatim",
@@ -927,10 +934,17 @@
       "sha256": "5dcecd0b65bac32bb32b1dc785bd3215e0f36b4e1c30761fc74c32616b489611"
     },
     "gamedir/ui/resource/ScorePanel.res": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Match the original OP4 scoreboard colors: translucent black window, opaque black list, orange title and header text.",
       "origin": "bugfixhl",
-      "sha256": "4608c4ac9fce9982981c982bfa7c596314b4f8a3163d565d35a12c6de6361f4b"
+      "patch_rules": [
+        {
+          "description": "Match the original OP4 scoreboard colors: translucent black window, opaque black list, orange title and header text.",
+          "rule": "op4-scoreboard-surface-colors"
+        }
+      ],
+      "sha256": "75218bb54dde476f7b256690e60cce21a8b9085d561d0aa6d97e546104ab592a"
     },
     "gamedir/ui/resource/SpectatorInfoPanel.res": {
       "action": "verbatim",
@@ -1174,7 +1188,7 @@
           "rule": "timer-page-resource-layout"
         }
       ],
-      "sha256": "a153c9386f63c4ed98a668ed66c344358ebc1274468bc89db9a399799b237bb4"
+      "sha256": "f76a65cef8cde591898601a209e956a25620da3e32db344805d8744c0b3ac228"
     },
     "gamedir/ui/scripts/HudAnimations.txt": {
       "action": "verbatim",
@@ -1767,7 +1781,7 @@
     "src/game/client/bhlcfg.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Only save Advanced Options and Timer cvars, and strip non-menu console cvars from lambda-fix.cfg before executing it.",
+      "edited_after_import": "Keep the user config section and line matching intact on CRLF files.",
       "merge_rules": [
         {
           "rule": "local-lambda-fix-config"
@@ -1777,10 +1791,13 @@
         },
         {
           "rule": "local-lambda-fix-curated-save"
+        },
+        {
+          "rule": "local-lambda-fix-crlf"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "edb9cf802f3a79d9fee5c7a0d293131eeab65966f6fa00cb557aaebbfa028775"
+      "sha256": "091a2a08a36a13bde8892d80a815a12c9f5f843d0a2178bafbf2fd0d24d020b2"
     },
     "src/game/client/bhlcfg.h": {
       "action": "verbatim+edit",
@@ -2096,18 +2113,28 @@
       "origin": "bugfixhl",
       "patch_rules": [
         {
+          "description": "Fill the initial GameUI frames black until the menu is ready, hiding the startup background rectangle.",
+          "rule": "startup-black-until-menu"
+        },
+        {
           "description": "Parent the shared color picker to the full-screen GameUI viewport so its screen-centered popup is not clipped by the options dialog.",
           "rule": "color-picker-viewport-popup"
         }
       ],
-      "sha256": "f95c94a997cd768aacbfe9a6370dbab32bc89a5df888d1472bfbbfc1f2c27526"
+      "sha256": "449c31f5147be4d67c471996346cbf048d1228b571480e97f6bc5b3057106bb5"
     },
     "src/game/client/gameui/gameui_viewport.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
+      "edited_after_import": "Fill the initial GameUI frames black until the menu is ready, hiding the startup background rectangle.",
       "origin": "bugfixhl",
-      "sha256": "320a2b9686e3b3e4ef16b56dcdc1cfadc30e17500f932e095b5be9ccfa20fab5"
+      "patch_rules": [
+        {
+          "description": "Fill the initial GameUI frames black until the menu is ready, hiding the startup background rectangle.",
+          "rule": "startup-black-until-menu"
+        }
+      ],
+      "sha256": "652c354d7445623135cbadaf1cd82e559a87113d70ae240489562888a4cb9f09"
     },
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "verbatim+edit",
@@ -2488,13 +2515,13 @@
           "rule": "timer-page-resource-layout"
         }
       ],
-      "sha256": "328bb2b4916a5690734895fd8abc7b7c90046fde53e33f3a915725f138eac07b"
+      "sha256": "11ccaf9547a8f0ea0dee15e3b19831c1376bd72612de4501ab935cbc6fe8278a"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "2ac378c0ac57fe5fb4bf17ce425ce3d0c56bbd4da8c0587936bb06a9163fb16e"
+      "sha256": "1f8102b82d51243cbfbccb4644b16a7ae9b77d8d10d0c09ab8ed23ad7d550d07"
     },
     "src/game/client/global_consts.h": {
       "action": "verbatim",
@@ -2600,7 +2627,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "761d352775e35cb348261b984c27e8a70a4f0d27a78979ed4db5ea2cfb35d069"
+      "sha256": "0ed1e6db355ebe8ab6fd77cb3cad59947708157693483be2ef202969d2a54640"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -2879,10 +2906,17 @@
       "sha256": "c5b9b9141e4dfc402c28919f2a6ac14899229c4ac43acb1e401d76f071d61721"
     },
     "src/game/client/hud/chat.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default.",
       "origin": "bugfixhl",
-      "sha256": "9a5ab75207f1341637e16fd423f4f708d897613db423af0679bd8659ce2cabe3"
+      "patch_rules": [
+        {
+          "description": "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default.",
+          "rule": "op4-chat-style"
+        }
+      ],
+      "sha256": "41e1bcb39bd0c2227f399b2900c7214395873362da39f5c67abeb0c2feb6f85e"
     },
     "src/game/client/hud/chat.h": {
       "action": "verbatim",
@@ -3014,13 +3048,13 @@
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "35cb4c54962e2e151081502127d3c61f663602ed00f506ced955372f0ad7cce7"
+      "sha256": "ea1bdd901ac0cfc308b5bad30eae186f377262c40c7cd6deb7b0aef508b98d79"
     },
     "src/game/client/hud/map_triggers.h": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
       "origin": "local-ui",
-      "sha256": "b2961dc2eea4d6075248403e5cba0b502139c40d02a0559fd72136a88c60c7be"
+      "sha256": "3d86d2c8a9e4a0227e2164637a99c714db49c5ca4c59fa422c3ec0da5bff90d8"
     },
     "src/game/client/hud/menu.cpp": {
       "action": "verbatim",
@@ -4110,6 +4144,7 @@
     "src/game/client/vgui/score_panel.cpp": {
       "action": "bhl+op4-merge",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Match the original OP4 scoreboard colors and killer highlight.",
       "merge_rules": [
         {
           "rule": "op4-ctf-scoreboard-items"
@@ -4119,10 +4154,13 @@
         },
         {
           "rule": "local-op4-scoreboard-colors"
+        },
+        {
+          "rule": "op4-scoreboard-surface-colors"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "0271e5d3414e6a08e77f1eaa6b2e66193bb12d38a75952d0a4b981d8336cec0b"
+      "sha256": "92d6f40676e97734b4cf2ed611e8920847ca880138a487307315d0470572e57a"
     },
     "src/game/client/vgui/score_panel.h": {
       "action": "verbatim",

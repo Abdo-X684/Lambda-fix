@@ -54,6 +54,9 @@ Color GetOp4TeamColor(int team)
 	return kOp4TeamColors[team % ARRAYSIZE(kOp4TeamColors)];
 }
 
+// Original OP4 scoreboard uses HL orange for titles and header labels.
+const Color kOp4TextColor(255, 170, 0, 255);
+
 class CPlayerImage : public vgui2::IImage
 {
 public:
@@ -245,6 +248,14 @@ void CScorePanel::ApplySchemeSettings(vgui2::IScheme *pScheme)
 
 	m_pPlayerList->SetBorder(pScheme->GetBorder("FrameBorder"));
 	m_pPlayerList->SetPaintBackgroundType(0);
+
+	// Original OP4 scoreboard look: a translucent black window with solid
+	// black list and rows, and orange title/header text.
+	SetBgColor(Color(0, 0, 0, 96));
+	m_pPlayerList->SetBgColor(Color(0, 0, 0, 255));
+	m_pServerNameLabel->SetFgColor(kOp4TextColor);
+	m_pMapNameLabel->SetFgColor(kOp4TextColor);
+	m_pPlayerCountLabel->SetFgColor(kOp4TextColor);
 
 	m_ThisPlayerBgColor = pScheme->GetColor("ThisPlayerBgColor", Color(0, 0, 0, 0));
 	m_KillerBgColor = pScheme->GetColor("KillerBgColor", Color(0, 0, 0, 0));
@@ -483,7 +494,7 @@ void CScorePanel::CreateSection(int nTeamID)
 
 	m_pPlayerList->AddSection(nTeamID, "", StaticPlayerSortFuncByFrags);
 	if (nTeamID == HEADER_SECTION_ID)
-		m_pPlayerList->SetSectionFgColor(nTeamID, Color(255, 255, 255, 255));
+		m_pPlayerList->SetSectionFgColor(nTeamID, kOp4TextColor);
 	else if (nTeamID == TEAM_SPECTATOR)
 		m_pPlayerList->SetSectionFgColor(nTeamID, Color(100, 100, 100, 255));
 	else
@@ -874,26 +885,20 @@ Color CScorePanel::GetPlayerBgColor(CPlayerInfo *pi)
 	}
 	else if (m_iKillerIndex == pi->GetIndex())
 	{
-		Color color = m_KillerBgColor;
-		float t = m_flKillerHighlightStart;
-		float dt = HIGHLIGHT_KILLER_TIME;
-		float k = -color.a() / dt;
-		float b = -k * (t + dt);
-		float a = k * gHUD.m_flTime + b;
-		if (a > color.a() || a <= 0)
+		// Original OP4 killer highlight: red background whose alpha is
+		// 255 - 15 * remaining seconds during the 10 second window.
+		const float remaining = (m_flKillerHighlightStart + HIGHLIGHT_KILLER_TIME) - gHUD.m_flTime;
+		if (remaining <= 0.0f)
 		{
 			m_iKillerIndex = 0;
 			m_flKillerHighlightStart = 0;
-			return Color(0, 0, 0, 0);
+			return Color(0, 0, 0, 255);
 		}
-		else
-		{
-			color[3] = (int)a;
-			return color;
-		}
+		const int alpha = clamp(static_cast<int>(255.0f - 15.0f * remaining), 0, 255);
+		return Color(255, 0, 0, alpha);
 	}
 
-	return Color(0, 0, 0, 0);
+	return Color(0, 0, 0, 255);
 }
 
 float CScorePanel::CalculateEfficiency(int kills, int deaths)

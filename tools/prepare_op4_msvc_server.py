@@ -236,8 +236,10 @@ def prepare(out: Path) -> None:
         needle + '\textern int gmsgSRSplit;\n'
         '\tgmsgSRSplit = REG_USER_MSG("SRSplit", -1);\n'
         '\textern int gmsgRunTimer;\n'
-        '\tgmsgRunTimer = REG_USER_MSG("RunTimer", 5);\n',
-        "dlls/UserMessages.cpp SRSplit and RunTimer")
+        '\tgmsgRunTimer = REG_USER_MSG("RunTimer", 5);\n'
+        '\textern int gmsgShowTriggers;\n'
+        '\tgmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);\n',
+        "dlls/UserMessages.cpp SRSplit, RunTimer and ShowTriggers")
     messages.write_text(text, encoding="utf-8")
 
     # Single-player campaign run timer hooks in the actual OP4 server tree.
@@ -262,8 +264,9 @@ def prepare(out: Path) -> None:
         text,
         "void StartFrame()\n{\n",
         "void StartFrame()\n{\n"
-        "\tSR_Server_RunTimer_StartFrame();\n",
-        "dlls/client.cpp run timer frame update")
+        "\tSR_Server_RunTimer_StartFrame();\n"
+        "\tSR_Server_Triggers_StartFrame();\n",
+        "dlls/client.cpp run timer and trigger frame update")
     include_needle = '#include "bhl_systems.h"\n#include "sr_server.h"\n'
     if include_needle not in text:
         text = replace_exact(
@@ -602,10 +605,14 @@ def verify(tree: Path) -> list[str]:
         "UserMessages.cpp missing SRSplit")
     chk('REG_USER_MSG("RunTimer", 5)' in messages,
         "UserMessages.cpp missing RunTimer")
+    chk('REG_USER_MSG("ShowTriggers", -1)' in messages,
+        "UserMessages.cpp missing ShowTriggers")
     chk("SR_Server_RunTimer_StartFrame();" in client
         and "SR_Server_RunTimer_ClientCommand(pEntity, pcmd)" in client
         and "SR_Server_OnClientDisconnect(pEntity);" in client,
         "client.cpp missing single-player run timer hooks")
+    chk("SR_Server_Triggers_StartFrame();" in client,
+        "client.cpp missing trigger state frame hook")
     geneworm = (tree / "dlls/geneworm.cpp").read_text(encoding="utf-8")
     chk('SR_Server_RunTimer_StopOnGeneWorm();' in geneworm,
         "geneworm.cpp must honor the run timer stop option on the Gene Worm death")

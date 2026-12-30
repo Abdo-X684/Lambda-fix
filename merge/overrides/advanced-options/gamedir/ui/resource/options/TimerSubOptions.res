@@ -24,7 +24,7 @@
 		"xpos"		"18"
 		"ypos"		"18"
 		"wide"		"246"
-		"tall"		"270"
+		"tall"		"210"
 		"visible"		"1"
 		"enabled"		"1"
 	}
@@ -133,20 +133,6 @@
 		"visible"		"1"
 		"enabled"		"1"
 		"labelText"		"#BHL_Timer_StopGeneWorm"
-		"textAlignment"		"west"
-		"textinsetx"		"6"
-	}
-	"PauseOnEscape"
-	{
-		"ControlName"		"CCvarCheckButton"
-		"fieldName"		"PauseOnEscape"
-		"xpos"		"34"
-		"ypos"		"220"
-		"wide"		"214"
-		"tall"		"24"
-		"visible"		"1"
-		"enabled"		"1"
-		"labelText"		"#BHL_Timer_PauseOnEscape"
 		"textAlignment"		"west"
 		"textinsetx"		"6"
 	}

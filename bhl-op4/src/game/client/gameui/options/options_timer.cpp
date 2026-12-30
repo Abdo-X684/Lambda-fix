@@ -466,7 +466,6 @@ CTimerSubOptions::CTimerSubOptions(vgui2::Panel *parent)
 	m_pStartCampaign = new CCvarCheckButton(this, "StartCampaign", "#BHL_Timer_StartCampaign", "cl_run_start_campaign");
 	m_pStartOf1a1 = new CCvarCheckButton(this, "StartOf1a1", "#BHL_Timer_StartOf1a1", "cl_run_start_of1a1");
 	m_pStopGeneWorm = new CCvarCheckButton(this, "StopGeneWorm", "#BHL_Timer_StopGeneWorm", "cl_run_stop_geneworm");
-	m_pPauseOnEscape = new CCvarCheckButton(this, "PauseOnEscape", "#BHL_Timer_PauseOnEscape", "cl_run_pause_on_escape");
 	m_pColorCvar = new CCvarColor(this, "ColorCvar", "hud_run_timer_color", "#BHL_Timer_ColorTitle");
 	m_pResetButton = new vgui2::Button(this, "ResetTimer", "#BHL_Timer_Reset", this, "resettimer");
 	m_pStartButton = new vgui2::Button(this, "StartTimer", "#BHL_Timer_Start", this, "starttimer");
@@ -501,7 +500,6 @@ void CTimerSubOptions::OnResetData()
 	m_pStartCampaign->ResetData();
 	m_pStartOf1a1->ResetData();
 	m_pStopGeneWorm->ResetData();
-	m_pPauseOnEscape->ResetData();
 	m_pColorCvar->ResetData();
 	UpdatePreviewColor();
 }
@@ -512,7 +510,6 @@ void CTimerSubOptions::OnApplyChanges()
 	m_pStartCampaign->ApplyChanges();
 	m_pStartOf1a1->ApplyChanges();
 	m_pStopGeneWorm->ApplyChanges();
-	m_pPauseOnEscape->ApplyChanges();
 	m_pColorCvar->ApplyChanges();
 	UpdatePreviewColor();
 }

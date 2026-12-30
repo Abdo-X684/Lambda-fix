@@ -16,6 +16,7 @@ bool SR_Server_RunIsValid();
 
 // Single-player campaign run timer (BXT-style HUD timer).
 void SR_Server_RunTimer_StartFrame();
+void SR_Server_Triggers_StartFrame();
 bool SR_Server_RunTimer_ClientCommand(edict_t* pEntity, const char* pcmd);
 void SR_Server_RunTimer_Stop();
 void SR_Server_RunTimer_StopOnGeneWorm();

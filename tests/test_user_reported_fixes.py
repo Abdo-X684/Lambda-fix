@@ -1165,6 +1165,44 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetItemFgColor(pd.nItemID", after_modify)
         self.assertIn("local-op4-scoreboard-colors", (ROOT / "merge/bhl_base.py").read_text())
 
+    def test_scoreboard_and_chat_match_op4_surface_colors(self):
+        source = (ROOT / "bhl-op4/src/game/client/vgui/score_panel.cpp").read_text()
+        self.assertIn("kOp4TextColor(255, 170, 0, 255)", source)
+        self.assertIn("SetBgColor(Color(0, 0, 0, 96));", source)
+        self.assertIn("m_pPlayerList->SetBgColor(Color(0, 0, 0, 255));", source)
+        self.assertIn("m_pServerNameLabel->SetFgColor(kOp4TextColor);", source)
+        self.assertIn("SetSectionFgColor(nTeamID, kOp4TextColor);", source)
+        self.assertIn("return Color(0, 0, 0, 255);", source)
+        self.assertIn("255.0f - 15.0f * remaining", source)
+        self.assertIn("op4-scoreboard-surface-colors", (ROOT / "merge/bhl_base.py").read_text())
+        panel_res = (ROOT / "bhl-op4/gamedir/ui/resource/ScorePanel.res").read_text()
+        self.assertIn('"bgcolor_override" "0 0 0 96"', panel_res)
+        self.assertIn('"bgcolor_override" "0 0 0 255"', panel_res)
+        self.assertEqual(
+            panel_res,
+            (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/ScorePanel.res").read_text(),
+        )
+        chat = (ROOT / "bhl-op4/src/game/client/hud/chat.cpp").read_text()
+        self.assertIn('pfnGetCvarPointer("con_color")', chat)
+        self.assertIn('"hud_saytext_time", "5"', chat)
+        self.assertIn("Color(153, 204, 255, 255)", chat)
+        self.assertIn("Color(255, 64, 64, 255)", chat)
+        self.assertIn("Color(255, 178, 0, 255)", chat)
+        self.assertIn("Color(153, 255, 153, 255)", chat)
+        self.assertIn("Color(204, 204, 204, 255)", chat)
+        self.assertNotIn('SetBgColor(Color(cColor.r(), cColor.g(), cColor.b(), CHAT_HISTORY_ALPHA));', chat)
+        self.assertEqual(
+            chat,
+            (ROOT / "merge/overrides/advanced-options/src/game/client/hud/chat.cpp").read_text(),
+        )
+        scheme = (ROOT / "bhl-op4/gamedir/ui/resource/ChatScheme.res").read_text()
+        self.assertIn('"ChatTextColor"\t\t"255 180 30 255"', scheme)
+        self.assertIn('"ChatBgColor"\t\t"0 0 0 0"', scheme)
+        self.assertEqual(
+            scheme,
+            (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/ChatScheme.res").read_text(),
+        )
+
     def test_main_menu_tracker_scheme_and_game_menu_use_legacy_format(self):
         scheme = (ROOT / "merge/overrides/advanced-options/gamedir/resource/TrackerScheme.res").read_text()
         self.assertIn('"MenuItemVisibilityRate"\t"0.001"', scheme)

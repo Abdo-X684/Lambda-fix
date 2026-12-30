@@ -33,6 +33,7 @@
 
 #include "hud.h"
 #include "settings_backup.h"
+#include "hud/map_triggers.h"
 #include "cl_util.h"
 #include "parsemsg.h"
 #include "vgui/client_viewport.h"
@@ -306,6 +307,7 @@ void CHud::Init(void)
 	gEngfuncs.pfnHookUserMsg((char *)"Weapons", OP4_MsgFunc_Weapons);
 	gEngfuncs.pfnHookUserMsg((char *)"OldWeapon", OP4_MsgFunc_OldWeapon);
 	gEngfuncs.pfnHookUserMsg((char *)"HudColor", OP4_MsgFunc_HudColor);
+	gEngfuncs.pfnHookUserMsg((char *)"ShowTriggers", HUD_MsgFunc_ShowTriggers);
 
 	// TFFree CommandMenu
 	HookCommand("+commandmenu", [] {

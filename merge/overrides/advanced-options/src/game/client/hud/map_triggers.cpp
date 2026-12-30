@@ -8,6 +8,7 @@
 #include "cl_util.h"
 #include "com_model.h"
 #include "triangleapi.h"
+#include "parsemsg.h"
 #include "hud/map_triggers.h"
 
 extern ConVar cl_show_triggers;
@@ -21,7 +22,15 @@ struct MapTrigger
 	float origin[3];
 };
 
+struct ServerTriggerState
+{
+	int submodel;
+	bool active;
+};
+
 std::vector<MapTrigger> g_MapTriggers;
+std::vector<ServerTriggerState> g_ServerTriggerStates;
+bool g_HasServerTriggerStates = false;
 std::string g_LoadedMap;
 const model_t *g_LoadedWorld = NULL;
 const char *g_LoadedEntities = NULL;
@@ -64,10 +73,10 @@ bool NextToken(const char *&cursor, const char *end, std::string &token)
 		return true;
 	}
 
-	if (*cursor == '"')
+	if (*cursor == '\"')
 	{
 		++cursor;
-		while (cursor < end && *cursor != '"')
+		while (cursor < end && *cursor != '\"')
 		{
 			if (*cursor == '\\' && cursor + 1 < end)
 			{
@@ -79,13 +88,13 @@ bool NextToken(const char *&cursor, const char *end, std::string &token)
 				token.push_back(*cursor++);
 			}
 		}
-		if (cursor < end && *cursor == '"')
+		if (cursor < end && *cursor == '\"')
 			++cursor;
 		return true;
 	}
 
 	const char *start = cursor;
-	while (cursor < end && !IsSpace(*cursor) && *cursor != '{' && *cursor != '}' && *cursor != '"')
+	while (cursor < end && !IsSpace(*cursor) && *cursor != '{' && *cursor != '}' && *cursor != '\"')
 		++cursor;
 
 	if (cursor == start)
@@ -184,9 +193,16 @@ void RefreshMapTriggers(const char *levelName, model_t *world)
 		return;
 
 	g_MapTriggers.clear();
+	g_ServerTriggerStates.clear();
+	g_HasServerTriggerStates = false;
 	g_LoadedMap = levelName;
 	g_LoadedWorld = world;
 	g_LoadedEntities = world->entities;
+
+	// The engine clears sprite cache data on map reload (for example after
+	// dying and loading a save), so reload our sprite on the next draw.
+	g_WhiteSprite = 0;
+	g_TriedWhiteSprite = false;
 
 	if (!world->entities || !world->submodels || world->numsubmodels <= 0 || !world->surfaces || world->numsurfaces <= 0)
 		return;
@@ -264,7 +280,50 @@ float GetPulsatingAlpha(float baseAlpha, float time)
 		alpha = 1.0f;
 	return alpha;
 }
+
+bool FindServerTriggerState(int submodel, bool &active)
+{
+	for (size_t i = 0; i < g_ServerTriggerStates.size(); ++i)
+	{
+		if (g_ServerTriggerStates[i].submodel == submodel)
+		{
+			active = g_ServerTriggerStates[i].active;
+			return true;
+		}
+	}
+	return false;
+}
 } // namespace
+
+int HUD_MsgFunc_ShowTriggers(const char *pszName, int iSize, void *pbuf)
+{
+	if (iSize < 2)
+		return 0;
+
+	BEGIN_READ(pbuf, iSize);
+	const int count = READ_SHORT();
+	if (count < 0 || 2 + count * 3 > iSize)
+		return 0;
+
+	std::vector<ServerTriggerState> next;
+	next.reserve(static_cast<size_t>(count));
+	for (int i = 0; i < count; ++i)
+	{
+		const int submodel = READ_SHORT();
+		const int active = READ_BYTE();
+		if (submodel < 0 || (active != 0 && active != 1))
+			return 0;
+
+		ServerTriggerState state;
+		state.submodel = submodel;
+		state.active = active != 0;
+		next.push_back(state);
+	}
+
+	g_ServerTriggerStates.swap(next);
+	g_HasServerTriggerStates = true;
+	return 1;
+}
 
 void HUD_DrawMapTriggers()
 {
@@ -297,8 +356,13 @@ void HUD_DrawMapTriggers()
 		return;
 
 	const model_t *white = gEngfuncs.GetSpritePointer(g_WhiteSprite);
-	if (!white)
-		return;
+	if (!white || !white->cache.data)
+	{
+		g_WhiteSprite = gEngfuncs.pfnSPR_Load("sprites/white.spr");
+		white = g_WhiteSprite != 0 ? gEngfuncs.GetSpritePointer(g_WhiteSprite) : NULL;
+		if (!white || !white->cache.data)
+			return;
+	}
 
 	triangleapi_t *tri = gEngfuncs.pTriAPI;
 	if (!tri)
@@ -315,8 +379,17 @@ void HUD_DrawMapTriggers()
 	for (size_t triggerIndex = 0; triggerIndex < g_MapTriggers.size(); ++triggerIndex)
 	{
 		const MapTrigger &trigger = g_MapTriggers[triggerIndex];
-		const dmodel_t &submodel = world->submodels[trigger.submodel];
 
+		bool active = true;
+		if (g_HasServerTriggerStates)
+		{
+			if (!FindServerTriggerState(trigger.submodel, active))
+				continue; // removed by the server (for example a fired trigger_once)
+		}
+		if (trigger.classname == "trigger_transition")
+			active = true;
+
+		const dmodel_t &submodel = world->submodels[trigger.submodel];
 		if (submodel.firstface < 0 || submodel.numfaces <= 0)
 			continue;
 		if (submodel.firstface > world->numsurfaces - submodel.numfaces)
@@ -328,8 +401,8 @@ void HUD_DrawMapTriggers()
 		g /= 255.0f;
 		b /= 255.0f;
 
-		// Additive alpha used by BXT for active triggers.
-		float baseAlpha = 50.0f / 255.0f;
+		// Match BXT alpha: 50 additive for active triggers, 20 for inactive.
+		const float baseAlpha = active ? (50.0f / 255.0f) : (20.0f / 255.0f);
 
 		for (int surfaceIndex = 0; surfaceIndex < submodel.numfaces; ++surfaceIndex)
 		{
@@ -338,12 +411,24 @@ void HUD_DrawMapTriggers()
 			if (!poly || poly->numverts <= 0)
 				continue;
 
-			const float offset = surfaceIndex * PI_F / 7.0f;
-			const float alpha = GetPulsatingAlpha(baseAlpha, currentTime + offset);
+			float alpha = baseAlpha;
+			if (active)
+			{
+				const float offset = surfaceIndex * PI_F / 7.0f;
+				alpha = GetPulsatingAlpha(baseAlpha, currentTime + offset);
+			}
 
-			tri->Color4f(r, g, b, alpha);
+			// Draw both windings with half additive alpha: when culling is off
+			// the two passes sum to the original brightness, and when the view
+			// is from below/inside a trigger the reversed winding stays visible.
+			const float halfAlpha = alpha * 0.5f;
+			tri->Color4f(r, g, b, halfAlpha);
 			tri->Begin(TRI_POLYGON);
 			for (int vertex = 0; vertex < poly->numverts; ++vertex)
+				tri->Vertex3f(poly->verts[vertex][0] + trigger.origin[0], poly->verts[vertex][1] + trigger.origin[1], poly->verts[vertex][2] + trigger.origin[2]);
+			tri->End();
+			tri->Begin(TRI_POLYGON);
+			for (int vertex = poly->numverts - 1; vertex >= 0; --vertex)
 				tri->Vertex3f(poly->verts[vertex][0] + trigger.origin[0], poly->verts[vertex][1] + trigger.origin[1], poly->verts[vertex][2] + trigger.origin[2]);
 			tri->End();
 		}

@@ -13,9 +13,10 @@ Scheme
 {
 	Colors
 	{
-		// "ChatTextColor"		"255 178 0 255"
-		// "ChatBgColor"		"0 0 0 64"
-		// "ChatConsoleMsg"	"30 230 50 255"
+		// OP4 Updated chat: con_color text with no background box.
+		"ChatTextColor"		"255 180 30 255"
+		"ChatBgColor"		"0 0 0 0"
+		"ChatConsoleMsg"	"30 230 50 255"
 	}
 
 	Fonts

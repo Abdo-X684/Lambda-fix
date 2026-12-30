@@ -98,7 +98,7 @@ class RunTimerTests(unittest.TestCase):
         self.assertNotIn('TimerColorLabel', timer_res)
         self.assertIn('"fieldName"\t\t"ColorCvar"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"148"', timer_res)
         self.assertIn('"fieldName"\t\t"OptionsPanel"\n\t\t"xpos"\t\t"18"\n\t\t"ypos"\t\t"18"\n'
-                      '\t\t"wide"\t\t"246"\n\t\t"tall"\t\t"270"', timer_res)
+                      '\t\t"wide"\t\t"246"\n\t\t"tall"\t\t"210"', timer_res)
         self.assertIn('"fieldName"\t\t"PreviewPanel"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"18"\n'
                       '\t\t"wide"\t\t"204"\n\t\t"tall"\t\t"120"', timer_res)
         page = (ROOT / 'src/game/client/gameui/options/options_timer.cpp').read_text()
@@ -276,10 +276,12 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('m_runTimerRunning && !bPausedByEscape', timer)
         self.assertIn('bool g_bGamePaused = false;', view)
         self.assertIn('g_bGamePaused = pparams->paused != 0;', view)
-        self.assertIn('m_pPauseOnEscape = new CCvarCheckButton(this, "PauseOnEscape", "#BHL_Timer_PauseOnEscape", "cl_run_pause_on_escape");', page)
-        self.assertIn('m_pPauseOnEscape->ResetData();', page)
-        self.assertIn('m_pPauseOnEscape->ApplyChanges();', page)
-        self.assertIn('"fieldName"\t\t"PauseOnEscape"\n\t\t"xpos"\t\t"34"\n\t\t"ypos"\t\t"220"', res)
+        # The ESC option was removed from the Timer page; the default
+        # pause-on-ESC behavior stays active through the cvar.
+        self.assertNotIn('PauseOnEscape', page)
+        self.assertNotIn('PauseOnEscape', res)
+        self.assertIn('"fieldName"\t\t"OptionsPanel"\n\t\t"xpos"\t\t"18"\n\t\t"ypos"\t\t"18"\n\t\t"wide"\t\t"246"\n\t\t"tall"\t\t"210"', res)
+        self.assertIn('"fieldName"\t\t"StopGeneWorm"', res)
         self.assertIn('"cl_run_pause_on_escape"', backup)
         self.assertIn('BHL_Timer_PauseOnEscape', fallback)
         for locale in (english, russian):

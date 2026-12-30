@@ -27,12 +27,27 @@
 #include "gameui/gameui_viewport.h"
 
 ConVar hud_saytext("hud_saytext", "1", FCVAR_BHL_ARCHIVE, "Enable/disable display of new chat messages");
-ConVar hud_saytext_time("hud_saytext_time", "12", FCVAR_BHL_ARCHIVE, "How long for new messages should stay on the screen");
+ConVar hud_saytext_time("hud_saytext_time", "5", FCVAR_BHL_ARCHIVE, "How long for new messages should stay on the screen");
 ConVar hud_saytext_sound("hud_saytext_sound", "1", FCVAR_BHL_ARCHIVE, "Play sound on new chat message");
 ConVar cl_mute_all_comms("cl_mute_all_comms", "1", FCVAR_BHL_ARCHIVE, "If 1, then all communications from a player will be blocked when that player is muted, including chat messages.");
 
 constexpr const char CHAT_SOUND_FILE[] = "misc/talk.wav";
 constexpr const char CHAT_SOUND_FALLBACK[] = "misc/talk_bhl_fallback.wav";
+
+namespace
+{
+// OP4 Updated saytext.cpp: default chat text uses the engine con_color cvar.
+Color GetOp4ConsoleColor()
+{
+	if (cvar_t *pCvar = gEngfuncs.pfnGetCvarPointer("con_color"))
+	{
+		int r = 255, g = 180, b = 30;
+		if (pCvar->string && sscanf(pCvar->string, "%i %i %i", &r, &g, &b) == 3)
+			return Color(clamp(r, 0, 255), clamp(g, 0, 255), clamp(b, 0, 255), 255);
+	}
+	return Color(255, 180, 30, 255);
+}
+} // namespace
 
 //-----------------------------------------------------------------------------
 // Purpose:
@@ -401,13 +416,15 @@ void CHudChat::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	SetFgColor(Color(0, 0, 0, 0));
 #endif
 
-	Color cColor = pScheme->GetColor("ChatBgColor", GetBgColor());
-	SetBgColor(Color(cColor.r(), cColor.g(), cColor.b(), CHAT_HISTORY_ALPHA));
+	// OP4 Updated chat is transparent and uses con_color for its text.
+	SetBgColor(Color(0, 0, 0, 0));
+	if (CHudChatHistory *pHistory = GetChatHistory())
+		pHistory->SetBgColor(Color(0, 0, 0, 0));
 
 	GetChatHistory()->SetVerticalScrollbar(false);
 
 	m_pChatInput->SetVisible(false);
-	m_DefTextColor = pScheme->GetColor("ChatTextColor", NoTeamColor::Orange);
+	m_DefTextColor = GetOp4ConsoleColor();
 	m_ConsoleMsgColor = pScheme->GetColor("ChatConsoleMsg", Color(30, 230, 50, 255));
 }
 
@@ -541,6 +558,7 @@ int CHudChat::GetChatInputOffset(void)
 //-----------------------------------------------------------------------------
 void CHudChat::OnTick(void)
 {
+	m_DefTextColor = GetOp4ConsoleColor();
 	m_nVisibleHeight = 0;
 
 	CHudChatLine *line = m_ChatLine;
@@ -766,17 +784,17 @@ void CHudChat::FadeChatHistory(void)
 			if (IsMouseInputEnabled())
 			{
 				SetAlpha(255);
-				GetChatHistory()->SetBgColor(Color(0, 0, 0, CHAT_HISTORY_ALPHA - alpha));
+				GetChatHistory()->SetBgColor(Color(0, 0, 0, 0));
 				m_pChatInput->GetPrompt()->SetAlpha((CHAT_HISTORY_ALPHA * 2) - alpha);
 				m_pChatInput->GetInputPanel()->SetAlpha((CHAT_HISTORY_ALPHA * 2) - alpha);
-				SetBgColor(Color(GetBgColor().r(), GetBgColor().g(), GetBgColor().b(), CHAT_HISTORY_ALPHA - alpha));
+				SetBgColor(Color(0, 0, 0, 0));
 				SetPaintBackgroundEnabled(true);
 				SetPaintBackgroundType(2);
 			}
 			else
 			{
-				GetChatHistory()->SetBgColor(Color(0, 0, 0, alpha));
-				SetBgColor(Color(GetBgColor().r(), GetBgColor().g(), GetBgColor().b(), alpha));
+				GetChatHistory()->SetBgColor(Color(0, 0, 0, 0));
+				SetBgColor(Color(0, 0, 0, 0));
 
 				m_pChatInput->GetPrompt()->SetAlpha(alpha);
 				m_pChatInput->GetInputPanel()->SetAlpha(alpha);
@@ -838,10 +856,29 @@ Color CHudChat::GetDefaultTextColor(void)
 //-----------------------------------------------------------------------------
 Color CHudChat::GetClientColor(int clientIndex)
 {
+	// OP4 Updated death.cpp GetClientColor colors for chat names.
 	if (CPlayerInfo *pi = GetPlayerInfoSafe(clientIndex))
-		return g_pViewport->GetTeamColor(pi->Update()->GetTeamNumber());
+	{
+		switch (pi->Update()->GetTeamNumber())
+		{
+		case 1:
+			return Color(153, 204, 255, 255);
+		case 2:
+			return Color(255, 64, 64, 255);
+		case 3:
+			return Color(255, 178, 0, 255);
+		case 4:
+			return Color(153, 255, 153, 255);
+		case 0:
+			return Color(255, 178, 0, 255);
+		case -1:
+			return GetDefaultTextColor();
+		default:
+			return Color(204, 204, 204, 255);
+		}
+	}
 
-	return g_pViewport->GetTeamColor(0);
+	return GetDefaultTextColor();
 }
 
 //-----------------------------------------------------------------------------

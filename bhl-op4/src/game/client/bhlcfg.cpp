@@ -64,8 +64,18 @@ void bhlcfg::SanitizeConfig()
 	std::string userCfg;
 	bool inUserSection = false;
 	std::string line;
+	bool firstLine = true;
 	while (std::getline(input, line))
 	{
+		if (!line.empty() && line.back() == '\r')
+			line.pop_back();
+		if (firstLine)
+		{
+			firstLine = false;
+			if (line.size() >= 3 && (unsigned char)line[0] == 0xEF &&
+				(unsigned char)line[1] == 0xBB && (unsigned char)line[2] == 0xBF)
+				line.erase(0, 3);
+		}
 		if (inUserSection)
 		{
 			userCfg += line + "\n";
@@ -76,7 +86,7 @@ void bhlcfg::SanitizeConfig()
 			inUserSection = true;
 			continue;
 		}
-		size_t first = line.find_first_not_of(" \t\r");
+		size_t first = line.find_first_not_of(" \t");
 		if (first == std::string::npos || line[first] == '/' || line[first] == '#')
 			continue;
 		char name[128] = {};
@@ -149,6 +159,8 @@ void bhlcfg::SaveConfig(const char *cfgname)
 		bool isBeginFound = false;
 		while (std::getline(file, line))
 		{
+			if (!line.empty() && line.back() == '\r')
+				line.pop_back();
 			if (isBeginFound)
 			{
 				userCfg += line + "\n";

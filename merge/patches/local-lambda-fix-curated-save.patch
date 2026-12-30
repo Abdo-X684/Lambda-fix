@@ -50,8 +50,18 @@ diff --git a/src/game/client/bhlcfg.cpp b/src/game/client/bhlcfg.cpp
 +	std::string userCfg;
 +	bool inUserSection = false;
 +	std::string line;
++	bool firstLine = true;
 +	while (std::getline(input, line))
 +	{
++		if (!line.empty() && line.back() == '\r')
++			line.pop_back();
++		if (firstLine)
++		{
++			firstLine = false;
++			if (line.size() >= 3 && (unsigned char)line[0] == 0xEF &&
++				(unsigned char)line[1] == 0xBB && (unsigned char)line[2] == 0xBF)
++				line.erase(0, 3);
++		}
 +		if (inUserSection)
 +		{
 +			userCfg += line + "\n";
@@ -62,7 +72,7 @@ diff --git a/src/game/client/bhlcfg.cpp b/src/game/client/bhlcfg.cpp
 +			inUserSection = true;
 +			continue;
 +		}
-+		size_t first = line.find_first_not_of(" \t\r");
++		size_t first = line.find_first_not_of(" \t");
 +		if (first == std::string::npos || line[first] == '/' || line[first] == '#')
 +			continue;
 +		char name[128] = {};

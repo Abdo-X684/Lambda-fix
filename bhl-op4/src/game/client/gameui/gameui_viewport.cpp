@@ -36,6 +36,7 @@ CGameUIViewport::CGameUIViewport()
 	SetSize(0, 0);
 	UpdateViewportBounds();
 	m_iNextOptionsPreloadFrame = gHUD.GetFrameCount() + 2;
+	m_iStartupBlackUntilFrame = gHUD.GetFrameCount() + 24;
 }
 
 CGameUIViewport::~CGameUIViewport()
@@ -132,6 +133,23 @@ void CGameUIViewport::OnColorPicked(KeyValues *kv)
 
 	if (kv && colorControl)
 		colorControl->SetPickedColor(kv->GetInt("color"));
+}
+
+
+void CGameUIViewport::Paint()
+{
+	// Keep the initial frames black so the main menu never shows a partial
+	// background rectangle while its resources are still being prepared.
+	if (gHUD.GetFrameCount() < m_iStartupBlackUntilFrame)
+	{
+		int wide = 0;
+		int tall = 0;
+		vgui2::surface()->GetScreenSize(wide, tall);
+		vgui2::surface()->DrawSetColor(0, 0, 0, 255);
+		vgui2::surface()->DrawFilledRect(0, 0, wide, tall);
+		return;
+	}
+	BaseClass::Paint();
 }
 
 void CGameUIViewport::OnThink()

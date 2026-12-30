@@ -2161,6 +2161,36 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             if rule not in rules:
                 rules.append(rule)
         if rel in {
+            "gamedir/ui/resource/ScorePanel.res",
+            "src/game/client/vgui/score_panel.cpp",
+        }:
+            description = "Match the original OP4 scoreboard colors: translucent black window, opaque black list, orange title and header text."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "op4-scoreboard-surface-colors", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel in {
+            "src/game/client/gameui/gameui_viewport.cpp",
+            "src/game/client/gameui/gameui_viewport.h",
+        }:
+            description = "Fill the initial GameUI frames black until the menu is ready, hiding the startup background rectangle."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "startup-black-until-menu", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel in {
+            "src/game/client/hud/chat.cpp",
+            "gamedir/ui/resource/ChatScheme.res",
+        }:
+            description = "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "op4-chat-style", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel in {
             "src/game/client/gameui/options/adv_options_dialog.cpp",
             "src/game/client/gameui/options/adv_options_dialog.h",
         }:
@@ -4228,6 +4258,104 @@ def _build_into(out: Path) -> dict:
     rec.setdefault("merge_rules", []).append({"rule": "local-op4-scoreboard-colors"})
     rec["action"] = "bhl+op4-merge"
 
+    # Match the original OP4 scoreboard surface colors: orange title and
+    # header text, translucent black window, opaque black list and rows,
+    # and the original red killer highlight.
+    scoreboard_rel = "src/game/client/vgui/score_panel.cpp"
+    scoreboard_path = out / scoreboard_rel
+    scoreboard_text = scoreboard_path.read_text(errors="surrogateescape")
+    scoreboard_replacements = [
+        (
+            "Color GetOp4TeamColor(int team)\n{\n\treturn kOp4TeamColors[team % ARRAYSIZE(kOp4TeamColors)];\n}\n",
+            "Color GetOp4TeamColor(int team)\n{\n\treturn kOp4TeamColors[team % ARRAYSIZE(kOp4TeamColors)];\n}\n"
+            "\n// Original OP4 scoreboard uses HL orange for titles and header labels.\n"
+            "const Color kOp4TextColor(255, 170, 0, 255);\n",
+        ),
+        (
+            "\tm_pPlayerList->SetBorder(pScheme->GetBorder(\"FrameBorder\"));\n"
+            "\tm_pPlayerList->SetPaintBackgroundType(0);\n"
+            "\n"
+            "\tm_ThisPlayerBgColor = pScheme->GetColor(\"ThisPlayerBgColor\", Color(0, 0, 0, 0));\n"
+            "\tm_KillerBgColor = pScheme->GetColor(\"KillerBgColor\", Color(0, 0, 0, 0));\n"
+            "\n"
+            "\ts_iMutedIconTexture = m_iMutedIconTexture;\n",
+            "\tm_pPlayerList->SetBorder(pScheme->GetBorder(\"FrameBorder\"));\n"
+            "\tm_pPlayerList->SetPaintBackgroundType(0);\n"
+            "\n"
+            "\t// Original OP4 scoreboard look: a translucent black window with solid\n"
+            "\t// black list and rows, and orange title/header text.\n"
+            "\tSetBgColor(Color(0, 0, 0, 96));\n"
+            "\tm_pPlayerList->SetBgColor(Color(0, 0, 0, 255));\n"
+            "\tm_pServerNameLabel->SetFgColor(kOp4TextColor);\n"
+            "\tm_pMapNameLabel->SetFgColor(kOp4TextColor);\n"
+            "\tm_pPlayerCountLabel->SetFgColor(kOp4TextColor);\n"
+            "\n"
+            "\tm_ThisPlayerBgColor = pScheme->GetColor(\"ThisPlayerBgColor\", Color(0, 0, 0, 0));\n"
+            "\tm_KillerBgColor = pScheme->GetColor(\"KillerBgColor\", Color(0, 0, 0, 0));\n"
+            "\n"
+            "\ts_iMutedIconTexture = m_iMutedIconTexture;\n",
+        ),
+        (
+            "\tif (nTeamID == HEADER_SECTION_ID)\n"
+            "\t\tm_pPlayerList->SetSectionFgColor(nTeamID, Color(255, 255, 255, 255));\n",
+            "\tif (nTeamID == HEADER_SECTION_ID)\n"
+            "\t\tm_pPlayerList->SetSectionFgColor(nTeamID, kOp4TextColor);\n",
+        ),
+        (
+            "\telse if (m_iKillerIndex == pi->GetIndex())\n"
+            "\t{\n"
+            "\t\tColor color = m_KillerBgColor;\n"
+            "\t\tfloat t = m_flKillerHighlightStart;\n"
+            "\t\tfloat dt = HIGHLIGHT_KILLER_TIME;\n"
+            "\t\tfloat k = -color.a() / dt;\n"
+            "\t\tfloat b = -k * (t + dt);\n"
+            "\t\tfloat a = k * gHUD.m_flTime + b;\n"
+            "\t\tif (a > color.a() || a <= 0)\n"
+            "\t\t{\n"
+            "\t\t\tm_iKillerIndex = 0;\n"
+            "\t\t\tm_flKillerHighlightStart = 0;\n"
+            "\t\t\treturn Color(0, 0, 0, 0);\n"
+            "\t\t}\n"
+            "\t\telse\n"
+            "\t\t{\n"
+            "\t\t\tcolor[3] = (int)a;\n"
+            "\t\t\treturn color;\n"
+            "\t\t}\n"
+            "\t}\n"
+            "\n"
+            "\treturn Color(0, 0, 0, 0);\n",
+            "\telse if (m_iKillerIndex == pi->GetIndex())\n"
+            "\t{\n"
+            "\t\t// Original OP4 killer highlight: red background whose alpha is\n"
+            "\t\t// 255 - 15 * remaining seconds during the 10 second window.\n"
+            "\t\tconst float remaining = (m_flKillerHighlightStart + HIGHLIGHT_KILLER_TIME) - gHUD.m_flTime;\n"
+            "\t\tif (remaining <= 0.0f)\n"
+            "\t\t{\n"
+            "\t\t\tm_iKillerIndex = 0;\n"
+            "\t\t\tm_flKillerHighlightStart = 0;\n"
+            "\t\t\treturn Color(0, 0, 0, 255);\n"
+            "\t\t}\n"
+            "\t\tconst int alpha = clamp(static_cast<int>(255.0f - 15.0f * remaining), 0, 255);\n"
+            "\t\treturn Color(255, 0, 0, alpha);\n"
+            "\t}\n"
+            "\n"
+            "\treturn Color(0, 0, 0, 255);\n",
+        ),
+    ]
+    for old, new in scoreboard_replacements:
+        if new in scoreboard_text:
+            continue
+        if scoreboard_text.count(old) != 1:
+            raise RuntimeError("op4 scoreboard surface colors: source drift")
+        scoreboard_text = scoreboard_text.replace(old, new, 1)
+    scoreboard_path.write_text(scoreboard_text, errors="surrogateescape")
+    rec["sha256"] = sha256(scoreboard_path)
+    rec["edited_after_import"] = (
+        "Match the original OP4 scoreboard colors and killer highlight.")
+    entry = {"rule": "op4-scoreboard-surface-colors"}
+    if entry not in rec.setdefault("merge_rules", []):
+        rec["merge_rules"].append(entry)
+
     # Save BHL settings under the Lambda-fix config name and migrate the old
     # bugfixedhl.cfg contents on first run.
     config_patch = ROOT / "merge/patches/local-lambda-fix-config.patch"
@@ -4279,6 +4407,22 @@ def _build_into(out: Path) -> dict:
     rec["edited_after_import"] = (
         "Only save Advanced Options and Timer cvars, and strip non-menu console cvars "
         "from lambda-fix.cfg before executing it.")
+
+    crlf_patch = ROOT / "merge/patches/local-lambda-fix-crlf.patch"
+    command = ["git", "apply", "--no-index", "--recount", "--whitespace=nowarn"]
+    if prefix:
+        command.append(f"--directory={prefix}")
+    command.append(str(crlf_patch))
+    result = subprocess.run(command, cwd=ROOT if prefix else out.resolve(),
+                            capture_output=True, text=True)
+    if result.returncode:
+        raise SystemExit("failed applying Lambda-fix CRLF patch: " + result.stderr.strip())
+    rec = prov["src/game/client/bhlcfg.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/bhlcfg.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "local-lambda-fix-crlf"})
+    rec["action"] = "verbatim+edit"
+    rec["edited_after_import"] = (
+        "Keep the user config section and line matching intact on CRLF files.")
 
     bhl_files = {r: v for r, v in prov.items() if v["origin"] == "bugfixhl"}
     base_fingerprint = hashlib.sha256(

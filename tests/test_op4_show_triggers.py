@@ -27,6 +27,18 @@ class ShowTriggersTest(unittest.TestCase):
         self.assertIn('key == "origin"', renderer)
         self.assertIn('tri->RenderMode(kRenderNormal)', renderer)
         self.assertIn('gEngfuncs.GetMaxClients() != 1', renderer)
+        self.assertIn('g_WhiteSprite = 0;', renderer)
+        self.assertIn('!white->cache.data', renderer)
+        self.assertIn('gEngfuncs.pfnSPR_Load("sprites/white.spr")', renderer)
+        self.assertIn('HUD_MsgFunc_ShowTriggers', renderer)
+        self.assertIn('g_HasServerTriggerStates', renderer)
+        self.assertIn('20.0f / 255.0f', renderer)
+        self.assertIn('if (active)', renderer)
+        self.assertIn('trigger.classname == "trigger_transition"', renderer)
+        self.assertIn('pfnHookUserMsg((char *)"ShowTriggers", HUD_MsgFunc_ShowTriggers);', client)
+        self.assertIn('#include "hud/map_triggers.h"', client)
+        self.assertIn('poly->numverts - 1; vertex >= 0; --vertex', renderer)
+        self.assertIn('alpha * 0.5f', renderer)
         self.assertIn('ShowMapTriggers", "#BHL_AdvOptions_General_ShowMapTriggers", "cl_show_triggers"', general)
         self.assertIn('"fieldName" "ShowMapTriggers"', resource)
         self.assertIn('"#BHL_AdvOptions_General_ShowMapTriggers"', resource)
@@ -48,12 +60,22 @@ class ShowTriggersTest(unittest.TestCase):
         self.assertIn('std::strtol(model.c_str() + 1', renderer)
         self.assertIn('sinf(8.0f * time) * 0.05f', renderer)
 
-    def test_server_has_no_trigger_snapshot_patch(self):
+    def test_server_syncs_live_trigger_state(self):
         server = (ROOT / 'src/game/server/client.cpp').read_text()
         prepare = (ROOT.parent / 'tools/prepare_op4_msvc_server.py').read_text()
         patch = (ROOT.parent / 'merge/patches/op4-show-triggers.patch').read_text()
+        integration = (ROOT.parent / 'integration/op4_server/sr_server.cpp').read_text()
+        header = (ROOT.parent / 'integration/op4_server/sr_server.h').read_text()
         self.assertNotIn('cl_show_triggers', server)
         self.assertNotIn('showTrigger', server)
         self.assertNotIn('cl_show_triggers', prepare)
         self.assertNotIn('showTrigger', prepare)
         self.assertNotIn('src/game/server/client.cpp', patch)
+        for text in ('gmsgShowTriggers', 'SR_Server_Triggers_StartFrame',
+                     'ent->v.solid != SOLID_NOT',
+                     'strncmp(classname, "trigger_", 8)', 'strncmp(classname, "func_ladder", 11)',
+                     'model[0] != \'*\'', 'WRITE_SHORT(submodel)', 'WRITE_BYTE(active ? 1 : 0)'):
+            self.assertIn(text, integration)
+        self.assertIn('SR_Server_Triggers_StartFrame();', header)
+        self.assertIn('SR_Server_Triggers_StartFrame();', prepare)
+        self.assertIn('REG_USER_MSG("ShowTriggers", -1)', prepare)

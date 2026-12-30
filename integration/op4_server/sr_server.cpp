@@ -18,6 +18,7 @@
 #include "sr_server.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <cstring>
 #include <exception>
 
@@ -25,6 +26,7 @@
 
 int gmsgSRSplit = 0;
 int gmsgRunTimer = 0;
+int gmsgShowTriggers = 0;
 
 // GoldSrc compiles with -fno-exceptions; keep the guard on the host and make
 // it a no-op branch inside the engine.
@@ -276,6 +278,104 @@ void SR_Server_Reset() {
 bool SR_Server_RunIsValid() {
     return g_Valid && !CheatsEnabled() &&
            CVAR_GET_FLOAT("sr_practice_mode") == 0.0f;
+}
+
+
+void SR_Server_Triggers_StartFrame() {
+    // Single-player trigger visualization: send the live trigger list so the
+    // client draws active/inactive states and removes triggered-once volumes
+    // like BXT's server-edict rendering.
+    if (gpGlobals->deathmatch || !g_pGameRules || g_fGameOver ||
+        gpGlobals->maxClients != 1) {
+        return;
+    }
+    if (gmsgShowTriggers == 0) {
+        gmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);
+    }
+    if (gmsgShowTriggers == 0) {
+        return;
+    }
+    static double lastSend = -1.0;
+    static char lastMap[64] = {};
+    const char* mapName = gpGlobals->mapname ? STRING(gpGlobals->mapname) : "";
+    if (std::strcmp(mapName, lastMap) != 0) {
+        std::snprintf(lastMap, sizeof(lastMap), "%s", mapName);
+        lastSend = -1.0;
+    }
+    if (lastSend >= 0.0 && gpGlobals->time >= lastSend &&
+        gpGlobals->time - lastSend < 0.2) {
+        return;
+    }
+    lastSend = gpGlobals->time;
+
+    edict_t* recipient = NULL;
+    for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+        CBaseEntity* player = UTIL_PlayerByIndex(i);
+        if (RunTimer_IsConnectedSlot(i, player)) {
+            recipient = player->edict();
+            break;
+        }
+    }
+    if (!recipient) {
+        return;
+    }
+
+    const int maxTriggers = 1000;
+    int count = 0;
+    for (int e = 1; e < gpGlobals->maxEntities; ++e) {
+        edict_t* ent = g_engfuncs.pfnPEntityOfEntIndex(e);
+        if (!ent || ent->free || !ent->v.classname || !ent->v.model) {
+            continue;
+        }
+        const char* classname = STRING(ent->v.classname);
+        const bool isTrigger = std::strncmp(classname, "trigger_", 8) == 0;
+        const bool isLadder = std::strncmp(classname, "func_ladder", 11) == 0;
+        if (!isTrigger && !isLadder) {
+            continue;
+        }
+        const char* model = STRING(ent->v.model);
+        if (!model || model[0] != '*' || model[1] == '\0') {
+            continue;
+        }
+        const int submodel = atoi(model + 1);
+        if (submodel <= 0) {
+            continue;
+        }
+        ++count;
+    }
+    if (count > maxTriggers) {
+        count = maxTriggers;
+    }
+
+    MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgShowTriggers, NULL, recipient);
+    WRITE_SHORT(count);
+    int written = 0;
+    for (int e = 1; e < gpGlobals->maxEntities && written < count; ++e) {
+        edict_t* ent = g_engfuncs.pfnPEntityOfEntIndex(e);
+        if (!ent || ent->free || !ent->v.classname || !ent->v.model) {
+            continue;
+        }
+        const char* classname = STRING(ent->v.classname);
+        const bool isTrigger = std::strncmp(classname, "trigger_", 8) == 0;
+        const bool isLadder = std::strncmp(classname, "func_ladder", 11) == 0;
+        if (!isTrigger && !isLadder) {
+            continue;
+        }
+        const char* model = STRING(ent->v.model);
+        if (!model || model[0] != '*' || model[1] == '\0') {
+            continue;
+        }
+        const int submodel = atoi(model + 1);
+        if (submodel <= 0) {
+            continue;
+        }
+        const bool active = ent->v.solid != SOLID_NOT ||
+                            std::strcmp(classname, "trigger_transition") == 0;
+        WRITE_SHORT(submodel);
+        WRITE_BYTE(active ? 1 : 0);
+        ++written;
+    }
+    MESSAGE_END();
 }
 
 void SR_Server_RunTimer_StartFrame() {
