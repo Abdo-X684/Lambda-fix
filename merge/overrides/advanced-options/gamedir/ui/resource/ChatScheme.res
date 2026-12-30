@@ -13,9 +13,9 @@ Scheme
 {
 	Colors
 	{
-		// OP4 Updated chat: con_color text with no background box.
+		// OP4 Updated chat: con_color text with a subtle dark background box.
 		"ChatTextColor"		"255 180 30 255"
-		"ChatBgColor"		"0 0 0 0"
+		"ChatBgColor"		"0 0 0 64"
 		"ChatConsoleMsg"	"30 230 50 255"
 	}
 

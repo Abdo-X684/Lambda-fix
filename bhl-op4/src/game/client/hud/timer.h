@@ -60,6 +60,7 @@ private:
 	float m_flEndTime;
 	float m_flEffectiveTime;
 	bool m_bDelayTimeleftReading;
+	bool m_bTimerMessageValid;
 	float m_flCustomTimerStart[MAX_CUSTOM_TIMERS];
 	float m_flCustomTimerEnd[MAX_CUSTOM_TIMERS];
 	bool m_bCustomTimerNeedSound[MAX_CUSTOM_TIMERS];

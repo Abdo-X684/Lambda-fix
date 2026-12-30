@@ -14,6 +14,9 @@ void SR_Server_Split();
 void SR_Server_Reset();
 bool SR_Server_RunIsValid();
 
+// Multiplayer match countdown fallback (Timer user message).
+void SR_Server_MatchTimer_StartFrame();
+
 // Single-player campaign run timer (BXT-style HUD timer).
 void SR_Server_RunTimer_StartFrame();
 void SR_Server_Triggers_StartFrame();

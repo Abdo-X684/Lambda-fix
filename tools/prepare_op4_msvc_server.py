@@ -238,8 +238,10 @@ def prepare(out: Path) -> None:
         '\textern int gmsgRunTimer;\n'
         '\tgmsgRunTimer = REG_USER_MSG("RunTimer", 5);\n'
         '\textern int gmsgShowTriggers;\n'
-        '\tgmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);\n',
-        "dlls/UserMessages.cpp SRSplit, RunTimer and ShowTriggers")
+        '\tgmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);\n'
+        '\textern int gmsgTimer;\n'
+        '\tgmsgTimer = REG_USER_MSG("Timer", 8);\n',
+        "dlls/UserMessages.cpp SRSplit, RunTimer, ShowTriggers and Timer")
     messages.write_text(text, encoding="utf-8")
 
     # Single-player campaign run timer hooks in the actual OP4 server tree.
@@ -264,9 +266,10 @@ def prepare(out: Path) -> None:
         text,
         "void StartFrame()\n{\n",
         "void StartFrame()\n{\n"
+        "\tSR_Server_MatchTimer_StartFrame();\n"
         "\tSR_Server_RunTimer_StartFrame();\n"
         "\tSR_Server_Triggers_StartFrame();\n",
-        "dlls/client.cpp run timer and trigger frame update")
+        "dlls/client.cpp match timer, run timer and trigger frame update")
     include_needle = '#include "bhl_systems.h"\n#include "sr_server.h"\n'
     if include_needle not in text:
         text = replace_exact(
@@ -607,6 +610,10 @@ def verify(tree: Path) -> list[str]:
         "UserMessages.cpp missing RunTimer")
     chk('REG_USER_MSG("ShowTriggers", -1)' in messages,
         "UserMessages.cpp missing ShowTriggers")
+    chk('REG_USER_MSG("Timer", 8)' in messages,
+        "UserMessages.cpp missing Timer")
+    chk("SR_Server_MatchTimer_StartFrame();" in client,
+        "client.cpp missing multiplayer match timer frame hook")
     chk("SR_Server_RunTimer_StartFrame();" in client
         and "SR_Server_RunTimer_ClientCommand(pEntity, pcmd)" in client
         and "SR_Server_OnClientDisconnect(pEntity);" in client,

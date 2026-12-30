@@ -27,6 +27,7 @@
 int gmsgSRSplit = 0;
 int gmsgRunTimer = 0;
 int gmsgShowTriggers = 0;
+int gmsgTimer = 0;
 
 // GoldSrc compiles with -fno-exceptions; keep the guard on the host and make
 // it a no-op branch inside the engine.
@@ -376,6 +377,59 @@ void SR_Server_Triggers_StartFrame() {
         ++written;
     }
     MESSAGE_END();
+}
+
+void SR_Server_MatchTimer_StartFrame() {
+    // Multiplayer match countdown fallback: clients normally query the
+    // server rules over UDP for mp_timeleft, which can be blocked or slow.
+    // Sending the same timer as a reliable game message keeps the HUD
+    // countdown alive on this server and lets it clear itself when there is
+    // no time limit.
+    if (gpGlobals->maxClients <= 1 && !gpGlobals->deathmatch) {
+        return;
+    }
+    if (gmsgTimer == 0) {
+        gmsgTimer = REG_USER_MSG("Timer", 8);
+    }
+    if (gmsgTimer == 0) {
+        return;
+    }
+    static double lastSend = -1.0;
+    static char lastMap[64] = {};
+    const char* mapName = gpGlobals->mapname ? STRING(gpGlobals->mapname) : "";
+    if (std::strcmp(mapName, lastMap) != 0) {
+        std::snprintf(lastMap, sizeof(lastMap), "%s", mapName);
+        lastSend = -1.0;
+    }
+    if (lastSend >= 0.0 && gpGlobals->time >= lastSend &&
+        gpGlobals->time - lastSend < 0.25) {
+        return;
+    }
+    lastSend = gpGlobals->time;
+
+    const int effectiveTime = static_cast<int>(gpGlobals->time);
+    const float limit = CVAR_GET_FLOAT("mp_timelimit") * 60.0f;
+    float remaining = CVAR_GET_FLOAT("mp_timeleft");
+    if (remaining <= 0.0f && limit > 0.0f) {
+        remaining = limit - gpGlobals->time;
+    }
+    int timelimit = 0;
+    if (remaining > 0.0f) {
+        // The client displays floor(timelimit - effectiveTime); round the
+        // remaining time up so the last second does not disappear early.
+        timelimit = effectiveTime + static_cast<int>(remaining + 0.999f);
+    }
+
+    for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+        CBaseEntity* recipient = UTIL_PlayerByIndex(i);
+        if (!RunTimer_IsConnectedSlot(i, recipient)) {
+            continue;
+        }
+        MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgTimer, NULL, recipient->edict());
+        WRITE_LONG(timelimit);
+        WRITE_LONG(effectiveTime);
+        MESSAGE_END();
+    }
 }
 
 void SR_Server_RunTimer_StartFrame() {

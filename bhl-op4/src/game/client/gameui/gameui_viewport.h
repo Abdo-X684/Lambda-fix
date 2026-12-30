@@ -39,7 +39,7 @@ public:
 private:
 	bool m_bPreventEscape = false;
 	int m_iDelayedPreventEscapeFrame = 0;
-	int m_iStartupBlackUntilFrame = 0;
+	double m_flStartupBlackUntilTime = 0.0;
 	bool m_bOptionsPreloadComplete = false;
 	int m_iNextOptionsPreloadFrame = 0;
 	vgui2::DHANDLE<CGameUITestPanel> m_hTestPanel;

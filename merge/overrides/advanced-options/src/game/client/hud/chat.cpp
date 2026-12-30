@@ -36,6 +36,10 @@ constexpr const char CHAT_SOUND_FALLBACK[] = "misc/talk_bhl_fallback.wav";
 
 namespace
 {
+// Timestamp of the most recent chat line, used to fade the subtle history
+// background out with the messages that are still visible on screen.
+float g_flLastChatMessageTime = 0.0f;
+
 // OP4 Updated saytext.cpp: default chat text uses the engine con_color cvar.
 Color GetOp4ConsoleColor()
 {
@@ -416,7 +420,8 @@ void CHudChat::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	SetFgColor(Color(0, 0, 0, 0));
 #endif
 
-	// OP4 Updated chat is transparent and uses con_color for its text.
+	// OP4 Updated chat uses con_color for its text with a subtle dark
+	// history background that FadeChatHistory shows while messages are up.
 	SetBgColor(Color(0, 0, 0, 0));
 	if (CHudChatHistory *pHistory = GetChatHistory())
 		pHistory->SetBgColor(Color(0, 0, 0, 0));
@@ -772,10 +777,31 @@ void CHudChat::OnChatEntryStopMessageMode(void)
 
 void CHudChat::FadeChatHistory(void)
 {
-	float frac = (m_flHistoryFadeTime - gEngfuncs.GetAbsoluteTime()) / CHAT_HISTORY_FADE_TIME;
+	const float now = gEngfuncs.GetAbsoluteTime();
+	float frac = (m_flHistoryFadeTime - now) / CHAT_HISTORY_FADE_TIME;
 
 	int alpha = frac * CHAT_HISTORY_ALPHA;
 	alpha = clamp(alpha, 0, CHAT_HISTORY_ALPHA);
+
+	int bgAlpha = 0;
+	if (hud_saytext.GetBool() && g_flLastChatMessageTime > 0.0f)
+	{
+		const float displayTime = hud_saytext_time.GetFloat();
+		if (displayTime > 0.0f)
+		{
+			const float elapsed = now - g_flLastChatMessageTime;
+			float messageFade = 1.0f;
+			if (elapsed > displayTime)
+			{
+				const float left = displayTime + CHAT_HISTORY_IDLE_FADE_TIME - elapsed;
+				messageFade = left / CHAT_HISTORY_IDLE_FADE_TIME;
+				messageFade = clamp(messageFade, 0.0f, 1.0f);
+			}
+			bgAlpha = static_cast<int>(messageFade * CHAT_HISTORY_ALPHA);
+		}
+	}
+	if (IsMouseInputEnabled() && bgAlpha < CHAT_HISTORY_ALPHA)
+		bgAlpha = CHAT_HISTORY_ALPHA;
 
 	if (alpha >= 0)
 	{
@@ -784,7 +810,7 @@ void CHudChat::FadeChatHistory(void)
 			if (IsMouseInputEnabled())
 			{
 				SetAlpha(255);
-				GetChatHistory()->SetBgColor(Color(0, 0, 0, 0));
+				GetChatHistory()->SetBgColor(Color(0, 0, 0, bgAlpha));
 				m_pChatInput->GetPrompt()->SetAlpha((CHAT_HISTORY_ALPHA * 2) - alpha);
 				m_pChatInput->GetInputPanel()->SetAlpha((CHAT_HISTORY_ALPHA * 2) - alpha);
 				SetBgColor(Color(0, 0, 0, 0));
@@ -793,7 +819,7 @@ void CHudChat::FadeChatHistory(void)
 			}
 			else
 			{
-				GetChatHistory()->SetBgColor(Color(0, 0, 0, 0));
+				GetChatHistory()->SetBgColor(Color(0, 0, 0, bgAlpha));
 				SetBgColor(Color(0, 0, 0, 0));
 
 				m_pChatInput->GetPrompt()->SetAlpha(alpha);
@@ -1212,11 +1238,13 @@ void CHudChat::InitHUDData()
 {
 	Clear();
 	m_flHistoryFadeTime = 0;
+	g_flLastChatMessageTime = 0.0f;
 }
 
 void CHudChat::LevelShutdown(void)
 {
 	Clear();
+	g_flLastChatMessageTime = 0.0f;
 }
 
 //-----------------------------------------------------------------------------
@@ -1341,6 +1369,7 @@ void CHudChat::ChatPrintf(int iPlayerIndex, const char *fmt, ...)
 		Color clrNameColor = GetClientColor(iPlayerIndex);
 
 		line->SetExpireTime();
+		g_flLastChatMessageTime = gEngfuncs.GetAbsoluteTime();
 
 		g_pVGuiLocalize->ConvertANSIToUnicode(pmsg, wbuf, bufSize);
 

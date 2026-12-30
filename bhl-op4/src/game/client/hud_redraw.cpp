@@ -148,6 +148,11 @@ int CHud::Redraw(float flTime, int intermission)
 
 	UpdateHudColors();
 
+	// Clear center messages (for example the CTF flag-stolen text) during
+	// intermission so they cannot stay drawn over the end-game scoreboard.
+	if (intermission)
+		gEngfuncs.pfnCenterPrint("");
+
 	// Bring up the scoreboard during intermission
 	if (g_pViewport)
 	{

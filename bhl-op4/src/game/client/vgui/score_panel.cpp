@@ -249,10 +249,9 @@ void CScorePanel::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	m_pPlayerList->SetBorder(pScheme->GetBorder("FrameBorder"));
 	m_pPlayerList->SetPaintBackgroundType(0);
 
-	// Original OP4 scoreboard look: a translucent black window with solid
-	// black list and rows, and orange title/header text.
-	SetBgColor(Color(0, 0, 0, 96));
-	m_pPlayerList->SetBgColor(Color(0, 0, 0, 255));
+	// OP4 title/header text with transparent window, list and rows.
+	SetBgColor(Color(0, 0, 0, 0));
+	m_pPlayerList->SetBgColor(Color(0, 0, 0, 0));
 	m_pServerNameLabel->SetFgColor(kOp4TextColor);
 	m_pMapNameLabel->SetFgColor(kOp4TextColor);
 	m_pPlayerCountLabel->SetFgColor(kOp4TextColor);
@@ -892,13 +891,13 @@ Color CScorePanel::GetPlayerBgColor(CPlayerInfo *pi)
 		{
 			m_iKillerIndex = 0;
 			m_flKillerHighlightStart = 0;
-			return Color(0, 0, 0, 255);
+			return Color(0, 0, 0, 0);
 		}
 		const int alpha = clamp(static_cast<int>(255.0f - 15.0f * remaining), 0, 255);
 		return Color(255, 0, 0, alpha);
 	}
 
-	return Color(0, 0, 0, 255);
+	return Color(0, 0, 0, 0);
 }
 
 float CScorePanel::CalculateEfficiency(int kills, int deaths)

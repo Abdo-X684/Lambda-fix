@@ -623,7 +623,7 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("gEngfuncs.GetMaxClients() > 1 && currentTime > 0", time_left)
         self.assertNotIn("gEngfuncs.GetMaxClients() <= 1", time_left)
         self.assertNotIn("m_bDelayTimeleftReading", time_left)
-        self.assertIn("m_pCvarHudTimerSync->value == 0", time_left)
+        self.assertIn("m_flSynced || m_bTimerMessageValid", time_left)
         self.assertNotIn("pMpTimelimit", time_left)
         self.assertIn("case 1: // multiplayer time left", timer)
         next_map = timer.split("// Draw next map", 1)[1].split("// Draw custom timers", 1)[0]
@@ -650,10 +650,31 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("if (bMultiplayer && m_flNextSyncTime <= flTime)", timer)
         timer_message = timer.split("int CHudTimer::MsgFunc_Timer", 1)[1].split("int CHudTimer::", 1)[0]
         self.assertIn("gEngfuncs.GetMaxClients() <= 1", timer_message)
+        self.assertIn("m_bTimerMessageValid = true;", timer_message)
+        self.assertIn("if (timelimit <= 0)", timer_message)
+        self.assertIn("m_bTimerMessageValid = false;", timer_message)
+        resync = timer.split("void CHudTimer::DoResync(void)", 1)[1].split(
+            "void CHudTimer::ResetMultiplayerSession()", 1)[0]
+        for cleared in ("m_flSynced = false;", "m_bTimerMessageValid = false;",
+                        "m_flEndTime = 0;", "m_flEffectiveTime = 0;",
+                        "NetCloseSocket(g_timerSocket);"):
+            self.assertIn(cleared, resync)
+        self.assertIn("m_bTimerMessageValid = false;", reset)
+        self.assertIn("m_bTimerMessageValid = false;", timer.split("void CHudTimer::VidInit", 1)[1].split("void CHudTimer::Think", 1)[0])
         generator = (ROOT / "merge/bhl_base.py").read_text()
         self.assertIn("op4-multiplayer-timer-sync", generator)
         self.assertIn("op4-multiplayer-timer-sync.patch", generator)
         self.assertIn("m_bWasMultiplayer && !bMultiplayer", generator)
+        integration_server = (ROOT / "integration/op4_server/sr_server.cpp").read_text()
+        integration_header = (ROOT / "integration/op4_server/sr_server.h").read_text()
+        prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
+        for text in ("gmsgTimer", "SR_Server_MatchTimer_StartFrame",
+                     "WRITE_LONG(timelimit)", "WRITE_LONG(effectiveTime)",
+                     "remaining = limit - gpGlobals->time"):
+            self.assertIn(text, integration_server)
+        self.assertIn("SR_Server_MatchTimer_StartFrame();", integration_header)
+        self.assertIn("SR_Server_MatchTimer_StartFrame();", prepare)
+        self.assertIn('REG_USER_MSG("Timer", 8)', prepare)
         client_frame = (ROOT / "bhl-op4/src/game/client/cdll_int.cpp").read_text()
         mode_reset = client_frame.split("else if (hadActiveLevel)", 1)[1].split("CEnginePatches::Get().RunFrame();", 1)[0]
         for command in ("maxplayers 1", "deathmatch 0", "coop 0", "pausable 1"):
@@ -1168,16 +1189,16 @@ class UserReportedFixesTests(unittest.TestCase):
     def test_scoreboard_and_chat_match_op4_surface_colors(self):
         source = (ROOT / "bhl-op4/src/game/client/vgui/score_panel.cpp").read_text()
         self.assertIn("kOp4TextColor(255, 170, 0, 255)", source)
-        self.assertIn("SetBgColor(Color(0, 0, 0, 96));", source)
-        self.assertIn("m_pPlayerList->SetBgColor(Color(0, 0, 0, 255));", source)
+        self.assertIn("SetBgColor(Color(0, 0, 0, 0));", source)
+        self.assertIn("m_pPlayerList->SetBgColor(Color(0, 0, 0, 0));", source)
         self.assertIn("m_pServerNameLabel->SetFgColor(kOp4TextColor);", source)
         self.assertIn("SetSectionFgColor(nTeamID, kOp4TextColor);", source)
-        self.assertIn("return Color(0, 0, 0, 255);", source)
+        self.assertIn("return Color(0, 0, 0, 0);", source)
         self.assertIn("255.0f - 15.0f * remaining", source)
         self.assertIn("op4-scoreboard-surface-colors", (ROOT / "merge/bhl_base.py").read_text())
         panel_res = (ROOT / "bhl-op4/gamedir/ui/resource/ScorePanel.res").read_text()
-        self.assertIn('"bgcolor_override" "0 0 0 96"', panel_res)
-        self.assertIn('"bgcolor_override" "0 0 0 255"', panel_res)
+        self.assertNotIn('"bgcolor_override" "0 0 0 255"', panel_res)
+        self.assertEqual(panel_res.count('"bgcolor_override" "0 0 0 0"'), 2)
         self.assertEqual(
             panel_res,
             (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/ScorePanel.res").read_text(),
@@ -1191,13 +1212,16 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("Color(153, 255, 153, 255)", chat)
         self.assertIn("Color(204, 204, 204, 255)", chat)
         self.assertNotIn('SetBgColor(Color(cColor.r(), cColor.g(), cColor.b(), CHAT_HISTORY_ALPHA));', chat)
+        self.assertIn("g_flLastChatMessageTime", chat)
+        self.assertIn("GetChatHistory()->SetBgColor(Color(0, 0, 0, bgAlpha));", chat)
+        self.assertIn("if (IsMouseInputEnabled() && bgAlpha < CHAT_HISTORY_ALPHA)", chat)
         self.assertEqual(
             chat,
             (ROOT / "merge/overrides/advanced-options/src/game/client/hud/chat.cpp").read_text(),
         )
         scheme = (ROOT / "bhl-op4/gamedir/ui/resource/ChatScheme.res").read_text()
         self.assertIn('"ChatTextColor"\t\t"255 180 30 255"', scheme)
-        self.assertIn('"ChatBgColor"\t\t"0 0 0 0"', scheme)
+        self.assertIn('"ChatBgColor"\t\t"0 0 0 64"', scheme)
         self.assertEqual(
             scheme,
             (ROOT / "merge/overrides/advanced-options/gamedir/ui/resource/ChatScheme.res").read_text(),

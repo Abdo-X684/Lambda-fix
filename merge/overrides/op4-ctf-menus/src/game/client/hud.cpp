@@ -442,6 +442,10 @@ void CHud::Init(void)
 
 void CHud::VidInit(void)
 {
+	// Clear any saved center message (for example the CTF flag text from a previous match).
+	// The engine keeps scr_centerstring across map changes.
+	gEngfuncs.pfnCenterPrint("");
+
 	m_scrinfo.iSize = sizeof(m_scrinfo);
 	GetScreenInfo(&m_scrinfo);
 

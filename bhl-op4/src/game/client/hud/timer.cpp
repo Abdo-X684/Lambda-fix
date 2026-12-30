@@ -99,6 +99,7 @@ void CHudTimer::VidInit()
 	m_flSynced = false;
 	m_flEndTime = 0;
 	m_flEffectiveTime = 0;
+	m_bTimerMessageValid = false;
 	m_bDelayTimeleftReading = true;
 	memset(m_flCustomTimerStart, 0, sizeof(m_flCustomTimerStart));
 	memset(m_flCustomTimerEnd, 0, sizeof(m_flCustomTimerEnd));
@@ -164,19 +165,56 @@ int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
 	int timelimit = READ_LONG();
 	int effectiveTime = READ_LONG();
 
+	if (timelimit <= 0)
+	{
+		m_flSynced = false;
+		m_bTimerMessageValid = false;
+		m_flEndTime = 0;
+		m_flEffectiveTime = 0;
+		return 1;
+	}
+
+	// The server Timer message can be used even when the UDP rules
+	// query never answers. If an older UDP countdown disagrees with it
+	// (for example after a map change), prefer the server message and
+	// let the rules query resynchronize.
+	if (m_flSynced)
+	{
+		const float now = gEngfuncs.GetClientTime();
+		const float syncedLeft = m_flEndTime - now;
+		const float messageLeft = (float)(timelimit - effectiveTime);
+		const float diff = syncedLeft - messageLeft;
+		if (diff > 2.0f || diff < -2.0f)
+			m_flSynced = false;
+	}
+
 	if (!m_flSynced)
 	{
 		m_flEndTime = timelimit;
 		m_flEffectiveTime = effectiveTime;
 	}
+	m_bTimerMessageValid = true;
 
 	return 1;
 }
 
 void CHudTimer::DoResync(void)
 {
+	m_flSynced = false;
+	m_bTimerMessageValid = false;
+	m_flEndTime = 0;
+	m_flEffectiveTime = 0;
 	m_bDelayTimeleftReading = true;
 	m_flNextSyncTime = 0;
+	m_iReceivedSize = 0;
+	m_iReceivedPackets = 0;
+	m_iReceivedPacketsCount = 0;
+	if (g_timerSocket != NULL)
+	{
+		NetCloseSocket(g_timerSocket);
+		g_timerSocket = NULL;
+	}
+	g_eRulesRequestStatus = SOCKET_NONE;
 }
 
 void CHudTimer::ResetMultiplayerSession()
@@ -184,6 +222,7 @@ void CHudTimer::ResetMultiplayerSession()
 	m_flSynced = false;
 	m_flEndTime = 0;
 	m_flEffectiveTime = 0;
+	m_bTimerMessageValid = false;
 	m_bDelayTimeleftReading = true;
 	m_szNextmap[0] = 0;
 	m_eAgVersion = SV_AG_UNKNOWN;
@@ -799,11 +838,12 @@ void CHudTimer::Draw(float fTime)
 	switch (hud_timer)
 	{
 	case 1: // multiplayer time left
-		// Wait for an authoritative time-left value before showing the
-		// countdown; the initial timelimit is only a guess. Single-player has
-		// no match countdown, so keep it hidden there.
+		// Show the countdown only with real sync data (UDP rules or the
+		// server Timer message); the initial timelimit alone is only a
+		// guess. Single-player has no match countdown, so keep it hidden
+		// there.
 		if (gEngfuncs.GetMaxClients() > 1 && currentTime > 0 && timeleft > 0 &&
-			(m_flSynced || (m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))
+			(m_flSynced || m_bTimerMessageValid))
 			DrawTimerInternal((int)timeleft, ypos, r, g, b, true);
 		break;
 	case 2: // time passed

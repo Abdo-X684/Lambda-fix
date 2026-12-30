@@ -1,5 +1,7 @@
 #include <IBaseUI.h>
 #include <IEngineVGui.h>
+#include <tier2/tier2.h>
+#include <cstring>
 #include <KeyValues.h>
 #include <vgui/ISurface.h>
 #include <tier2/tier2.h>
@@ -15,6 +17,28 @@
 CON_COMMAND(gameui_cl_open_test_panel, "Opens a test panel for client GameUI")
 {
 	CGameUIViewport::Get()->OpenTestPanel();
+}
+
+static bool IsPanelVisibleByName(vgui2::VPANEL panel, const char *name)
+{
+	if (!panel || !g_pVGuiPanel->IsVisible(panel))
+		return false;
+	const char *panelName = g_pVGuiPanel->GetName(panel);
+	if (panelName && !std::strcmp(panelName, name))
+		return true;
+	const int count = g_pVGuiPanel->GetChildCount(panel);
+	for (int i = 0; i < count; i++)
+	{
+		if (IsPanelVisibleByName(g_pVGuiPanel->GetChild(panel, i), name))
+			return true;
+	}
+	return false;
+}
+
+static bool IsMainMenuVisible()
+{
+	vgui2::VPANEL gameUIRoot = g_pEngineVGui->GetPanel(PANEL_GAMEUIDLL);
+	return gameUIRoot && IsPanelVisibleByName(gameUIRoot, "BasePanel");
 }
 
 CGameUIViewport::CGameUIViewport()
@@ -36,7 +60,7 @@ CGameUIViewport::CGameUIViewport()
 	SetSize(0, 0);
 	UpdateViewportBounds();
 	m_iNextOptionsPreloadFrame = gHUD.GetFrameCount() + 2;
-	m_iStartupBlackUntilFrame = gHUD.GetFrameCount() + 24;
+	m_flStartupBlackUntilTime = gEngfuncs.GetAbsoluteTime() + 1.0;
 }
 
 CGameUIViewport::~CGameUIViewport()
@@ -138,9 +162,9 @@ void CGameUIViewport::OnColorPicked(KeyValues *kv)
 
 void CGameUIViewport::Paint()
 {
-	// Keep the initial frames black so the main menu never shows a partial
-	// background rectangle while its resources are still being prepared.
-	if (gHUD.GetFrameCount() < m_iStartupBlackUntilFrame)
+	// Keep the screen black only until the main menu panel is visible (one second max)
+	// so the startup background rectangle never shows.
+	if (gEngfuncs.GetAbsoluteTime() < m_flStartupBlackUntilTime && !IsMainMenuVisible())
 	{
 		int wide = 0;
 		int tall = 0;

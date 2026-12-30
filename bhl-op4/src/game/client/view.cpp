@@ -1682,10 +1682,14 @@ void V_CalcSpectatorRefdef(struct ref_params_s *pparams)
 }
 
 bool g_bGamePaused = false;
+float g_flViewOrigin[3] = { 0.0f, 0.0f, 0.0f };
 
 void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)
 {
 	g_bGamePaused = pparams->paused != 0;
+	g_flViewOrigin[0] = pparams->vieworg[0];
+	g_flViewOrigin[1] = pparams->vieworg[1];
+	g_flViewOrigin[2] = pparams->vieworg[2];
 	CHudSpeedometer::Get()->UpdateSpeed(pparams->simvel);
 	CHudJumpspeed::Get()->UpdateSpeed(pparams->simvel);
 	CHudStrafeGuide::Get()->Update(pparams);

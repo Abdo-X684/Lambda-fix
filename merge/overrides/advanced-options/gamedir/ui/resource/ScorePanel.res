@@ -14,7 +14,7 @@
 		"enabled"		"1"
 		"tabPosition"		"0"
 		"settitlebarvisible"		"0"
-		"bgcolor_override" "0 0 0 96"
+		"bgcolor_override" "0 0 0 0"
 		
 		// Column widths
 		// Sum of these must equal width of PlayerList
@@ -110,6 +110,6 @@
 		"enabled"		"1"
 		"tabPosition"		"0"
 		"sectiongap"	"4"
-		"bgcolor_override" "0 0 0 255"
+		"bgcolor_override" "0 0 0 0"
 	}
 }

@@ -2164,7 +2164,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "gamedir/ui/resource/ScorePanel.res",
             "src/game/client/vgui/score_panel.cpp",
         }:
-            description = "Match the original OP4 scoreboard colors: translucent black window, opaque black list, orange title and header text."
+            description = "Match the original OP4 scoreboard colors with transparent window, list and rows and orange title and header text."
             rec["edited_after_import"] = description
             rules = rec.setdefault("patch_rules", [])
             rule = {"rule": "op4-scoreboard-surface-colors", "description": description}
@@ -2174,7 +2174,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "src/game/client/gameui/gameui_viewport.cpp",
             "src/game/client/gameui/gameui_viewport.h",
         }:
-            description = "Fill the initial GameUI frames black until the menu is ready, hiding the startup background rectangle."
+            description = "Fill the GameUI black until the main menu BasePanel is visible, one second maximum, hiding the startup background rectangle."
             rec["edited_after_import"] = description
             rules = rec.setdefault("patch_rules", [])
             rule = {"rule": "startup-black-until-menu", "description": description}
@@ -2184,7 +2184,7 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
             "src/game/client/hud/chat.cpp",
             "gamedir/ui/resource/ChatScheme.res",
         }:
-            description = "Match OP4 Updated chat: transparent background, con_color text, team-colored player names, five second default."
+            description = "Match OP4 Updated chat: subtle dark background behind visible messages, con_color text, team-colored player names, five second default."
             rec["edited_after_import"] = description
             rules = rec.setdefault("patch_rules", [])
             rule = {"rule": "op4-chat-style", "description": description}
@@ -4282,10 +4282,9 @@ def _build_into(out: Path) -> dict:
             "\tm_pPlayerList->SetBorder(pScheme->GetBorder(\"FrameBorder\"));\n"
             "\tm_pPlayerList->SetPaintBackgroundType(0);\n"
             "\n"
-            "\t// Original OP4 scoreboard look: a translucent black window with solid\n"
-            "\t// black list and rows, and orange title/header text.\n"
-            "\tSetBgColor(Color(0, 0, 0, 96));\n"
-            "\tm_pPlayerList->SetBgColor(Color(0, 0, 0, 255));\n"
+            "\t// OP4 title/header text with transparent window, list and rows.\n"
+            "\tSetBgColor(Color(0, 0, 0, 0));\n"
+            "\tm_pPlayerList->SetBgColor(Color(0, 0, 0, 0));\n"
             "\tm_pServerNameLabel->SetFgColor(kOp4TextColor);\n"
             "\tm_pMapNameLabel->SetFgColor(kOp4TextColor);\n"
             "\tm_pPlayerCountLabel->SetFgColor(kOp4TextColor);\n"
@@ -4333,13 +4332,13 @@ def _build_into(out: Path) -> dict:
             "\t\t{\n"
             "\t\t\tm_iKillerIndex = 0;\n"
             "\t\t\tm_flKillerHighlightStart = 0;\n"
-            "\t\t\treturn Color(0, 0, 0, 255);\n"
+            "\t\t\treturn Color(0, 0, 0, 0);\n"
             "\t\t}\n"
             "\t\tconst int alpha = clamp(static_cast<int>(255.0f - 15.0f * remaining), 0, 255);\n"
             "\t\treturn Color(255, 0, 0, alpha);\n"
             "\t}\n"
             "\n"
-            "\treturn Color(0, 0, 0, 255);\n",
+            "\treturn Color(0, 0, 0, 0);\n",
         ),
     ]
     for old, new in scoreboard_replacements:
@@ -4351,7 +4350,7 @@ def _build_into(out: Path) -> dict:
     scoreboard_path.write_text(scoreboard_text, errors="surrogateescape")
     rec["sha256"] = sha256(scoreboard_path)
     rec["edited_after_import"] = (
-        "Match the original OP4 scoreboard colors and killer highlight.")
+        "Match the original OP4 scoreboard colors and killer highlight with transparent surfaces.")
     entry = {"rule": "op4-scoreboard-surface-colors"}
     if entry not in rec.setdefault("merge_rules", []):
         rec["merge_rules"].append(entry)
@@ -4937,11 +4936,94 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
     if msg_guard not in text:
         replace_once(msg_signature, msg_guard, "multiplayer-timer-message-guard")
 
+    # Accept the server"s Timer message as a second authoritative source. It
+    # keeps the countdown working when the UDP rules query is blocked or slow,
+    # and it clears itself when the server reports that there is no time limit.
+    msg_block_old = (
+        "int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)\n{\n"
+        "\tif (gEngfuncs.GetMaxClients() <= 1)\n"
+        "\t\treturn 0;\n\n"
+        "\tBEGIN_READ(pbuf, iSize);\n"
+        "\tint timelimit = READ_LONG();\n"
+        "\tint effectiveTime = READ_LONG();\n\n"
+        "\tif (!m_flSynced)\n"
+        "\t{\n"
+        "\t\tm_flEndTime = timelimit;\n"
+        "\t\tm_flEffectiveTime = effectiveTime;\n"
+        "\t}\n\n"
+        "\treturn 1;\n"
+        "}\n")
+    msg_block_new = (
+        "int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)\n{\n"
+        "\tif (gEngfuncs.GetMaxClients() <= 1)\n"
+        "\t\treturn 0;\n\n"
+        "\tBEGIN_READ(pbuf, iSize);\n"
+        "\tint timelimit = READ_LONG();\n"
+        "\tint effectiveTime = READ_LONG();\n\n"
+        "\tif (timelimit <= 0)\n"
+        "\t{\n"
+        "\t\tm_flSynced = false;\n"
+        "\t\tm_bTimerMessageValid = false;\n"
+        "\t\tm_flEndTime = 0;\n"
+        "\t\tm_flEffectiveTime = 0;\n"
+        "\t\treturn 1;\n"
+        "\t}\n\n"
+        "\t// The server Timer message can be used even when the UDP rules\n"
+        "\t// query never answers. If an older UDP countdown disagrees with it\n"
+        "\t// (for example after a map change), prefer the server message and\n"
+        "\t// let the rules query resynchronize.\n"
+        "\tif (m_flSynced)\n"
+        "\t{\n"
+        "\t\tconst float now = gEngfuncs.GetClientTime();\n"
+        "\t\tconst float syncedLeft = m_flEndTime - now;\n"
+        "\t\tconst float messageLeft = (float)(timelimit - effectiveTime);\n"
+        "\t\tconst float diff = syncedLeft - messageLeft;\n"
+        "\t\tif (diff > 2.0f || diff < -2.0f)\n"
+        "\t\t\tm_flSynced = false;\n"
+        "\t}\n\n"
+        "\tif (!m_flSynced)\n"
+        "\t{\n"
+        "\t\tm_flEndTime = timelimit;\n"
+        "\t\tm_flEffectiveTime = effectiveTime;\n"
+        "\t}\n"
+        "\tm_bTimerMessageValid = true;\n\n"
+        "\treturn 1;\n"
+        "}\n")
+    if msg_block_new not in text:
+        replace_once(msg_block_old, msg_block_new, "multiplayer-timer-message-display")
+
+    resync_old = (
+        "void CHudTimer::DoResync(void)\n{\n"
+        "\tm_bDelayTimeleftReading = true;\n"
+        "\tm_flNextSyncTime = 0;\n"
+        "}\n")
+    resync_new = (
+        "void CHudTimer::DoResync(void)\n{\n"
+        "\tm_flSynced = false;\n"
+        "\tm_bTimerMessageValid = false;\n"
+        "\tm_flEndTime = 0;\n"
+        "\tm_flEffectiveTime = 0;\n"
+        "\tm_bDelayTimeleftReading = true;\n"
+        "\tm_flNextSyncTime = 0;\n"
+        "\tm_iReceivedSize = 0;\n"
+        "\tm_iReceivedPackets = 0;\n"
+        "\tm_iReceivedPacketsCount = 0;\n"
+        "\tif (g_timerSocket != NULL)\n"
+        "\t{\n"
+        "\t\tNetCloseSocket(g_timerSocket);\n"
+        "\t\tg_timerSocket = NULL;\n"
+        "\t}\n"
+        "\tg_eRulesRequestStatus = SOCKET_NONE;\n"
+        "}\n")
+    if resync_new not in text:
+        replace_once(resync_old, resync_new, "multiplayer-timer-resync-reset")
+
     reset_method = (
         "void CHudTimer::ResetMultiplayerSession()\n{\n"
         "\tm_flSynced = false;\n"
         "\tm_flEndTime = 0;\n"
         "\tm_flEffectiveTime = 0;\n"
+        "\tm_bTimerMessageValid = false;\n"
         "\tm_bDelayTimeleftReading = true;\n"
         "\tm_szNextmap[0] = 0;\n"
         "\tm_eAgVersion = SV_AG_UNKNOWN;\n"
@@ -4971,7 +5053,13 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
         if header.count(class_anchor) != 1:
             raise RuntimeError("timer sync rule reset-multiplayer-timer-session: header anchor drift")
         header = header.replace(class_anchor, class_anchor + declaration, 1)
-        header_path.write_text(header, errors="surrogateescape")
+    timer_message_field = "\tbool m_bTimerMessageValid;\n"
+    if timer_message_field not in header:
+        field_anchor = "\tbool m_bDelayTimeleftReading;\n"
+        if header.count(field_anchor) != 1:
+            raise RuntimeError("timer sync rule timer-message-state: header anchor drift")
+        header = header.replace(field_anchor, field_anchor + timer_message_field, 1)
+    header_path.write_text(header, errors="surrogateescape")
     provenance[header_rel]["sha256"] = sha256(header_path)
     provenance[header_rel]["action"] = "bhl+op4-merge"
     rule = {"rule": "reset-multiplayer-timer-session"}
@@ -5039,11 +5127,12 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
         "\t\t\tDrawTimerInternal((int)timeleft, ypos, r, g, b, true);\n")
     draw_replacement = (
         "\tcase 1: // multiplayer time left\n"
-        "\t\t// Wait for an authoritative time-left value before showing the\n"
-        "\t\t// countdown; the initial timelimit is only a guess. Single-player has\n"
-        "\t\t// no match countdown, so keep it hidden there.\n"
+        "\t\t// Show the countdown only with real sync data (UDP rules or the\n"
+        "\t\t// server Timer message); the initial timelimit alone is only a\n"
+        "\t\t// guess. Single-player has no match countdown, so keep it hidden\n"
+        "\t\t// there.\n"
         "\t\tif (gEngfuncs.GetMaxClients() > 1 && currentTime > 0 && timeleft > 0 &&\n"
-        "\t\t\t(m_flSynced || (m_pCvarHudTimerSync && m_pCvarHudTimerSync->value == 0)))\n"
+        "\t\t\t(m_flSynced || m_bTimerMessageValid))\n"
         "\t\t\tDrawTimerInternal((int)timeleft, ypos, r, g, b, true);\n")
     if draw_replacement not in text:
         replace_once(draw_anchor, draw_replacement, "multiplayer-match-countdown-display")
@@ -5056,6 +5145,26 @@ def apply_multiplayer_timer_sync(tree: Path, provenance: dict) -> None:
         "(hud_nextmap == 1 && timeleft >= 37)))\n")
     if nextmap_replacement not in text:
         replace_once(nextmap_anchor, nextmap_replacement, "multiplayer-only-nextmap-notice")
+
+    vid_init_old = (
+        "\tm_flDemoSyncTime = 0;\n"
+        "\tm_bDemoSyncTimeValid = false;\n"
+        "\tm_flNextSyncTime = 0;\n"
+        "\tm_flSynced = false;\n"
+        "\tm_flEndTime = 0;\n"
+        "\tm_flEffectiveTime = 0;\n"
+        "\tm_bDelayTimeleftReading = true;\n")
+    vid_init_new = (
+        "\tm_flDemoSyncTime = 0;\n"
+        "\tm_bDemoSyncTimeValid = false;\n"
+        "\tm_flNextSyncTime = 0;\n"
+        "\tm_flSynced = false;\n"
+        "\tm_flEndTime = 0;\n"
+        "\tm_flEffectiveTime = 0;\n"
+        "\tm_bTimerMessageValid = false;\n"
+        "\tm_bDelayTimeleftReading = true;\n")
+    if vid_init_new not in text:
+        replace_once(vid_init_old, vid_init_new, "multiplayer-timer-vidinit-state")
 
     path.write_text(text, errors="surrogateescape")
     record = provenance[rel]
@@ -5313,9 +5422,13 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
     if "g_bGamePaused" not in view_text:
         view_anchor = "void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)\n{\n"
         view_repl = (
-            "bool g_bGamePaused = false;\n\n"
+            "bool g_bGamePaused = false;\n"
+            "float g_flViewOrigin[3] = { 0.0f, 0.0f, 0.0f };\n\n"
             "void CL_DLLEXPORT V_CalcRefdef(struct ref_params_s *pparams)\n{\n"
-            "\tg_bGamePaused = pparams->paused != 0;\n")
+            "\tg_bGamePaused = pparams->paused != 0;\n"
+            "\tg_flViewOrigin[0] = pparams->vieworg[0];\n"
+            "\tg_flViewOrigin[1] = pparams->vieworg[1];\n"
+            "\tg_flViewOrigin[2] = pparams->vieworg[2];\n")
         if view_text.count(view_anchor) != 1:
             raise RuntimeError("bxt run timer rule: view.cpp anchor drift")
         view_text = view_text.replace(view_anchor, view_repl, 1)
@@ -5539,6 +5652,14 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
          'ConVar cl_useslowdown("cl_useslowdown", "2", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");',
          'ConVar cl_useslowdown("cl_useslowdown", "0", FCVAR_BHL_ARCHIVE, "Slowdown behavior on +USE. 0 - Old. 1 - New. 2 - Auto-detect.");',
          "op4-legacy-use-slowdown-client")
+    edit("src/game/client/hud_redraw.cpp",
+         "\tUpdateHudColors();\n",
+         "\tUpdateHudColors();\n\n"
+         "\t// Clear center messages (for example the CTF flag-stolen text) during\n"
+         "\t// intermission so they cannot stay drawn over the end-game scoreboard.\n"
+         "\tif (intermission)\n"
+         "\t\tgEngfuncs.pfnCenterPrint(\"\");\n",
+         "op4-clear-center-message-on-intermission")
     edit("src/game/server/gamerules.cpp",
          'ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
          'ConVar mp_useslowdown("mp_useslowdown", "0", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
