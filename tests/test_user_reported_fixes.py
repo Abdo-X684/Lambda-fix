@@ -1165,21 +1165,32 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("SetItemFgColor(pd.nItemID", after_modify)
         self.assertIn("local-op4-scoreboard-colors", (ROOT / "merge/bhl_base.py").read_text())
 
-    def test_main_menu_tracker_scheme_and_game_menu_use_hl25_format(self):
+    def test_main_menu_tracker_scheme_and_game_menu_use_legacy_format(self):
         scheme = (ROOT / "merge/overrides/advanced-options/gamedir/resource/TrackerScheme.res").read_text()
         self.assertIn('"MenuItemVisibilityRate"\t"0.001"', scheme)
-        self.assertIn('"ProportionalBaseWidth" "640"', scheme)
-        self.assertIn('"ProportionalBaseHeight" "480"', scheme)
-        self.assertIn('"GameMenuInset"\t\t\t\t"110"', scheme)
+        self.assertIn('"GameMenuInset"\t\t\t"32"', scheme)
+        self.assertNotIn('"ProportionalBaseWidth"', scheme)
+        self.assertNotIn('"ProportionalBaseHeight"', scheme)
         packaged = (ROOT / "bhl-op4/gamedir/resource/TrackerScheme.res").read_text()
         self.assertEqual(scheme, packaged)
         menu = (ROOT / "merge/overrides/advanced-options/gamedir/resource/GameMenu.res").read_text()
-        self.assertIn('#GameUI_MainMenu_Hint_Configuration', menu)
-        self.assertIn('"label" "#BHL_GameMenu_AdvOptions"\n\t\t"command" "engine gameui_cl_open_adv_options"', menu)
+        self.assertNotIn('#GameUI_MainMenu_Hint_Configuration', menu)
+        self.assertNotIn('"label" "#GameUI_GameMenu_NewGame"\n\t\t"command" "OpenNewGameDialog"\n\t\t"notmulti" "1"\n\t\t"notsingle"', menu)
+        self.assertIn('"16"\n\t{\n\t\t"label" "#BHL_GameMenu_AdvOptions"\n\t\t"command" "engine gameui_cl_open_adv_options"', menu)
         self.assertEqual(menu, (ROOT / "bhl-op4/gamedir/resource/GameMenu.res").read_text())
+        base = (ROOT / "merge/bhl_base.py").read_text()
+        self.assertIn("legacy-main-menu-tracker-scheme", base)
+        self.assertIn("legacy-main-menu-resource", base)
+        self.assertNotIn("hl25-main-menu-tracker-scheme", base)
+        self.assertNotIn("hl25-main-menu-resource", base)
         packaging = (ROOT / "tools/package_op4_current_windows.py").read_text()
         self.assertIn("gearbox_addon/resource/TrackerScheme.res", packaging)
         self.assertIn("gearbox_addon/resource/GameMenu.res", packaging)
+
+    def test_singleplayer_sv_maxspeed_resets_after_server_join(self):
+        prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
+        self.assertIn('CVAR_SET_STRING("sv_maxspeed", "320");', prepare)
+        self.assertIn('gpGlobals->deathmatch == 0 && gpGlobals->coop == 0 && gpGlobals->maxClients <= 1', prepare)
 
     def test_rollangle_default_is_zero(self):
         source = (ROOT / "bhl-op4/src/game/client/view.cpp").read_text()

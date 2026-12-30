@@ -24,6 +24,7 @@ public:
 	CCvarColor(vgui2::Panel *parent, const char *panelName, const char *cvarName, const char *cvarTitle);
 	virtual void ApplySchemeSettings(vgui2::IScheme *pScheme);
 	virtual void OnCommand(const char *pCmd);
+	virtual void OnThink();
 
 	void ResetData();
 	void ApplyChanges();

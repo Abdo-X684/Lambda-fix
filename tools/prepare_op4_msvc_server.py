@@ -88,6 +88,19 @@ def prepare(out: Path) -> None:
         '\t}\n'
         '\tpSoundEnt->Spawn();\n',
         "dlls/world.cpp sound-entity guard")
+    text = replace_exact(
+        text,
+        '\tCVAR_SET_STRING("sv_gravity", "800"); // 67ft/sec\n'
+        '\tCVAR_SET_STRING("sv_stepsize", "18");\n',
+        '\tCVAR_SET_STRING("sv_gravity", "800"); // 67ft/sec\n'
+        '\tCVAR_SET_STRING("sv_stepsize", "18");\n'
+        '\t// Single-player must not keep the sv_maxspeed of a server joined\n'
+        '\t// earlier; restore the default OP4 walk speed on every map.\n'
+        '\tif (gpGlobals->deathmatch == 0 && gpGlobals->coop == 0 && gpGlobals->maxClients <= 1)\n'
+        '\t{\n'
+        '\t\tCVAR_SET_STRING("sv_maxspeed", "320");\n'
+        '\t}\n',
+        "dlls/world.cpp single-player maxspeed reset")
     world.write_text(text, encoding="utf-8")
 
     # Share pause classification/enforcement across the actual OP4 server rules.
@@ -548,6 +561,9 @@ def verify(tree: Path) -> list[str]:
         "world.cpp must validate the sound entity before Spawn")
     chk('Could not create sound entity; aborting world precache' in world,
         "world.cpp missing sound-entity startup failure diagnostic")
+    chk('CVAR_SET_STRING("sv_maxspeed", "320");' in world
+        and 'gpGlobals->maxClients <= 1' in world,
+        "world.cpp must restore single-player sv_maxspeed after joining a server")
     player = (tree / "dlls/player.cpp").read_text(encoding="utf-8")
     spawn_start = player.find("void CBasePlayer::Spawn()")
     spawn_rules = player.find("if (!g_pGameRules)", spawn_start)

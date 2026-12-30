@@ -40,6 +40,23 @@ void CCvarColor::ApplySchemeSettings(vgui2::IScheme *pScheme)
 	m_pBtn->SetBounds(52, 0, GetWide() - 52, TALL);
 }
 
+void CCvarColor::OnThink()
+{
+	BaseClass::OnThink();
+
+	if (!m_pPreview)
+		return;
+
+	Color preview = m_NewColor;
+	if (CGameUIViewport *viewport = CGameUIViewport::Get())
+	{
+		Color liveColor;
+		if (viewport->GetActiveColorPickerColor(this, liveColor))
+			preview = liveColor;
+	}
+	m_pPreview->SetBgColor(preview);
+}
+
 void CCvarColor::OnCommand(const char *pCmd)
 {
 	if (!strcmp(pCmd, "pickcolor"))

@@ -453,11 +453,9 @@ CTimerSubOptions::CTimerSubOptions(vgui2::Panel *parent)
 	SetSize(100, 100); // Silence "parent not sized yet" warning
 
 	m_pOptionsPanel = new vgui2::Panel(this, "OptionsPanel");
-	m_pOptionsPanel->SetBounds(18, 18, 246, 270);
 	m_pOptionsPanel->SetPaintBackgroundEnabled(true);
 
 	m_pPreviewPanel = new CTimerPreviewPanel(this, "PreviewPanel");
-	m_pPreviewPanel->SetBounds(282, 18, 204, 120);
 
 	new vgui2::Label(this, "OptionsHeading", "#BHL_Timer_Title");
 	new vgui2::Label(this, "AutoStartHeading", "#BHL_Timer_AutoStartHeading");

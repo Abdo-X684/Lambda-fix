@@ -24,6 +24,7 @@ public:
 	CCrosshairSubOptions(vgui2::Panel *parent);
 	~CCrosshairSubOptions();
 	virtual void ApplySchemeSettings(vgui2::IScheme *pScheme);
+	virtual void OnThink();
 
 	virtual void OnResetData();
 	virtual void OnApplyChanges();

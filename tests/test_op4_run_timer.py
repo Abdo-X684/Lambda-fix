@@ -97,12 +97,16 @@ class RunTimerTests(unittest.TestCase):
         self.assertNotIn('"fieldName"\t\t"ColorLabel"', timer_res)
         self.assertNotIn('TimerColorLabel', timer_res)
         self.assertIn('"fieldName"\t\t"ColorCvar"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"148"', timer_res)
+        self.assertIn('"fieldName"\t\t"OptionsPanel"\n\t\t"xpos"\t\t"18"\n\t\t"ypos"\t\t"18"\n'
+                      '\t\t"wide"\t\t"246"\n\t\t"tall"\t\t"270"', timer_res)
+        self.assertIn('"fieldName"\t\t"PreviewPanel"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"18"\n'
+                      '\t\t"wide"\t\t"204"\n\t\t"tall"\t\t"120"', timer_res)
         page = (ROOT / 'src/game/client/gameui/options/options_timer.cpp').read_text()
         self.assertNotIn('"PreviewLabel"', page)
         self.assertNotIn('"ColorLabel"', page)
         self.assertNotIn('"TimerColorLabel"', page)
-        self.assertIn('m_pPreviewPanel->SetBounds(282, 18, 204, 120);', page)
-        self.assertIn('m_pOptionsPanel->SetBounds(18, 18, 246, 270);', page)
+        self.assertNotIn('m_pPreviewPanel->SetBounds(', page)
+        self.assertNotIn('m_pOptionsPanel->SetBounds(', page)
         self.assertIn('"fieldName"\t\t"HintLabel"\n\t\t"xpos"\t\t"282"\n\t\t"ypos"\t\t"184"\n\t\t"wide"\t\t"204"', timer_res)
         for control in ('ShowTimer', 'StartCampaign', 'StartOf1a1', 'StopGeneWorm',
                         'ColorCvar', 'ResetTimer', 'StartTimer', 'StopTimer'):
@@ -210,6 +214,21 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('m_pColorCvar->ApplyChanges();\n\tUpdatePreviewColor();', page)
         self.assertIn('ParseColor(hud_run_timer_color.GetString(), runColor)', timer)
         self.assertIn('SPR_Set(gHUD.GetSprite(sprite), runColor.r(), runColor.g(), runColor.b());', timer)
+
+        # HUD color swatches and the crosshair preview also follow the live picker.
+        self.assertIn('void CCvarColor::OnThink()', picker_control)
+        self.assertIn('viewport->GetActiveColorPickerColor(this, liveColor)', picker_control)
+        self.assertIn('m_pPreview->SetBgColor(preview);', picker_control)
+        crosshair = (ROOT / 'src/game/client/gameui/options/options_crosshair.cpp').read_text()
+        crosshair_h = (ROOT / 'src/game/client/gameui/options/options_crosshair.h').read_text()
+        self.assertIn('virtual void OnThink();', crosshair_h)
+        self.assertIn('void CCrosshairSubOptions::OnThink()', crosshair)
+        self.assertIn('viewport->GetActiveColorPickerColor(m_pColorCvar, liveColor)', crosshair)
+        self.assertIn('m_pPreviewImage->m_Settings.color = Color(color.r(), color.g(), color.b(), 255);', crosshair)
+        overlay_options = ROOT.parent / 'merge/overrides/advanced-options/src/game/client/gameui/options'
+        self.assertEqual(crosshair, (overlay_options / 'options_crosshair.cpp').read_text())
+        self.assertEqual(crosshair_h, (overlay_options / 'options_crosshair.h').read_text())
+        self.assertEqual(picker_control, (overlay_options / 'cvar_color.cpp').read_text())
 
     def test_opfor_server_builds_and_broadcasts_single_player_run_timer(self):
         prepare = (ROOT.parent / 'tools/prepare_op4_msvc_server.py').read_text()

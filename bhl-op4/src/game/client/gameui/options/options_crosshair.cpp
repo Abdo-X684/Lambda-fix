@@ -8,6 +8,7 @@
 #include "cvar_check_button.h"
 #include "cvar_text_entry.h"
 #include "cvar_color.h"
+#include "gameui/gameui_viewport.h"
 #include "hud.h"
 
 class CCrosshairPreview : public vgui2::IImage
@@ -157,6 +158,23 @@ void CCrosshairSubOptions::ApplySchemeSettings(vgui2::IScheme *pScheme)
 {
 	BaseClass::ApplySchemeSettings(pScheme);
 	m_pPreviewPanel->SetBorder(pScheme->GetBorder("DepressedBorder"));
+}
+
+void CCrosshairSubOptions::OnThink()
+{
+	BaseClass::OnThink();
+
+	if (!m_pPreviewImage || !m_pColorCvar)
+		return;
+
+	Color color = m_pColorCvar->GetSelectedColor();
+	if (CGameUIViewport *viewport = CGameUIViewport::Get())
+	{
+		Color liveColor;
+		if (viewport->GetActiveColorPickerColor(m_pColorCvar, liveColor))
+			color = liveColor;
+	}
+	m_pPreviewImage->m_Settings.color = Color(color.r(), color.g(), color.b(), 255);
 }
 
 void CCrosshairSubOptions::OnResetData()

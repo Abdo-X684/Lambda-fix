@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "243cff62343ad351403cf5b126ef8d08d526fcfb8a2664ac69e5222174caa052",
+    "tree_sha256": "2b85ccfba515d9c053cc6ac459d9332ce4f5cc0465c811662471042411c819b9",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -813,28 +813,28 @@
     "gamedir/resource/GameMenu.res": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Ship the HL25 main-menu resource and add Advanced options after Options.",
+      "edited_after_import": "Keep the legacy GoldSrc main menu and its Advanced Options entry.",
       "origin": "bugfixhl",
       "patch_rules": [
         {
-          "description": "Ship the HL25 main-menu resource and add Advanced options after Options.",
-          "rule": "hl25-main-menu-resource"
+          "description": "Keep the legacy GoldSrc main menu and its Advanced Options entry.",
+          "rule": "legacy-main-menu-resource"
         }
       ],
-      "sha256": "a37f977ec9d6f4fba32a13ba7753d946ccf21eae1de5171f9132d34510d7ba8c"
+      "sha256": "d01b50b6f2cdabe0525d69fd75f606c80cc6a6f06d61f226d87b18c05140aef4"
     },
     "gamedir/resource/TrackerScheme.res": {
       "action": "verbatim+edit",
       "commit": "local",
-      "edited_after_import": "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility.",
+      "edited_after_import": "Keep the legacy GoldSrc tracker scheme with instant menu item visibility.",
       "origin": "local-ui",
       "patch_rules": [
         {
-          "description": "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility.",
-          "rule": "hl25-main-menu-tracker-scheme"
+          "description": "Keep the legacy GoldSrc tracker scheme with instant menu item visibility.",
+          "rule": "legacy-main-menu-tracker-scheme"
         }
       ],
-      "sha256": "f18906b0f6612fc085d7716c345f134ba77e48dd0a95ead9456cf988f32eca17"
+      "sha256": "40b7f26b4b102fc4cf47efb0e73f421c699ce235d2640cc4f995766de45f086e"
     },
     "gamedir/sprites/ag_ctf.spr": {
       "action": "verbatim",
@@ -1166,8 +1166,15 @@
     "gamedir/ui/resource/options/TimerSubOptions.res": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
+      "edited_after_import": "Place the Timer options panel and timer preview through the resource file so layout stays consistent with the dialog.",
       "origin": "local-ui",
-      "sha256": "3d303f411da4853c464365b313be2ba035553858d2d5c8b419c79167ef044632"
+      "patch_rules": [
+        {
+          "description": "Place the Timer options panel and timer preview through the resource file so layout stays consistent with the dialog.",
+          "rule": "timer-page-resource-layout"
+        }
+      ],
+      "sha256": "a153c9386f63c4ed98a668ed66c344358ebc1274468bc89db9a399799b237bb4"
     },
     "gamedir/ui/scripts/HudAnimations.txt": {
       "action": "verbatim",
@@ -2218,16 +2225,22 @@
     "src/game/client/gameui/options/cvar_color.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
+      "edited_after_import": "Preview the active color picker color live in the color swatch until OK or Cancel.",
       "origin": "bugfixhl",
-      "sha256": "0a248a84df2d219669e59f69dda0452f7d871547badedcabbd60ba6585264987"
+      "patch_rules": [
+        {
+          "description": "Preview the active color picker color live in the color swatch until OK or Cancel.",
+          "rule": "color-swatch-live-preview"
+        }
+      ],
+      "sha256": "3044de34240a574a750ac2e626c38edd2f9cced8db1871fafd202a00ffa608a9"
     },
     "src/game/client/gameui/options/cvar_color.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
       "edited_after_import": "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.",
       "origin": "bugfixhl",
-      "sha256": "2c9a5c00c6fb9111f9bd3884afc278c8bebfc89ce535abd07f31cc1dc60da18a"
+      "sha256": "93ca47805ed45266acc46b31b65a60831f325a398822bb3ee1105152cc11867e"
     },
     "src/game/client/gameui/options/cvar_combo_box.cpp": {
       "action": "verbatim+edit",
@@ -2299,16 +2312,30 @@
       "sha256": "e4fbd82f31637662895e6da607ffe254641abf27d38350275a802df86d81466f"
     },
     "src/game/client/gameui/options/options_crosshair.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Preview the active color picker color live on the crosshair preview until OK or Cancel.",
       "origin": "bugfixhl",
-      "sha256": "a8e16036ffca07ce7de1e76014e6686cd214654402cc1e5edc35defb06c78eb3"
+      "patch_rules": [
+        {
+          "description": "Preview the active color picker color live on the crosshair preview until OK or Cancel.",
+          "rule": "crosshair-live-color-preview"
+        }
+      ],
+      "sha256": "a21304970199f4960fb02d86945c320fbd9e30514a17cdac6e00da99da6ff291"
     },
     "src/game/client/gameui/options/options_crosshair.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Preview the active color picker color live on the crosshair preview until OK or Cancel.",
       "origin": "bugfixhl",
-      "sha256": "8ecc0c0ee5a880e5feed38330523cb41ec9ba77eb671545c647b03cc0c46ece9"
+      "patch_rules": [
+        {
+          "description": "Preview the active color picker color live on the crosshair preview until OK or Cancel.",
+          "rule": "crosshair-live-color-preview"
+        }
+      ],
+      "sha256": "77842bd4372e5dfea34861d9b1556086d904ac61e3da832aeaaa713be3ed67f2"
     },
     "src/game/client/gameui/options/options_general.cpp": {
       "action": "bhl+op4-merge",
@@ -2453,8 +2480,15 @@
     "src/game/client/gameui/options/options_timer.cpp": {
       "action": "restored-advanced-options-layout",
       "commit": "local",
+      "edited_after_import": "Place the Timer options panel and timer preview through the resource file so layout stays consistent with the dialog.",
       "origin": "local-ui",
-      "sha256": "09a4645ce9f59cc91c19bc50f8752f2fdec3d54a056ea811388d646064d66353"
+      "patch_rules": [
+        {
+          "description": "Place the Timer options panel and timer preview through the resource file so layout stays consistent with the dialog.",
+          "rule": "timer-page-resource-layout"
+        }
+      ],
+      "sha256": "328bb2b4916a5690734895fd8abc7b7c90046fde53e33f3a915725f138eac07b"
     },
     "src/game/client/gameui/options/options_timer.h": {
       "action": "restored-advanced-options-layout",

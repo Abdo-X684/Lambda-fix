@@ -2118,19 +2118,46 @@ def apply_advanced_options_overrides(tree: Path, provenance: dict) -> None:
                 "Preserve the Multiplayer tab and its nested Chat, Scores, Models, and More pages.")
         rec["sha256"] = sha256(target)
         if rel == "gamedir/resource/TrackerScheme.res":
-            description = "Ship the HL25 tracker scheme with proportional layout keys and instant menu item visibility."
+            description = "Keep the legacy GoldSrc tracker scheme with instant menu item visibility."
             rec["action"] = "verbatim+edit"
             rec["edited_after_import"] = description
             rules = rec.setdefault("patch_rules", [])
-            rule = {"rule": "hl25-main-menu-tracker-scheme", "description": description}
+            rule = {"rule": "legacy-main-menu-tracker-scheme", "description": description}
             if rule not in rules:
                 rules.append(rule)
         if rel == "gamedir/resource/GameMenu.res":
-            description = "Ship the HL25 main-menu resource and add Advanced options after Options."
+            description = "Keep the legacy GoldSrc main menu and its Advanced Options entry."
             rec["action"] = "verbatim+edit"
             rec["edited_after_import"] = description
             rules = rec.setdefault("patch_rules", [])
-            rule = {"rule": "hl25-main-menu-resource", "description": description}
+            rule = {"rule": "legacy-main-menu-resource", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel == "src/game/client/gameui/options/cvar_color.cpp":
+            description = "Preview the active color picker color live in the color swatch until OK or Cancel."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "color-swatch-live-preview", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel in {
+            "src/game/client/gameui/options/options_crosshair.cpp",
+            "src/game/client/gameui/options/options_crosshair.h",
+        }:
+            description = "Preview the active color picker color live on the crosshair preview until OK or Cancel."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "crosshair-live-color-preview", "description": description}
+            if rule not in rules:
+                rules.append(rule)
+        if rel in {
+            "src/game/client/gameui/options/options_timer.cpp",
+            "gamedir/ui/resource/options/TimerSubOptions.res",
+        }:
+            description = "Place the Timer options panel and timer preview through the resource file so layout stays consistent with the dialog."
+            rec["edited_after_import"] = description
+            rules = rec.setdefault("patch_rules", [])
+            rule = {"rule": "timer-page-resource-layout", "description": description}
             if rule not in rules:
                 rules.append(rule)
         if rel in {

@@ -17,6 +17,28 @@
 		"enabled"		"1"
 		"tabPosition"		"0"
 	}
+	"OptionsPanel"
+	{
+		"ControlName"		"Panel"
+		"fieldName"		"OptionsPanel"
+		"xpos"		"18"
+		"ypos"		"18"
+		"wide"		"246"
+		"tall"		"270"
+		"visible"		"1"
+		"enabled"		"1"
+	}
+	"PreviewPanel"
+	{
+		"ControlName"		"Panel"
+		"fieldName"		"PreviewPanel"
+		"xpos"		"282"
+		"ypos"		"18"
+		"wide"		"204"
+		"tall"		"120"
+		"visible"		"1"
+		"enabled"		"1"
+	}
 	"OptionsHeading"
 	{
 		"ControlName"		"Label"
