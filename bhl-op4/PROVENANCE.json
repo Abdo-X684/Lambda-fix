@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "937f2a7780c2cbfcb80cb535b78da8e10765a9679380b11beb366a07819d8b7b",
+    "tree_sha256": "b0029fb4b3e2565fa7d58026fb4ef381c5d3aa64f5a8588b4d2050d0cd6ec64a",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -2630,7 +2630,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "364ba50718e7c6b6793f78a54cac1acb76e4400d7fca95d0809cca3b3a841383"
+      "sha256": "8b34efa7260da03eec5cb709a549f035430f15fc020c903d5298076d49c0c4e4"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",

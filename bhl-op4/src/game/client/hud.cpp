@@ -45,6 +45,8 @@
 #include "cl_voice_status.h"
 #include "bhlcfg.h"
 #include "results.h"
+
+extern bool g_bOnRope;
 #include "svc_messages.h"
 #include "sdl_rt.h"
 #include "fog.h"
@@ -305,7 +307,6 @@ void CHud::Init(void)
 	extern int OP4_MsgFunc_OldWeapon(const char *, int, void *);
 	extern int OP4_MsgFunc_HudColor(const char *, int, void *);
 	extern int IN_MsgFunc_RopeState(const char *, int, void *);
-	extern bool g_bOnRope;
 	gEngfuncs.pfnHookUserMsg((char *)"Weapons", OP4_MsgFunc_Weapons);
 	gEngfuncs.pfnHookUserMsg((char *)"OldWeapon", OP4_MsgFunc_OldWeapon);
 	gEngfuncs.pfnHookUserMsg((char *)"HudColor", OP4_MsgFunc_HudColor);
