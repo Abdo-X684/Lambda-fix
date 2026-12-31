@@ -149,6 +149,9 @@ def build(evidence_dir: Path, output: Path, version: str,
     # The engine reads titles.txt for chat/centerprint tokens such as the OP4
     # CTF team names (CTFTeam_BM / CTFTeam_OF); the base archive lacks it.
     files["gearbox_addon/titles.txt"] = (ROOT / "bhl-op4/gamedir/titles.txt").read_bytes()
+    # Ship the merged network delta so weapon_data_t.fuser4 reaches the client
+    # for Shock Rifle recharge prediction sync.
+    files["gearbox_addon/delta.lst"] = (ROOT / "data/delta.lst").read_bytes()
     # Ship the BHL CTF flag/score sprites; the old base archive lacks them.
     for sprite in ("ag_ctf.spr", "ag_ctf_score.spr"):
         sprite_path = ROOT / "bhl-op4/gamedir/sprites" / sprite
@@ -197,7 +200,7 @@ This package was assembled by [GitHub Actions run {run}](https://github.com/Abdo
 
 The packaged OP4 server follows the client Advanced Options 'Enable Object Boost' checkbox. Enabled uses the restored legacy Half-Life `func_pushable` and +use slowdown behavior. Disabled matches the 25th Anniversary (OP4 Updated / HL25) behavior. The server mirrors `cl_object_boost` into the player physics info string so both the server and client prediction switch together. This build and source validation are not an in-game runtime test.
 
-The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures; no weapon-specific prediction or recharge overrides are applied. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. {install_caution}
+The Pipewrench and Shock Rifle attack methods follow the pinned OP4 Updated behavior, apart from BHL interface compatibility signatures. The Shock Rifle recharge deadline is synchronized to client prediction through `weapon_data_t.fuser4`; its attack methods are unchanged. The CTF class menu loads stock Opposing Force portraits from `gearbox/gfx/vgui` using resolution-specific `320_` or `640_` TGA files; no game artwork is bundled. This source-level property is not proof that the portraits display in-game. The reported `map:_monsters` entry remains unresolved; this package does not include a synthetic `liblist.gam` or claim that the map filter works. Compilation and source checks are **not** an in-game test; weapon timing, portrait display, server startup, and multiplayer compatibility still need runtime confirmation. {install_caution}
 
 Requires legitimate Half-Life and Opposing Force installations. Retail maps, models, sounds, music, and other game assets are not included. See `INSTALL.md`, `docs/RUNTIME_TESTS.md`, `docs/SOURCE_CODE.md`, and `docs/LICENSES.md`.
 """

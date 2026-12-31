@@ -35,10 +35,11 @@ static bool IsPanelVisibleByName(vgui2::VPANEL panel, const char *name)
 	return false;
 }
 
-static bool IsMainMenuVisible()
+bool IsMainMenuVisible()
 {
 	vgui2::VPANEL gameUIRoot = g_pEngineVGui->GetPanel(PANEL_GAMEUIDLL);
-	return gameUIRoot && IsPanelVisibleByName(gameUIRoot, "BasePanel");
+	return gameUIRoot && IsPanelVisibleByName(gameUIRoot, "BasePanel")
+		&& !IsPanelVisibleByName(gameUIRoot, "LoadingDialog");
 }
 
 CGameUIViewport::CGameUIViewport()

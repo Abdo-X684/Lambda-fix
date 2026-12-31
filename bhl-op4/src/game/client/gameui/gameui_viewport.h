@@ -2,6 +2,8 @@
 #define GAMEUI_VIEWPORT_H
 #include <vgui_controls/EditablePanel.h>
 
+bool IsMainMenuVisible();
+
 class CGameUITestPanel;
 class CAdvOptionsDialog;
 class CColorPicker;

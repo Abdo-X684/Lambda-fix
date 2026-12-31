@@ -13,6 +13,8 @@
 #define SVC_MESSAGES_H
 #include <cstddef>
 
+void SV_UpdateSinglePlayerPauseAudio();
+
 using SvcParseFunc = void (*)();
 
 struct SvcHandler

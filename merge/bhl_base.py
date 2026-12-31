@@ -3837,6 +3837,7 @@ def _build_into(out: Path) -> dict:
     # Apply multiplayer disconnect cleanup only after the timer patch has
     # introduced its session-state fields and transition logic.
     apply_weapon_prediction_compat_fixes(out, prov)
+    apply_shock_recharge_sync(out, prov)
 
     # Wait for an authoritative multiplayer time-left value before drawing
     # the match countdown; apply exact, idempotent edits because earlier timer
@@ -5215,6 +5216,52 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
             raise RuntimeError(f"bxt run timer rule {rule}: anchor drift in {rel}")
         text = text.replace(old, new, 1)
 
+    replace_once(
+        '#include "demo_api.h"\n',
+        '#include "demo_api.h"\n#include "gameui/gameui_viewport.h"\n#include "cmd_function_t.h"\n',
+        "client-timer-viewport-include")
+
+    replace_once(
+        'CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")\n',
+        'static CmdFunction s_pfnRunTimerLoadCommand = nullptr;\n'
+        'static CmdFunction s_pfnRunTimerReloadCommand = nullptr;\n\n'
+        'static void RunTimerLoadCommand()\n'
+        '{\n'
+        '\tif (CHudTimer::Get())\n'
+        '\t\tCHudTimer::Get()->NotifyLoadCommand();\n'
+        '\tif (s_pfnRunTimerLoadCommand)\n'
+        '\t\ts_pfnRunTimerLoadCommand();\n'
+        '}\n\n'
+        'static void RunTimerReloadCommand()\n'
+        '{\n'
+        '\tif (CHudTimer::Get())\n'
+        '\t\tCHudTimer::Get()->NotifyLoadCommand();\n'
+        '\tif (s_pfnRunTimerReloadCommand)\n'
+        '\t\ts_pfnRunTimerReloadCommand();\n'
+        '}\n\n'
+        'CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")\n',
+        "client-timer-load-command-hooks")
+
+    replace_once(
+        '\tm_pCvarHudNextmap = gEngfuncs.pfnRegisterVariable("hud_nextmap", "1", FCVAR_BHL_ARCHIVE);\n'
+        '};\n',
+        '\tm_pCvarHudNextmap = gEngfuncs.pfnRegisterVariable("hud_nextmap", "1", FCVAR_BHL_ARCHIVE);\n'
+        '\tfor (cmd_function_t *item = gEngfuncs.GetFirstCmdFunctionHandle(); item; item = item->next)\n'
+        '\t{\n'
+        '\t\tif (!strcmp(item->name, "load") && !s_pfnRunTimerLoadCommand)\n'
+        '\t\t{\n'
+        '\t\t\ts_pfnRunTimerLoadCommand = item->function;\n'
+        '\t\t\titem->function = RunTimerLoadCommand;\n'
+        '\t\t}\n'
+        '\t\telse if (!strcmp(item->name, "reload") && !s_pfnRunTimerReloadCommand)\n'
+        '\t\t{\n'
+        '\t\t\ts_pfnRunTimerReloadCommand = item->function;\n'
+        '\t\t\titem->function = RunTimerReloadCommand;\n'
+        '\t\t}\n'
+        '\t}\n'
+        '};\n',
+        "client-timer-load-command-install")
+
     commands_old = (
         'CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")\n'
         '{\n'
@@ -5300,6 +5347,11 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '{\n'
         '\tm_runTimerRunning = false;\n'
         '}\n\n'
+        'void CHudTimer::NotifyLoadCommand()\n'
+        '{\n'
+        '\tm_bRunTimerLoadPending = true;\n'
+        '\tm_flRunTimerLoadTime = gEngfuncs.GetAbsoluteTime();\n'
+        '}\n\n'
         'void CHudTimer::ResetRunTimer()\n'
         '{\n'
         '\tm_runTimerTime = 0.0;\n'
@@ -5310,22 +5362,32 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         'void CHudTimer::Frame()\n'
         '{\n'
         '\t// Update the run timer at the main menu too; HUD_Think does not run there.\n'
-        '\t// One frame of empty level name occurs on map transitions and loading,\n'
-        '\t// so only clear the run after a short grace period.\n'
+        '\t// Keep the elapsed time across death, save loading and map loading; only\n'
+        '\t// clear it once the main menu is actually visible after leaving the game.\n'
         '\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n'
         '\tconst bool bDisconnected = !levelName || !levelName[0];\n'
         '\tconst double absTime = gEngfuncs.GetAbsoluteTime();\n'
+        '\tif (m_bRunTimerLoadPending &&\n'
+        '\t\t(!bDisconnected || absTime - m_flRunTimerLoadTime > 30.0))\n'
+        '\t\tm_bRunTimerLoadPending = false;\n'
         '\tif (bDisconnected)\n'
         '\t{\n'
-        '\t\tif (m_flRunTimerDisconnectedTime < 0.0)\n'
-        '\t\t\tm_flRunTimerDisconnectedTime = absTime;\n'
         '\t\tm_flLastRunTimerTime = gEngfuncs.GetClientTime();\n'
-        '\t\tif (absTime - m_flRunTimerDisconnectedTime >= 0.1)\n'
+        '\t\tif (IsMainMenuVisible() && !m_bRunTimerLoadPending)\n'
         '\t\t{\n'
-        '\t\t\tm_runTimerRunning = false;\n'
-        '\t\t\tm_runTimerTime = 0.0;\n'
-        '\t\t\tm_runTimerAutoStartUsed = false;\n'
-        '\t\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\t\tif (m_flRunTimerDisconnectedTime < 0.0)\n'
+        '\t\t\t\tm_flRunTimerDisconnectedTime = absTime;\n'
+        '\t\t\tif (absTime - m_flRunTimerDisconnectedTime >= 1.0)\n'
+        '\t\t\t{\n'
+        '\t\t\t\tm_runTimerRunning = false;\n'
+        '\t\t\t\tm_runTimerTime = 0.0;\n'
+        '\t\t\t\tm_runTimerAutoStartUsed = false;\n'
+        '\t\t\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\t\t}\n'
+        '\t\t}\n'
+        '\t\telse\n'
+        '\t\t{\n'
+        '\t\t\tm_flRunTimerDisconnectedTime = -1.0;\n'
         '\t\t}\n'
         '\t}\n'
         '\telse\n'
@@ -5399,13 +5461,6 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '\t\t\t*dot = 0;\n'
         '\t\tif (strcmp(mapName, m_runTimerLastMap) != 0)\n'
         '\t\t{\n'
-        '\t\t\t// Entering the campaign start from another map is a new run.\n'
-        '\t\t\tif (!strcmp(mapName, "of0a0") && m_runTimerLastMap[0])\n'
-        '\t\t\t{\n'
-        '\t\t\t\tm_runTimerTime = 0.0;\n'
-        '\t\t\t\tm_runTimerRunning = false;\n'
-        '\t\t\t\tm_runTimerAutoStartUsed = false;\n'
-        '\t\t\t}\n'
         '\t\t\tstrncpy(m_runTimerLastMap, mapName, sizeof(m_runTimerLastMap) - 1);\n'
         '\t\t\tm_runTimerLastMap[sizeof(m_runTimerLastMap) - 1] = 0;\n'
         '\t\t}\n'
@@ -5518,6 +5573,8 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '\tchar m_runTimerLastMap[64] = {};\n'
         '\tdouble m_flLastRunTimerTime = 0.0;\n'
         '\tdouble m_flRunTimerDisconnectedTime = -1.0;\n'
+        '\tbool m_bRunTimerLoadPending = false;\n'
+        '\tdouble m_flRunTimerLoadTime = 0.0;\n'
         '\tbool m_bWasMultiplayer = false;\n')
     if fields_new not in header:
         if fields_old not in header:
@@ -5527,6 +5584,7 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '\tvoid StartRunTimer();\n'
         '\tvoid StopRunTimer();\n'
         '\tvoid ResetRunTimer();\n'
+        '\tvoid NotifyLoadCommand();\n'
         '\tvoid Frame();\n')
     if methods_decl not in header:
         anchor = '\tvoid ResetMultiplayerSession();\n'
@@ -6432,20 +6490,13 @@ def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
              '#include "hud/spectator.h"\n#include "parsemsg.h"\n'),
             ('bool g_bBunnyhopJumped = false;\n',
              'bool g_bBunnyhopJumped = false;\n'
-             'bool g_bOnRope = false;\n'
-             'bool g_bRopeJumpSuppressed = false;\n'
-             'extern kbutton_t in_jump;\n\n'
+             'bool g_bOnRope = false;\n\n'
              'int IN_MsgFunc_RopeState(const char *pszName, int iSize, void *pbuf)\n'
              '{\n'
              '\tif (iSize < 1)\n'
              '\t\treturn 0;\n'
              '\tBEGIN_READ(pbuf, iSize);\n'
-             '\tconst bool bWasOnRope = g_bOnRope;\n'
              '\tg_bOnRope = READ_BYTE() != 0;\n'
-             '\tif (g_bOnRope && !bWasOnRope)\n'
-             '\t\tg_bRopeJumpSuppressed = (in_jump.state & 3) != 0;\n'
-             '\telse if (!g_bOnRope)\n'
-             '\t\tg_bRopeJumpSuppressed = false;\n'
              '\treturn 1;\n'
              '}\n'),
             ('\tbool inWater = PM_GetWaterLevel() > 1;\n'
@@ -6465,33 +6516,8 @@ def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
              '\t\t\tshouldReleaseJump = true;',
              '\t\tif (s_bJumpWasDownLastFrame && PM_GetOnGround() && !inWater && isWalking && !onRope)\n'
              '\t\t\tshouldReleaseJump = true;'),
-            ('\tif (in_jump.state & 3)\n'
-             '\t{\n'
-             '\t\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool()) // Simple jump in spectator\n'
-             '\t\t{\n'
-             '\t\t\tbits |= IN_JUMP;\n'
-             '\t\t}',
-             '\tif (in_jump.state & 3)\n'
-             '\t{\n'
-             '\t\tif (g_bOnRope && g_bRopeJumpSuppressed)\n'
-             '\t\t{\n'
-             '\t\t\t// Space was already held when grabbing the rope; wait for a fresh press.\n'
-             '\t\t}\n'
-             '\t\telse if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator\n'
-             '\t\t{\n'
-             '\t\t\tbits |= IN_JUMP;\n'
-             '\t\t}'),
-            ('\telse\n'
-             '\t{\n'
-             '\t\tg_bDecentJumped = false;\n'
-             '\t}\n\n'
-             '\tif (in_longjump.state & 3)',
-             '\telse\n'
-             '\t{\n'
-             '\t\tg_bRopeJumpSuppressed = false;\n'
-             '\t\tg_bDecentJumped = false;\n'
-             '\t}\n\n'
-             '\tif (in_longjump.state & 3)'),
+            ('\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool()) // Simple jump in spectator',
+             '\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator'),
             ('\tgEngfuncs.pfnAddCommand("-ducktap", IN_DucktapUp);\n\n\tlookstrafe =',
              '\tgEngfuncs.pfnAddCommand("-ducktap", IN_DucktapUp);\n'
              '\tg_bOnRope = false;\n'
@@ -6515,11 +6541,74 @@ def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
             "Receive the server RopeState flag and forward jump input while on a rope.")
 
 
+def apply_shock_recharge_sync(tree: Path, provenance: dict) -> None:
+    """Sync CShockRifle's recharge deadline through weapon_data_t.fuser4.
+
+    CShockRifle.cpp bodies stay pinned to OP4 Updated; the base class gets a
+    prediction-only virtual and the header adds inline accessors.
+    """
+    def replace_once(rel: str, old: str, new: str, rule: str) -> None:
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if new in text:
+            return
+        if text.count(old) != 1:
+            raise RuntimeError(f"shock recharge sync rule {rule}: anchor drift in {rel}")
+        path.write_text(text.replace(old, new, 1), errors="surrogateescape")
+        rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
+        rec["sha256"] = sha256(path)
+        entry = {"rule": rule}
+        rules = rec.setdefault("merge_rules", [])
+        if entry not in rules:
+            rules.append(entry)
+
+    replace_once(
+        "src/game/server/weapons.h",
+        "\tvirtual void SetWeaponData(const weapon_data_t &data) {}\n",
+        "\tvirtual void SetWeaponData(const weapon_data_t &data) {}\n"
+        "\tvirtual float GetPredictedRechargeTime() const { return 0.0f; }\n"
+        "\tvirtual void SetPredictedRechargeTime(float flTime) {}\n",
+        "shock-recharge-base-virtuals")
+    replace_once(
+        "src/game/server/op4/dlls/weapons/CShockRifle.h",
+        "\tint GetItemInfo(ItemInfo* p) override;\n",
+        "\tint GetItemInfo(ItemInfo* p) override;\n\n"
+        "\tfloat GetPredictedRechargeTime() const override { return m_flRechargeTime; }\n"
+        "\tvoid SetPredictedRechargeTime(float flTime) override { m_flRechargeTime = flTime; }\n",
+        "shock-recharge-header-accessors")
+    replace_once(
+        "src/game/server/client.cpp",
+        "\t\t\t\t\t\tgun->GetWeaponData(*item);\n",
+        "\t\t\t\t\t\tgun->GetWeaponData(*item);\n"
+        "\t\t\t\t\t\titem->fuser4 = gun->GetPredictedRechargeTime();\n",
+        "shock-recharge-server-send")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\tpCurrent->SetWeaponData(*pfrom);\n",
+        "\t\tpCurrent->SetWeaponData(*pfrom);\n"
+        "\t\tpCurrent->SetPredictedRechargeTime(pfrom->fuser4);\n",
+        "shock-recharge-client-receive")
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\tpCurrent->GetWeaponData(*pto);\n",
+        "\t\tpCurrent->GetWeaponData(*pto);\n"
+        "\t\tpto->fuser4 = pCurrent->GetPredictedRechargeTime();\n",
+        "shock-recharge-client-send")
+
+
 def apply_menu_sound_pause_fix(tree: Path, provenance: dict) -> None:
     """Keep VGUI menu sounds audible while the server pauses gameplay."""
     rel = "src/game/client/svc_messages.cpp"
     path = tree / rel
     text = path.read_text(errors="surrogateescape")
+    if '#include "const.h"' not in text:
+        include_anchor = '#include "parsemsg.h"\n'
+        if text.count(include_anchor) != 1:
+            raise RuntimeError("menu sound pause fix: include anchor drift")
+        text = text.replace(
+            include_anchor,
+            include_anchor + '#include "const.h"\n#include "event_api.h"\n',
+            1)
     if "SvcSetPause" not in text:
         hook_old = "\tm_Handlers.funcs.pfnSvcUpdateUserInfo = CallMember<&CSvcMessages::SvcUpdateUserInfo>;"
         hook_new = hook_old + "\n\tm_Handlers.funcs.pfnSvcSetPause = CallMember<&CSvcMessages::SvcSetPause>;"
@@ -6542,14 +6631,98 @@ def apply_menu_sound_pause_fix(tree: Path, provenance: dict) -> None:
         if text.count(impl_anchor) != 1:
             raise RuntimeError("menu sound pause fix: impl anchor drift")
         text = text.replace(impl_anchor, impl + impl_anchor, 1)
-        path.write_text(text, errors="surrogateescape")
+    if "SV_UpdateSinglePlayerPauseAudio" not in text:
+        impl_anchor = "void CSvcMessages::SvcUpdateUserInfo()"
+        impl = (
+            "static cvar_t *s_pPausedAmbientLevel = nullptr;\n"
+            "static float s_flPausedAmbientLevel = 0.0f;\n"
+            "static bool s_bPausedGameAudioMuted = false;\n"
+            "static bool s_bPausedMusicPaused = false;\n\n"
+            "static void SV_RestorePausedAudio()\n"
+            "{\n"
+            "\tif (!s_bPausedGameAudioMuted)\n"
+            "\t\treturn;\n"
+            "\tif (s_pPausedAmbientLevel)\n"
+            "\t\ts_pPausedAmbientLevel->value = s_flPausedAmbientLevel;\n"
+            "\ts_pPausedAmbientLevel = nullptr;\n"
+            "\ts_bPausedGameAudioMuted = false;\n"
+            "}\n\n"
+            "void SV_ResetPausedAudio()\n"
+            "{\n"
+            "\tg_bServerPaused = false;\n"
+            "\tif (s_bPausedMusicPaused)\n"
+            "\t{\n"
+            "\t\tgEngfuncs.pfnClientCmd(\"cd resume\\n\");\n"
+            "\t\ts_bPausedMusicPaused = false;\n"
+            "\t}\n"
+            "\tSV_RestorePausedAudio();\n"
+            "}\n\n"
+            "void SV_UpdateSinglePlayerPauseAudio()\n"
+            "{\n"
+            "\tconst char *levelName = gEngfuncs.pfnGetLevelName();\n"
+            "\tif (!levelName || !levelName[0])\n"
+            "\t{\n"
+            "\t\tSV_ResetPausedAudio();\n"
+            "\t\treturn;\n"
+            "\t}\n"
+            "\tconst bool bMuteGameAudio = g_bServerPaused && gEngfuncs.GetMaxClients() <= 1;\n"
+            "\tif (!bMuteGameAudio)\n"
+            "\t{\n"
+            "\t\tif (s_bPausedMusicPaused)\n"
+            "\t\t{\n"
+            "\t\t\tgEngfuncs.pfnClientCmd(\"cd resume\\n\");\n"
+            "\t\t\ts_bPausedMusicPaused = false;\n"
+            "\t\t}\n"
+            "\t\tSV_RestorePausedAudio();\n"
+            "\t\treturn;\n"
+            "\t}\n"
+            "\t// Stop every game channel once when the pause starts. VGUI menu clicks\n"
+            "\t// use the local player's CHAN_ITEM, so keep that channel free afterwards.\n"
+            "\tif (!s_bPausedGameAudioMuted)\n"
+            "\t{\n"
+            "\t\tfor (int ent = -1; ent < 900; ++ent)\n"
+            "\t\t{\n"
+            "\t\t\tfor (int channel = CHAN_AUTO; channel <= CHAN_STATIC; ++channel)\n"
+            "\t\t\t\tgEngfuncs.pEventAPI->EV_StopAllSounds(ent, channel);\n"
+            "\t\t}\n"
+            "\t\ts_pPausedAmbientLevel = gEngfuncs.pfnGetCvarPointer(\"ambient_level\");\n"
+            "\t\tif (s_pPausedAmbientLevel)\n"
+            "\t\t{\n"
+            "\t\t\ts_flPausedAmbientLevel = s_pPausedAmbientLevel->value;\n"
+            "\t\t\ts_pPausedAmbientLevel->value = 0.0f;\n"
+            "\t\t}\n"
+            "\t\ts_bPausedGameAudioMuted = true;\n"
+            "\t}\n"
+            "\tif (!s_bPausedMusicPaused)\n"
+            "\t{\n"
+            "\t\tgEngfuncs.pfnClientCmd(\"cd pause\\n\");\n"
+            "\t\ts_bPausedMusicPaused = true;\n"
+            "\t}\n"
+            "\tconst cl_entity_t *localPlayer = gEngfuncs.GetLocalPlayer();\n"
+            "\tconst int localIndex = localPlayer ? localPlayer->index : 1;\n"
+            "\tconst int localEntities[3] = { -1, 0, localIndex };\n"
+            "\tfor (int i = 0; i < 3; ++i)\n"
+            "\t{\n"
+            "\t\tconst int ent = localEntities[i];\n"
+            "\t\tfor (int channel = CHAN_AUTO; channel <= CHAN_STATIC; ++channel)\n"
+            "\t\t{\n"
+            "\t\t\tif (ent == localIndex && channel == CHAN_ITEM)\n"
+            "\t\t\t\tcontinue;\n"
+            "\t\t\tgEngfuncs.pEventAPI->EV_StopAllSounds(ent, channel);\n"
+            "\t\t}\n"
+            "\t}\n"
+            "}\n\n")
+        if text.count(impl_anchor) != 1:
+            raise RuntimeError("menu sound pause fix: audio impl anchor drift")
+        text = text.replace(impl_anchor, impl + impl_anchor, 1)
+    path.write_text(text, errors="surrogateescape")
     rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
     rec["sha256"] = sha256(path)
     entry = {"rule": "menu-sound-unmuted-while-paused"}
     rules = rec.setdefault("merge_rules", [])
     if entry not in rules:
         rules.append(entry)
-    rec["edited_after_import"] = "Consume svc_setpause without setting engine cl.paused so VGUI menu sounds stay audible while gameplay is paused."
+    rec["edited_after_import"] = "Consume svc_setpause without setting engine cl.paused, keep VGUI menu sounds, and silence single-player game audio while paused."
 
     hrel = "src/game/client/svc_messages.h"
     hpath = tree / hrel
@@ -6559,7 +6732,15 @@ def apply_menu_sound_pause_fix(tree: Path, provenance: dict) -> None:
         if htext.count(anchor) != 1:
             raise RuntimeError("menu sound pause fix: header anchor drift")
         htext = htext.replace(anchor, "\tvoid SvcSetPause();\n" + anchor, 1)
-        hpath.write_text(htext, errors="surrogateescape")
+    if "void SV_UpdateSinglePlayerPauseAudio();" not in htext:
+        decl_anchor = "#include <cstddef>\n"
+        if htext.count(decl_anchor) != 1:
+            raise RuntimeError("menu sound pause fix: header decl anchor drift")
+        htext = htext.replace(
+            decl_anchor,
+            decl_anchor + "\nvoid SV_UpdateSinglePlayerPauseAudio();\n",
+            1)
+    hpath.write_text(htext, errors="surrogateescape")
     hrec = provenance.setdefault(hrel, {"origin": "this-repo", "action": "verbatim"})
     hrec["sha256"] = sha256(hpath)
     hentry = {"rule": "menu-sound-unmuted-while-paused"}
@@ -6568,7 +6749,61 @@ def apply_menu_sound_pause_fix(tree: Path, provenance: dict) -> None:
         hrules.append(hentry)
     if hrec.get("origin") == "bugfixhl" and hrec.get("action") == "verbatim":
         hrec["action"] = "verbatim+edit"
-    hrec["edited_after_import"] = "Declare CSvcMessages::SvcSetPause to observe server pause without muting menu sounds."
+    hrec["edited_after_import"] = "Declare CSvcMessages::SvcSetPause and single-player pause audio handling."
+
+    hud_rel = "src/game/client/hud.cpp"
+    hud_path = tree / hud_rel
+    hud_text = hud_path.read_text(errors="surrogateescape")
+    hud_anchor = "\tIN_RunFrame();\n\tif (CHudTimer::Get())\n"
+    hud_repl = "\tIN_RunFrame();\n\tSV_UpdateSinglePlayerPauseAudio();\n\tif (CHudTimer::Get())\n"
+    if hud_repl not in hud_text:
+        if hud_text.count(hud_anchor) != 1:
+            raise RuntimeError("menu sound pause fix: hud frame anchor drift")
+        hud_text = hud_text.replace(hud_anchor, hud_repl, 1)
+        hud_path.write_text(hud_text, errors="surrogateescape")
+    hrec = provenance.setdefault(hud_rel, {"origin": "bugfixhl", "action": "verbatim"})
+    hrec["sha256"] = sha256(hud_path)
+    entry = {"rule": "menu-sound-unmuted-while-paused"}
+    rules = hrec.setdefault("merge_rules", [])
+    if entry not in rules:
+        rules.append(entry)
+    if hrec.get("action") == "verbatim":
+        hrec["action"] = "verbatim+edit"
+
+    wrel = "src/game/client/hl/hl_weapons.cpp"
+    wpath = tree / wrel
+    wtext = wpath.read_text(errors="surrogateescape")
+    if "extern bool g_bServerPaused;" not in wtext:
+        winc = "extern BOOL UTIL_DefaultUseDecrement();\n"
+        if wtext.count(winc) != 1:
+            raise RuntimeError("menu sound pause fix: hl_weapons extern anchor drift")
+        wtext = wtext.replace(
+            winc,
+            "extern bool g_bServerPaused;\n" + winc,
+            1)
+    wold = (
+        "\t//\tRecClPostRunCmd(from, to, cmd, runfuncs, time, random_seed);\n\n"
+        "\tg_runfuncs = runfuncs;\n")
+    wnew = (
+        "\t//\tRecClPostRunCmd(from, to, cmd, runfuncs, time, random_seed);\n\n"
+        "\t// While the single-player game is paused, predicted weapons must not emit\n"
+        "\t// sounds or effects over the ESC menu.\n"
+        "\tif (g_bServerPaused && gEngfuncs.GetMaxClients() <= 1)\n"
+        "\t\trunfuncs = 0;\n"
+        "\tg_runfuncs = runfuncs;\n")
+    if wnew not in wtext:
+        if wtext.count(wold) != 1:
+            raise RuntimeError("menu sound pause fix: hl_weapons PostRunCmd anchor drift")
+        wtext = wtext.replace(wold, wnew, 1)
+    wpath.write_text(wtext, errors="surrogateescape")
+    wrec = provenance.setdefault(wrel, {"origin": "bugfixhl", "action": "verbatim"})
+    wrec["sha256"] = sha256(wpath)
+    wentry = {"rule": "menu-sound-unmuted-while-paused"}
+    wrules = wrec.setdefault("merge_rules", [])
+    if wentry not in wrules:
+        wrules.append(wentry)
+    if wrec.get("action") == "verbatim":
+        wrec["action"] = "verbatim+edit"
 
 
 def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:

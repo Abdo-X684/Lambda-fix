@@ -62,6 +62,9 @@ public:
 
 	int GetItemInfo(ItemInfo* p) override;
 
+	float GetPredictedRechargeTime() const override { return m_flRechargeTime; }
+	void SetPredictedRechargeTime(float flTime) override { m_flRechargeTime = flTime; }
+
 	BOOL UseDecrement() override
 	{
 #if defined(CLIENT_WEAPONS)

@@ -1916,6 +1916,7 @@ int GetWeaponData(struct edict_s *player, struct weapon_data_s *info)
 
 						// OP4 weapons serialize their own prediction state after the common fields.
 						gun->GetWeaponData(*item);
+						item->fuser4 = gun->GetPredictedRechargeTime();
 
 						//						item->m_flPumpTime				= max( gun->m_flPumpTime, -0.001 );
 					}

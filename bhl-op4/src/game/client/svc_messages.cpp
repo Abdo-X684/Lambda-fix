@@ -20,6 +20,8 @@
 #include "svc_messages.h"
 #include "engine_patches.h"
 #include "parsemsg.h"
+#include "const.h"
+#include "event_api.h"
 #include "vgui/client_viewport.h"
 #include "hud/timer.h"
 
@@ -728,6 +730,88 @@ void CSvcMessages::SvcSetPause()
 	// stores cl.paused there, which stops sound mixing and mutes VGUI menu
 	// clicks; gameplay remains paused on the server.
 	GetMsgBuf().GetReadPos() += 1;
+}
+
+static cvar_t *s_pPausedAmbientLevel = nullptr;
+static float s_flPausedAmbientLevel = 0.0f;
+static bool s_bPausedGameAudioMuted = false;
+static bool s_bPausedMusicPaused = false;
+
+static void SV_RestorePausedAudio()
+{
+	if (!s_bPausedGameAudioMuted)
+		return;
+	if (s_pPausedAmbientLevel)
+		s_pPausedAmbientLevel->value = s_flPausedAmbientLevel;
+	s_pPausedAmbientLevel = nullptr;
+	s_bPausedGameAudioMuted = false;
+}
+
+void SV_ResetPausedAudio()
+{
+	g_bServerPaused = false;
+	if (s_bPausedMusicPaused)
+	{
+		gEngfuncs.pfnClientCmd("cd resume\n");
+		s_bPausedMusicPaused = false;
+	}
+	SV_RestorePausedAudio();
+}
+
+void SV_UpdateSinglePlayerPauseAudio()
+{
+	const char *levelName = gEngfuncs.pfnGetLevelName();
+	if (!levelName || !levelName[0])
+	{
+		SV_ResetPausedAudio();
+		return;
+	}
+	const bool bMuteGameAudio = g_bServerPaused && gEngfuncs.GetMaxClients() <= 1;
+	if (!bMuteGameAudio)
+	{
+		if (s_bPausedMusicPaused)
+		{
+			gEngfuncs.pfnClientCmd("cd resume\n");
+			s_bPausedMusicPaused = false;
+		}
+		SV_RestorePausedAudio();
+		return;
+	}
+	// Stop every game channel once when the pause starts. VGUI menu clicks
+	// use the local player's CHAN_ITEM, so keep that channel free afterwards.
+	if (!s_bPausedGameAudioMuted)
+	{
+		for (int ent = -1; ent < 900; ++ent)
+		{
+			for (int channel = CHAN_AUTO; channel <= CHAN_STATIC; ++channel)
+				gEngfuncs.pEventAPI->EV_StopAllSounds(ent, channel);
+		}
+		s_pPausedAmbientLevel = gEngfuncs.pfnGetCvarPointer("ambient_level");
+		if (s_pPausedAmbientLevel)
+		{
+			s_flPausedAmbientLevel = s_pPausedAmbientLevel->value;
+			s_pPausedAmbientLevel->value = 0.0f;
+		}
+		s_bPausedGameAudioMuted = true;
+	}
+	if (!s_bPausedMusicPaused)
+	{
+		gEngfuncs.pfnClientCmd("cd pause\n");
+		s_bPausedMusicPaused = true;
+	}
+	const cl_entity_t *localPlayer = gEngfuncs.GetLocalPlayer();
+	const int localIndex = localPlayer ? localPlayer->index : 1;
+	const int localEntities[3] = { -1, 0, localIndex };
+	for (int i = 0; i < 3; ++i)
+	{
+		const int ent = localEntities[i];
+		for (int channel = CHAN_AUTO; channel <= CHAN_STATIC; ++channel)
+		{
+			if (ent == localIndex && channel == CHAN_ITEM)
+				continue;
+			gEngfuncs.pEventAPI->EV_StopAllSounds(ent, channel);
+		}
+	}
 }
 
 void CSvcMessages::SvcUpdateUserInfo()

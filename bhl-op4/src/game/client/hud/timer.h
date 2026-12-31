@@ -9,6 +9,7 @@ public:
 	void StartRunTimer();
 	void StopRunTimer();
 	void ResetRunTimer();
+	void NotifyLoadCommand();
 	void Frame();
 	void ResetMultiplayerSession();
 	void Init();
@@ -44,6 +45,8 @@ private:
 	char m_runTimerLastMap[64] = {};
 	double m_flLastRunTimerTime = 0.0;
 	double m_flRunTimerDisconnectedTime = -1.0;
+	bool m_bRunTimerLoadPending = false;
+	double m_flRunTimerLoadTime = 0.0;
 	bool m_bWasMultiplayer = false;
 	enum
 	{

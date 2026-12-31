@@ -576,6 +576,7 @@ void CHud::Frame(double time)
 	colorpicker::gTexMgr.RunFrame();
 
 	IN_RunFrame();
+	SV_UpdateSinglePlayerPauseAudio();
 	if (CHudTimer::Get())
 		CHudTimer::Get()->Frame();
 

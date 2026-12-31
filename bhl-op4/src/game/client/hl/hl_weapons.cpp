@@ -24,7 +24,8 @@
 	 * op4/op4_client_prediction.cpp; declaring them here avoids
 	 * pulling server-only compat definitions into BHL's client
 	 * translation unit. */
-	extern BOOL UTIL_DefaultUseDecrement();
+	extern bool g_bServerPaused;
+extern BOOL UTIL_DefaultUseDecrement();
 	extern int UTIL_DefaultPlaybackFlags();
 
 	#include "weapons/CDisplacer.h"
@@ -836,6 +837,7 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 			player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType] = (int)from->client.vuser4[2];
 
 		pCurrent->SetWeaponData(*pfrom);
+		pCurrent->SetPredictedRechargeTime(pfrom->fuser4);
 	}
 
 	// For random weapon events, use this seed to seed random # generator
@@ -1028,6 +1030,7 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 			to->client.vuser4[2] = player.m_rgAmmo[pCurrent->m_iSecondaryAmmoType];
 
 		pCurrent->GetWeaponData(*pto);
+		pto->fuser4 = pCurrent->GetPredictedRechargeTime();
 
 		/*		if ( pto->m_flPumpTime != -9999 )
 		{
@@ -1108,6 +1111,10 @@ void CL_DLLEXPORT HUD_PostRunCmd(struct local_state_s *from, struct local_state_
 {
 	//	RecClPostRunCmd(from, to, cmd, runfuncs, time, random_seed);
 
+	// While the single-player game is paused, predicted weapons must not emit
+	// sounds or effects over the ESC menu.
+	if (g_bServerPaused && gEngfuncs.GetMaxClients() <= 1)
+		runfuncs = 0;
 	g_runfuncs = runfuncs;
 
 #if defined(CLIENT_WEAPONS)

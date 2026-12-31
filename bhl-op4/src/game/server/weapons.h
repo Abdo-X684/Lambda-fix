@@ -300,6 +300,8 @@ public:
 	/* OP4-MERGE: OP4 weapon prediction API */
 	virtual void GetWeaponData(weapon_data_t &data) {}
 	virtual void SetWeaponData(const weapon_data_t &data) {}
+	virtual float GetPredictedRechargeTime() const { return 0.0f; }
+	virtual void SetPredictedRechargeTime(float flTime) {}
 	virtual void DecrementTimers() {}
 	virtual void IncrementAmmo(CBasePlayer *pPlayer) {}
 	virtual float GetNextAttackDelay(float delay);

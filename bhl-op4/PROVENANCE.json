@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "733fa3e7d05fb0b482d88b521208fc57362825d1fc6deed645f3e3c5d6aed1fc",
+    "tree_sha256": "765520a752ed3a07db9c490754d44d013efe9c4f04bb2cb963ebdc0629043760",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -2124,7 +2124,7 @@
           "rule": "color-picker-viewport-popup"
         }
       ],
-      "sha256": "0545e72d5029781abea288c29bc9af5743b259fab057bc8bc56f6cef00e4e80a"
+      "sha256": "99f1bdc80e06804ad9630a3cc4130613eb45f01a3de1c89f2436f3b2d94f7d11"
     },
     "src/game/client/gameui/gameui_viewport.h": {
       "action": "verbatim+edit",
@@ -2137,7 +2137,7 @@
           "rule": "startup-black-until-menu"
         }
       ],
-      "sha256": "dcab2197873761ca941d9ea94a4bce3fecbe6ed9cb60dc6b3a6ee2aafcf5497b"
+      "sha256": "74136864a89cb21744f8859f62120b35d6c9dbd53fea258c2e3b4ceb796ddb66"
     },
     "src/game/client/gameui/options/adv_options_dialog.cpp": {
       "action": "verbatim+edit",
@@ -2589,10 +2589,19 @@
         },
         {
           "rule": "op4-client-prediction-lookup"
+        },
+        {
+          "rule": "shock-recharge-client-receive"
+        },
+        {
+          "rule": "shock-recharge-client-send"
+        },
+        {
+          "rule": "menu-sound-unmuted-while-paused"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "13154e4d58ddc2ed6f6245da866df26d24c7230646793fa592b70fa6c27edc5d"
+      "sha256": "cf2a42f6ed843fc95593ff4698701a7ba8482124d68e24bface23f76e59a4240"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2617,6 +2626,9 @@
         },
         {
           "rule": "op4-ctf-menu-visuals"
+        },
+        {
+          "rule": "menu-sound-unmuted-while-paused"
         }
       ],
       "origin": "bugfixhl",
@@ -2630,7 +2642,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "881ece0f3233601d28b70df4f93336cd3b686061920a1a1979a9371f772a7fa5"
+      "sha256": "0467890813c72aa8a48e920bd15169da1c3589a641ba25c52db5ee472d0d677c"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3252,7 +3264,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "641422e8547e7820c6eda96b1383f41ad13eb7a923086a958b0749e44079ee3e"
+      "sha256": "cfa767991801d2f173e3b09deda1844a0de6d343c3592abde1d8a320aeac52d2"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3272,7 +3284,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "4a4c6ec1cddd99328b6460da50a2c943497ad207b091fabf4f43dcd824acfa5d"
+      "sha256": "3cc64c4be77e34579da608e7cbda4cc5702a52ad78b8855d1a89705deabb103a"
     },
     "src/game/client/hud/train.cpp": {
       "action": "verbatim",
@@ -3406,7 +3418,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "e07eb7152cc7d4575a328b98d27e5794a0864a712f0564aae3b7c2d033efe963"
+      "sha256": "9aa246ccc4376dbda68efa9af2f1c7f6a7c3b1f7196614bfecf18c4dd89e4f66"
     },
     "src/game/client/inputw32.cpp": {
       "action": "verbatim",
@@ -3860,7 +3872,7 @@
     "src/game/client/svc_messages.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Consume svc_setpause without setting engine cl.paused so VGUI menu sounds stay audible while gameplay is paused.",
+      "edited_after_import": "Consume svc_setpause without setting engine cl.paused, keep VGUI menu sounds, and silence single-player game audio while paused.",
       "merge_rules": [
         {
           "rule": "local-bhl-fixes"
@@ -3870,19 +3882,19 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "bba2f9ecd09add1d5446f8c19c148f0c759502afbf5c1c3d8e0f2457de381147"
+      "sha256": "86d29b4356f99b1a5b34b46d6e2faf1e5f87b3640a1345bee749699276c84be0"
     },
     "src/game/client/svc_messages.h": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Declare CSvcMessages::SvcSetPause to observe server pause without muting menu sounds.",
+      "edited_after_import": "Declare CSvcMessages::SvcSetPause and single-player pause audio handling.",
       "merge_rules": [
         {
           "rule": "menu-sound-unmuted-while-paused"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9e42e3f177a5e6a4630c266375380b09856e8888c641bf2e60538763ae4d981a"
+      "sha256": "302aa7fdd8cd951554bfa1eafa57fbbf8c4695e021c8ad865d6c959c0a0150ac"
     },
     "src/game/client/tf_defs.h": {
       "action": "verbatim",
@@ -4534,6 +4546,9 @@
           "rule": "op4-run-timer-stop-option"
         },
         {
+          "rule": "shock-recharge-server-send"
+        },
+        {
           "rule": "op4-run-timer-clear-on-last-client-disconnect"
         },
         {
@@ -4581,7 +4596,7 @@
           "rule": "multiplayer-disconnect-null-safe-model-cache"
         }
       ],
-      "sha256": "c10bb1c073a6c409b20f03d1fe5354f5f817e736c7e6d717ed634954378e67cc"
+      "sha256": "a5cfec6a5f8e7b96720624b5a2133c7953dc32a04126d072906892e885569c08"
     },
     "src/game/server/client.h": {
       "action": "verbatim",
@@ -7950,6 +7965,11 @@
     "src/game/server/op4/dlls/weapons/CShockRifle.h": {
       "action": "op4+compat-patch",
       "commit": "5368be7f8eba",
+      "merge_rules": [
+        {
+          "rule": "shock-recharge-header-accessors"
+        }
+      ],
       "origin": "op4",
       "patch_rules": [
         {
@@ -7981,7 +8001,7 @@
           "rule": "bhl-holster-skiplocal"
         }
       ],
-      "sha256": "b178e3dd971c3c3f0bf713dbcfed9bb6917152a19071138c9796a23196ad2ef5",
+      "sha256": "9fdc6de5f46db73634f6e6a678710aa9b044bf579005ec043d9ab386affe1039",
       "upstream_path": "dlls/weapons/CShockRifle.h"
     },
     "src/game/server/op4/dlls/weapons/CSniperRifle.cpp": {
@@ -9024,11 +9044,14 @@
           "rule": "op4-ctf-init-hornet-save"
         },
         {
+          "rule": "shock-recharge-base-virtuals"
+        },
+        {
           "rule": "local-bhl-fixes"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "45f7b13c2514fb8ee2ca78be5c74f8162f06b92d2701e0fafee4222fd06a78e7"
+      "sha256": "1e06493f6ffc4d1a97abd3ac12517d348edeb73f4e5c701cf4b0b8a3030f01fa"
     },
     "src/game/server/world.cpp": {
       "action": "bhl+op4-merge",

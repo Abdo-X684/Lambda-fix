@@ -182,6 +182,40 @@ def prepare(out: Path) -> None:
         '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
         '\t\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
         "dlls/player.cpp clear observer physics state after CTF character selection")
+    # Rope detach by moving down must return immediately. Without the return,
+    # the old code continues into the jump block with m_pRope already null.
+    text = replace_exact(
+        text,
+        '\t\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n\n'
+        '\t\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
+        '\t\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
+        '\t\t\t\t\t\t\t\tm_pRope = nullptr;\n'
+        '\t\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
+        '\t\t\t\t\t\t\t}\n',
+        '\t\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n\n'
+        '\t\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
+        '\t\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
+        '\t\t\t\t\t\t\t\tm_pRope = nullptr;\n'
+        '\t\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
+        '\t\t\t\t\t\t\t\treturn;\n'
+        '\t\t\t\t\t\t\t}\n',
+        "dlls/player.cpp rope forward detach return")
+    text = replace_exact(
+        text,
+        '\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n'
+        '\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
+        '\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
+        '\t\t\t\t\t\t\tm_pRope = nullptr;\n'
+        '\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
+        '\t\t\t\t\t\t}\n',
+        '\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n'
+        '\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
+        '\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
+        '\t\t\t\t\t\t\tm_pRope = nullptr;\n'
+        '\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
+        '\t\t\t\t\t\t\treturn;\n'
+        '\t\t\t\t\t\t}\n',
+        "dlls/player.cpp rope back detach return")
     player.write_text(text, encoding="utf-8")
 
     # BHL server systems + speedrun core.
@@ -287,7 +321,35 @@ def prepare(out: Path) -> None:
         "\tplayer->SetObjectBoostFromUserinfo(infobuffer);\n"
         "\tplayer->SetBhopCapFromUserinfo(infobuffer);\n",
         "dlls/client.cpp user preference userinfo sync")
+    text = replace_exact(
+        text,
+        "\t\t\t\t\t\tgun->GetWeaponData(*item);\n",
+        "\t\t\t\t\t\tgun->GetWeaponData(*item);\n"
+        "\t\t\t\t\t\titem->fuser4 = gun->GetPredictedRechargeTime();\n",
+        "dlls/client.cpp shock recharge prediction sync")
     client_src.write_text(text, encoding="utf-8")
+
+    weapons_header = out / "dlls/weapons.h"
+    text = weapons_header.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "\tvirtual void SetWeaponData(const weapon_data_t& data) {}\n",
+        "\tvirtual void SetWeaponData(const weapon_data_t& data) {}\n"
+        "\tvirtual float GetPredictedRechargeTime() const { return 0.0f; }\n"
+        "\tvirtual void SetPredictedRechargeTime(float flTime) {}\n",
+        "dlls/weapons.h shock recharge base virtuals")
+    weapons_header.write_text(text, encoding="utf-8")
+
+    shock_header = out / "dlls/weapons/CShockRifle.h"
+    text = shock_header.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "\tbool GetItemInfo(ItemInfo* p) override;\n",
+        "\tbool GetItemInfo(ItemInfo* p) override;\n\n"
+        "\tfloat GetPredictedRechargeTime() const override { return m_flRechargeTime; }\n"
+        "\tvoid SetPredictedRechargeTime(float flTime) override { m_flRechargeTime = flTime; }\n",
+        "dlls/weapons/CShockRifle.h shock recharge accessors")
+    shock_header.write_text(text, encoding="utf-8")
 
     # LF-OBJECT-BOOST-TOGGLE: mirror the client's Advanced Options preference
     # into the player's physics info string ("ob") so both movement code and
@@ -648,6 +710,16 @@ def verify(tree: Path) -> list[str]:
         "client.cpp missing trigger state frame hook")
     chk("SR_Server_RopeState_StartFrame();" in client,
         "client.cpp missing rope state frame hook")
+    chk("item->fuser4 = gun->GetPredictedRechargeTime();" in client,
+        "client.cpp missing shock rifle recharge prediction sync")
+    weapons_header = (tree / "dlls/weapons.h").read_text(encoding="utf-8")
+    chk("virtual float GetPredictedRechargeTime() const" in weapons_header
+        and "virtual void SetPredictedRechargeTime(float flTime)" in weapons_header,
+        "weapons.h missing shock rifle recharge prediction virtuals")
+    shock_header = (tree / "dlls/weapons/CShockRifle.h").read_text(encoding="utf-8")
+    chk("GetPredictedRechargeTime() const override { return m_flRechargeTime; }" in shock_header
+        and "SetPredictedRechargeTime(float flTime) override" in shock_header,
+        "CShockRifle.h missing shock rifle recharge accessors")
     geneworm = (tree / "dlls/geneworm.cpp").read_text(encoding="utf-8")
     chk('SR_Server_RunTimer_StopOnGeneWorm();' in geneworm,
         "geneworm.cpp must honor the run timer stop option on the Gene Worm death")

@@ -65,6 +65,35 @@ class WeaponPredictionStateTests(unittest.TestCase):
         self.assertLess(client.index('pCurrent->m_fireState = pfrom->iuser3;'), client.index('pCurrent->SetWeaponData(*pfrom);'))
         self.assertLess(client.index('pto->iuser3 = pCurrent->m_fireState;'), client.index('pCurrent->GetWeaponData(*pto);'))
 
+    def test_shock_rifle_recharge_deadline_is_synced_without_rewriting_methods(self):
+        header = (ROOT / 'server/op4/dlls/weapons/CShockRifle.h').read_text()
+        weapons = (ROOT / 'server/weapons.h').read_text()
+        server = (ROOT / 'server/client.cpp').read_text()
+        client = (ROOT / 'client/hl/hl_weapons.cpp').read_text()
+        prepare = (REPO_ROOT / 'tools/prepare_op4_msvc_server.py').read_text()
+        self.assertIn('GetPredictedRechargeTime() const override { return m_flRechargeTime; }', header)
+        self.assertIn('SetPredictedRechargeTime(float flTime) override', header)
+        self.assertIn('virtual float GetPredictedRechargeTime() const', weapons)
+        self.assertIn('virtual void SetPredictedRechargeTime(float flTime)', weapons)
+        self.assertIn('item->fuser4 = gun->GetPredictedRechargeTime();', server)
+        self.assertIn('pCurrent->SetPredictedRechargeTime(pfrom->fuser4);', client)
+        self.assertIn('pto->fuser4 = pCurrent->GetPredictedRechargeTime();', client)
+        self.assertNotIn('GetPredictedRechargeTime() - gpGlobals->time', server)
+        self.assertNotIn('gpGlobals->time + pfrom->fuser4', client)
+        self.assertLess(client.index('pCurrent->SetWeaponData(*pfrom);'),
+                        client.index('pCurrent->SetPredictedRechargeTime(pfrom->fuser4);'))
+        self.assertLess(client.index('pCurrent->GetWeaponData(*pto);'),
+                        client.index('pto->fuser4 = pCurrent->GetPredictedRechargeTime();'))
+        delta = (REPO_ROOT / 'data/delta.lst').read_text()
+        weapon_delta = delta.split('weapon_data_t none', 1)[1].split('event_t none', 1)[0]
+        self.assertIn('DEFINE_DELTA( fuser4, DT_SIGNED | DT_FLOAT, 22, 1000.0 )', weapon_delta)
+        package = (REPO_ROOT / 'tools/package_op4_current_windows.py').read_text()
+        self.assertIn('files["gearbox_addon/delta.lst"] = (ROOT / "data/delta.lst").read_bytes()', package)
+        self.assertIn('dlls/client.cpp shock recharge prediction sync', prepare)
+        self.assertIn('item->fuser4 = gun->GetPredictedRechargeTime();', prepare)
+        self.assertIn('dlls/weapons/CShockRifle.h shock recharge accessors', prepare)
+        self.assertIn('client.cpp missing shock rifle recharge prediction sync', prepare)
+
     def test_shock_rifle_keeps_pinned_op4_prediction_state(self):
         header = (ROOT / 'server/op4/dlls/weapons/CShockRifle.h').read_text()
         source = (ROOT / 'server/op4/dlls/weapons/CShockRifle.cpp').read_text()

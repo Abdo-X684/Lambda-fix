@@ -154,8 +154,9 @@ def collect() -> tuple[list[str], str]:
     delta = (ROOT / "data/delta.lst").read_text()
     chk("DEFINE_DELTA( iuser4, DT_INTEGER, 8, 1.0 )" in delta
         and "DEFINE_DELTA( m_iId, DT_INTEGER, 6, 1.0 )" in delta
-        and "DEFINE_DELTA( health, DT_SIGNED | DT_FLOAT, 11, 1.0 )" in delta,
-        "merged delta is missing OP4 iuser4/6-bit m_iId or BHL 11-bit health")
+        and "DEFINE_DELTA( health, DT_SIGNED | DT_FLOAT, 11, 1.0 )" in delta
+        and "DEFINE_DELTA( fuser4, DT_SIGNED | DT_FLOAT, 22, 1000.0 )" in delta,
+        "merged delta is missing OP4 iuser4/6-bit m_iId, BHL 11-bit health or weapon fuser4")
     for rel, markers in {
         "src/game/client/hl/hl_weapons.cpp": (
             "CBasePlayerItem::ItemInfoArray[info.iId] = info;",

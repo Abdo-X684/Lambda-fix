@@ -19,6 +19,8 @@
 #include "net.h"
 #include "demo.h"
 #include "demo_api.h"
+#include "gameui/gameui_viewport.h"
+#include "cmd_function_t.h"
 
 #define NET_API gEngfuncs.pNetAPI
 
@@ -39,6 +41,25 @@ ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCV
 ConVar cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE, "Stop the run timer while the ESC menu is open");
 extern bool g_bGamePaused;
 extern bool g_bServerPaused;
+
+static CmdFunction s_pfnRunTimerLoadCommand = nullptr;
+static CmdFunction s_pfnRunTimerReloadCommand = nullptr;
+
+static void RunTimerLoadCommand()
+{
+	if (CHudTimer::Get())
+		CHudTimer::Get()->NotifyLoadCommand();
+	if (s_pfnRunTimerLoadCommand)
+		s_pfnRunTimerLoadCommand();
+}
+
+static void RunTimerReloadCommand()
+{
+	if (CHudTimer::Get())
+		CHudTimer::Get()->NotifyLoadCommand();
+	if (s_pfnRunTimerReloadCommand)
+		s_pfnRunTimerReloadCommand();
+}
 
 CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
 {
@@ -85,6 +106,19 @@ void CHudTimer::Init()
 	m_pCvarHudTimer = gEngfuncs.pfnRegisterVariable("hud_timer", "1", FCVAR_BHL_ARCHIVE);
 	m_pCvarHudTimerSync = gEngfuncs.pfnRegisterVariable("hud_timer_sync", "1", FCVAR_BHL_ARCHIVE);
 	m_pCvarHudNextmap = gEngfuncs.pfnRegisterVariable("hud_nextmap", "1", FCVAR_BHL_ARCHIVE);
+	for (cmd_function_t *item = gEngfuncs.GetFirstCmdFunctionHandle(); item; item = item->next)
+	{
+		if (!strcmp(item->name, "load") && !s_pfnRunTimerLoadCommand)
+		{
+			s_pfnRunTimerLoadCommand = item->function;
+			item->function = RunTimerLoadCommand;
+		}
+		else if (!strcmp(item->name, "reload") && !s_pfnRunTimerReloadCommand)
+		{
+			s_pfnRunTimerReloadCommand = item->function;
+			item->function = RunTimerReloadCommand;
+		}
+	}
 };
 
 void CHudTimer::VidInit()
@@ -147,6 +181,12 @@ void CHudTimer::StopRunTimer()
 	m_runTimerRunning = false;
 }
 
+void CHudTimer::NotifyLoadCommand()
+{
+	m_bRunTimerLoadPending = true;
+	m_flRunTimerLoadTime = gEngfuncs.GetAbsoluteTime();
+}
+
 void CHudTimer::ResetRunTimer()
 {
 	m_runTimerTime = 0.0;
@@ -158,22 +198,32 @@ void CHudTimer::ResetRunTimer()
 void CHudTimer::Frame()
 {
 	// Update the run timer at the main menu too; HUD_Think does not run there.
-	// One frame of empty level name occurs on map transitions and loading,
-	// so only clear the run after a short grace period.
+	// Keep the elapsed time across death, save loading and map loading; only
+	// clear it once the main menu is actually visible after leaving the game.
 	const char *levelName = gEngfuncs.pfnGetLevelName();
 	const bool bDisconnected = !levelName || !levelName[0];
 	const double absTime = gEngfuncs.GetAbsoluteTime();
+	if (m_bRunTimerLoadPending &&
+		(!bDisconnected || absTime - m_flRunTimerLoadTime > 30.0))
+		m_bRunTimerLoadPending = false;
 	if (bDisconnected)
 	{
-		if (m_flRunTimerDisconnectedTime < 0.0)
-			m_flRunTimerDisconnectedTime = absTime;
 		m_flLastRunTimerTime = gEngfuncs.GetClientTime();
-		if (absTime - m_flRunTimerDisconnectedTime >= 0.1)
+		if (IsMainMenuVisible() && !m_bRunTimerLoadPending)
 		{
-			m_runTimerRunning = false;
-			m_runTimerTime = 0.0;
-			m_runTimerAutoStartUsed = false;
-			m_runTimerLastMap[0] = 0;
+			if (m_flRunTimerDisconnectedTime < 0.0)
+				m_flRunTimerDisconnectedTime = absTime;
+			if (absTime - m_flRunTimerDisconnectedTime >= 1.0)
+			{
+				m_runTimerRunning = false;
+				m_runTimerTime = 0.0;
+				m_runTimerAutoStartUsed = false;
+				m_runTimerLastMap[0] = 0;
+			}
+		}
+		else
+		{
+			m_flRunTimerDisconnectedTime = -1.0;
 		}
 	}
 	else
@@ -590,13 +640,6 @@ void CHudTimer::Think(void)
 			*dot = 0;
 		if (strcmp(mapName, m_runTimerLastMap) != 0)
 		{
-			// Entering the campaign start from another map is a new run.
-			if (!strcmp(mapName, "of0a0") && m_runTimerLastMap[0])
-			{
-				m_runTimerTime = 0.0;
-				m_runTimerRunning = false;
-				m_runTimerAutoStartUsed = false;
-			}
 			strncpy(m_runTimerLastMap, mapName, sizeof(m_runTimerLastMap) - 1);
 			m_runTimerLastMap[sizeof(m_runTimerLastMap) - 1] = 0;
 		}

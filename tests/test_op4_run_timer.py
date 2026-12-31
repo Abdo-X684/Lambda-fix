@@ -296,15 +296,31 @@ class RunTimerTests(unittest.TestCase):
         self.assertIn('CHudTimer::Get()->Frame();', hud)
         frame = timer.split('void CHudTimer::Frame()', 1)[1].split(
             'int CHudTimer::MsgFunc_Timer', 1)[0]
-        self.assertIn('m_flRunTimerDisconnectedTime >= 0.1', frame)
+        self.assertIn('m_flRunTimerDisconnectedTime >= 1.0', frame)
+        self.assertIn('IsMainMenuVisible() && !m_bRunTimerLoadPending', frame)
         self.assertIn('m_flLastRunTimerTime = gEngfuncs.GetClientTime();', frame)
+        self.assertIn('void NotifyLoadCommand();', header)
+        self.assertIn('bool m_bRunTimerLoadPending = false;', header)
+        self.assertIn('double m_flRunTimerLoadTime = 0.0;', header)
+        self.assertIn('RunTimerLoadCommand', timer)
+        self.assertIn('RunTimerReloadCommand', timer)
+        self.assertIn('s_pfnRunTimerLoadCommand = item->function;', timer)
+        self.assertIn('s_pfnRunTimerReloadCommand = item->function;', timer)
+        self.assertIn('void CHudTimer::NotifyLoadCommand()', timer)
         for reset in ('m_runTimerRunning = false;', 'm_runTimerTime = 0.0;',
                       'm_runTimerAutoStartUsed = false;', 'm_runTimerLastMap[0] = 0;'):
             self.assertIn(reset, frame)
         self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', frame)
         think = timer.split('void CHudTimer::Think(void)', 1)[1]
         self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', think)
+        self.assertIn('m_bRunTimerLoadPending', frame)
+        self.assertNotIn('if (!strcmp(mapName, "of0a0") && m_runTimerLastMap[0])', think)
         self.assertIn('double m_flRunTimerDisconnectedTime = -1.0;', header)
+        viewport = (ROOT / 'src/game/client/gameui/gameui_viewport.cpp').read_text()
+        viewport_h = (ROOT / 'src/game/client/gameui/gameui_viewport.h').read_text()
+        self.assertIn('bool IsMainMenuVisible();', viewport_h)
+        self.assertIn('bool IsMainMenuVisible()', viewport)
+        self.assertIn('!IsPanelVisibleByName(gameUIRoot, "LoadingDialog")', viewport)
 
     def test_legacy_use_slowdown_is_enabled_for_object_boost(self):
         client = (ROOT / 'src/game/client/hud_redraw.cpp').read_text()
