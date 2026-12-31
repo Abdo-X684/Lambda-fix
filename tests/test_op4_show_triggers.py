@@ -35,7 +35,7 @@ class ShowTriggersTest(unittest.TestCase):
         self.assertIn('20.0f / 255.0f', renderer)
         self.assertIn('if (active)', renderer)
         self.assertIn('trigger.classname == "trigger_transition"', renderer)
-        self.assertIn('pfnHookUserMsg((char *)"ShowTriggers", HUD_MsgFunc_ShowTriggers);', client)
+        self.assertIn('pfnHookUserMsg((char *)"ShowTrigger", HUD_MsgFunc_ShowTriggers);', client)
         self.assertIn('#include "hud/map_triggers.h"', client)
         self.assertNotIn('poly->numverts - 1; vertex >= 0; --vertex', renderer)
         self.assertNotIn('alpha * 0.5f', renderer)
@@ -90,7 +90,7 @@ class ShowTriggersTest(unittest.TestCase):
             self.assertIn(text, integration)
         self.assertIn('SR_Server_Triggers_StartFrame();', header)
         self.assertIn('SR_Server_Triggers_StartFrame();', prepare)
-        self.assertIn('REG_USER_MSG("ShowTriggers", -1)', prepare)
+        self.assertIn('REG_USER_MSG("ShowTrigger", -1)', prepare)
 
     def test_server_sends_multiplayer_match_timer(self):
         server = (ROOT.parent / 'integration/op4_server/sr_server.cpp').read_text()

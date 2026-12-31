@@ -38,13 +38,20 @@ bool g_bDecentJumped = false;
 bool g_bLongJumped = false;
 bool g_bBunnyhopJumped = false;
 bool g_bOnRope = false;
+bool g_bRopeJumpSuppressed = false;
+extern kbutton_t in_jump;
 
 int IN_MsgFunc_RopeState(const char *pszName, int iSize, void *pbuf)
 {
 	if (iSize < 1)
 		return 0;
 	BEGIN_READ(pbuf, iSize);
+	const bool bWasOnRope = g_bOnRope;
 	g_bOnRope = READ_BYTE() != 0;
+	if (g_bOnRope && !bWasOnRope)
+		g_bRopeJumpSuppressed = (in_jump.state & 3) != 0;
+	else if (!g_bOnRope)
+		g_bRopeJumpSuppressed = false;
 	return 1;
 }
 
@@ -891,7 +898,11 @@ int CL_ButtonBits(int bResetState)
 
 	if (in_jump.state & 3)
 	{
-		if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator
+		if (g_bOnRope && g_bRopeJumpSuppressed)
+		{
+			// Space was already held when grabbing the rope; wait for a fresh press.
+		}
+		else if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator
 		{
 			bits |= IN_JUMP;
 		}
@@ -920,6 +931,7 @@ int CL_ButtonBits(int bResetState)
 	}
 	else
 	{
+		g_bRopeJumpSuppressed = false;
 		g_bDecentJumped = false;
 	}
 

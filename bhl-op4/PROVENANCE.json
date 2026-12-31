@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "b0029fb4b3e2565fa7d58026fb4ef381c5d3aa64f5a8588b4d2050d0cd6ec64a",
+    "tree_sha256": "733fa3e7d05fb0b482d88b521208fc57362825d1fc6deed645f3e3c5d6aed1fc",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -2283,7 +2283,7 @@
           "rule": "advanced-options-combobox-null-safe-apply"
         }
       ],
-      "sha256": "c90c395459c08f8ed73ad5fcd13d3ebfe574e8a6b8d0854c23c43e5895aae353"
+      "sha256": "1b0d216051e8aa676d051ead99f30c05dc4b3b187d24a575c9a00233003defbf"
     },
     "src/game/client/gameui/options/cvar_combo_box.h": {
       "action": "verbatim",
@@ -2630,7 +2630,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "8b34efa7260da03eec5cb709a549f035430f15fc020c903d5298076d49c0c4e4"
+      "sha256": "881ece0f3233601d28b70df4f93336cd3b686061920a1a1979a9371f772a7fa5"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3252,7 +3252,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "fa7bca545b2a745924f51a2ea146f4049e1aecff81c401ad84c5d5808d2fc8c5"
+      "sha256": "641422e8547e7820c6eda96b1383f41ad13eb7a923086a958b0749e44079ee3e"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3272,7 +3272,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "c9b23fa36261157b9dd65e0ecf4a10620a90a9f80cfa5311d36da7ed9e9e1d22"
+      "sha256": "4a4c6ec1cddd99328b6460da50a2c943497ad207b091fabf4f43dcd824acfa5d"
     },
     "src/game/client/hud/train.cpp": {
       "action": "verbatim",
@@ -3406,7 +3406,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9aa246ccc4376dbda68efa9af2f1c7f6a7c3b1f7196614bfecf18c4dd89e4f66"
+      "sha256": "e07eb7152cc7d4575a328b98d27e5794a0864a712f0564aae3b7c2d033efe963"
     },
     "src/game/client/inputw32.cpp": {
       "action": "verbatim",
@@ -3860,20 +3860,29 @@
     "src/game/client/svc_messages.cpp": {
       "action": "verbatim+edit",
       "commit": "4d32095e3c33",
-      "edited_after_import": "Clamp commands to the buffer in SanitizeCommands, fix length accounting, and stop cleanly at missing separators.",
+      "edited_after_import": "Consume svc_setpause without setting engine cl.paused so VGUI menu sounds stay audible while gameplay is paused.",
       "merge_rules": [
         {
           "rule": "local-bhl-fixes"
+        },
+        {
+          "rule": "menu-sound-unmuted-while-paused"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "d98c08fc87c31d1081ecb8ddffc9540e77f5642d4b4f3a9d48f03d615e7c726f"
+      "sha256": "bba2f9ecd09add1d5446f8c19c148f0c759502afbf5c1c3d8e0f2457de381147"
     },
     "src/game/client/svc_messages.h": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Declare CSvcMessages::SvcSetPause to observe server pause without muting menu sounds.",
+      "merge_rules": [
+        {
+          "rule": "menu-sound-unmuted-while-paused"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "c8afd8ea9ece05d6a630dd40a87c37abe8a1c7232b8245a7a2c0e22e3a948d95"
+      "sha256": "9e42e3f177a5e6a4630c266375380b09856e8888c641bf2e60538763ae4d981a"
     },
     "src/game/client/tf_defs.h": {
       "action": "verbatim",
@@ -8585,7 +8594,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "c0e8fc2b609fe0a9ada3a9cced27cfd78b0444166124cb0f49e74d50983c7476"
+      "sha256": "27b35c52c8e25a561ff7cefc477dc516a948764d107aec5fe280e8f13dae3359"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",

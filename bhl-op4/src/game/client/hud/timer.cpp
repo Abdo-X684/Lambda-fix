@@ -38,6 +38,7 @@ ConVar cl_run_start_of1a1("cl_run_start_of1a1", "0", FCVAR_BHL_ARCHIVE | FCVAR_U
 ConVar cl_run_stop_geneworm("cl_run_stop_geneworm", "1", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Stop the run timer when the Gene Worm dies");
 ConVar cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE, "Stop the run timer while the ESC menu is open");
 extern bool g_bGamePaused;
+extern bool g_bServerPaused;
 
 CON_COMMAND(lf_timer_start, "Start or resume the single-player run timer")
 {
@@ -152,6 +153,33 @@ void CHudTimer::ResetRunTimer()
 	m_runTimerRunning = false;
 	// Reset is explicit: never unexpectedly restart on the next frame.
 	m_runTimerAutoStartUsed = true;
+}
+
+void CHudTimer::Frame()
+{
+	// Update the run timer at the main menu too; HUD_Think does not run there.
+	// One frame of empty level name occurs on map transitions and loading,
+	// so only clear the run after a short grace period.
+	const char *levelName = gEngfuncs.pfnGetLevelName();
+	const bool bDisconnected = !levelName || !levelName[0];
+	const double absTime = gEngfuncs.GetAbsoluteTime();
+	if (bDisconnected)
+	{
+		if (m_flRunTimerDisconnectedTime < 0.0)
+			m_flRunTimerDisconnectedTime = absTime;
+		m_flLastRunTimerTime = gEngfuncs.GetClientTime();
+		if (absTime - m_flRunTimerDisconnectedTime >= 0.1)
+		{
+			m_runTimerRunning = false;
+			m_runTimerTime = 0.0;
+			m_runTimerAutoStartUsed = false;
+			m_runTimerLastMap[0] = 0;
+		}
+	}
+	else
+	{
+		m_flRunTimerDisconnectedTime = -1.0;
+	}
 }
 
 int CHudTimer::MsgFunc_Timer(const char *pszName, int iSize, void *pbuf)
@@ -545,26 +573,7 @@ void CHudTimer::Think(void)
 		}
 	}
 	const char *levelName = gEngfuncs.pfnGetLevelName();
-	const bool bDisconnected = !levelName || !levelName[0];
-	if (bDisconnected)
-	{
-		// Loading screens briefly clear the level name. Keep the run timer
-		// state across a short transition and only rebase the clock so
-		// loading time is not counted. A real disconnect (leaving the map)
-		// clears the run after one second.
-		const double absTime = gEngfuncs.GetAbsoluteTime();
-		if (m_flRunTimerDisconnectedTime < 0.0)
-			m_flRunTimerDisconnectedTime = absTime;
-		m_flLastRunTimerTime = flTime;
-		if (absTime - m_flRunTimerDisconnectedTime >= 1.0)
-		{
-			m_runTimerRunning = false;
-			m_runTimerTime = 0.0;
-			m_runTimerAutoStartUsed = false;
-			m_runTimerLastMap[0] = 0;
-		}
-	}
-	else if (!m_bWasMultiplayer)
+	if (!m_bWasMultiplayer)
 	{
 		m_flRunTimerDisconnectedTime = -1.0;
 		char mapName[64];
@@ -600,7 +609,7 @@ void CHudTimer::Think(void)
 			m_runTimerRunning = true;
 		}
 		const double runDelta = flTime - m_flLastRunTimerTime;
-		const bool bPausedByEscape = cl_run_pause_on_escape.GetBool() && g_bGamePaused;
+		const bool bPausedByEscape = cl_run_pause_on_escape.GetBool() && (g_bGamePaused || g_bServerPaused);
 		if (m_runTimerRunning && !bPausedByEscape && runDelta > 0.0 && runDelta < 1.0)
 			m_runTimerTime += runDelta;
 		m_flLastRunTimerTime = flTime;

@@ -59,7 +59,5 @@ void CCVarComboBox::ApplyChanges()
 	if (!value || !value[0])
 		return;
 
-	char cmd[256];
-	snprintf(cmd, sizeof(cmd), "%s \"%s\"", m_pCvar->name, value);
-	gEngfuncs.pfnClientCmd(cmd);
+	gEngfuncs.Cvar_Set(m_pCvar->name, value);
 }

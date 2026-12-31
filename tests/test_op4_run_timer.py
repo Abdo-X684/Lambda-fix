@@ -273,7 +273,7 @@ class RunTimerTests(unittest.TestCase):
         russian = (ROOT / 'gamedir/ui/resource/language/lambda-fix_russian.utf8.txt').read_text()
         self.assertIn('cl_run_pause_on_escape("cl_run_pause_on_escape", "1", FCVAR_BHL_ARCHIVE', timer)
         self.assertIn('extern bool g_bGamePaused;', timer)
-        self.assertIn('cl_run_pause_on_escape.GetBool() && g_bGamePaused', timer)
+        self.assertIn('cl_run_pause_on_escape.GetBool() && (g_bGamePaused || g_bServerPaused)', timer)
         self.assertIn('m_runTimerRunning && !bPausedByEscape', timer)
         self.assertIn('bool g_bGamePaused = false;', view)
         self.assertIn('g_bGamePaused = pparams->paused != 0;', view)
@@ -288,22 +288,22 @@ class RunTimerTests(unittest.TestCase):
         for locale in (english, russian):
             self.assertIn('"BHL_Timer_PauseOnEscape"', locale)
 
-    def test_run_timer_keeps_time_across_loading(self):
+    def test_run_timer_resets_on_disconnect_and_keeps_across_loading(self):
         timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
         header = (ROOT / 'src/game/client/hud/timer.h').read_text()
-        loading = timer.split('const bool bDisconnected = !levelName || !levelName[0];', 1)[1].split(
-            'else if (!m_bWasMultiplayer)', 1)[0]
-        self.assertIn('m_flLastRunTimerTime = flTime;', loading)
-        self.assertIn('if (m_flRunTimerDisconnectedTime < 0.0)', loading)
-        self.assertIn('absTime - m_flRunTimerDisconnectedTime >= 1.0', loading)
-        self.assertLess(loading.index('m_flLastRunTimerTime = flTime;'),
-                        loading.index('m_runTimerTime = 0.0;'))
+        hud = (ROOT / 'src/game/client/hud.cpp').read_text()
+        self.assertIn('void Frame();', header)
+        self.assertIn('CHudTimer::Get()->Frame();', hud)
+        frame = timer.split('void CHudTimer::Frame()', 1)[1].split(
+            'int CHudTimer::MsgFunc_Timer', 1)[0]
+        self.assertIn('m_flRunTimerDisconnectedTime >= 0.1', frame)
+        self.assertIn('m_flLastRunTimerTime = gEngfuncs.GetClientTime();', frame)
         for reset in ('m_runTimerRunning = false;', 'm_runTimerTime = 0.0;',
                       'm_runTimerAutoStartUsed = false;', 'm_runTimerLastMap[0] = 0;'):
-            self.assertIn(reset, loading)
-        connected = timer.split('else if (!m_bWasMultiplayer)', 1)[1].split(
-            'if (strcmp(mapName, m_runTimerLastMap)', 1)[0]
-        self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', connected)
+            self.assertIn(reset, frame)
+        self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', frame)
+        think = timer.split('void CHudTimer::Think(void)', 1)[1]
+        self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', think)
         self.assertIn('double m_flRunTimerDisconnectedTime = -1.0;', header)
 
     def test_legacy_use_slowdown_is_enabled_for_object_boost(self):

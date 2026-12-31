@@ -9,6 +9,7 @@ public:
 	void StartRunTimer();
 	void StopRunTimer();
 	void ResetRunTimer();
+	void Frame();
 	void ResetMultiplayerSession();
 	void Init();
 	void VidInit();

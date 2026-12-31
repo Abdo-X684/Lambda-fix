@@ -236,6 +236,7 @@ private:
 	 *   string: userinfo
 	 *   16 bytes: CD key hash
 	 */
+	void SvcSetPause();
 	void SvcUpdateUserInfo();
 };
 

@@ -78,7 +78,7 @@ class GeneralDisplayOptionsTest(unittest.TestCase):
         prepare = (repo / 'tools/prepare_op4_msvc_server.py').read_text()
         self.assertIn('void CBasePlayer::SetBhopCapFromUserinfo', prepare)
         self.assertIn('pfnInfoKeyValue(infobuffer, \\"cl_bhopcap\\")', prepare)
-        self.assertIn('g_pGameRules->IsMultiplayer()', prepare)
+        self.assertNotIn('g_pGameRules->IsMultiplayer()', prepare)
         self.assertIn('pfnSetPhysicsKeyValue(edict(), \\"bj\\"', prepare)
 
     def test_bhopcap_server_mirrors_singleplayer_preference(self):
@@ -98,7 +98,9 @@ class GeneralDisplayOptionsTest(unittest.TestCase):
             self.assertIn('allowBunnyHopping = true;', player)
             self.assertIn('else if (mode == 1)', player)
             self.assertIn('allowBunnyHopping = false;', player)
-            self.assertIn('g_pGameRules->IsMultiplayer()', player)
+            start = player.index('void CBasePlayer::SetBhopCapFromUserinfo(')
+            end = player.index('void CBasePlayer::', start + 10)
+            self.assertNotIn('g_pGameRules->IsMultiplayer()', player[start:end])
             self.assertGreaterEqual(player.count('SetBhopCapFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));'), 2)
             client = (out / 'dlls/client.cpp').read_text()
             self.assertIn('player->SetBhopCapFromUserinfo(infobuffer);', client)

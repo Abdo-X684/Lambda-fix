@@ -866,6 +866,8 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("if (!pUserData)", apply)
         self.assertIn('pUserData->GetString("value")', apply)
         self.assertIn("if (!value || !value[0])", apply)
+        self.assertIn("gEngfuncs.Cvar_Set(m_pCvar->name, value);", apply)
+        self.assertNotIn("pfnClientCmd(cmd)", apply)
         self.assertIn('advanced-options-combobox-null-safe-apply',
                       (ROOT / "merge/bhl_base.py").read_text())
 

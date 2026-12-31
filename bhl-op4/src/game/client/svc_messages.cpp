@@ -122,6 +122,7 @@ void CSvcMessages::Init()
 	m_Handlers.funcs.pfnSvcSendCvarValue = CallMember<&CSvcMessages::SvcSendCvarValue>;
 	m_Handlers.funcs.pfnSvcSendCvarValue2 = CallMember<&CSvcMessages::SvcSendCvarValue2>;
 	m_Handlers.funcs.pfnSvcUpdateUserInfo = CallMember<&CSvcMessages::SvcUpdateUserInfo>;
+	m_Handlers.funcs.pfnSvcSetPause = CallMember<&CSvcMessages::SvcSetPause>;
 
 	CEnginePatches::Get().HookSvcHandlers(m_Handlers.array);
 	m_bInitialized = true;
@@ -714,6 +715,19 @@ void CSvcMessages::SvcSendCvarValue2()
 	}
 
 	CEnginePatches::Get().GetEngineSvcHandlers().pfnSvcSendCvarValue2();
+}
+
+bool g_bServerPaused = false;
+
+void CSvcMessages::SvcSetPause()
+{
+	BEGIN_READ(GetMsgBuf().GetBuf(), GetMsgBuf().GetSize(), GetMsgBuf().GetReadPos());
+	const int paused = READ_BYTE();
+	g_bServerPaused = paused != 0;
+	// Consume the argument without calling the engine handler. The engine
+	// stores cl.paused there, which stops sound mixing and mutes VGUI menu
+	// clicks; gameplay remains paused on the server.
+	GetMsgBuf().GetReadPos() += 1;
 }
 
 void CSvcMessages::SvcUpdateUserInfo()

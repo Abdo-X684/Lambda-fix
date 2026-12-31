@@ -310,7 +310,7 @@ void CHud::Init(void)
 	gEngfuncs.pfnHookUserMsg((char *)"Weapons", OP4_MsgFunc_Weapons);
 	gEngfuncs.pfnHookUserMsg((char *)"OldWeapon", OP4_MsgFunc_OldWeapon);
 	gEngfuncs.pfnHookUserMsg((char *)"HudColor", OP4_MsgFunc_HudColor);
-	gEngfuncs.pfnHookUserMsg((char *)"ShowTriggers", HUD_MsgFunc_ShowTriggers);
+	gEngfuncs.pfnHookUserMsg((char *)"ShowTrigger", HUD_MsgFunc_ShowTriggers);
 	gEngfuncs.pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);
 
 	// TFFree CommandMenu
@@ -576,6 +576,8 @@ void CHud::Frame(double time)
 	colorpicker::gTexMgr.RunFrame();
 
 	IN_RunFrame();
+	if (CHudTimer::Get())
+		CHudTimer::Get()->Frame();
 
 	CHudVoiceStatus::Get()->RunFrame(time);
 	CResults::Get().Frame();

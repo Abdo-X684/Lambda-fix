@@ -319,7 +319,7 @@ void SR_Server_Triggers_StartFrame() {
         return;
     }
     if (gmsgShowTriggers == 0) {
-        gmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);
+        gmsgShowTriggers = REG_USER_MSG("ShowTrigger", -1);
     }
     if (gmsgShowTriggers == 0) {
         return;
