@@ -240,8 +240,10 @@ def prepare(out: Path) -> None:
         '\textern int gmsgShowTriggers;\n'
         '\tgmsgShowTriggers = REG_USER_MSG("ShowTriggers", -1);\n'
         '\textern int gmsgTimer;\n'
-        '\tgmsgTimer = REG_USER_MSG("Timer", 8);\n',
-        "dlls/UserMessages.cpp SRSplit, RunTimer, ShowTriggers and Timer")
+        '\tgmsgTimer = REG_USER_MSG("Timer", 8);\n'
+        '\textern int gmsgRopeState;\n'
+        '\tgmsgRopeState = REG_USER_MSG("RopeState", 1);\n',
+        "dlls/UserMessages.cpp SRSplit, RunTimer, ShowTriggers, Timer and RopeState")
     messages.write_text(text, encoding="utf-8")
 
     # Single-player campaign run timer hooks in the actual OP4 server tree.
@@ -268,8 +270,9 @@ def prepare(out: Path) -> None:
         "void StartFrame()\n{\n"
         "\tSR_Server_MatchTimer_StartFrame();\n"
         "\tSR_Server_RunTimer_StartFrame();\n"
+        "\tSR_Server_RopeState_StartFrame();\n"
         "\tSR_Server_Triggers_StartFrame();\n",
-        "dlls/client.cpp match timer, run timer and trigger frame update")
+        "dlls/client.cpp match timer, run timer, rope state and trigger frame update")
     include_needle = '#include "bhl_systems.h"\n#include "sr_server.h"\n'
     if include_needle not in text:
         text = replace_exact(
@@ -281,8 +284,9 @@ def prepare(out: Path) -> None:
         text,
         "\tauto player = GetClassPtr((CBasePlayer*)&pEntity->v);\n",
         "\tauto player = GetClassPtr((CBasePlayer*)&pEntity->v);\n"
-        "\tplayer->SetObjectBoostFromUserinfo(infobuffer);\n",
-        "dlls/client.cpp Object Boost userinfo sync")
+        "\tplayer->SetObjectBoostFromUserinfo(infobuffer);\n"
+        "\tplayer->SetBhopCapFromUserinfo(infobuffer);\n",
+        "dlls/client.cpp user preference userinfo sync")
     client_src.write_text(text, encoding="utf-8")
 
     # LF-OBJECT-BOOST-TOGGLE: mirror the client's Advanced Options preference
@@ -294,8 +298,9 @@ def prepare(out: Path) -> None:
         text,
         "\tvoid SetPrefsFromUserinfo(char* infobuffer);\n",
         "\tvoid SetPrefsFromUserinfo(char* infobuffer);\n"
-        "\tvoid SetObjectBoostFromUserinfo(char* infobuffer);\n",
-        "dlls/player.h Object Boost preference declaration")
+        "\tvoid SetObjectBoostFromUserinfo(char* infobuffer);\n"
+        "\tvoid SetBhopCapFromUserinfo(char* infobuffer);\n",
+        "dlls/player.h user preference declarations")
     player_header.write_text(text, encoding="utf-8")
 
     player = out / "dlls/player.cpp"
@@ -312,16 +317,38 @@ def prepare(out: Path) -> None:
         "dlls/player.cpp Object Boost physics key setter")
     text = replace_exact(
         text,
+        "void CBasePlayer::SetPrefsFromUserinfo(char* infobuffer)\n{\n",
+        "void CBasePlayer::SetBhopCapFromUserinfo(char* infobuffer)\n{\n"
+        "\tconst char* value = infobuffer ? g_engfuncs.pfnInfoKeyValue(infobuffer, \"cl_bhopcap\") : NULL;\n"
+        "\tconst int mode = (value && *value) ? atoi(value) : 2;\n"
+        "\tbool allowBunnyHopping;\n"
+        "\tif (mode == 0)\n"
+        "\t\tallowBunnyHopping = true;\n"
+        "\telse if (mode == 1)\n"
+        "\t\tallowBunnyHopping = false;\n"
+        "\telse\n"
+        "\t\tallowBunnyHopping = sv_allowbunnyhopping.value != 0;\n"
+        "\t// Multiplayer servers keep the server cvar authoritative.\n"
+        "\tif (g_pGameRules && g_pGameRules->IsMultiplayer())\n"
+        "\t\tallowBunnyHopping = sv_allowbunnyhopping.value != 0;\n"
+        "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"bj\", UTIL_dtos1(allowBunnyHopping ? 1 : 0));\n"
+        "}\n\n"
+        "void CBasePlayer::SetPrefsFromUserinfo(char* infobuffer)\n{\n",
+        "dlls/player.cpp Bhop cap preference setter")
+    text = replace_exact(
+        text,
         "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"jpj\", \"0\");\n",
         "\tg_engfuncs.pfnSetPhysicsKeyValue(edict(), \"jpj\", \"0\");\n"
-        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
-        "dlls/player.cpp Object Boost physics key on spawn")
+        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n"
+        "\tSetBhopCapFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
+        "dlls/player.cpp user preferences on spawn")
     text = replace_exact(
         text,
         "void CBasePlayer::PreThink()\n{\n",
         "void CBasePlayer::PreThink()\n{\n"
-        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
-        "dlls/player.cpp Object Boost physics key refresh")
+        "\tSetObjectBoostFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n"
+        "\tSetBhopCapFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));\n",
+        "dlls/player.cpp user preferences refresh")
     # The BHL client can miss the one-frame jump-press edge while attached to a
     # rope, leaving the player hanging. A held jump must also release the rope.
     text = replace_exact(
@@ -623,6 +650,8 @@ def verify(tree: Path) -> list[str]:
         "UserMessages.cpp missing ShowTriggers")
     chk('REG_USER_MSG("Timer", 8)' in messages,
         "UserMessages.cpp missing Timer")
+    chk('REG_USER_MSG("RopeState", 1)' in messages,
+        "UserMessages.cpp missing RopeState")
     chk("SR_Server_MatchTimer_StartFrame();" in client,
         "client.cpp missing multiplayer match timer frame hook")
     chk("SR_Server_RunTimer_StartFrame();" in client
@@ -631,6 +660,8 @@ def verify(tree: Path) -> list[str]:
         "client.cpp missing single-player run timer hooks")
     chk("SR_Server_Triggers_StartFrame();" in client,
         "client.cpp missing trigger state frame hook")
+    chk("SR_Server_RopeState_StartFrame();" in client,
+        "client.cpp missing rope state frame hook")
     geneworm = (tree / "dlls/geneworm.cpp").read_text(encoding="utf-8")
     chk('SR_Server_RunTimer_StopOnGeneWorm();' in geneworm,
         "geneworm.cpp must honor the run timer stop option on the Gene Worm death")
@@ -644,6 +675,10 @@ def verify(tree: Path) -> list[str]:
         and 'pfnSetPhysicsKeyValue(edict(), "ob"' in player
         and 'pfnInfoKeyValue(infobuffer, "cl_object_boost")' in player,
         "player server must mirror cl_object_boost into physics key ob")
+    chk("SetBhopCapFromUserinfo(infobuffer);" in client
+        and 'pfnSetPhysicsKeyValue(edict(), "bj"' in player
+        and 'pfnInfoKeyValue(infobuffer, "cl_bhopcap")' in player,
+        "player server must mirror cl_bhopcap into physics key bj")
     sr_server = (tree / "dlls/sr_server.cpp").read_text(encoding="utf-8")
     chk("WRITE_LONG(milliseconds)" in sr_server
         and "WRITE_BYTE(g_runTimerRunning ? 1 : 0)" in sr_server

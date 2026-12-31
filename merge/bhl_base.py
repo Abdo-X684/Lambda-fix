@@ -3951,6 +3951,23 @@ def _build_into(out: Path) -> dict:
     rec.setdefault("merge_rules", []).append({"rule": "op4-show-triggers-option-ui"})
     rec["action"] = "bhl+op4-merge"
 
+    # General-page dropdown for the BHL bhop speed cap.
+    if "BHL_AdvOptions_General_BhopCap" not in client_vgui_text:
+        bhop_fallbacks = (
+            '\t{"BHL_AdvOptions_General_BhopCap", L"Bhop cap"},\n'
+            '\t{"BHL_AdvOptions_General_BhopCapAuto", L"Auto-detect"},\n'
+            '\t{"BHL_AdvOptions_General_BhopCapOn", L"Enabled"},\n'
+            '\t{"BHL_AdvOptions_General_BhopCapOff", L"Disabled"},\n'
+        )
+        if client_vgui_text.count(trigger_fallback) != 1:
+            raise SystemExit("Bhop cap fallback source drift: src/game/client/client_vgui.cpp")
+        client_vgui_text = client_vgui_text.replace(trigger_fallback, trigger_fallback + bhop_fallbacks, 1)
+        client_vgui_path.write_text(client_vgui_text, errors="surrogateescape")
+    rec = prov["src/game/client/client_vgui.cpp"]
+    rec["sha256"] = sha256(out / "src/game/client/client_vgui.cpp")
+    rec.setdefault("merge_rules", []).append({"rule": "op4-bhop-cap-option-ui"})
+    rec["action"] = "bhl+op4-merge"
+
     # Object Boost preference: the BHL server mirrors cl_object_boost into the
     # physics key "ob" and uses the same legacy/25th Anniversary switch as opfor.dll.
     def object_boost_replace(rel: str, old: str, new: str) -> None:
@@ -4160,6 +4177,7 @@ def _build_into(out: Path) -> dict:
     # Final OP4 CTF menu visuals: welcome screen, team menu, menu routing and
     # OP4 titles.txt/language tokens replace every earlier edit to these files.
     apply_op4_ctf_menu_overrides(out, prov)
+    apply_op4_rope_client_fix(out, prov)
 
     # Keep the previously reviewed local source fixes (audit hardening and the
     # Timer preview renderer changes) reproducible after regeneration.
@@ -5338,14 +5356,25 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '\tconst bool bDisconnected = !levelName || !levelName[0];\n'
         '\tif (bDisconnected)\n'
         '\t{\n'
-        '\t\tm_runTimerRunning = false;\n'
-        '\t\tm_runTimerTime = 0.0;\n'
-        '\t\tm_runTimerAutoStartUsed = false;\n'
-        '\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\t// Loading screens briefly clear the level name. Keep the run timer\n'
+        '\t\t// state across a short transition and only rebase the clock so\n'
+        '\t\t// loading time is not counted. A real disconnect (leaving the map)\n'
+        '\t\t// clears the run after one second.\n'
+        '\t\tconst double absTime = gEngfuncs.GetAbsoluteTime();\n'
+        '\t\tif (m_flRunTimerDisconnectedTime < 0.0)\n'
+        '\t\t\tm_flRunTimerDisconnectedTime = absTime;\n'
         '\t\tm_flLastRunTimerTime = flTime;\n'
+        '\t\tif (absTime - m_flRunTimerDisconnectedTime >= 1.0)\n'
+        '\t\t{\n'
+        '\t\t\tm_runTimerRunning = false;\n'
+        '\t\t\tm_runTimerTime = 0.0;\n'
+        '\t\t\tm_runTimerAutoStartUsed = false;\n'
+        '\t\t\tm_runTimerLastMap[0] = 0;\n'
+        '\t\t}\n'
         '\t}\n'
         '\telse if (!m_bWasMultiplayer)\n'
         '\t{\n'
+        '\t\tm_flRunTimerDisconnectedTime = -1.0;\n'
         '\t\tchar mapName[64];\n'
         '\t\tconst char *base = levelName;\n'
         '\t\tfor (const char *p = levelName; *p; ++p)\n'
@@ -5478,6 +5507,7 @@ def apply_bxt_style_run_timer(tree: Path, provenance: dict) -> None:
         '\tbool m_runTimerAutoStartUsed = false;\n'
         '\tchar m_runTimerLastMap[64] = {};\n'
         '\tdouble m_flLastRunTimerTime = 0.0;\n'
+        '\tdouble m_flRunTimerDisconnectedTime = -1.0;\n'
         '\tbool m_bWasMultiplayer = false;\n')
     if fields_new not in header:
         if fields_old not in header:
@@ -5664,6 +5694,30 @@ def apply_multiplayer_stability_guards(tree: Path, provenance: dict) -> None:
          'ConVar mp_useslowdown("mp_useslowdown", "1", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
          'ConVar mp_useslowdown("mp_useslowdown", "0", 0, "Slowdown behavior on +USE. 0 - Old. 1 - New");',
          "op4-legacy-use-slowdown-server")
+    edit("src/pm_shared/pm_shared.cpp",
+         "void PM_SetBHopCapState(EBHopCap state)\n{\n\ts_iBHopState = state;\n\tPM_ResetBHopDetection();\n}",
+         "void PM_SetBHopCapState(EBHopCap state)\n{\n\ts_iBHopState = state;\n"
+         "\tif (state == EBHopCap::Enabled)\n"
+         "\t\ts_bBHopCap = true;\n"
+         "\telse if (state == EBHopCap::Disabled)\n"
+         "\t\ts_bBHopCap = false;\n"
+         "\tPM_ResetBHopDetection();\n}",
+         "bhop-cap-state-apply")
+    edit("src/pm_shared/pm_shared.cpp",
+         "\tif (s_bBHopCap)\n\t\tPM_PreventMegaBunnyJumping();\n",
+         "\t// Client prediction follows the server's physics key \"bj\" (1 = allow\n"
+         "\t// bunny hopping, 0 = keep the speed cap) when it is present.\n"
+         "#ifdef CLIENT_DLL\n"
+         "\tif (pmove && pmove->PM_Info_ValueForKey)\n"
+         "\t{\n"
+         "\t\tconst char *bhop = pmove->PM_Info_ValueForKey(pmove->physinfo, \"bj\");\n"
+         "\t\tif (bhop && *bhop)\n"
+         "\t\t\ts_bBHopCap = atoi(bhop) == 0;\n"
+         "\t}\n"
+         "#endif\n"
+         "\tif (s_bBHopCap)\n"
+         "\t\tPM_PreventMegaBunnyJumping();\n",
+         "bhop-cap-server-physinfo")
     edit("src/pm_shared/pm_shared.cpp",
          "static EUseSlowDownType PM_GetActualUseSlowDownType()\n{\n#ifdef CLIENT_DLL",
          "static EUseSlowDownType PM_GetActualUseSlowDownType()\n{\n"
@@ -6350,6 +6404,73 @@ def apply_settings_backup_overrides(tree: Path, provenance: dict) -> None:
              '\t\t"ypos"\t\t"100"\n'
              '\t\t"wide"\t\t"214"',
              "hud-timer-align")
+
+def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
+    """Let jump input reach the server while the player holds a rope.
+
+    BHL's cl_jumptype suppresses IN_JUMP while airborne, which also prevents
+    pressing Space from detaching from an OP4 rope. The OP4 server broadcasts
+    the authoritative RopeState flag and this hook forwards jump on a rope.
+    """
+    rel = "src/game/client/input.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    if "IN_MsgFunc_RopeState" not in text:
+        edits = (
+            ('#include "hud/spectator.h"\n',
+             '#include "hud/spectator.h"\n#include "parsemsg.h"\n'),
+            ('bool g_bBunnyhopJumped = false;\n',
+             'bool g_bBunnyhopJumped = false;\n'
+             'bool g_bOnRope = false;\n\n'
+             'int IN_MsgFunc_RopeState(const char *pszName, int iSize, void *pbuf)\n'
+             '{\n'
+             '\tif (iSize < 1)\n'
+             '\t\treturn 0;\n'
+             '\tBEGIN_READ(pbuf, iSize);\n'
+             '\tg_bOnRope = READ_BYTE() != 0;\n'
+             '\treturn 1;\n'
+             '}\n'),
+            ('\tbool inWater = PM_GetWaterLevel() > 1;\n'
+             '\tbool isWalking = PM_GetMoveType() == MOVETYPE_WALK;\n'
+             '\tbool shouldReleaseDuck = (!PM_GetOnGround() && !inWater && isWalking);\n\n'
+             '\tif (cl_autojump.GetBool())\n'
+             '\t{\n'
+             '\t\tbool shouldReleaseJump = (!PM_GetOnGround() && !inWater && isWalking);',
+             '\tbool inWater = PM_GetWaterLevel() > 1;\n'
+             '\tbool isWalking = PM_GetMoveType() == MOVETYPE_WALK;\n'
+             '\tbool onRope = g_bOnRope;\n'
+             '\tbool shouldReleaseDuck = (!PM_GetOnGround() && !inWater && isWalking);\n\n'
+             '\tif (cl_autojump.GetBool())\n'
+             '\t{\n'
+             '\t\tbool shouldReleaseJump = (!PM_GetOnGround() && !inWater && isWalking && !onRope);'),
+            ('\t\tif (s_bJumpWasDownLastFrame && PM_GetOnGround() && !inWater && isWalking)\n'
+             '\t\t\tshouldReleaseJump = true;',
+             '\t\tif (s_bJumpWasDownLastFrame && PM_GetOnGround() && !inWater && isWalking && !onRope)\n'
+             '\t\t\tshouldReleaseJump = true;'),
+            ('\t\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool()) // Simple jump in spectator',
+             '\t\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator'),
+            ('\tgEngfuncs.pfnAddCommand("-ducktap", IN_DucktapUp);\n\n\tlookstrafe =',
+             '\tgEngfuncs.pfnAddCommand("-ducktap", IN_DucktapUp);\n'
+             '\tg_bOnRope = false;\n'
+             '\tgEngfuncs.pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);\n\n'
+             '\tlookstrafe ='),
+        )
+        for old, new in edits:
+            if text.count(old) != 1:
+                raise RuntimeError(f"rope client fix anchor drift in {rel}")
+            text = text.replace(old, new, 1)
+        path.write_text(text, errors="surrogateescape")
+    rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
+    rec["sha256"] = sha256(path)
+    entry = {"rule": "op4-rope-client-jump"}
+    rules = rec.setdefault("merge_rules", [])
+    if entry not in rules:
+        rules.append(entry)
+    if rec.get("origin") == "bugfixhl" and rec.get("action") in ("verbatim", "verbatim+edit"):
+        rec["action"] = "verbatim+edit"
+        rec["edited_after_import"] = (
+            "Receive the server RopeState flag and forward jump input while on a rope.")
+
 
 def apply_op4_ctf_menu_overrides(tree: Path, provenance: dict) -> None:
     """Install the final OP4-matching VGUI2 CTF menus and titles/language tokens."""

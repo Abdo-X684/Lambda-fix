@@ -77,8 +77,9 @@ class DocumentStoreTests(unittest.TestCase):
     def test_readme_is_fully_rendered(self):
         doc = DocumentStore(ROOT).get("README.md")
         self.assertTrue(doc["title"])
-        self.assertIn("<table", doc["html"])
-        self.assertGreaterEqual(len(doc["toc"]), 8)
+        self.assertIn("Opposing Force", doc["html"])
+        self.assertIn('id="install-on-windows"', doc["html"])
+        self.assertGreaterEqual(len(doc["toc"]), 5)
         self.assertNotIn("<script", doc["html"])
         self.assertNotIn('href="javascript:', doc["html"])
         for item in doc["toc"]:

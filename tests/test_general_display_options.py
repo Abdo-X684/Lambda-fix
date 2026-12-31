@@ -34,3 +34,71 @@ class GeneralDisplayOptionsTest(unittest.TestCase):
     def test_bhopcap_default_is_auto_and_archived(self):
         hud = (ROOT / 'src/game/client/hud.cpp').read_text()
         self.assertIn('cl_bhopcap("cl_bhopcap", "2", FCVAR_BHL_ARCHIVE', hud)
+        self.assertIn('FCVAR_BHL_ARCHIVE | FCVAR_USERINFO', hud[hud.index('ConVar cl_bhopcap'):hud.index('ConVar cl_bhopcap') + 160])
+
+    def test_bhopcap_option_in_general_controls_client_and_singleplayer(self):
+        repo = ROOT.parent
+        general = (ROOT / 'src/game/client/gameui/options/options_general.cpp').read_text()
+        header = (ROOT / 'src/game/client/gameui/options/options_general.h').read_text()
+        res = (ROOT / 'gamedir/ui/resource/options/GeneralSubOptions.res').read_text()
+        self.assertIn('new CCVarComboBox(this, "BhopCapBox", "cl_bhopcap")', general)
+        self.assertIn('AddItem("#BHL_AdvOptions_General_BhopCapAuto", "2")', general)
+        self.assertIn('AddItem("#BHL_AdvOptions_General_BhopCapOn", "1")', general)
+        self.assertIn('AddItem("#BHL_AdvOptions_General_BhopCapOff", "0")', general)
+        self.assertIn('m_pBhopCapBox->ResetData();', general)
+        self.assertIn('m_pBhopCapBox->ApplyChanges();', general)
+        self.assertIn('CCVarComboBox *m_pBhopCapBox', header)
+        self.assertIn('"fieldName"\t\t"BhopCapBox"', res)
+        self.assertIn('"ControlName"\t\t"CCVarComboBox"', res)
+        self.assertIn('"ypos"\t\t"240"', res)
+        auto_jump = res[res.index('"fieldName"\t\t"AutoJump"'):]
+        auto_jump = auto_jump[:auto_jump.index('}')]
+        self.assertIn('"ypos"\t\t"144"', auto_jump)
+
+        backup = (ROOT / 'src/game/client/settings_backup.cpp').read_text()
+        self.assertIn('"cl_bhopcap",', backup)
+        fallback = (ROOT / 'src/game/client/client_vgui.cpp').read_text()
+        self.assertIn('{"BHL_AdvOptions_General_BhopCap", L"Bhop cap"}', fallback)
+        english = (ROOT / 'gamedir/ui/resource/language/lambda-fix_english.utf8.txt').read_text()
+        russian = (ROOT / 'gamedir/ui/resource/language/lambda-fix_russian.utf8.txt').read_text()
+        for token in ('BhopCap', 'BhopCapAuto', 'BhopCapOn', 'BhopCapOff'):
+            self.assertIn('BHL_AdvOptions_General_' + token, english)
+            self.assertIn('BHL_AdvOptions_General_' + token, russian)
+
+        pm_shared = (ROOT / 'src/pm_shared/pm_shared.cpp').read_text()
+        state = pm_shared[pm_shared.index('void PM_SetBHopCapState'):]
+        state = state[:state.index('void PM_ResetBHopDetection')]
+        self.assertIn('if (state == EBHopCap::Enabled)', state)
+        self.assertIn('s_bBHopCap = true;', state)
+        self.assertIn('else if (state == EBHopCap::Disabled)', state)
+        self.assertIn('s_bBHopCap = false;', state)
+        self.assertIn('PM_Info_ValueForKey(pmove->physinfo, "bj")', pm_shared)
+        self.assertIn('s_bBHopCap = atoi(bhop) == 0;', pm_shared)
+
+        prepare = (repo / 'tools/prepare_op4_msvc_server.py').read_text()
+        self.assertIn('void CBasePlayer::SetBhopCapFromUserinfo', prepare)
+        self.assertIn('pfnInfoKeyValue(infobuffer, \\"cl_bhopcap\\")', prepare)
+        self.assertIn('g_pGameRules->IsMultiplayer()', prepare)
+        self.assertIn('pfnSetPhysicsKeyValue(edict(), \\"bj\\"', prepare)
+
+    def test_bhopcap_server_mirrors_singleplayer_preference(self):
+        import tempfile
+        import subprocess
+        repo = ROOT.parent
+        with tempfile.TemporaryDirectory(dir=repo) as tmp:
+            out = repo / Path(tmp).name / 'op4'
+            result = subprocess.run(
+                ['python3', 'tools/prepare_op4_msvc_server.py', '--out', str(out)],
+                cwd=repo, capture_output=True, text=True)
+            self.assertEqual(result.returncode, 0, result.stderr)
+            player = (out / 'dlls/player.cpp').read_text()
+            self.assertIn('void CBasePlayer::SetBhopCapFromUserinfo(char* infobuffer)', player)
+            self.assertIn('pfnInfoKeyValue(infobuffer, "cl_bhopcap")', player)
+            self.assertIn('if (mode == 0)', player)
+            self.assertIn('allowBunnyHopping = true;', player)
+            self.assertIn('else if (mode == 1)', player)
+            self.assertIn('allowBunnyHopping = false;', player)
+            self.assertIn('g_pGameRules->IsMultiplayer()', player)
+            self.assertGreaterEqual(player.count('SetBhopCapFromUserinfo(g_engfuncs.pfnGetInfoKeyBuffer(edict()));'), 2)
+            client = (out / 'dlls/client.cpp').read_text()
+            self.assertIn('player->SetBhopCapFromUserinfo(infobuffer);', client)

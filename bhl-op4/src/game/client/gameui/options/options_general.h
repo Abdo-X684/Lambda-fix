@@ -12,6 +12,7 @@ class Slider;
 class CCvarTextEntry;
 class CCvarColor;
 class CCvarCheckButton;
+class CCVarComboBox;
 
 class CGeneralSubOptions : public vgui2::PropertyPage
 {
@@ -38,6 +39,8 @@ private:
 	CCvarCheckButton *m_pNightVisionOverlay = nullptr;
 	CCvarCheckButton *m_pObjectBoost = nullptr;
 	CCvarCheckButton *m_pShowMapTriggers = nullptr;
+	vgui2::Label *m_pBhopCapLabel = nullptr;
+	CCVarComboBox *m_pBhopCapBox = nullptr;
 
 	MESSAGE_FUNC_PARAMS(OnSliderMoved, "SliderMoved", kv);
 	MESSAGE_FUNC_PARAMS(OnCvarTextChanged, "CvarTextChanged", kv);

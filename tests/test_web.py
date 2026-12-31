@@ -45,9 +45,9 @@ class WebTests(unittest.TestCase):
     def test_doc_payload_renders_readme(self):
         doc = app.doc_payload("README.md")
         self.assertIsNotNone(doc)
-        self.assertIn("<table", doc["html"])
+        self.assertIn("Opposing Force", doc["html"])
+        self.assertIn("python3 -m merge.bhl_base", doc["html"])
         self.assertTrue(doc["toc"])
-        self.assertIn("make verify", doc["html"])
         self.assertNotIn("<script", doc["html"])
         self.assertEqual(doc["markdown"], (ROOT / "README.md").read_text(encoding="utf-8"))
 

@@ -548,14 +548,25 @@ void CHudTimer::Think(void)
 	const bool bDisconnected = !levelName || !levelName[0];
 	if (bDisconnected)
 	{
-		m_runTimerRunning = false;
-		m_runTimerTime = 0.0;
-		m_runTimerAutoStartUsed = false;
-		m_runTimerLastMap[0] = 0;
+		// Loading screens briefly clear the level name. Keep the run timer
+		// state across a short transition and only rebase the clock so
+		// loading time is not counted. A real disconnect (leaving the map)
+		// clears the run after one second.
+		const double absTime = gEngfuncs.GetAbsoluteTime();
+		if (m_flRunTimerDisconnectedTime < 0.0)
+			m_flRunTimerDisconnectedTime = absTime;
 		m_flLastRunTimerTime = flTime;
+		if (absTime - m_flRunTimerDisconnectedTime >= 1.0)
+		{
+			m_runTimerRunning = false;
+			m_runTimerTime = 0.0;
+			m_runTimerAutoStartUsed = false;
+			m_runTimerLastMap[0] = 0;
+		}
 	}
 	else if (!m_bWasMultiplayer)
 	{
+		m_flRunTimerDisconnectedTime = -1.0;
 		char mapName[64];
 		const char *base = levelName;
 		for (const char *p = levelName; *p; ++p)

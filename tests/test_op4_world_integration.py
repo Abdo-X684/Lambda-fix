@@ -117,6 +117,25 @@ class WorldIntegrationTests(unittest.TestCase):
         self.assertIn('if ((pev->button & IN_JUMP) != 0)', prepare)
         self.assertIn('pTrain && pTrain->Classify() == CLASS_VEHICLE', pre)
 
+    def test_rope_jump_state_reaches_the_client(self):
+        repo = ROOT
+        server = (repo / 'integration/op4_server/sr_server.cpp').read_text()
+        header = (repo / 'integration/op4_server/sr_server.h').read_text()
+        prepare = (repo / 'tools/prepare_op4_msvc_server.py').read_text()
+        client = (repo / 'bhl-op4/src/game/client/input.cpp').read_text()
+        hud = (repo / 'merge/overrides/op4-ctf-menus/src/game/client/hud.cpp').read_text()
+        self.assertIn('void SR_Server_RopeState_StartFrame();', header)
+        self.assertIn('player->IsOnRope() ? 1 : 0', server)
+        self.assertIn('REG_USER_MSG("RopeState", 1)', prepare)
+        self.assertIn('SR_Server_RopeState_StartFrame();', prepare)
+        self.assertIn('IN_MsgFunc_RopeState', client)
+        self.assertIn('BEGIN_READ(pbuf, iSize);', client)
+        self.assertIn('g_bOnRope = READ_BYTE() != 0;', client)
+        self.assertIn('|| g_bOnRope) // Simple jump in spectator', client)
+        self.assertIn('isWalking && !onRope', client)
+        self.assertIn('pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);', client)
+        self.assertIn('pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);', hud)
+
     def test_rope_missing_entity_is_handled(self):
         pre = function(text('player.cpp'), 'void CBasePlayer::PreThink(void)', 'void CBasePlayer::Jump(')
         self.assertIn('(m_afPhysicsFlags & PFLAG_ONROPE) && !m_pRope', pre)

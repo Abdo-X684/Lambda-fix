@@ -13,6 +13,7 @@
 #include "util.h"
 #include "cbase.h"
 #include "gamerules.h"
+#include "player.h"
 
 #include "sr_core.h"
 #include "sr_server.h"
@@ -28,6 +29,7 @@ int gmsgSRSplit = 0;
 int gmsgRunTimer = 0;
 int gmsgShowTriggers = 0;
 int gmsgTimer = 0;
+int gmsgRopeState = 0;
 
 // GoldSrc compiles with -fno-exceptions; keep the guard on the host and make
 // it a no-op branch inside the engine.
@@ -281,6 +283,32 @@ bool SR_Server_RunIsValid() {
            CVAR_GET_FLOAT("sr_practice_mode") == 0.0f;
 }
 
+
+void SR_Server_RopeState_StartFrame() {
+    // Tell every client whether it is holding a rope. The client normally
+    // suppresses jump while airborne (cl_jumptype), which also suppresses the
+    // jump input the OP4 rope needs to release. Sending the authoritative
+    // rope flag lets the client keep sending jump on a rope.
+    if (!g_pGameRules || g_fGameOver) {
+        return;
+    }
+    if (gmsgRopeState == 0) {
+        gmsgRopeState = REG_USER_MSG("RopeState", 1);
+    }
+    if (gmsgRopeState == 0) {
+        return;
+    }
+    for (int i = 1; i <= gpGlobals->maxClients; ++i) {
+        CBaseEntity* recipient = UTIL_PlayerByIndex(i);
+        if (!RunTimer_IsConnectedSlot(i, recipient)) {
+            continue;
+        }
+        CBasePlayer* player = static_cast<CBasePlayer*>(recipient);
+        MESSAGE_BEGIN(MSG_ONE_UNRELIABLE, gmsgRopeState, NULL, recipient->edict());
+        WRITE_BYTE(player->IsOnRope() ? 1 : 0);
+        MESSAGE_END();
+    }
+}
 
 void SR_Server_Triggers_StartFrame() {
     // Single-player trigger visualization: send the live trigger list so the

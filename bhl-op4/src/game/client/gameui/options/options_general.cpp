@@ -6,6 +6,7 @@
 #include "client_steam_context.h"
 #include "cvar_text_entry.h"
 #include "cvar_check_button.h"
+#include "cvar_combo_box.h"
 #include "options_general.h"
 #include "hud.h"
 #include "cl_util.h"
@@ -42,6 +43,12 @@ CGeneralSubOptions::CGeneralSubOptions(vgui2::Panel *parent)
 	m_pObjectBoost = new CCvarCheckButton(this, "ObjectBoost", "#BHL_AdvOptions_General_ObjectBoost", "cl_object_boost");
 	m_pShowMapTriggers = new CCvarCheckButton(this, "ShowMapTriggers", "#BHL_AdvOptions_General_ShowMapTriggers", "cl_show_triggers");
 
+	m_pBhopCapLabel = new vgui2::Label(this, "BhopCapLabel", "#BHL_AdvOptions_General_BhopCap");
+	m_pBhopCapBox = new CCVarComboBox(this, "BhopCapBox", "cl_bhopcap");
+	m_pBhopCapBox->AddItem("#BHL_AdvOptions_General_BhopCapAuto", "2");
+	m_pBhopCapBox->AddItem("#BHL_AdvOptions_General_BhopCapOn", "1");
+	m_pBhopCapBox->AddItem("#BHL_AdvOptions_General_BhopCapOff", "0");
+
 	LoadControlSettings(VGUI2_ROOT_DIR "resource/options/GeneralSubOptions.res");
 
 	// Disable unsupported input methods
@@ -68,6 +75,7 @@ void CGeneralSubOptions::OnResetData()
 	m_pNightVisionOverlay->ResetData();
 	m_pObjectBoost->ResetData();
 	m_pShowMapTriggers->ResetData();
+	m_pBhopCapBox->ResetData();
 }
 
 void CGeneralSubOptions::OnApplyChanges()
@@ -80,6 +88,7 @@ void CGeneralSubOptions::OnApplyChanges()
 	m_pNightVisionOverlay->ApplyChanges();
 	m_pObjectBoost->ApplyChanges();
 	m_pShowMapTriggers->ApplyChanges();
+	m_pBhopCapBox->ApplyChanges();
 
 	for (int i = 0; i <= 2; i++)
 	{

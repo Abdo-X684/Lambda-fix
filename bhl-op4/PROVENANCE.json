@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "540df62b3b6d197411e833b942753aa0a5cf3b6048c7f5f517df4f2ae5c5ebcb",
+    "tree_sha256": "937f2a7780c2cbfcb80cb535b78da8e10765a9679380b11beb366a07819d8b7b",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -1053,7 +1053,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "6bd3103dad6fc21380c803cb876543536603ed4c331e73b7176a8dd5ddd4fb9f"
+      "sha256": "133d0d3cffbcd8f3feb9c035d3d329a6bcff0d6b7f43243fee1efb36ffe82c3f"
     },
     "gamedir/ui/resource/language/lambda-fix_russian.utf8.txt": {
       "action": "bhl+op4-merge",
@@ -1078,7 +1078,7 @@
           "rule": "about-title-lambda-fix"
         }
       ],
-      "sha256": "74f48421f856f3410ea1dad18e62b50115e6f88dae9993876147f3dfd0356bda"
+      "sha256": "058c0c9df46dccb5e16f201388c446f02fbebfdce1b6450a45a60be299d579a8"
     },
     "gamedir/ui/resource/open_source_software.txt": {
       "action": "verbatim",
@@ -1128,7 +1128,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "92ff6054aa0b9d2a5523f3b49672b366028e74f5d21bcb7603fb0196ba46d850"
+      "sha256": "01d48925b3f6b8be49ab4aea5a7915a504ce75a04d627703f2cb0af8a5a2fb90"
     },
     "gamedir/ui/resource/options/HudSubOptions.res": {
       "action": "bhl+op4-merge",
@@ -1896,6 +1896,9 @@
         },
         {
           "rule": "op4-show-triggers-option-ui"
+        },
+        {
+          "rule": "op4-bhop-cap-option-ui"
         }
       ],
       "origin": "bugfixhl",
@@ -1909,7 +1912,7 @@
           "rule": "ctf-class-menu-english-fallback"
         }
       ],
-      "sha256": "46835265b087d85b3f22e37705cd9f7a9a4c20a25d4defc5ea7ce6db895ec695"
+      "sha256": "fd3a0d17ac06f62c63a1e0969e1568694885a9ab7b6eff2f13d3610bb967129f"
     },
     "src/game/client/client_vgui.h": {
       "action": "verbatim",
@@ -2374,7 +2377,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "c7d6c41df51b88bff25bb7bb952f5dbecd1191b9c1fd46b4e99c8b8bb898908d"
+      "sha256": "24fa021d6763c7d0d2d91c64f0fbaa56f6371e3838682b22b8755bcb501dc218"
     },
     "src/game/client/gameui/options/options_general.h": {
       "action": "bhl+op4-merge",
@@ -2386,7 +2389,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "a8aa22561c1ebeba2fbe648932c786774cc46d24a2121890bb1c8cdc421a2c83"
+      "sha256": "b6cd4878475f9ae2645fb4399a39fde1db3e72fd595b7214aa1de408a61416c0"
     },
     "src/game/client/gameui/options/options_hud.cpp": {
       "action": "bhl+op4-merge",
@@ -2627,7 +2630,7 @@
           "rule": "ctf-set-menu-team-message"
         }
       ],
-      "sha256": "718c726e8444d421d0f42453ab8e53955de1ca8ed0a731ee75307a2c4c60a188"
+      "sha256": "364ba50718e7c6b6793f78a54cac1acb76e4400d7fca95d0809cca3b3a841383"
     },
     "src/game/client/hud.h": {
       "action": "bhl+op4-merge",
@@ -3249,7 +3252,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "9862abb1f69ecedf804d201257bdd9cc570d5078680d55fb414be529f1ae645a"
+      "sha256": "fa7bca545b2a745924f51a2ea146f4049e1aecff81c401ad84c5d5808d2fc8c5"
     },
     "src/game/client/hud/timer.h": {
       "action": "bhl+op4-merge",
@@ -3269,7 +3272,7 @@
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "1177ff063ec0ddceedf86f7b3f30c1902a282cf0b02caa90d2e544879c0a87c6"
+      "sha256": "c9b23fa36261157b9dd65e0ecf4a10620a90a9f80cfa5311d36da7ed9e9e1d22"
     },
     "src/game/client/hud/train.cpp": {
       "action": "verbatim",
@@ -3394,10 +3397,16 @@
       "sha256": "98d717a447ee36094ead10aaa99ec53852dd5a5a9da0df8e05feb39d265d8690"
     },
     "src/game/client/input.cpp": {
-      "action": "verbatim",
+      "action": "verbatim+edit",
       "commit": "4d32095e3c33",
+      "edited_after_import": "Receive the server RopeState flag and forward jump input while on a rope.",
+      "merge_rules": [
+        {
+          "rule": "op4-rope-client-jump"
+        }
+      ],
       "origin": "bugfixhl",
-      "sha256": "f9d1d7cbee446f598e605f9b3f76600f2991d6f99699766debbfa573ab735191"
+      "sha256": "9aa246ccc4376dbda68efa9af2f1c7f6a7c3b1f7196614bfecf18c4dd89e4f66"
     },
     "src/game/client/inputw32.cpp": {
       "action": "verbatim",
@@ -3828,7 +3837,7 @@
         }
       ],
       "origin": "this-repo",
-      "sha256": "e4d637e05797c5fbe72d5c412e83c8757ed38f4e8cae3f79fde56b4f8d5d18da"
+      "sha256": "eb781d7ae213fed82d11d525ec7f796535171479581bd1f4330cc4695983af9f"
     },
     "src/game/client/settings_backup.h": {
       "action": "settings-backup-feature",
@@ -9201,11 +9210,17 @@
       "commit": "4d32095e3c33",
       "merge_rules": [
         {
+          "rule": "bhop-cap-state-apply"
+        },
+        {
+          "rule": "bhop-cap-server-physinfo"
+        },
+        {
           "rule": "op4-object-boost-server-physinfo-slowdown"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "ca2851d9c6ce05ae83344a00f14328c5435fd5f4d0b9bf38157e429de344f1d2"
+      "sha256": "5198ba151fec0725ed36a2cf261b9c4c5ebffa02522f2523e4bf51a46d3c852a"
     },
     "src/pm_shared/pm_shared.h": {
       "action": "verbatim",

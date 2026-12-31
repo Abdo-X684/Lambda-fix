@@ -125,7 +125,7 @@ static constexpr HudScaleInfo HUD_SCALE_INFO[] = {
 
 extern cvar_t *cl_lw;
 
-ConVar cl_bhopcap("cl_bhopcap", "2", FCVAR_BHL_ARCHIVE, "Enables/disables bhop speed cap, '2' - detect automatically");
+ConVar cl_bhopcap("cl_bhopcap", "2", FCVAR_BHL_ARCHIVE | FCVAR_USERINFO, "Enables/disables bhop speed cap, '2' - detect automatically");
 ConVar hud_color("hud_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Main color of HUD elements");
 ConVar hud_armor_color("hud_armor_color", "0 160 0", FCVAR_BHL_ARCHIVE, "Armor HUD color");
 ConVar hud_color1("hud_color1", "0 255 0", FCVAR_BHL_ARCHIVE, "HUD color when >= 90%");
@@ -304,10 +304,13 @@ void CHud::Init(void)
 	extern int OP4_MsgFunc_Weapons(const char *, int, void *);
 	extern int OP4_MsgFunc_OldWeapon(const char *, int, void *);
 	extern int OP4_MsgFunc_HudColor(const char *, int, void *);
+	extern int IN_MsgFunc_RopeState(const char *, int, void *);
+	extern bool g_bOnRope;
 	gEngfuncs.pfnHookUserMsg((char *)"Weapons", OP4_MsgFunc_Weapons);
 	gEngfuncs.pfnHookUserMsg((char *)"OldWeapon", OP4_MsgFunc_OldWeapon);
 	gEngfuncs.pfnHookUserMsg((char *)"HudColor", OP4_MsgFunc_HudColor);
 	gEngfuncs.pfnHookUserMsg((char *)"ShowTriggers", HUD_MsgFunc_ShowTriggers);
+	gEngfuncs.pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);
 
 	// TFFree CommandMenu
 	HookCommand("+commandmenu", [] {
@@ -445,6 +448,7 @@ void CHud::VidInit(void)
 	// Clear any saved center message (for example the CTF flag text from a previous match).
 	// The engine keeps scr_centerstring across map changes.
 	gEngfuncs.pfnCenterPrint("");
+	g_bOnRope = false;
 
 	m_scrinfo.iSize = sizeof(m_scrinfo);
 	GetScreenInfo(&m_scrinfo);

@@ -288,6 +288,24 @@ class RunTimerTests(unittest.TestCase):
         for locale in (english, russian):
             self.assertIn('"BHL_Timer_PauseOnEscape"', locale)
 
+    def test_run_timer_keeps_time_across_loading(self):
+        timer = (ROOT / 'src/game/client/hud/timer.cpp').read_text()
+        header = (ROOT / 'src/game/client/hud/timer.h').read_text()
+        loading = timer.split('const bool bDisconnected = !levelName || !levelName[0];', 1)[1].split(
+            'else if (!m_bWasMultiplayer)', 1)[0]
+        self.assertIn('m_flLastRunTimerTime = flTime;', loading)
+        self.assertIn('if (m_flRunTimerDisconnectedTime < 0.0)', loading)
+        self.assertIn('absTime - m_flRunTimerDisconnectedTime >= 1.0', loading)
+        self.assertLess(loading.index('m_flLastRunTimerTime = flTime;'),
+                        loading.index('m_runTimerTime = 0.0;'))
+        for reset in ('m_runTimerRunning = false;', 'm_runTimerTime = 0.0;',
+                      'm_runTimerAutoStartUsed = false;', 'm_runTimerLastMap[0] = 0;'):
+            self.assertIn(reset, loading)
+        connected = timer.split('else if (!m_bWasMultiplayer)', 1)[1].split(
+            'if (strcmp(mapName, m_runTimerLastMap)', 1)[0]
+        self.assertIn('m_flRunTimerDisconnectedTime = -1.0;', connected)
+        self.assertIn('double m_flRunTimerDisconnectedTime = -1.0;', header)
+
     def test_legacy_use_slowdown_is_enabled_for_object_boost(self):
         client = (ROOT / 'src/game/client/hud_redraw.cpp').read_text()
         server = (ROOT / 'src/game/server/gamerules.cpp').read_text()

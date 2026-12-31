@@ -25,6 +25,7 @@
 #include "hud/health.h"
 #include "hud/menu.h"
 #include "hud/spectator.h"
+#include "parsemsg.h"
 
 #include "vgui/client_viewport.h"
 
@@ -36,6 +37,16 @@ extern cl_enginefunc_t gEngfuncs;
 bool g_bDecentJumped = false;
 bool g_bLongJumped = false;
 bool g_bBunnyhopJumped = false;
+bool g_bOnRope = false;
+
+int IN_MsgFunc_RopeState(const char *pszName, int iSize, void *pbuf)
+{
+	if (iSize < 1)
+		return 0;
+	BEGIN_READ(pbuf, iSize);
+	g_bOnRope = READ_BYTE() != 0;
+	return 1;
+}
 
 void IN_Init(void);
 void IN_Move(float frametime, usercmd_t *cmd);
@@ -139,11 +150,12 @@ static void HandleAutojump(usercmd_t *cmd)
 
 	bool inWater = PM_GetWaterLevel() > 1;
 	bool isWalking = PM_GetMoveType() == MOVETYPE_WALK;
+	bool onRope = g_bOnRope;
 	bool shouldReleaseDuck = (!PM_GetOnGround() && !inWater && isWalking);
 
 	if (cl_autojump.GetBool())
 	{
-		bool shouldReleaseJump = (!PM_GetOnGround() && !inWater && isWalking);
+		bool shouldReleaseJump = (!PM_GetOnGround() && !inWater && isWalking && !onRope);
 
 		/*
 		 * Spam pressing and releasing jump if we're stuck in a spot where jumping still results in
@@ -151,7 +163,7 @@ static void HandleAutojump(usercmd_t *cmd)
 		 * when the player exits this spot they would have to release and press the jump button to
 		 * start jumping again. This also helps with exiting water or ladder right onto the ground.
 		 */
-		if (s_bJumpWasDownLastFrame && PM_GetOnGround() && !inWater && isWalking)
+		if (s_bJumpWasDownLastFrame && PM_GetOnGround() && !inWater && isWalking && !onRope)
 			shouldReleaseJump = true;
 
 		if (shouldReleaseJump)
@@ -879,7 +891,7 @@ int CL_ButtonBits(int bResetState)
 
 	if (in_jump.state & 3)
 	{
-		if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool()) // Simple jump in spectator
+		if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator
 		{
 			bits |= IN_JUMP;
 		}
@@ -1127,6 +1139,8 @@ void InitInput(void)
 	gEngfuncs.pfnAddCommand("-break", IN_BreakUp);
 	gEngfuncs.pfnAddCommand("+ducktap", IN_DucktapDown);
 	gEngfuncs.pfnAddCommand("-ducktap", IN_DucktapUp);
+	g_bOnRope = false;
+	gEngfuncs.pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);
 
 	lookstrafe = gEngfuncs.pfnRegisterVariable("lookstrafe", "0", FCVAR_ARCHIVE);
 	lookspring = gEngfuncs.pfnRegisterVariable("lookspring", "0", FCVAR_ARCHIVE);

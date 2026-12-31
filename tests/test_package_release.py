@@ -1,4 +1,5 @@
 import re
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -6,7 +7,6 @@ from tools.package_release import (
     OPFOR_RUN,
     OPFOR_SOURCE_COMMIT,
     SOURCE_COMMIT,
-    WINDOWS_OPFOR,
     install_text,
     validate_windows_opfor,
     licenses_text,
@@ -65,12 +65,12 @@ class ReleasePackageTextTests(unittest.TestCase):
         self.assertNotIn(r'set "MODDIR=%~dp0"', script)
 
     def test_english_translation_covers_every_bhl_resource_token(self):
-        mod = ROOT / "build-evidence/bhl-base/mod"
+        mod = ROOT / "bhl-op4/gamedir"
         references = set()
         for path in mod.rglob("*.res"):
             references.update(re.findall(
                 r"#(BHL_[A-Za-z0-9_]+)", path.read_text(encoding="utf-8", errors="ignore")))
-        lang = (mod / "ui/resource/language/lambda-fix_english.txt").read_bytes()
+        lang = (mod / "ui/resource/language/lambda-fix_english.utf8.txt").read_bytes()
         text = lang.decode("utf-16" if lang.startswith(b"\xff\xfe") else "utf-8-sig")
         translations = set(re.findall(r'"(BHL_[A-Za-z0-9_]+)"\s*"', text))
         self.assertFalse(references - translations, sorted(references - translations))
@@ -84,10 +84,16 @@ class ReleasePackageTextTests(unittest.TestCase):
         self.assertIn("https://github.com/Abdo-X684/Lambda-fix/tree/", text)
 
     def test_windows_package_requires_the_real_patched_opfor_binary(self):
-        mod = ROOT / "build-evidence/bhl-base/mod"
-        validate_windows_opfor(WINDOWS_OPFOR, mod)
-        with self.assertRaisesRegex(ValueError, "generic hl.dll"):
-            validate_windows_opfor(ROOT / "build-evidence/bhl-windows/hl.dll", mod)
+        with tempfile.TemporaryDirectory() as tmp:
+            mod = Path(tmp) / "mod"
+            (mod / "dlls").mkdir(parents=True)
+            server = mod / "dlls/opfor.dll"
+            server.write_bytes(b"patched-op4-server")
+            validate_windows_opfor(server, mod)
+            generic = Path(tmp) / "hl.dll"
+            generic.write_bytes(b"generic-bhl-server")
+            with self.assertRaisesRegex(ValueError, "generic hl.dll"):
+                validate_windows_opfor(generic, mod)
 
 
 if __name__ == "__main__":

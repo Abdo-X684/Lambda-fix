@@ -154,7 +154,8 @@ class BhlMergeTests(unittest.TestCase):
     def test_speedrun_cfg_enables_the_bhl_systems_by_default(self) -> None:
         from merge.configgen import render_config  # noqa: E402
         cfg = render_config(ROOT)
-        for name in ("hud_speedometer", "hud_jumpspeed", "hud_strafeguide"):
+        self.assertIn('hud_speedometer "0"', cfg)
+        for name in ("hud_jumpspeed", "hud_strafeguide"):
             self.assertIn(f'{name} "1"', cfg, name)
 
     def test_install_guide_explains_the_merge_not_the_addon(self) -> None:

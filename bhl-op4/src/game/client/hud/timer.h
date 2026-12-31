@@ -42,6 +42,7 @@ private:
 	bool m_runTimerAutoStartUsed = false;
 	char m_runTimerLastMap[64] = {};
 	double m_flLastRunTimerTime = 0.0;
+	double m_flRunTimerDisconnectedTime = -1.0;
 	bool m_bWasMultiplayer = false;
 	enum
 	{

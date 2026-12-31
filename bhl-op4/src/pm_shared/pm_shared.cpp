@@ -237,6 +237,10 @@ EBHopCap PM_GetBHopCapState()
 void PM_SetBHopCapState(EBHopCap state)
 {
 	s_iBHopState = state;
+	if (state == EBHopCap::Enabled)
+		s_bBHopCap = true;
+	else if (state == EBHopCap::Disabled)
+		s_bBHopCap = false;
 	PM_ResetBHopDetection();
 }
 
@@ -2783,6 +2787,16 @@ void PM_Jump(void)
 	// In the air now.
 	pmove->onground = -1;
 
+	// Client prediction follows the server's physics key "bj" (1 = allow
+	// bunny hopping, 0 = keep the speed cap) when it is present.
+#ifdef CLIENT_DLL
+	if (pmove && pmove->PM_Info_ValueForKey)
+	{
+		const char *bhop = pmove->PM_Info_ValueForKey(pmove->physinfo, "bj");
+		if (bhop && *bhop)
+			s_bBHopCap = atoi(bhop) == 0;
+	}
+#endif
 	if (s_bBHopCap)
 		PM_PreventMegaBunnyJumping();
 
