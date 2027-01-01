@@ -6229,14 +6229,30 @@ def apply_weapon_prediction_compat_fixes(tree: Path, provenance: dict) -> None:
         "}\n",
         "op4-client-local-weapon-lookup")
 
-    # Match the pinned OP4 prediction implementation: actual client time is
-    # required for weapon fields stored as absolute deadlines (reload/pump).
+    # Use the prediction timeline: GoldSrc passes the server frame time and
+    # advances it by each queued command's msec. Server weapon deadlines and
+    # timers are on that same timeline, so prediction stays in step instead of
+    # depending on the separate client clock (which drifts and desyncs).
+    clock_path = tree / client_weapon_file
+    clock_text = clock_path.read_text(errors="surrogateescape")
+    old_clock = (
+        "\t// Use actual client time; prediction frame time breaks absolute deadlines.\n"
+        "\tgpGlobals->time = gEngfuncs.GetClientTime();\n"
+        "\tgpGlobals->frametime = cmd->msec / 1000.0f;\n")
+    new_clock = (
+        "\t// Use the prediction timeline (server frame time advancing per command)\n"
+        "\t// so client prediction and the server agree on weapon deadlines.\n"
+        "\tgpGlobals->time = time;\n"
+        "\tgpGlobals->frametime = cmd->msec / 1000.0f;\n")
+    if old_clock in clock_text:
+        clock_path.write_text(clock_text.replace(old_clock, new_clock, 1),
+                              errors="surrogateescape")
+        rec = provenance[client_weapon_file]
+        rec["sha256"] = sha256(clock_path)
     replace_once(
         client_weapon_file,
         "\t// Get current clock\n\tgpGlobals->time = time;\n",
-        "\t// Use actual client time; prediction frame time breaks absolute deadlines.\n"
-        "\tgpGlobals->time = gEngfuncs.GetClientTime();\n"
-        "\tgpGlobals->frametime = cmd->msec / 1000.0f;\n",
+        new_clock,
         "op4-client-prediction-clock")
 
     # OP4 resolves active weapons through its local weapon lookup rather than a
@@ -6529,6 +6545,61 @@ def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
                 raise RuntimeError(f"rope client fix anchor drift in {rel}")
             text = text.replace(old, new, 1)
         path.write_text(text, errors="surrogateescape")
+
+    # OP4's rope detach and original GoldSrc movement expect jump input to keep
+    # reaching the server while airborne. BHL's cl_jumptype airborne filter is
+    # what blocks Space on ropes, so always send IN_JUMP like original OP4.
+    old_jump_block = (
+        "\tif (in_jump.state & 3)\n"
+        "\t{\n"
+        "\t\tif (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator\n"
+        "\t\t{\n"
+        "\t\t\tbits |= IN_JUMP;\n"
+        "\t\t}\n"
+        "\t\telse\n"
+        "\t\t{\n"
+        "\t\t\tif (PM_GetOnGround())\n"
+        "\t\t\t{\n"
+        "\t\t\t\tif (!g_bDecentJumped)\n"
+        "\t\t\t\t{\n"
+        "\t\t\t\t\tbits |= IN_JUMP;\n"
+        "\t\t\t\t}\n"
+        "\t\t\t\tif (bResetState)\n"
+        "\t\t\t\t{\n"
+        "\t\t\t\t\tg_bDecentJumped = true;\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t\telse\n"
+        "\t\t\t{\n"
+        "\t\t\t\tif (PM_GetWaterLevel() == 2)\n"
+        "\t\t\t\t{\n"
+        "\t\t\t\t\t// Over the water, glide on the surface, but only if we are over deep water\n"
+        "\t\t\t\t\tbits |= IN_JUMP;\n"
+        "\t\t\t\t}\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t}\n"
+        "\telse\n"
+        "\t{\n"
+        "\t\tg_bDecentJumped = false;\n"
+        "\t}\n")
+    new_jump_block = (
+        "\tif (in_jump.state & 3)\n"
+        "\t{\n"
+        "\t\t// Always send jump while held, like original OP4/GoldSrc. BHL's\n"
+        "\t\t// cl_jumptype airborne filter blocked Space on OP4 ropes.\n"
+        "\t\tbits |= IN_JUMP;\n"
+        "\t}\n"
+        "\telse\n"
+        "\t{\n"
+        "\t\tg_bDecentJumped = false;\n"
+        "\t}\n")
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    if old_jump_block in text:
+        path.write_text(text.replace(old_jump_block, new_jump_block, 1), errors="surrogateescape")
+    elif new_jump_block not in text:
+        raise RuntimeError(f"rope client jump block anchor drift in {rel}")
     rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
     rec["sha256"] = sha256(path)
     entry = {"rule": "op4-rope-client-jump"}
@@ -6576,6 +6647,9 @@ def apply_shock_recharge_sync(tree: Path, provenance: dict) -> None:
         "\tfloat GetPredictedRechargeTime() const override { return m_flRechargeTime; }\n"
         "\tvoid SetPredictedRechargeTime(float flTime) override { m_flRechargeTime = flTime; }\n",
         "shock-recharge-header-accessors")
+    # Client prediction uses gpGlobals->time = time (the server frame timeline),
+    # so absolute server deadlines match without clock skew or remaining-time
+    # drift across queued commands.
     replace_once(
         "src/game/server/client.cpp",
         "\t\t\t\t\t\tgun->GetWeaponData(*item);\n",
@@ -6594,6 +6668,28 @@ def apply_shock_recharge_sync(tree: Path, provenance: dict) -> None:
         "\t\tpCurrent->GetWeaponData(*pto);\n"
         "\t\tpto->fuser4 = pCurrent->GetPredictedRechargeTime();\n",
         "shock-recharge-client-send")
+
+    # Migrate an earlier relative-time sync left in an existing merged tree to
+    # the absolute deadline on the shared server timeline.
+    for rel, old_line, new_line in (
+        ("src/game/server/client.cpp",
+         "\t\t\t\t\t\titem->fuser4 = V_max(gun->GetPredictedRechargeTime() - gpGlobals->time, 0.0f);\n",
+         "\t\t\t\t\t\titem->fuser4 = gun->GetPredictedRechargeTime();\n"),
+        ("src/game/client/hl/hl_weapons.cpp",
+         "\t\tpCurrent->SetPredictedRechargeTime(gpGlobals->time + pfrom->fuser4);\n",
+         "\t\tpCurrent->SetPredictedRechargeTime(pfrom->fuser4);\n"),
+        ("src/game/client/hl/hl_weapons.cpp",
+         "\t\tpto->fuser4 = pCurrent->GetPredictedRechargeTime() > gpGlobals->time\n"
+         "\t\t\t? pCurrent->GetPredictedRechargeTime() - gpGlobals->time : 0.0f;\n",
+         "\t\tpto->fuser4 = pCurrent->GetPredictedRechargeTime();\n"),
+    ):
+        path = tree / rel
+        text = path.read_text(errors="surrogateescape")
+        if old_line in text:
+            text = text.replace(old_line, new_line, 1)
+            path.write_text(text, errors="surrogateescape")
+            rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
+            rec["sha256"] = sha256(path)
 
 
 def apply_menu_sound_pause_fix(tree: Path, provenance: dict) -> None:

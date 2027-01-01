@@ -891,32 +891,9 @@ int CL_ButtonBits(int bResetState)
 
 	if (in_jump.state & 3)
 	{
-		if (cl_jumptype->value == 0.0 || g_iUser1 || cl_autojump.GetBool() || g_bOnRope) // Simple jump in spectator
-		{
-			bits |= IN_JUMP;
-		}
-		else
-		{
-			if (PM_GetOnGround())
-			{
-				if (!g_bDecentJumped)
-				{
-					bits |= IN_JUMP;
-				}
-				if (bResetState)
-				{
-					g_bDecentJumped = true;
-				}
-			}
-			else
-			{
-				if (PM_GetWaterLevel() == 2)
-				{
-					// Over the water, glide on the surface, but only if we are over deep water
-					bits |= IN_JUMP;
-				}
-			}
-		}
+		// Always send jump while held, like original OP4/GoldSrc. BHL's
+		// cl_jumptype airborne filter blocked Space on OP4 ropes.
+		bits |= IN_JUMP;
 	}
 	else
 	{

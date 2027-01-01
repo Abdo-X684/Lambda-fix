@@ -13,8 +13,8 @@ class WeaponPredictionStateTests(unittest.TestCase):
         end = source.index('void CL_DLLEXPORT HUD_PostRunCmd', start)
         loop = source[start:end]
 
-        self.assertIn('gpGlobals->time = gEngfuncs.GetClientTime();', loop)
-        self.assertNotIn('gpGlobals->time = time;', loop)
+        self.assertIn('gpGlobals->time = time;', loop)
+        self.assertNotIn('gpGlobals->time = gEngfuncs.GetClientTime();', loop)
         self.assertIn('gpGlobals->frametime = cmd->msec / 1000.0f;', loop)
         reference = (ROOT / 'client/op4/hl/hl_weapons.cpp').read_text()
         self.assertIn('gpGlobals->time = gEngfuncs.GetClientTime(); //time;', reference)
@@ -78,8 +78,8 @@ class WeaponPredictionStateTests(unittest.TestCase):
         self.assertIn('item->fuser4 = gun->GetPredictedRechargeTime();', server)
         self.assertIn('pCurrent->SetPredictedRechargeTime(pfrom->fuser4);', client)
         self.assertIn('pto->fuser4 = pCurrent->GetPredictedRechargeTime();', client)
-        self.assertNotIn('GetPredictedRechargeTime() - gpGlobals->time', server)
         self.assertNotIn('gpGlobals->time + pfrom->fuser4', client)
+        self.assertNotIn('GetPredictedRechargeTime() - gpGlobals->time', server)
         self.assertLess(client.index('pCurrent->SetWeaponData(*pfrom);'),
                         client.index('pCurrent->SetPredictedRechargeTime(pfrom->fuser4);'))
         self.assertLess(client.index('pCurrent->GetWeaponData(*pto);'),

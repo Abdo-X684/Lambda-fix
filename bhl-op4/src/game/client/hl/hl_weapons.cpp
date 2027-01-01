@@ -770,8 +770,9 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 
 	HUD_InitClientWeapons();
 
-	// Use actual client time; prediction frame time breaks absolute deadlines.
-	gpGlobals->time = gEngfuncs.GetClientTime();
+	// Use the prediction timeline (server frame time advancing per command)
+	// so client prediction and the server agree on weapon deadlines.
+	gpGlobals->time = time;
 	gpGlobals->frametime = cmd->msec / 1000.0f;
 
 	// Fill in data based on selected weapon
