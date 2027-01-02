@@ -2170,14 +2170,10 @@ void CBasePlayer::PreThink(void)
 		pev->solid = SOLID_SLIDEBOX;
 	}
 
-	//We're on a rope. - Solokiller
+	// We're on a rope. The rope owns the player's position.
 	if ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)
 	{
 		pev->velocity = g_vecZero;
-
-		const Vector vecAttachPos = m_pRope->GetAttachedObjectsPosition();
-
-		pev->origin = vecAttachPos;
 
 		Vector vecForce;
 
@@ -2186,7 +2182,6 @@ void CBasePlayer::PreThink(void)
 			vecForce.x = gpGlobals->v_right.x;
 			vecForce.y = gpGlobals->v_right.y;
 			vecForce.z = 0;
-
 			m_pRope->ApplyForceFromPlayer(vecForce);
 		}
 
@@ -2198,84 +2193,46 @@ void CBasePlayer::PreThink(void)
 			m_pRope->ApplyForceFromPlayer(vecForce);
 		}
 
-		//Determine if any force should be applied to the rope, or if we should move around. - Solokiller
-		if ((pev->button & (IN_BACK | IN_FORWARD)) != 0)
+		// W climbs up and S climbs down the rope, regardless of view pitch.
+		// A/D swing the rope sideways.
+		if ((pev->button & (IN_FORWARD | IN_BACK)) != 0)
 		{
-			if ((gpGlobals->v_forward.x * gpGlobals->v_forward.x +
-					gpGlobals->v_forward.y * gpGlobals->v_forward.y -
-					gpGlobals->v_forward.z * gpGlobals->v_forward.z) <= 0)
+			float flDelta = gpGlobals->time - m_flLastClimbTime;
+			m_flLastClimbTime = gpGlobals->time;
+
+			if (flDelta < 0.0f)
+				flDelta = 0.0f;
+
+			if (flDelta > 0.05f)
+				flDelta = 0.05f;
+
+			m_bIsClimbing = true;
+
+			if ((pev->button & IN_FORWARD) != 0)
 			{
-				if (m_bIsClimbing)
-				{
-					const float flDelta = gpGlobals->time - m_flLastClimbTime;
-					m_flLastClimbTime = gpGlobals->time;
-
-					if ((pev->button & IN_FORWARD) != 0)
-					{
-						if (gpGlobals->v_forward.z < 0.0)
-						{
-							if (!m_pRope->MoveDown(flDelta))
-							{
-								//Let go of the rope, detach. - Solokiller
-								pev->movetype = MOVETYPE_WALK;
-								pev->solid = SOLID_SLIDEBOX;
-
-								m_afPhysicsFlags &= ~PFLAG_ONROPE;
-								m_pRope->DetachObject();
-								m_pRope = nullptr;
-								m_bIsClimbing = false;
-								return;
-							}
-						}
-						else
-						{
-							m_pRope->MoveUp(flDelta);
-						}
-					}
-					if ((pev->button & IN_BACK) != 0)
-					{
-						if (gpGlobals->v_forward.z < 0.0)
-						{
-							m_pRope->MoveUp(flDelta);
-						}
-						else if (!m_pRope->MoveDown(flDelta))
-						{
-							//Let go of the rope, detach. - Solokiller
-							pev->movetype = MOVETYPE_WALK;
-							pev->solid = SOLID_SLIDEBOX;
-							m_afPhysicsFlags &= ~PFLAG_ONROPE;
-							m_pRope->DetachObject();
-							m_pRope = nullptr;
-							m_bIsClimbing = false;
-							return;
-						}
-					}
-				}
-				else
-				{
-					m_bIsClimbing = true;
-					m_flLastClimbTime = gpGlobals->time;
-				}
+				m_pRope->MoveUp(flDelta);
 			}
-			else
+
+			if ((pev->button & IN_BACK) != 0 && !m_pRope->MoveDown(flDelta))
 			{
-				vecForce.x = gpGlobals->v_forward.x;
-				vecForce.y = gpGlobals->v_forward.y;
-				vecForce.z = 0.0;
-				if ((pev->button & IN_BACK) != 0)
-				{
-					vecForce.x = -gpGlobals->v_forward.x;
-					vecForce.y = -gpGlobals->v_forward.y;
-					vecForce.z = 0;
-				}
-				m_pRope->ApplyForceFromPlayer(vecForce);
+				// Reached the bottom of the rope: step off and fall normally.
+				pev->movetype = MOVETYPE_WALK;
+				pev->solid = SOLID_SLIDEBOX;
+				m_afPhysicsFlags &= ~PFLAG_ONROPE;
+				m_pRope->DetachObject();
+				m_pRope = nullptr;
 				m_bIsClimbing = false;
+				return;
 			}
 		}
 		else
 		{
 			m_bIsClimbing = false;
+			m_flLastClimbTime = gpGlobals->time;
 		}
+
+		// Follow the rope after climbing so this frame sends the new position.
+		pev->origin = m_pRope->GetAttachedObjectsPosition();
 
 		if ((m_afButtonPressed & IN_JUMP) != 0)
 		{
@@ -2286,13 +2243,26 @@ void CBasePlayer::PreThink(void)
 
 			Vector vecDir = gpGlobals->v_up * 165.0 + gpGlobals->v_forward * 150.0;
 
-			Vector vecVelocity = m_pRope->GetAttachedObjectsVelocity() * 2;
+			Vector vecVelocity = m_pRope->GetAttachedObjectsVelocity() * 2.0f;
 
-			vecVelocity = vecVelocity.Normalized();
+			const float flRopeSpeed = vecVelocity.Length();
 
-			vecVelocity = vecVelocity * 200;
+			if (flRopeSpeed > 0.0f)
+				vecVelocity = vecVelocity * (200.0f / flRopeSpeed);
 
 			pev->velocity = vecVelocity + vecDir;
+
+			m_pRope->DetachObject();
+			m_pRope = nullptr;
+			m_bIsClimbing = false;
+		}
+		else if ((m_afButtonPressed & IN_USE) != 0)
+		{
+			// Use lets go of the rope without jumping.
+			pev->movetype = MOVETYPE_WALK;
+			pev->solid = SOLID_SLIDEBOX;
+			m_afPhysicsFlags &= ~PFLAG_ONROPE;
+			pev->velocity = g_vecZero;
 
 			m_pRope->DetachObject();
 			m_pRope = nullptr;
@@ -2988,6 +2958,14 @@ void CBasePlayer ::UpdatePlayerSound(void)
 
 void CBasePlayer::PostThink()
 {
+	if ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)
+	{
+		// PM_Move runs between PreThink and PostThink. Keep the authoritative
+		// rope position so movement cannot pull the player off the rope.
+		pev->velocity = g_vecZero;
+		pev->origin = m_pRope->GetAttachedObjectsPosition();
+	}
+
 	if (g_fGameOver)
 		goto pt_end; // intermission or finale
 

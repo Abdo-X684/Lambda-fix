@@ -6611,6 +6611,225 @@ def apply_op4_rope_client_fix(tree: Path, provenance: dict) -> None:
         rec["edited_after_import"] = (
             "Receive the server RopeState flag and forward jump input while on a rope.")
 
+    # While the server holds the player on a rope it owns the position. Do not
+    # let client movement prediction walk or add gravity to the rope copy.
+    rel = "src/game/client/cdll_int.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    extern_anchor = "CHud gHUD;\n"
+    if "extern bool g_bOnRope;" not in text:
+        if text.count(extern_anchor) != 1:
+            raise RuntimeError("rope client prediction anchor drift: extern")
+        text = text.replace(extern_anchor, "extern bool g_bOnRope;\n\n" + extern_anchor, 1)
+    pm_include = "#include <pm_shared.h>\n"
+    if '#include "pm_defs.h"' not in text:
+        if text.count(pm_include) != 1:
+            raise RuntimeError("rope client prediction anchor drift: pm_defs include")
+        text = text.replace(pm_include, pm_include + '#include "pm_defs.h"\n', 1)
+    old_move = (
+        "void CL_DLLEXPORT HUD_PlayerMove(struct playermove_s *ppmove, int server)\n"
+        "{\n"
+        "\t//\tRecClClientMove(ppmove, server);\n"
+        "\n"
+        "\tPM_Move(ppmove, server);\n"
+        "}\n"
+    )
+    new_move = (
+        "void CL_DLLEXPORT HUD_PlayerMove(struct playermove_s *ppmove, int server)\n"
+        "{\n"
+        "\t//\tRecClClientMove(ppmove, server);\n"
+        "\n"
+        "\t// On an OP4 rope the server owns the player's position. Disable client\n"
+        "\t// walking and gravity for the prediction copy so prediction does not pull\n"
+        "\t// the player off the rope between server updates.\n"
+        "\tif (!server && g_bOnRope)\n"
+        "\t{\n"
+        "\t\tusercmd_t savedCmd = ppmove->cmd;\n"
+        "\t\tconst float savedOrigin[3] = {\n"
+        "\t\t\tppmove->origin[0], ppmove->origin[1], ppmove->origin[2]\n"
+        "\t\t};\n"
+        "\t\tconst float savedVelocity[3] = {\n"
+        "\t\t\tppmove->velocity[0], ppmove->velocity[1], ppmove->velocity[2]\n"
+        "\t\t};\n"
+        "\n"
+        "\t\tppmove->cmd.forwardmove = 0;\n"
+        "\t\tppmove->cmd.sidemove = 0;\n"
+        "\t\tppmove->cmd.upmove = 0;\n"
+        "\t\tppmove->cmd.buttons = 0;\n"
+        "\t\tppmove->velocity[0] = 0;\n"
+        "\t\tppmove->velocity[1] = 0;\n"
+        "\t\tppmove->velocity[2] = 0;\n"
+        "\n"
+        "\t\tPM_Move(ppmove, server);\n"
+        "\n"
+        "\t\tppmove->cmd = savedCmd;\n"
+        "\t\tppmove->origin[0] = savedOrigin[0];\n"
+        "\t\tppmove->origin[1] = savedOrigin[1];\n"
+        "\t\tppmove->origin[2] = savedOrigin[2];\n"
+        "\t\tppmove->velocity[0] = savedVelocity[0];\n"
+        "\t\tppmove->velocity[1] = savedVelocity[1];\n"
+        "\t\tppmove->velocity[2] = savedVelocity[2];\n"
+        "\t\treturn;\n"
+        "\t}\n"
+        "\n"
+        "\tPM_Move(ppmove, server);\n"
+        "}\n"
+    )
+    if old_move in text:
+        text = text.replace(old_move, new_move, 1)
+    elif new_move not in text:
+        raise RuntimeError("rope client prediction anchor drift: HUD_PlayerMove")
+    path.write_text(text, errors="surrogateescape")
+    rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
+    rec["sha256"] = sha256(path)
+    entry = {"rule": "op4-rope-client-prediction-authority"}
+    rules = rec.setdefault("merge_rules", [])
+    if entry not in rules:
+        rules.append(entry)
+
+    # Server rope controls: W climbs up, S climbs down, A/D swing, Space jumps
+    # off and Use releases. OP4's old code required looking up or down past 45
+    # degrees before W/S climbed, so the lower rope could not be descended.
+    rope_pre_think_block = (
+        "\t// We're on a rope. The rope owns the player's position.\n"
+        "\tif ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)\n"
+        "\t{\n"
+        "\t\tpev->velocity = g_vecZero;\n"
+        "\n"
+        "\t\tVector vecForce;\n"
+        "\n"
+        "\t\tif ((pev->button & IN_MOVERIGHT) != 0)\n"
+        "\t\t{\n"
+        "\t\t\tvecForce.x = gpGlobals->v_right.x;\n"
+        "\t\t\tvecForce.y = gpGlobals->v_right.y;\n"
+        "\t\t\tvecForce.z = 0;\n"
+        "\t\t\tm_pRope->ApplyForceFromPlayer(vecForce);\n"
+        "\t\t}\n"
+        "\n"
+        "\t\tif ((pev->button & IN_MOVELEFT) != 0)\n"
+        "\t\t{\n"
+        "\t\t\tvecForce.x = -gpGlobals->v_right.x;\n"
+        "\t\t\tvecForce.y = -gpGlobals->v_right.y;\n"
+        "\t\t\tvecForce.z = 0;\n"
+        "\t\t\tm_pRope->ApplyForceFromPlayer(vecForce);\n"
+        "\t\t}\n"
+        "\n"
+        "\t\t// W climbs up and S climbs down the rope, regardless of view pitch.\n"
+        "\t\t// A/D swing the rope sideways.\n"
+        "\t\tif ((pev->button & (IN_FORWARD | IN_BACK)) != 0)\n"
+        "\t\t{\n"
+        "\t\t\tfloat flDelta = gpGlobals->time - m_flLastClimbTime;\n"
+        "\t\t\tm_flLastClimbTime = gpGlobals->time;\n"
+        "\n"
+        "\t\t\tif (flDelta < 0.0f)\n"
+        "\t\t\t\tflDelta = 0.0f;\n"
+        "\n"
+        "\t\t\tif (flDelta > 0.05f)\n"
+        "\t\t\t\tflDelta = 0.05f;\n"
+        "\n"
+        "\t\t\tm_bIsClimbing = true;\n"
+        "\n"
+        "\t\t\tif ((pev->button & IN_FORWARD) != 0)\n"
+        "\t\t\t{\n"
+        "\t\t\t\tm_pRope->MoveUp(flDelta);\n"
+        "\t\t\t}\n"
+        "\n"
+        "\t\t\tif ((pev->button & IN_BACK) != 0 && !m_pRope->MoveDown(flDelta))\n"
+        "\t\t\t{\n"
+        "\t\t\t\t// Reached the bottom of the rope: step off and fall normally.\n"
+        "\t\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+        "\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+        "\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+        "\t\t\t\tm_pRope->DetachObject();\n"
+        "\t\t\t\tm_pRope = nullptr;\n"
+        "\t\t\t\tm_bIsClimbing = false;\n"
+        "\t\t\t\treturn;\n"
+        "\t\t\t}\n"
+        "\t\t}\n"
+        "\t\telse\n"
+        "\t\t{\n"
+        "\t\t\tm_bIsClimbing = false;\n"
+        "\t\t\tm_flLastClimbTime = gpGlobals->time;\n"
+        "\t\t}\n"
+        "\n"
+        "\t\t// Follow the rope after climbing so this frame sends the new position.\n"
+        "\t\tpev->origin = m_pRope->GetAttachedObjectsPosition();\n"
+        "\n"
+        "\t\tif ((m_afButtonPressed & IN_JUMP) != 0)\n"
+        "\t\t{\n"
+        "\t\t\t//We've jumped off the rope, give us some momentum - Solokiller\n"
+        "\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+        "\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+        "\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+        "\n"
+        "\t\t\tVector vecDir = gpGlobals->v_up * 165.0 + gpGlobals->v_forward * 150.0;\n"
+        "\n"
+        "\t\t\tVector vecVelocity = m_pRope->GetAttachedObjectsVelocity() * 2.0f;\n"
+        "\n"
+        "\t\t\tconst float flRopeSpeed = vecVelocity.Length();\n"
+        "\n"
+        "\t\t\tif (flRopeSpeed > 0.0f)\n"
+        "\t\t\t\tvecVelocity = vecVelocity * (200.0f / flRopeSpeed);\n"
+        "\n"
+        "\t\t\tpev->velocity = vecVelocity + vecDir;\n"
+        "\n"
+        "\t\t\tm_pRope->DetachObject();\n"
+        "\t\t\tm_pRope = nullptr;\n"
+        "\t\t\tm_bIsClimbing = false;\n"
+        "\t\t}\n"
+        "\t\telse if ((m_afButtonPressed & IN_USE) != 0)\n"
+        "\t\t{\n"
+        "\t\t\t// Use lets go of the rope without jumping.\n"
+        "\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+        "\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+        "\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+        "\t\t\tpev->velocity = g_vecZero;\n"
+        "\n"
+        "\t\t\tm_pRope->DetachObject();\n"
+        "\t\t\tm_pRope = nullptr;\n"
+        "\t\t\tm_bIsClimbing = false;\n"
+        "\t\t}\n"
+        "\n"
+        "\t\treturn;\n"
+        "\t}\n"
+        "\n"
+    )
+    rope_post_think_pin = (
+        "\tif ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)\n"
+        "\t{\n"
+        "\t\t// PM_Move runs between PreThink and PostThink. Keep the authoritative\n"
+        "\t\t// rope position so movement cannot pull the player off the rope.\n"
+        "\t\tpev->velocity = g_vecZero;\n"
+        "\t\tpev->origin = m_pRope->GetAttachedObjectsPosition();\n"
+        "\t}\n\n"
+    )
+    rel = "src/game/server/player.cpp"
+    path = tree / rel
+    text = path.read_text(errors="surrogateescape")
+    start_marker = "\t//We're on a rope. - Solokiller\n"
+    end_marker = "\n\t// Train speed control\n"
+    start = text.find(start_marker)
+    end = text.find(end_marker, start + len(start_marker)) if start >= 0 else -1
+    if start < 0 or end < 0:
+        raise RuntimeError("rope server PreThink block anchor drift in " + rel)
+    text = text[:start] + rope_pre_think_block + text[end:]
+    post_anchor = "void CBasePlayer::PostThink()\n{\n"
+    if rope_post_think_pin not in text:
+        if text.count(post_anchor) != 1:
+            raise RuntimeError("rope server PostThink anchor drift in " + rel)
+        text = text.replace(post_anchor, post_anchor + rope_post_think_pin, 1)
+    path.write_text(text, errors="surrogateescape")
+    rec = provenance.setdefault(rel, {"origin": "this-repo", "action": "verbatim"})
+    rec["sha256"] = sha256(path)
+    entry = {"rule": "op4-rope-server-controls-and-pin"}
+    rules = rec.setdefault("merge_rules", [])
+    if entry not in rules:
+        rules.append(entry)
+    if rec.get("origin") == "bugfixhl" and rec.get("action") in ("verbatim", "verbatim+edit"):
+        rec["action"] = "verbatim+edit"
+        rec["edited_after_import"] = (
+            "W/S climb, Use releases, and PostThink keeps the rope position authoritative.")
+
 
 def apply_shock_recharge_sync(tree: Path, provenance: dict) -> None:
     """Sync CShockRifle's recharge deadline through weapon_data_t.fuser4.
@@ -6668,6 +6887,25 @@ def apply_shock_recharge_sync(tree: Path, provenance: dict) -> None:
         "\t\tpCurrent->GetWeaponData(*pto);\n"
         "\t\tpto->fuser4 = pCurrent->GetPredictedRechargeTime();\n",
         "shock-recharge-client-send")
+    # The Shock Rifle recharge deadline is server-authoritative. Skip its client
+    # ItemPostFrame so a lagging prediction clock cannot fire phantom shots or
+    # suppress the animation of real shots at zero ammo. The server now always
+    # sends the fire event to the shooting player.
+    replace_once(
+        "src/game/client/hl/hl_weapons.cpp",
+        "\t\tif (player.m_flNextAttack <= 0)\n"
+        "\t\t{\n"
+        "\t\t\tpWeapon->ItemPostFrame();\n"
+        "\t\t}\n",
+        "\t\tif (player.m_flNextAttack <= 0)\n"
+        "\t\t{\n"
+        "\t\t\t// The Shock Rifle's recharge deadline is owned by the server. Skip\n"
+        "\t\t\t// its client prediction so a stale recharge clock cannot fire\n"
+        "\t\t\t// phantom shots or hide the animation of real shots at zero ammo.\n"
+        "\t\t\tif (pWeapon->m_iId != WEAPON_SHOCKRIFLE)\n"
+        "\t\t\t\tpWeapon->ItemPostFrame();\n"
+        "\t\t}\n",
+        "shock-client-prediction-defer")
 
     # Migrate an earlier relative-time sync left in an existing merged tree to
     # the absolute deadline on the shared server timeline.

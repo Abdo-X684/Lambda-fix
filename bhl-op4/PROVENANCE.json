@@ -6,7 +6,7 @@
     "license": "GPL-3.0",
     "merged_files": 89,
     "repo": "tmp64/BugfixedHL-Rebased",
-    "tree_sha256": "029415175dfb60fa3bd631f23fb0195de1fdae5984ca7a835577a0e3beebb65b",
+    "tree_sha256": "873cd62b13ffb5c5c4c8f9c76f8d0ec19b69c061f8bb71cbca1a7691cd37c08b",
     "tree_sha256_note": "sha256 over sorted '<path>  <file sha256>' for every BHL-origin file on disk; verified by --check",
     "verbatim_files": 598
   },
@@ -1824,6 +1824,9 @@
       "merge_rules": [
         {
           "rule": "hl-reset-local-mode-after-disconnect"
+        },
+        {
+          "rule": "op4-rope-client-prediction-authority"
         }
       ],
       "origin": "bugfixhl",
@@ -1833,7 +1836,7 @@
           "rule": "lambda-fix-branding"
         }
       ],
-      "sha256": "4076925d09ccadb237fbf98c70a95365394d77cc4cc13cf30773ec29a6392c04"
+      "sha256": "207d6a07f40c47e8d3b32740232ab92ffcff2f1722a7417beac5a0315744cd65"
     },
     "src/game/client/cl_dll.h": {
       "action": "verbatim",
@@ -2597,11 +2600,14 @@
           "rule": "shock-recharge-client-send"
         },
         {
+          "rule": "shock-client-prediction-defer"
+        },
+        {
           "rule": "menu-sound-unmuted-while-paused"
         }
       ],
       "origin": "bugfixhl",
-      "sha256": "bae4abbcef077a931b084f02dff09e5f5e46996ade3a3e343726ba07748defac"
+      "sha256": "2a37a52ddc3edc6b48be0c01dd54196973ca4b0c76c00a5697054d3047586f52"
     },
     "src/game/client/hud.cpp": {
       "action": "bhl+op4-merge",
@@ -8604,6 +8610,9 @@
           "rule": "op4-object-boost-option-server"
         },
         {
+          "rule": "op4-rope-server-controls-and-pin"
+        },
+        {
           "rule": "local-bhl-fixes"
         }
       ],
@@ -8614,7 +8623,7 @@
           "rule": "op4-ctf-player-spawn-team-selection"
         }
       ],
-      "sha256": "27b35c52c8e25a561ff7cefc477dc516a948764d107aec5fe280e8f13dae3359"
+      "sha256": "dceba0878ba40af0c1e8e354baaf4ca7d6014ea97f80ed103805c75e4efa7eda"
     },
     "src/game/server/player.h": {
       "action": "bhl+op4-merge",

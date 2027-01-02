@@ -32,6 +32,122 @@ def replace_exact(text: str, old: str, new: str, label: str) -> str:
     return text.replace(old, new, 1)
 
 
+ROPE_PRE_THINK_BLOCK = (
+    "\t// We're on a rope. The rope owns the player's position.\n"
+    "\tif ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)\n"
+    "\t{\n"
+    "\t\tpev->velocity = g_vecZero;\n"
+    "\n"
+    "\t\tVector vecForce;\n"
+    "\n"
+    "\t\tif ((pev->button & IN_MOVERIGHT) != 0)\n"
+    "\t\t{\n"
+    "\t\t\tvecForce.x = gpGlobals->v_right.x;\n"
+    "\t\t\tvecForce.y = gpGlobals->v_right.y;\n"
+    "\t\t\tvecForce.z = 0;\n"
+    "\t\t\tm_pRope->ApplyForceFromPlayer(vecForce);\n"
+    "\t\t}\n"
+    "\n"
+    "\t\tif ((pev->button & IN_MOVELEFT) != 0)\n"
+    "\t\t{\n"
+    "\t\t\tvecForce.x = -gpGlobals->v_right.x;\n"
+    "\t\t\tvecForce.y = -gpGlobals->v_right.y;\n"
+    "\t\t\tvecForce.z = 0;\n"
+    "\t\t\tm_pRope->ApplyForceFromPlayer(vecForce);\n"
+    "\t\t}\n"
+    "\n"
+    "\t\t// W climbs up and S climbs down the rope, regardless of view pitch.\n"
+    "\t\t// A/D swing the rope sideways.\n"
+    "\t\tif ((pev->button & (IN_FORWARD | IN_BACK)) != 0)\n"
+    "\t\t{\n"
+    "\t\t\tfloat flDelta = gpGlobals->time - m_flLastClimbTime;\n"
+    "\t\t\tm_flLastClimbTime = gpGlobals->time;\n"
+    "\n"
+    "\t\t\tif (flDelta < 0.0f)\n"
+    "\t\t\t\tflDelta = 0.0f;\n"
+    "\n"
+    "\t\t\tif (flDelta > 0.05f)\n"
+    "\t\t\t\tflDelta = 0.05f;\n"
+    "\n"
+    "\t\t\tm_bIsClimbing = true;\n"
+    "\n"
+    "\t\t\tif ((pev->button & IN_FORWARD) != 0)\n"
+    "\t\t\t{\n"
+    "\t\t\t\tm_pRope->MoveUp(flDelta);\n"
+    "\t\t\t}\n"
+    "\n"
+    "\t\t\tif ((pev->button & IN_BACK) != 0 && !m_pRope->MoveDown(flDelta))\n"
+    "\t\t\t{\n"
+    "\t\t\t\t// Reached the bottom of the rope: step off and fall normally.\n"
+    "\t\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+    "\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+    "\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+    "\t\t\t\tm_pRope->DetachObject();\n"
+    "\t\t\t\tm_pRope = nullptr;\n"
+    "\t\t\t\tm_bIsClimbing = false;\n"
+    "\t\t\t\treturn;\n"
+    "\t\t\t}\n"
+    "\t\t}\n"
+    "\t\telse\n"
+    "\t\t{\n"
+    "\t\t\tm_bIsClimbing = false;\n"
+    "\t\t\tm_flLastClimbTime = gpGlobals->time;\n"
+    "\t\t}\n"
+    "\n"
+    "\t\t// Follow the rope after climbing so this frame sends the new position.\n"
+    "\t\tpev->origin = m_pRope->GetAttachedObjectsPosition();\n"
+    "\n"
+    "\t\tif ((m_afButtonPressed & IN_JUMP) != 0)\n"
+    "\t\t{\n"
+    "\t\t\t//We've jumped off the rope, give us some momentum - Solokiller\n"
+    "\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+    "\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+    "\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+    "\n"
+    "\t\t\tVector vecDir = gpGlobals->v_up * 165.0 + gpGlobals->v_forward * 150.0;\n"
+    "\n"
+    "\t\t\tVector vecVelocity = m_pRope->GetAttachedObjectsVelocity() * 2.0f;\n"
+    "\n"
+    "\t\t\tconst float flRopeSpeed = vecVelocity.Length();\n"
+    "\n"
+    "\t\t\tif (flRopeSpeed > 0.0f)\n"
+    "\t\t\t\tvecVelocity = vecVelocity * (200.0f / flRopeSpeed);\n"
+    "\n"
+    "\t\t\tpev->velocity = vecVelocity + vecDir;\n"
+    "\n"
+    "\t\t\tm_pRope->DetachObject();\n"
+    "\t\t\tm_pRope = nullptr;\n"
+    "\t\t\tm_bIsClimbing = false;\n"
+    "\t\t}\n"
+    "\t\telse if ((m_afButtonPressed & IN_USE) != 0)\n"
+    "\t\t{\n"
+    "\t\t\t// Use lets go of the rope without jumping.\n"
+    "\t\t\tpev->movetype = MOVETYPE_WALK;\n"
+    "\t\t\tpev->solid = SOLID_SLIDEBOX;\n"
+    "\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n"
+    "\t\t\tpev->velocity = g_vecZero;\n"
+    "\n"
+    "\t\t\tm_pRope->DetachObject();\n"
+    "\t\t\tm_pRope = nullptr;\n"
+    "\t\t\tm_bIsClimbing = false;\n"
+    "\t\t}\n"
+    "\n"
+    "\t\treturn;\n"
+    "\t}\n"
+    "\n"
+)
+
+
+ROPE_POST_THINK_PIN = (
+    "\tif ((m_afPhysicsFlags & PFLAG_ONROPE) != 0 && m_pRope)\n"
+    "\t{\n"
+    "\t\t// PM_Move runs between PreThink and PostThink. Keep the authoritative\n"
+    "\t\t// rope position so movement cannot pull the player off the rope.\n"
+    "\t\tpev->velocity = g_vecZero;\n"
+    "\t\tpev->origin = m_pRope->GetAttachedObjectsPosition();\n"
+    "\t}\n\n"
+)
+
 def prepare(out: Path) -> None:
     if not UPSTREAM.is_dir():
         raise SystemExit("clean OP4 SDK missing (run: make fetch)")
@@ -182,40 +298,21 @@ def prepare(out: Path) -> None:
         '\t\tm_iHideHUD &= ~(HIDEHUD_HEALTH | HIDEHUD_WEAPONS);\n'
         '\t\tm_afPhysicsFlags &= ~PFLAG_OBSERVER;\n',
         "dlls/player.cpp clear observer physics state after CTF character selection")
-    # Rope detach by moving down must return immediately. Without the return,
-    # the old code continues into the jump block with m_pRope already null.
+    # Rope controls: W climbs up, S climbs down, A/D swing, Space jumps off,
+    # Use releases. The old OP4 code required looking up or down past 45 degrees
+    # before W/S did anything, which made the lower rope impossible to descend.
+    rope_start = text.find("\t//We're on a rope. - Solokiller\n")
+    rope_end = text.find("\n\t// Train speed control\n", rope_start)
+    if rope_start < 0 or rope_end < 0:
+        raise SystemExit("dlls/player.cpp: rope PreThink block markers not found")
+    text = text[:rope_start] + ROPE_PRE_THINK_BLOCK + text[rope_end:]
+    # PreThink pins the rope position, but PM_Move runs afterwards. Pin again in
+    # PostThink so the origin sent to the client is exactly the rope position.
     text = replace_exact(
         text,
-        '\t\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n\n'
-        '\t\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
-        '\t\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
-        '\t\t\t\t\t\t\t\tm_pRope = nullptr;\n'
-        '\t\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
-        '\t\t\t\t\t\t\t}\n',
-        '\t\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n\n'
-        '\t\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
-        '\t\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
-        '\t\t\t\t\t\t\t\tm_pRope = nullptr;\n'
-        '\t\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
-        '\t\t\t\t\t\t\t\treturn;\n'
-        '\t\t\t\t\t\t\t}\n',
-        "dlls/player.cpp rope forward detach return")
-    text = replace_exact(
-        text,
-        '\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n'
-        '\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
-        '\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
-        '\t\t\t\t\t\t\tm_pRope = nullptr;\n'
-        '\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
-        '\t\t\t\t\t\t}\n',
-        '\t\t\t\t\t\t\tpev->solid = SOLID_SLIDEBOX;\n'
-        '\t\t\t\t\t\t\tm_afPhysicsFlags &= ~PFLAG_ONROPE;\n'
-        '\t\t\t\t\t\t\tm_pRope->DetachObject();\n'
-        '\t\t\t\t\t\t\tm_pRope = nullptr;\n'
-        '\t\t\t\t\t\t\tm_bIsClimbing = false;\n'
-        '\t\t\t\t\t\t\treturn;\n'
-        '\t\t\t\t\t\t}\n',
-        "dlls/player.cpp rope back detach return")
+        "void CBasePlayer::PostThink()\n{\n",
+        "void CBasePlayer::PostThink()\n{\n" + ROPE_POST_THINK_PIN,
+        "dlls/player.cpp rope position pin in PostThink")
     player.write_text(text, encoding="utf-8")
 
     # BHL server systems + speedrun core.
@@ -350,6 +447,29 @@ def prepare(out: Path) -> None:
         "\tvoid SetPredictedRechargeTime(float flTime) override { m_flRechargeTime = flTime; }\n",
         "dlls/weapons/CShockRifle.h shock recharge accessors")
     shock_header.write_text(text, encoding="utf-8")
+
+    # The client no longer predicts CShockRifle shots (its recharge deadline is
+    # server-authoritative). The server must therefore always send the fire
+    # event to the shooting player; FEV_NOTHOST hid the real shot's animation
+    # and sound whenever client prediction was out of sync at zero ammo.
+    shock_source = out / "dlls/weapons/CShockRifle.cpp"
+    text = shock_source.read_text(encoding="utf-8")
+    text = replace_exact(
+        text,
+        "\tint flags;\n\n"
+        "#if defined(CLIENT_WEAPONS)\n"
+        "\tflags = UTIL_DefaultPlaybackFlags();\n"
+        "#else\n"
+        "\tflags = 0;\n"
+        "#endif\n\n"
+        "\tPLAYBACK_EVENT(flags, m_pPlayer->edict(), m_usShockRifle);\n",
+        "\t// Shock Rifle firing is not predicted on the client in this build (its\n"
+        "\t// recharge deadline is server-authoritative), so always send the fire\n"
+        "\t// event to the shooting player. FEV_NOTHOST hid the real shot's\n"
+        "\t// animation and sound when prediction was out of sync at zero ammo.\n"
+        "\tPLAYBACK_EVENT(0, m_pPlayer->edict(), m_usShockRifle);\n",
+        "dlls/weapons/CShockRifle.cpp authoritative fire event")
+    shock_source.write_text(text, encoding="utf-8")
 
     # LF-OBJECT-BOOST-TOGGLE: mirror the client's Advanced Options preference
     # into the player's physics info string ("ob") so both movement code and
@@ -720,6 +840,10 @@ def verify(tree: Path) -> list[str]:
     chk("GetPredictedRechargeTime() const override { return m_flRechargeTime; }" in shock_header
         and "SetPredictedRechargeTime(float flTime) override" in shock_header,
         "CShockRifle.h missing shock rifle recharge accessors")
+    shock_source = (tree / "dlls/weapons/CShockRifle.cpp").read_text(encoding="utf-8")
+    chk("PLAYBACK_EVENT(0, m_pPlayer->edict(), m_usShockRifle);" in shock_source
+        and "PLAYBACK_EVENT(flags, m_pPlayer->edict(), m_usShockRifle);" not in shock_source,
+        "CShockRifle.cpp must always send the shock fire event to the shooter")
     geneworm = (tree / "dlls/geneworm.cpp").read_text(encoding="utf-8")
     chk('SR_Server_RunTimer_StopOnGeneWorm();' in geneworm,
         "geneworm.cpp must honor the run timer stop option on the Gene Worm death")
@@ -802,6 +926,16 @@ def verify(tree: Path) -> list[str]:
     chk("if ((m_afButtonPressed & IN_JUMP) != 0)\n\t\t{\n\t\t\t//We've jumped off the rope" in player_tree
         and held_rope_jump not in player_tree,
         "player.cpp must keep the original edge-triggered rope jump release")
+    chk("if ((pev->button & (IN_FORWARD | IN_BACK)) != 0)\n" in player_tree
+        and "m_pRope->MoveUp(flDelta);" in player_tree
+        and "m_pRope->MoveDown(flDelta)" in player_tree
+        and "else if ((m_afButtonPressed & IN_USE) != 0)" in player_tree
+        and "gpGlobals->v_forward.z < 0.0" not in player_tree,
+        "player.cpp rope controls must use W/S directly and Use to release")
+    post_think_at = player_tree.find("void CBasePlayer::PostThink()")
+    post_pin_at = player_tree.find(ROPE_POST_THINK_PIN, post_think_at)
+    chk(post_think_at >= 0 and post_pin_at > post_think_at,
+        "player.cpp must pin the rope position in PostThink after PM_Move")
     util_tree = (tree / "dlls/util.cpp").read_text(encoding="utf-8")
     chk("int boolArray[MAX_ENTITYARRAY];" in util_tree
         and "WriteData(pTest->fieldName, pTest->fieldSize * sizeof(int), (char*)boolArray);" in util_tree

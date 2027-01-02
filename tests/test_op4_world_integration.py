@@ -110,14 +110,19 @@ class WorldIntegrationTests(unittest.TestCase):
             self.assertIn(f'DEFINE_FIELD(CBasePlayer, {field}, {kind})', s)
         pre = function(s, 'void CBasePlayer::PreThink(void)', 'void CBasePlayer::Jump(')
         for required in ('m_pRope->GetAttachedObjectsPosition()', 'm_pRope->MoveUp(flDelta)',
-                         'm_pRope->MoveDown(flDelta)', 'm_pRope->DetachObject()', 'm_afButtonPressed & IN_JUMP'):
+                         'm_pRope->MoveDown(flDelta)', 'm_pRope->DetachObject()', 'm_afButtonPressed & IN_JUMP',
+                         '(pev->button & (IN_FORWARD | IN_BACK))', 'm_afButtonPressed & IN_USE'):
             self.assertIn(required, pre)
+        self.assertNotIn('gpGlobals->v_forward.z < 0.0', pre)
+        post = function(s, 'void CBasePlayer::PostThink()', 'void CBasePlayer::Spawn(void)')
+        self.assertIn('pev->origin = m_pRope->GetAttachedObjectsPosition();', post)
         prepare = (ROOT / 'tools/prepare_op4_msvc_server.py').read_text()
         self.assertNotIn('dlls/player.cpp rope jump release', prepare)
         self.assertNotIn('if ((pev->button & IN_JUMP) != 0)', prepare)
         self.assertIn('if ((m_afButtonPressed & IN_JUMP) != 0)', prepare)
-        self.assertIn('dlls/player.cpp rope forward detach return', prepare)
-        self.assertIn('dlls/player.cpp rope back detach return', prepare)
+        self.assertIn('dlls/player.cpp rope position pin in PostThink', prepare)
+        self.assertIn('rope PreThink block markers not found', prepare)
+        self.assertIn('Use lets go of the rope without jumping.', prepare)
         self.assertIn('pTrain && pTrain->Classify() == CLASS_VEHICLE', pre)
 
     def test_rope_jump_state_reaches_the_client(self):
@@ -140,6 +145,10 @@ class WorldIntegrationTests(unittest.TestCase):
         self.assertIn('isWalking && !onRope', client)
         self.assertIn('pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);', client)
         self.assertIn('pfnHookUserMsg((char *)"RopeState", IN_MsgFunc_RopeState);', hud)
+        cdll = (repo / 'bhl-op4/src/game/client/cdll_int.cpp').read_text()
+        self.assertIn('extern bool g_bOnRope;', cdll)
+        self.assertIn('if (!server && g_bOnRope)', cdll)
+        self.assertIn('ppmove->cmd.buttons = 0;', cdll)
 
     def test_rope_missing_entity_is_handled(self):
         pre = function(text('player.cpp'), 'void CBasePlayer::PreThink(void)', 'void CBasePlayer::Jump(')

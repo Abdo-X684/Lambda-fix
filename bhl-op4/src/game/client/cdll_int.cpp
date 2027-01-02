@@ -27,6 +27,7 @@
 #include <tier1/interface.h>
 #include <cl_dll/IGameClientExports.h>
 #include <pm_shared.h>
+#include "pm_defs.h"
 #include "hud.h"
 #include "cl_util.h"
 #include "tri.h"
@@ -44,6 +45,8 @@
 #include "opengl.h"
 #include "engfuncs.h"
 #include "engine_builds.h"
+
+extern bool g_bOnRope;
 
 CHud gHUD;
 
@@ -214,6 +217,39 @@ char CL_DLLEXPORT HUD_PlayerMoveTexture(char *name)
 void CL_DLLEXPORT HUD_PlayerMove(struct playermove_s *ppmove, int server)
 {
 	//	RecClClientMove(ppmove, server);
+
+	// On an OP4 rope the server owns the player's position. Disable client
+	// walking and gravity for the prediction copy so prediction does not pull
+	// the player off the rope between server updates.
+	if (!server && g_bOnRope)
+	{
+		usercmd_t savedCmd = ppmove->cmd;
+		const float savedOrigin[3] = {
+			ppmove->origin[0], ppmove->origin[1], ppmove->origin[2]
+		};
+		const float savedVelocity[3] = {
+			ppmove->velocity[0], ppmove->velocity[1], ppmove->velocity[2]
+		};
+
+		ppmove->cmd.forwardmove = 0;
+		ppmove->cmd.sidemove = 0;
+		ppmove->cmd.upmove = 0;
+		ppmove->cmd.buttons = 0;
+		ppmove->velocity[0] = 0;
+		ppmove->velocity[1] = 0;
+		ppmove->velocity[2] = 0;
+
+		PM_Move(ppmove, server);
+
+		ppmove->cmd = savedCmd;
+		ppmove->origin[0] = savedOrigin[0];
+		ppmove->origin[1] = savedOrigin[1];
+		ppmove->origin[2] = savedOrigin[2];
+		ppmove->velocity[0] = savedVelocity[0];
+		ppmove->velocity[1] = savedVelocity[1];
+		ppmove->velocity[2] = savedVelocity[2];
+		return;
+	}
 
 	PM_Move(ppmove, server);
 }

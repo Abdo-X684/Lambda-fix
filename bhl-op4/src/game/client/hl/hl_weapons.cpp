@@ -905,7 +905,11 @@ void HUD_WeaponsPostThink(local_state_s *from, local_state_s *to, usercmd_t *cmd
 	{
 		if (player.m_flNextAttack <= 0)
 		{
-			pWeapon->ItemPostFrame();
+			// The Shock Rifle's recharge deadline is owned by the server. Skip
+			// its client prediction so a stale recharge clock cannot fire
+			// phantom shots or hide the animation of real shots at zero ammo.
+			if (pWeapon->m_iId != WEAPON_SHOCKRIFLE)
+				pWeapon->ItemPostFrame();
 		}
 	}
 

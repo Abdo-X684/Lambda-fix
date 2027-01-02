@@ -89,6 +89,11 @@ class UserReportedFixesTests(unittest.TestCase):
         self.assertIn("if (player.m_flNextAttack <= 0)", frame)
         self.assertIn("pWeapon->ItemPostFrame();", frame)
         self.assertNotIn("pWeapon->m_iId != WEAPON_PIPEWRENCH", frame)
+        self.assertIn("if (pWeapon->m_iId != WEAPON_SHOCKRIFLE)", frame)
+        prepare = (ROOT / "tools/prepare_op4_msvc_server.py").read_text()
+        self.assertIn("dlls/weapons/CShockRifle.cpp authoritative fire event", prepare)
+        self.assertIn("PLAYBACK_EVENT(0, m_pPlayer->edict(), m_usShockRifle);", prepare)
+        self.assertIn("shock-client-prediction-defer", (ROOT / "merge/bhl_base.py").read_text())
 
         wrench = (ROOT / "bhl-op4/src/game/server/op4/dlls/weapons/CPipewrench.cpp").read_text()
         self.assertEqual(wrench.count("PLAYBACK_EVENT_FULL(UTIL_DefaultPlaybackFlags(), m_pPlayer->edict(), m_usPipewrench,"), 2)
